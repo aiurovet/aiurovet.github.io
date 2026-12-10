@@ -1,0 +1,29 @@
+{
+  "name": "Offline Site Saver",
+  "short_name": "Site Saver",
+  "description": "Save any public web page into a single HTML file that opens and works without an internet connection.",
+  "id": "./",
+  "start_url": "./Offline%20site%20maker.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f17",
+  "theme_color": "#4f8cff",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "osm-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "osm-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
