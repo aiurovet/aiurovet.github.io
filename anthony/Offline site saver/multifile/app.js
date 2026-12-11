@@ -10524,7 +10524,7 @@ function applyChip() {
 
   var dark9 = document.body.className !== "light";
 
-  document.body.style.setProperty("--chipBg", dark9 ? "rgba(11,15,23," + a9 + ")" : "rgba(238,241,247," + a9 + ")");
+  document.body.style.setProperty("--chipBg", m3rgba(m3chipBase(!dark9), a9));
 
   var lb9 = document.getElementById("v-chipa");
 
@@ -11171,12 +11171,16 @@ function playerAccentSeed() {
   }
   return /^#[0-9a-f]{6}$/i.test(S.accent || "") ? S.accent : "#4f8cff";
 }
+function m3rgba(hex, a) { var c = hexToRgb(hex); return c ? "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")" : hex; }
+function m3chipBase(light) {
+  var base = (getComputedStyle(document.body).getPropertyValue("--surface-container-lowest") || "").trim();
+  return /^#([0-9a-f]{6})$/i.test(base) ? base : (light ? "#eef1f7" : "#0b0f17");
+}
 function applyM3AccentP() {
   var r = document.body.style;
   var light = document.body.classList.contains("light");
   var sch = m3ThemeFromSource(playerAccentSeed());
   var s = light ? sch.light : sch.dark;
-  function rgba2(hex, a) { var c = hexToRgb(hex); return c ? "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")" : hex; }
   r.setProperty("--accent", s.primary);
   r.setProperty("--accent-h", s.primaryFixedDim);
   r.setProperty("--primary", s.primary);
@@ -11210,7 +11214,7 @@ function applyM3AccentP() {
   r.setProperty("--on-error", s.onError);
   r.setProperty("--on-error-container", s.onErrorContainer);
   r.setProperty("--onaccent", s.onPrimary);
-  r.setProperty("--chipBg", rgba2(s.surfaceContainerLowest, light ? 0.6 : 0.5));
+  r.setProperty("--chipBg", m3rgba(s.surfaceContainerLowest, light ? 0.6 : 0.5));
   r.setProperty("--bg", s.surfaceContainerLow);
   r.setProperty("--card", s.surfaceContainer);
   r.setProperty("--text", s.onSurface);
