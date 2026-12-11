@@ -9359,7 +9359,7 @@ ${'</scr' + 'ipt>'}
 
       <div id="inkDrop" style="position:absolute;left:calc(50% - 20px);top:-44px;width:40px;height:40px;background:#ff4d5e;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;transition:top .4s cubic-bezier(.55,0,1,.45), border-radius .2s .35s"></div>
 
-      <div id="inkCore" style="position:absolute;left:calc(50% - 20px);top:calc(50% - 20px);width:0px;height:0px;background:#4f8cff;border-radius:50%;transition:width .5s cubic-bezier(.2,.8,.3,1), height .5s cubic-bezier(.2,.8,.3,1)"></div>
+      <div id="inkCore" style="position:absolute;left:calc(50% - 20px);top:calc(50% - 20px);width:0px;height:0px;background:var(--accent);border-radius:50%;transition:width .5s cubic-bezier(.2,.8,.3,1), height .5s cubic-bezier(.2,.8,.3,1)"></div>
 
       <div class="ink-t" style="position:absolute;left:calc(50% - 2px);top:calc(50% - 2px);width:0;height:0;background:#ffb31f;border-radius:50%;transition:all 2.2s cubic-bezier(.15,.75,.25,1) .45s"></div>
 
