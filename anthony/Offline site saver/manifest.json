@@ -20,7 +20,7 @@
       "purpose": "any"
     },
     {
-      "src": "oss-icon.svg",
+      "src": "oss-icon-maskable.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"

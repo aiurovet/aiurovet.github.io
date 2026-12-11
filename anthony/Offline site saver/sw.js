@@ -1,5 +1,5 @@
-var CACHE = 'osm-v22.1';
-var ASSETS = ['Offline site maker.html', 'multifile/app.js', 'multifile/styles.css', 'multifile/translations.js', 'multifile/wallpapers.js', 'multifile/router.js', 'multifile/yt-fallback.js', 'multifile/nav-inject.js', 'multifile/index.html', 'osm-icon.svg', 'manifest.json'];
+var CACHE = 'osm-v22.2';
+var ASSETS = ['Offline site maker.html', 'multifile/app.js', 'multifile/styles.css', 'multifile/translations.js', 'multifile/wallpapers.js', 'multifile/router.js', 'multifile/yt-fallback.js', 'multifile/nav-inject.js', 'multifile/index.html', 'oss-icon.svg', 'oss-icon-maskable.svg', 'manifest.json'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
