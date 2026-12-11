@@ -106,7 +106,7 @@ const OM_TITLE = document.title;
 
 
 
-const CURRENT_VERSION = '21.9';
+const CURRENT_VERSION = '22.1';
 
 
 
@@ -9085,6 +9085,7 @@ function buildPlayerHtml(tracks, embed, tour, library, portable) {
 
   const ver = CURRENT_VERSION;
   const LIBJ = library ? 'true' : 'false';
+  const MANJ = encodeURIComponent('{"name": "Offline Player", "short_name": "Player", "start_url": ".", "scope": ".", "display": "standalone", "orientation": "any", "background_color": "#0b0f17", "theme_color": "#4f8cff", "icons": [{"src": "data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Crect width=\'64\' height=\'64\' rx=\'14\' fill=\'%234f8cff\'/%3E%3Ctext x=\'32\' y=\'47\' font-size=\'42\' text-anchor=\'middle\' fill=\'white\' font-family=\'Arial\'%3E%E2%99%AA%3C/text%3E%3C/svg%3E", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}');
 
   const LJ = (library && !portable) ? 'true' : 'false';
   const GENJ = JSON.stringify(buildPlayerHtml.toString()).replace(/<\//g, '<\\/');
@@ -9097,7 +9098,7 @@ function buildPlayerHtml(tracks, embed, tour, library, portable) {
 
   const bdate = new Date().toLocaleDateString();
 
-  const PWNS = [["21.9", "The update-popup toggle now lives with the notifications settings"], ["21.8", "Disable-able update popup; player remembers sort and type filter"], ["21.7", "Update popup polish — ✕-only banner; player lists changes since your last visit"], ["21.6", "Onboarding refresh — first-visit welcome and version-change What\u2019s New popup"], ["21.5", "Collapsible sub-sections in the saver settings (history, offline player)"], ["21.4", "Control-bar list accuracy fix — moves no longer double-fire"], ["21.3", "Collapsible control-bar list with a live shown-count"], ["21.2", "Control bar customization — add/remove and reorder every button"], ["21.1", "Ambience mode removed (archived — can be restored on request)"], ["20.9", "Ambience refinements — ⚙ opens settings in place; clock off by default"], ["20.8", "Ambience mode — fullscreen video/art experience with clock, colors and wallpapers"], ["20.7", "What’s New and the last labels translated in all languages"], ["20.6", "Batch 3 — player fully translated in Dutch, Polish and Korean"], ["20.5", "Translation batch 1 complete + batch 2 — saver Help in 12 languages"], ["20.4", "Batch 1 translations — player help, toasts and dialogs in 12 languages"], ["20.3", "Video crossfade rebuilt — freeze-frame overlay, no canvas"], ["20.2", "Undo bar fix, video crossfade when paused, more translations"], ["20.1", "Test button now always shows what happened"], ["20.0", "Notifications that work — renamed setting, real test button, in-app fallback"], ["19.9", "Notification permission is requested exactly once"], ["19.8", "Notification permission asked once, never on every capture"], ["19.7", "Control bar moved under the media — never covers it; live captions removed"], ["19.6", "Live captions, .lrc subtitles, notifications and more languages"], ["19.5", "Playback stability, working settings search, fonts and wallpaper previews"], ["19.4", "Reset-all-settings card on the main Settings page"], ["19.3", "Reset-all-settings button in the site saver"], ["19.2", "Light-theme splash — background follows your theme"], ["19.1", "Snapshot video crossfade — smooth fades without double decode"], ["19.0", "Video crossfade restored — fades work for audio and video"], ["18.9", "Idle-only thumbnails — no freeze after loading or switching"], ["18.8", "Thumbnail decoder deferred — no more page freeze on switch"], ["18.7", "Crossfade limited to audio — video switches instantly, no lag"], ["18.6", "Reverted to the last fully working version"], ["18.8", "Cascade guard rebuilt — per-element playback check"], ["18.7", "Instant track switching — crossfade no longer traps the old media"], ["18.6", "Critical fix — broken guard was killing all playback"], ["18.5", "Revert to the last known-good behavior"], ["18.4", "Autoplay cascade guard — no more instant title cycling"], ["18.3", "Folder-scan errors now surface as toasts"], ["18.2", "Fixed stale-resolution race — switching tracks sticks"], ["18.1", "Thumbnail generator fixed for file-based tracks"], ["18.0", "Scan render race fixed — list shows files immediately"], ["17.9", "Startup toast timing + list resets to All tracks after scan"], ["17.8", "Honest startup toast — reflects what actually happened"], ["17.7", "Toast timing fixed + scan failures surfaced"], ["17.6", "Calm startup: splash, pause, then a clear load prompt"], ["17.5", "Real file sizes on scan + play-click guidance"], ["17.4", "Race fix — folder picker no longer fires while the handle probe runs"], ["17.3", "Read-grant verification fixed — no re-picker on reload"], ["17.2", "Read-only folder grant — no more 'save changes' prompts"], ["17.1", "Auto-scan library — the folder is the track list"], ["17.0", "One-click install for persistent library access"], ["16.9", "Persistent folder access — never re-grant after 'Allow on every visit'"], ["16.8", "Splash glow fixed — soft halo instead of dark square"], ["16.7", "Seven new glowing splash styles"], ["16.6", "Listening stats: 14-day chart, per-week totals, top tracks"], ["16.5", "Add to playlist from the right-click menu"], ["16.4", "Playlists: manager UI, drag-reorder, smart playlists"], ["16.3", "Removed the quality selector — cleaner control bar"], ["16.2", "Readable selector + volume toast"], ["16.1", "Selector visibility fix in light theme"], ["16.0", "Quick-switch selector: pick any track from the control bar"], ["15.9", "Quality groups index fixed; stable layout when bar hides"], ["15.8", "Slim glass control bar — one-row, blends with video"], ["15.7", "Control bar wraps fully — no clipped second row"], ["15.6", "Compact auto-hiding control bar — restored and refined"], ["15.5", "Streaming library — files play straight from disk, manifest-based"], ["15.4", "File add/delete merge moved off the main thread"], ["15.3", "No folder prompt when a library folder is already saved"], ["15.2", "Background-thread loading and saving — no more page freezes"], ["15.1", "Library folder remembered — auto-loads on refresh"], ["15.0", "No more freezes on large files, loading progress toasts"], ["14.9", "Library saved to a real file on disk"], ["14.8", "Floating auto-hiding control bar, quality always reachable"], ["14.7", "Cleaner player: quality menu, hover highlight, idle UI hidden"], ["14.6", "Audio playback fix and warning cleanup"], ["14.5", "Local-file fixes: cleaner startup, working wallpaper sharing"], ["14.4", "Player hot-swap hardening and IDB fix"], ["14.3", "Startup splash step labels fixed"], ["14.2", "Player button styling and local-file storage fixes"], ["14.1", "Player startup animation options"], ["14.0", "Searchable capture history in the site saver"], ["13.9", "Shortcut conflict detector"], ["13.8", "Capture presets in app Settings"], ["13.7", "Build-mode guide in app Settings"], ["13.6", "App Settings + player features guide"], ["13.5", "Default player language"], ["13.4", "Editable app shortcuts"], ["13.3", "Editable keyboard shortcuts"], ["13.2", "10-language player"], ["13.1", "Playlists + smart playlists"], ["13.0", "Right-click track menu"], ["12.9", "Tab progress, video thumbs, bookmarks I/O, keyboard nav"], ["12.8", "Media info + multi-select + undo"], ["12.7", "Smart shuffle + installable site"], ["12.6", "Adjustable panel transparency"], ["12.5", "Duplicate cleanup fixes counts and sizes"], ["12.4", "Ambient video glow"], ["12.3", "Dark reader for captures + media guidance"], ["12.2", "Skip buttons (-10s / +10s / +30s)"], ["12.1", "Per-video quality + subtitle memory"], ["12.0", "Video crossfade"], ["11.9", "Adjustable crossfade duration"], ["11.8", "Crossfade + continue-listening row"], ["11.7", "Mini video, EQ presets, synced lyrics"], ["11.6", "Universal 8-second resume retry"], ["11.5", "Retrying resume for large files"], ["11.4", "Listening stats always visible"], ["11.3", "Wheel volume, listening stats, shortcut sheet"], ["11.2", "Up next queue + per-track speed"], ["11.1", "Gentle sleep fade-out"], ["11.0", "Player tab icon"], ["10.9", "Render-time duplicate filter"], ["10.8", "Track list panel for readability"], ["10.7", "Text chips + smarter duplicate detection"], ["10.6", "Library storage guards"], ["10.5", "Bookmarks, screenshots, folder import, portable copy"], ["10.4", "Persistent library storage"], ["10.3", "Auto theme follows your system"], ["10.2", "Type filter and name/size/newest sorting"], ["10.1", "The app name appears next to each What’s New point"], ["10.0", "What’s New panels are named per app"], ["9.9", "Removed the startup sound"], ["9.8", "The app plays the chime for the player"], ["9.7", "Chime synced to the ink splat"], ["9.6", "Startup chime fixed and slightly louder"], ["9.5", "Players keep watch for updates and refresh themselves"], ["9.4", "Startup chime plays with the splash"], ["9.3", "Auto-update is back — safe in-place refresh"], ["9.2", "Glowing white music note in the splash"], ["9.1", "Full-screen ink splash — every particle its own color"], ["9.0", "Auto-update removed — library players are now permanent standalone files"], ["8.5", "The full Material You palette is applied"], ["8.4", "Accent matches the app"], ["8.1", "Wallpaper previews work without the database"], ["8.0", "Match the app reads the app\u2019s current background directly"], ["7.7", "Backgrounds from the app and a What\u2019s New panel in the player"], ["7.6", "The update toast appears only once per version"], ["7.5", "Shuffle visibly reorders the playlist"], ["7.4", "About counts update live from the library"], ["7.3", "Shuffle applies to Next and Prev, with toasts"], ["7.2", "Refresh-to-update hot-swap"], ["7.1", "Modern file picker for Add tracks"], ["7.0", "Drag and drop adding"], ["6.9", "Library startup fix"], ["6.8", "Library mode with browser storage"]];
+  const PWNS = [["22.1", "Mobile PWA fix — real PNG icons, saver icon, and keyboard UI hidden on touch devices"], ["22.0", "Players are installable PWAs — inline manifest, icons and an offline-launch service worker"], ["21.9", "The update-popup toggle now lives with the notifications settings"], ["21.8", "Disable-able update popup; player remembers sort and type filter"], ["21.7", "Update popup polish — ✕-only banner; player lists changes since your last visit"], ["21.6", "Onboarding refresh — first-visit welcome and version-change What\u2019s New popup"], ["21.5", "Collapsible sub-sections in the saver settings (history, offline player)"], ["21.4", "Control-bar list accuracy fix — moves no longer double-fire"], ["21.3", "Collapsible control-bar list with a live shown-count"], ["21.2", "Control bar customization — add/remove and reorder every button"], ["21.1", "Ambience mode removed (archived — can be restored on request)"], ["20.9", "Ambience refinements — ⚙ opens settings in place; clock off by default"], ["20.8", "Ambience mode — fullscreen video/art experience with clock, colors and wallpapers"], ["20.7", "What’s New and the last labels translated in all languages"], ["20.6", "Batch 3 — player fully translated in Dutch, Polish and Korean"], ["20.5", "Translation batch 1 complete + batch 2 — saver Help in 12 languages"], ["20.4", "Batch 1 translations — player help, toasts and dialogs in 12 languages"], ["20.3", "Video crossfade rebuilt — freeze-frame overlay, no canvas"], ["20.2", "Undo bar fix, video crossfade when paused, more translations"], ["20.1", "Test button now always shows what happened"], ["20.0", "Notifications that work — renamed setting, real test button, in-app fallback"], ["19.9", "Notification permission is requested exactly once"], ["19.8", "Notification permission asked once, never on every capture"], ["19.7", "Control bar moved under the media — never covers it; live captions removed"], ["19.6", "Live captions, .lrc subtitles, notifications and more languages"], ["19.5", "Playback stability, working settings search, fonts and wallpaper previews"], ["19.4", "Reset-all-settings card on the main Settings page"], ["19.3", "Reset-all-settings button in the site saver"], ["19.2", "Light-theme splash — background follows your theme"], ["19.1", "Snapshot video crossfade — smooth fades without double decode"], ["19.0", "Video crossfade restored — fades work for audio and video"], ["18.9", "Idle-only thumbnails — no freeze after loading or switching"], ["18.8", "Thumbnail decoder deferred — no more page freeze on switch"], ["18.7", "Crossfade limited to audio — video switches instantly, no lag"], ["18.6", "Reverted to the last fully working version"], ["18.8", "Cascade guard rebuilt — per-element playback check"], ["18.7", "Instant track switching — crossfade no longer traps the old media"], ["18.6", "Critical fix — broken guard was killing all playback"], ["18.5", "Revert to the last known-good behavior"], ["18.4", "Autoplay cascade guard — no more instant title cycling"], ["18.3", "Folder-scan errors now surface as toasts"], ["18.2", "Fixed stale-resolution race — switching tracks sticks"], ["18.1", "Thumbnail generator fixed for file-based tracks"], ["18.0", "Scan render race fixed — list shows files immediately"], ["17.9", "Startup toast timing + list resets to All tracks after scan"], ["17.8", "Honest startup toast — reflects what actually happened"], ["17.7", "Toast timing fixed + scan failures surfaced"], ["17.6", "Calm startup: splash, pause, then a clear load prompt"], ["17.5", "Real file sizes on scan + play-click guidance"], ["17.4", "Race fix — folder picker no longer fires while the handle probe runs"], ["17.3", "Read-grant verification fixed — no re-picker on reload"], ["17.2", "Read-only folder grant — no more 'save changes' prompts"], ["17.1", "Auto-scan library — the folder is the track list"], ["17.0", "One-click install for persistent library access"], ["16.9", "Persistent folder access — never re-grant after 'Allow on every visit'"], ["16.8", "Splash glow fixed — soft halo instead of dark square"], ["16.7", "Seven new glowing splash styles"], ["16.6", "Listening stats: 14-day chart, per-week totals, top tracks"], ["16.5", "Add to playlist from the right-click menu"], ["16.4", "Playlists: manager UI, drag-reorder, smart playlists"], ["16.3", "Removed the quality selector — cleaner control bar"], ["16.2", "Readable selector + volume toast"], ["16.1", "Selector visibility fix in light theme"], ["16.0", "Quick-switch selector: pick any track from the control bar"], ["15.9", "Quality groups index fixed; stable layout when bar hides"], ["15.8", "Slim glass control bar — one-row, blends with video"], ["15.7", "Control bar wraps fully — no clipped second row"], ["15.6", "Compact auto-hiding control bar — restored and refined"], ["15.5", "Streaming library — files play straight from disk, manifest-based"], ["15.4", "File add/delete merge moved off the main thread"], ["15.3", "No folder prompt when a library folder is already saved"], ["15.2", "Background-thread loading and saving — no more page freezes"], ["15.1", "Library folder remembered — auto-loads on refresh"], ["15.0", "No more freezes on large files, loading progress toasts"], ["14.9", "Library saved to a real file on disk"], ["14.8", "Floating auto-hiding control bar, quality always reachable"], ["14.7", "Cleaner player: quality menu, hover highlight, idle UI hidden"], ["14.6", "Audio playback fix and warning cleanup"], ["14.5", "Local-file fixes: cleaner startup, working wallpaper sharing"], ["14.4", "Player hot-swap hardening and IDB fix"], ["14.3", "Startup splash step labels fixed"], ["14.2", "Player button styling and local-file storage fixes"], ["14.1", "Player startup animation options"], ["14.0", "Searchable capture history in the site saver"], ["13.9", "Shortcut conflict detector"], ["13.8", "Capture presets in app Settings"], ["13.7", "Build-mode guide in app Settings"], ["13.6", "App Settings + player features guide"], ["13.5", "Default player language"], ["13.4", "Editable app shortcuts"], ["13.3", "Editable keyboard shortcuts"], ["13.2", "10-language player"], ["13.1", "Playlists + smart playlists"], ["13.0", "Right-click track menu"], ["12.9", "Tab progress, video thumbs, bookmarks I/O, keyboard nav"], ["12.8", "Media info + multi-select + undo"], ["12.7", "Smart shuffle + installable site"], ["12.6", "Adjustable panel transparency"], ["12.5", "Duplicate cleanup fixes counts and sizes"], ["12.4", "Ambient video glow"], ["12.3", "Dark reader for captures + media guidance"], ["12.2", "Skip buttons (-10s / +10s / +30s)"], ["12.1", "Per-video quality + subtitle memory"], ["12.0", "Video crossfade"], ["11.9", "Adjustable crossfade duration"], ["11.8", "Crossfade + continue-listening row"], ["11.7", "Mini video, EQ presets, synced lyrics"], ["11.6", "Universal 8-second resume retry"], ["11.5", "Retrying resume for large files"], ["11.4", "Listening stats always visible"], ["11.3", "Wheel volume, listening stats, shortcut sheet"], ["11.2", "Up next queue + per-track speed"], ["11.1", "Gentle sleep fade-out"], ["11.0", "Player tab icon"], ["10.9", "Render-time duplicate filter"], ["10.8", "Track list panel for readability"], ["10.7", "Text chips + smarter duplicate detection"], ["10.6", "Library storage guards"], ["10.5", "Bookmarks, screenshots, folder import, portable copy"], ["10.4", "Persistent library storage"], ["10.3", "Auto theme follows your system"], ["10.2", "Type filter and name/size/newest sorting"], ["10.1", "The app name appears next to each What’s New point"], ["10.0", "What’s New panels are named per app"], ["9.9", "Removed the startup sound"], ["9.8", "The app plays the chime for the player"], ["9.7", "Chime synced to the ink splat"], ["9.6", "Startup chime fixed and slightly louder"], ["9.5", "Players keep watch for updates and refresh themselves"], ["9.4", "Startup chime plays with the splash"], ["9.3", "Auto-update is back — safe in-place refresh"], ["9.2", "Glowing white music note in the splash"], ["9.1", "Full-screen ink splash — every particle its own color"], ["9.0", "Auto-update removed — library players are now permanent standalone files"], ["8.5", "The full Material You palette is applied"], ["8.4", "Accent matches the app"], ["8.1", "Wallpaper previews work without the database"], ["8.0", "Match the app reads the app\u2019s current background directly"], ["7.7", "Backgrounds from the app and a What\u2019s New panel in the player"], ["7.6", "The update toast appears only once per version"], ["7.5", "Shuffle visibly reorders the playlist"], ["7.4", "About counts update live from the library"], ["7.3", "Shuffle applies to Next and Prev, with toasts"], ["7.2", "Refresh-to-update hot-swap"], ["7.1", "Modern file picker for Add tracks"], ["7.0", "Drag and drop adding"], ["6.9", "Library startup fix"], ["6.8", "Library mode with browser storage"]];
 
   const pwnJ = JSON.stringify(PWNS);
 
@@ -9105,7 +9106,7 @@ function buildPlayerHtml(tracks, embed, tour, library, portable) {
 
 <html lang="en" data-pv="${ver}" data-lib="${LIBJ}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Offline Player</title>
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f8cff'/%3E%3Ctext x='32' y='47' font-size='42' text-anchor='middle' fill='white' font-family='Arial'%3E%E2%99%AA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f8cff'/%3E%3Cpath d='M9 18v4h14v-4' stroke='%23fff' stroke-width='2.5' fill='none'/%3E%3Cpath d='M16 6v11m0 0l-4.5-4.5M16 17l4.5-4.5' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"><meta name="theme-color" content="#4f8cff"><link rel="manifest" href="data:application/manifest+json,${MANJ}">
 
 <style>
 
@@ -9193,6 +9194,7 @@ video::-webkit-media-controls-fullscreen-button,audio::-webkit-media-controls-fu
 video,audio{display:block;width:100%;max-height:380px;border-radius:8px;background:#000}
 
 .nav .ubaroff{display:none!important}
+body.touchui .kb-only{display:none!important}
 .nav{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
 
 .nav button,.nav select{padding:8px 10px;background:var(--accent);color:var(--onaccent);border:0;border-radius:8px;font-size:13px;cursor:pointer}
@@ -9798,7 +9800,7 @@ ${tourPanel}
 
       <h4>Shortcuts</h4>
 
-      <div class="srow"><button id="editKeys" class="btn" type="button">Edit keyboard shortcuts…</button><button id="resetKeys" class="sec" type="button">Reset defaults</button></div>
+      <div class="srow kb-only"><button id="editKeys" class="btn" type="button">Edit keyboard shortcuts…</button><button id="resetKeys" class="sec" type="button">Reset defaults</button></div>
 
       <div class="srow"><span id="setKeyConflicts" style="font-size:11px"></span></div>
 
@@ -9826,7 +9828,7 @@ ${tourPanel}
 
       <h4>Keyboard</h4>
 
-      <div id="helpKeys" class="hlp"></div>
+      <div id="helpKeys" class="hlp kb-only"></div>
 
       <h4>How it works</h4>
 
@@ -9844,7 +9846,7 @@ ${tourPanel}
 
       <h4>About Offline Player</h4>
 
-      <div class="hlp">Version ${ver} · built by <strong>Offline Site Saver</strong>.<br><span id="abstats">${tracks.length} track(s) · ${totSize} total</span> · ${embed ? "media embedded in this page" : "media linked from the same folder"}.<br>Runs entirely offline — nothing you play or do here leaves this device.<br>Settings, favorites and positions are stored on this device only.</div>
+      <div class="hlp">Version ${ver} · built by <strong>Offline Site Saver</strong>.<br><span id="abstats">${tracks.length} track(s) · ${totSize} total</span><br><button id="pwsave" class="sec" type="button" title="Download the service worker for offline app relaunch">⬇ Save offline-launch (service worker)</button> · ${embed ? "media embedded in this page" : "media linked from the same folder"}.<br>Runs entirely offline — nothing you play or do here leaves this device.<br>Settings, favorites and positions are stored on this device only.</div>
 
     </div>
 
@@ -9916,7 +9918,7 @@ ${tourPanel}
 
   <div id="keyConflicts" hidden style="margin:6px 0;font-size:12px;color:#ff6b6b;line-height:1.5"></div>
 
-  <div class="hlp" style="margin-top:8px;font-size:11px">Alt+↑↓ pick track · Enter play picked · Del remove picked · Esc close</div>
+  <div class="hlp kb-only" style="margin-top:8px;font-size:11px">Alt+↑↓ pick track · Enter play picked · Del remove picked · Esc close</div>
 
 </div>
 
@@ -12391,6 +12393,14 @@ document.getElementById("srtf").addEventListener("change", function () {
 
 });
 
+// ---------- Touch devices: hide everything keyboard-related ----------
+var TOUCH_UI = false;
+try { TOUCH_UI = window.matchMedia && window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any pointer: fine)").matches; } catch (eT1) {}
+if (TOUCH_UI && document.body) {
+  document.body.classList.add("touchui");
+  document.documentElement.classList.add("touchui");
+}
+
 var hideT = null;
 
 document.getElementById("fs").addEventListener("click", function () { toggleFs(); });
@@ -12930,6 +12940,39 @@ function renderBarCfg() {
 }
 function escL2(x) { return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 document.getElementById("barReset").addEventListener("click", function () { S.barOrder = null; S.barHidden = {}; persist(); applyBar(); renderBarCfg(); });
+
+// ---------- PWA offline-launch helper ----------
+var PWSRC = "var CACHE='offline-player-v1';self.addEventListener('install',function(e){self.skipWaiting();});self.addEventListener('activate',function(e){self.clients.claim();});self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(caches.open(CACHE).then(function(c){return c.match(e.request).then(function(r){var f=fetch(e.request).then(function(res){if(res&&res.ok){c.put(e.request,res.clone());}return res;}).catch(function(){return r;});return r||f;});}));});";
+document.getElementById("pwsave").addEventListener("click", function () {
+  try {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([PWSRC], { type: "text/javascript" }));
+    a.download = "player-sw.js";
+    document.body.appendChild(a); a.click(); a.remove();
+    showToast("Saved player-sw.js — place it next to the player HTML when hosting, then install from the address bar");
+  } catch (ePw) {}
+});
+
+// ---------- PWA icons: generate real PNGs at runtime for mobile installability ----------
+(function ambPwaIcons() {
+  try {
+    function drawIcon(sz) {
+      var c = document.createElement("canvas"); c.width = c.height = sz;
+      var x = c.getContext("2d"), u = sz / 32;
+      x.fillStyle = "#4f8cff"; x.fillRect(0, 0, sz, sz);
+      x.lineWidth = 2.5 * u; x.strokeStyle = "#fff"; x.lineCap = "round";
+      x.beginPath(); x.moveTo(9 * u, 18 * u); x.lineTo(9 * u, 22 * u); x.lineTo(23 * u, 22 * u); x.lineTo(23 * u, 18 * u); x.stroke();
+      x.beginPath(); x.moveTo(16 * u, 6 * u); x.lineTo(16 * u, 17 * u); x.moveTo(16 * u, 17 * u); x.lineTo(11.5 * u, 12.5 * u); x.moveTo(16 * u, 17 * u); x.lineTo(20.5 * u, 12.5 * u); x.stroke();
+      return c.toDataURL("image/png");
+    }
+    var mf = { name: "Offline Player", short_name: "Player", start_url: ".", scope: ".", display: "standalone", background_color: "#0b0f17", theme_color: "#4f8cff", icons: [
+      { src: drawIcon(192), sizes: "192x192", type: "image/png" },
+      { src: drawIcon(512), sizes: "512x512", type: "image/png", purpose: "any" }
+    ] };
+    var link = document.querySelector('link[rel="manifest"]');
+    if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(mf));
+  } catch (ePw2) {}
+})();
 
 // Player Settings search: filter rows live.
 (function initPlayerSetSearch() {
@@ -18012,7 +18055,11 @@ const WHATSNEW = {
 
   v188: '<h4 style="margin:0 0 8px">v18.8 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li>Rebuilt the autoplay cascade guard: the old check used your lifetime listening total (always positive), so it never blocked anything. The guard now checks whether the individual media element actually played — a failed source fires "ended" instantly and is skipped with a toast instead of chaining through the library</li></ul>',
 
-  v219: '<h4 style="margin:0 0 8px">v21.9 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Site Saver:</b> the \u201cShow \u201cWhat\u2019s new\u201d popup on updates\u201d toggle moved from Language &amp; time to Sound &amp; notifications, where it belongs</li></ul>',
+  v221: '<h4 style="margin:0 0 8px">v22.1 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Offline Player:</b> mobile PWA fix — the manifest now carries real PNG icons (192 and 512, generated at runtime), which is what mobile install requires, and the icon is the Offline Site Saver download glyph instead of the note</li><li><b>Both:</b> on touch devices (no mouse/keyboard) every shortcut UI is hidden — the player\u2019s shortcut editor and cheat list, and the saver\u2019s Shortcuts section</li></ul>',
+
+  v220: '<h4 style="margin:0 0 8px">v22.0</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Offline Player:</b> players are now installable PWAs — every player carries its own web manifest and icons (installable when hosted on HTTPS, e.g. your site), and the About tab has a \u201cSave offline-launch\u201d button that downloads a service worker to guarantee offline relaunch</li></ul>',
+
+  v219: '<h4 style="margin:0 0 8px">v21.9</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Site Saver:</b> the \u201cShow \u201cWhat\u2019s new\u201d popup on updates\u201d toggle moved from Language &amp; time to Sound &amp; notifications, where it belongs</li></ul>',
 
   v218: '<h4 style="margin:0 0 8px">v21.8</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Both:</b> a setting to turn off the \u201cwhat\u2019s new\u201d update popup (Site Saver Settings \u2192 Language &amp; time; Player Settings \u2192 General)</li><li><b>Offline Player:</b> the track sort (Newest/Name/Size\u2026) and the type filter (Music only/Video only) are now remembered between visits</li></ul>',
 

@@ -326,7 +326,7 @@
     </details>
 
             <details class="sgroup gset">
-      <summary><span class="sgtitle">Shortcuts</span> <span style="margin-left:auto;color:var(--dim);font-size:12px">editable</span></summary>
+      <summary class="kb-only"><span class="sgtitle">Shortcuts</span> <span style="margin-left:auto;color:var(--dim);font-size:12px">editable</span></summary>
       <div class="scard">
         <p style="margin:4px 0 10px;font-size:13px;color:var(--dim)">Click a key and press the new combination. Press Esc to cancel. Changes apply immediately and are saved automatically.</p>
         <div id="appKeyConflicts" hidden style="margin:0 0 10px;padding:8px 10px;border-radius:8px;background:rgba(255,107,107,.10);border:1px solid rgba(255,107,107,.35);font-size:12px;color:#ff6b6b;line-height:1.5"></div>
@@ -402,20 +402,22 @@
         </div>
         <div id="aboutPanelAbout" class="about-panel" style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px">
           <h4 style="margin:0 0 8px" data-i18n-text="aboutTitle">About Offline Site Saver</h4>
-          <p class="sub" style="margin:0 0 8px">Version 21.9</p>
+          <p class="sub" style="margin:0 0 8px">Version 22.1</p>
           <p class="sub" style="margin:0" data-i18n-text="aboutDesc1">Saves web pages into a single self-contained HTML file that opens and works with no internet connection. Direct video/audio file links are saved as media files.</p>
           <p class="sub" style="margin:8px 0 0" data-i18n-text="aboutDesc2">Runs entirely in your browser — nothing you capture is sent anywhere except to the site you’re copying from. Settings, history and preferences stay on this device.</p>
         </div>
         <div id="aboutPanelWhatsNew" class="about-panel" hidden style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px">
           <div id="whatsNewCurrent">
-            <h4 style="margin:0 0 8px">v21.9 — Current</h4>
+            <h4 style="margin:0 0 8px">v22.1 — Current</h4>
             <ul style="margin:0;padding-left:20px;line-height:1.6">
-              <li>Update-popup toggle moved to Sound &amp; notifications</li>
+              <li>Mobile PWA icons (PNG) + keyboard UI hidden on touch devices</li>
             </ul>
           </div>
           <label style="display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:13px;color:var(--dim)">Versions:
             <select id="whatsNewOld" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:13px">
-              <option value="v219">Current (v21.9)</option>
+              <option value="v221">Current (v22.1)</option>
+              <option value="v220">v22.0</option>
+              <option value="v219">v21.9</option>
               <option value="v218">v21.8</option>
               <option value="v217">v21.7</option>
               <option value="v216">v21.6</option>
@@ -629,7 +631,7 @@
           <p class="sub" style="margin:0 0 8px"><strong>Offline player:</strong> <span data-i18n-text="featPlayer">Turn your saved audio and video into one playlist page. In Settings → Capture history → Offline player: choose Embed (media is packed inside the page, plays anywhere with nothing else needed) or Link (small page, media files sit next to it in the same folder), press Build player, pick your files, and you get an offline-player.html with a playlist, Prev/Play/Next buttons, auto-advance, and Space / Left / Right keyboard control.</span></p>
           <p class="sub" style="margin:0 0 8px"><strong>Statistics:</strong> <span data-i18n-text="featStats">Press Show stats beside the history buttons for a live dashboard of your captures: total count, total storage, pages vs media files, average size, your biggest captures, and a captures-per-month chart. Press Hide stats to close it.</span></p>
           <p class="sub" style="margin:0 0 8px"><strong>Settings backup:</strong> <span data-i18n-text="featBackup">Copy your preferences to another PC. Settings → Backup settings: press Export settings to save a settings JSON file, then on the other PC press Import settings and choose that file → everything applies automatically. Unknown or missing entries fall back to defaults safely.</span></p>
-          <p class="sub" style="margin:0 0 8px"><strong>Keyboard shortcuts:</strong> <span data-i18n-text="featKeys">Rebind keys in Settings → Shortcuts.</span></p>
+          <p class="sub" style="margin:0 0 8px"><strong>Keyboard shortcuts:</strong> <span class="kb-only" data-i18n-text="featKeys">Rebind keys in Settings → Shortcuts.</span></p>
         </div>
       </div>
     </details></main>

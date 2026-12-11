@@ -1,8 +1,8 @@
-# Offline Site Maker
+# Offline Site Saver
 
 A single-file, offline-first web app that saves websites to your device and plays your media anywhere — with no accounts, no servers, and no tracking.
 
-**Open it:** [`Offline site maker.html`](Offline%20site%20maker.html) — one file, runs entirely in your browser.
+**Open it:** [`Offline site maker.html`](Offline site maker.html) — one file, runs entirely in your browser.
 
 ## What it does
 

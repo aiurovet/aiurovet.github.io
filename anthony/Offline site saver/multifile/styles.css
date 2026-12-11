@@ -492,3 +492,5 @@ details.subfold > summary {
 }
 details.subfold > summary:hover { background: var(--card); }
 details.subfold[open] > summary { margin-bottom: 4px; }
+
+body.touchui .kb-only { display: none !important; }
