@@ -9241,7 +9241,11 @@ body.touchui .kb-only{display:none!important}
 
 .track .star{background:none;border:0;color:var(--dim);font-size:15px;cursor:pointer;padding:2px 4px}
 
-.track .star.on{color:var(--accent)}
+.track .star.on{color:var(--accent)}
+
+.track .medit{background:none;border:0;color:var(--dim);font-size:16px;cursor:pointer;padding:2px 4px}
+
+.track .medit:hover{color:var(--text)}
 
 .track .sz{color:var(--dim);font-size:12px;flex:none}
 
@@ -11401,7 +11405,7 @@ function rowHtml(i) {
 
   var pf14 = playlistHas(i) ? "★" : (canReorder ? "☰" : "☆");
 
-  return '<div class="track" data-i="' + i + '"' + (canReorder ? ' draggable="true"' : '') + '>' + (selMode ? '<input type="checkbox" class="selcb" data-i="' + i + '"' + (selSet[i] ? " checked" : "") + '>' : '') + (canReorder ? '<span class="pf grab" data-grab="' + i + '" title="Drag to reorder">' + pf14 + '</span>' : '<span class="pf" data-pf="' + i + '" title="Add/remove ' + (curPlaylistId === "all" ? "from a playlist" : "from this playlist") + '">' + pf14 + '</span>') + (isVid(i) && T[i].thumb ? '<img class="thm" src="' + T[i].thumb + '" style="width:64px;height:36px;object-fit:cover;border-radius:4px;flex:none">' : '') + '<span class="nm">' + escL2(trackTitle(i)) + (trackSub(i) ? '<span class="msub" style="color:var(--dim);font-size:11px"> — ' + escL2(trackSub(i)) + '</span>' : '') + '</span><span class="pbar"><span style="width:' + prPct(i) + '%"></span></span><button class="star' + (ST.fav[tkey(i)] ? " on" : "") + '" data-star="' + i + '" type="button">' + (ST.fav[tkey(i)] ? "★" : "☆") + '</button>' + '<button class="medit" data-med="' + i + '" type="button" title="Edit title / artist / album" style="background:none;border:0;color:var(--dim);cursor:pointer;font-size:12px;padding:0 2px">✎</button>' + (LIBMODE ? '<button class="rm" data-rm="' + i + '" type="button" title="Remove from library">✕</button>' : '') + '<span class="sz">' + fmt(T[i].s) + '</span></div>';
+  return '<div class="track" data-i="' + i + '"' + (canReorder ? ' draggable="true"' : '') + '>' + (selMode ? '<input type="checkbox" class="selcb" data-i="' + i + '"' + (selSet[i] ? " checked" : "") + '>' : '') + (canReorder ? '<span class="pf grab" data-grab="' + i + '" title="Drag to reorder">' + pf14 + '</span>' : '<span class="pf" data-pf="' + i + '" title="Add/remove ' + (curPlaylistId === "all" ? "from a playlist" : "from this playlist") + '">' + pf14 + '</span>') + (isVid(i) && T[i].thumb ? '<img class="thm" src="' + T[i].thumb + '" style="width:64px;height:36px;object-fit:cover;border-radius:4px;flex:none">' : '') + '<span class="nm">' + escL2(trackTitle(i)) + (trackSub(i) ? '<span class="msub" style="color:var(--dim);font-size:11px"> — ' + escL2(trackSub(i)) + '</span>' : '') + '</span><span class="pbar"><span style="width:' + prPct(i) + '%"></span></span><button class="star' + (ST.fav[tkey(i)] ? " on" : "") + '" data-star="' + i + '" type="button">' + (ST.fav[tkey(i)] ? "★" : "☆") + '</button>' + '<button class="medit" data-med="' + i + '" type="button" title="Edit title / artist / album">✎</button>' + (LIBMODE ? '<button class="rm" data-rm="' + i + '" type="button" title="Remove from library">✕</button>' : '') + '<span class="sz">' + fmt(T[i].s) + '</span></div>';
 
 }
 
