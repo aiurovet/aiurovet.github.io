@@ -101,11 +101,27 @@ function writeSw(version) {
   return cache;
 }
 
+function writeShellFiles(version) {
+  const libPath = path.join(ROOT, 'offline-player-library.html');
+  if (!fs.existsSync(libPath)) {
+    throw new Error('offline-player-library.html not found - regenerate the library player before building');
+  }
+  const shell = read(libPath);
+  const m = shell.match(/data-pv="([^"]+)"/);
+  if (!m || m[1] !== version) {
+    throw new Error('offline-player-library.html is v' + (m ? m[1] : '?') + ' but the app is v' + version +
+      ' - regenerate the library player first, then rebuild');
+  }
+  fs.writeFileSync(path.join(ROOT, 'player-shell.html'), shell);
+  fs.writeFileSync(path.join(ROOT, 'player-version.json'), '{"v":"' + version + '"}');
+}
+
 function main() {
   const version = appVersion();
   const html = buildHtml();
   fs.writeFileSync(OUT, html);
   const cache = writeSw(version);
+  writeShellFiles(version);
 
   const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
   console.log('Built ' + path.relative(ROOT, OUT) + ' (v' + version + ', ' + kb + ' KB)');
