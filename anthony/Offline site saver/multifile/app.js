@@ -13132,6 +13132,10 @@ document.addEventListener("click", function (e) { if (document.fullscreenElement
 
 listEl.addEventListener("click", function (e) {
 
+  var mb9 = e.target.closest(".medit");
+
+  if (mb9) { openMetaEdit(+mb9.getAttribute("data-med")); return; }
+
   if (e.target.classList && e.target.classList.contains("selcb")) { var ci9 = +e.target.getAttribute("data-i"); if (e.target.checked) selSet[ci9] = 1; else delete selSet[ci9]; updSelBar(); return; }
 
   if (LIBMODE) { var rb = e.target.closest("[data-rm]"); if (rb) { var ri = +rb.getAttribute("data-rm"); if (!window.confirm(msgT("Remove '" + T[ri].n + "' from the library?"))) return; idbDel(tkey(ri)); T.splice(ri, 1); if (ri === cur) { if (el) { el.pause(); el.remove(); } el = null; cur = -1; updNp(); } else if (ri < cur) cur--; buildQG(); renderList(); renderPlBar(); return; } }
@@ -13738,12 +13742,6 @@ document.getElementById("metaclear").addEventListener("click", function () {
   metaEditI = -1;
   document.getElementById("metaDlg").hidden = true;
   persist(); renderList(); updNp();
-});
-listEl.addEventListener("click", function (e) {
-  var b = e.target.closest ? e.target.closest(".medit") : null;
-  if (!b) return;
-  e.preventDefault(); e.stopPropagation();
-  openMetaEdit(+b.getAttribute("data-med"));
 });
 document.addEventListener("keydown", function (e) {
   var dlg = document.getElementById("metaDlg");
