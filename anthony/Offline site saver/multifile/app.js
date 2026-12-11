@@ -106,7 +106,7 @@ const OM_TITLE = document.title;
 
 
 
-const CURRENT_VERSION = '22.3';
+const CURRENT_VERSION = '22.4';
 
 
 
@@ -9098,7 +9098,7 @@ function buildPlayerHtml(tracks, embed, tour, library, portable) {
 
   const bdate = new Date().toLocaleDateString();
 
-  const PWNS = [["22.3", "Full accent theming — a custom accent now recolors the whole player, same as the app"], ["22.2", "Maskable PWA icons — the installed icon no longer crops the glyph"], ["22.1", "Mobile PWA fix — real PNG icons, saver icon, and keyboard UI hidden on touch devices"], ["22.0", "Players are installable PWAs — inline manifest, icons and an offline-launch service worker"], ["21.9", "The update-popup toggle now lives with the notifications settings"], ["21.8", "Disable-able update popup; player remembers sort and type filter"], ["21.7", "Update popup polish — ✕-only banner; player lists changes since your last visit"], ["21.6", "Onboarding refresh — first-visit welcome and version-change What\u2019s New popup"], ["21.5", "Collapsible sub-sections in the saver settings (history, offline player)"], ["21.4", "Control-bar list accuracy fix — moves no longer double-fire"], ["21.3", "Collapsible control-bar list with a live shown-count"], ["21.2", "Control bar customization — add/remove and reorder every button"], ["21.1", "Ambience mode removed (archived — can be restored on request)"], ["20.9", "Ambience refinements — ⚙ opens settings in place; clock off by default"], ["20.8", "Ambience mode — fullscreen video/art experience with clock, colors and wallpapers"], ["20.7", "What’s New and the last labels translated in all languages"], ["20.6", "Batch 3 — player fully translated in Dutch, Polish and Korean"], ["20.5", "Translation batch 1 complete + batch 2 — saver Help in 12 languages"], ["20.4", "Batch 1 translations — player help, toasts and dialogs in 12 languages"], ["20.3", "Video crossfade rebuilt — freeze-frame overlay, no canvas"], ["20.2", "Undo bar fix, video crossfade when paused, more translations"], ["20.1", "Test button now always shows what happened"], ["20.0", "Notifications that work — renamed setting, real test button, in-app fallback"], ["19.9", "Notification permission is requested exactly once"], ["19.8", "Notification permission asked once, never on every capture"], ["19.7", "Control bar moved under the media — never covers it; live captions removed"], ["19.6", "Live captions, .lrc subtitles, notifications and more languages"], ["19.5", "Playback stability, working settings search, fonts and wallpaper previews"], ["19.4", "Reset-all-settings card on the main Settings page"], ["19.3", "Reset-all-settings button in the site saver"], ["19.2", "Light-theme splash — background follows your theme"], ["19.1", "Snapshot video crossfade — smooth fades without double decode"], ["19.0", "Video crossfade restored — fades work for audio and video"], ["18.9", "Idle-only thumbnails — no freeze after loading or switching"], ["18.8", "Thumbnail decoder deferred — no more page freeze on switch"], ["18.7", "Crossfade limited to audio — video switches instantly, no lag"], ["18.6", "Reverted to the last fully working version"], ["18.8", "Cascade guard rebuilt — per-element playback check"], ["18.7", "Instant track switching — crossfade no longer traps the old media"], ["18.6", "Critical fix — broken guard was killing all playback"], ["18.5", "Revert to the last known-good behavior"], ["18.4", "Autoplay cascade guard — no more instant title cycling"], ["18.3", "Folder-scan errors now surface as toasts"], ["18.2", "Fixed stale-resolution race — switching tracks sticks"], ["18.1", "Thumbnail generator fixed for file-based tracks"], ["18.0", "Scan render race fixed — list shows files immediately"], ["17.9", "Startup toast timing + list resets to All tracks after scan"], ["17.8", "Honest startup toast — reflects what actually happened"], ["17.7", "Toast timing fixed + scan failures surfaced"], ["17.6", "Calm startup: splash, pause, then a clear load prompt"], ["17.5", "Real file sizes on scan + play-click guidance"], ["17.4", "Race fix — folder picker no longer fires while the handle probe runs"], ["17.3", "Read-grant verification fixed — no re-picker on reload"], ["17.2", "Read-only folder grant — no more 'save changes' prompts"], ["17.1", "Auto-scan library — the folder is the track list"], ["17.0", "One-click install for persistent library access"], ["16.9", "Persistent folder access — never re-grant after 'Allow on every visit'"], ["16.8", "Splash glow fixed — soft halo instead of dark square"], ["16.7", "Seven new glowing splash styles"], ["16.6", "Listening stats: 14-day chart, per-week totals, top tracks"], ["16.5", "Add to playlist from the right-click menu"], ["16.4", "Playlists: manager UI, drag-reorder, smart playlists"], ["16.3", "Removed the quality selector — cleaner control bar"], ["16.2", "Readable selector + volume toast"], ["16.1", "Selector visibility fix in light theme"], ["16.0", "Quick-switch selector: pick any track from the control bar"], ["15.9", "Quality groups index fixed; stable layout when bar hides"], ["15.8", "Slim glass control bar — one-row, blends with video"], ["15.7", "Control bar wraps fully — no clipped second row"], ["15.6", "Compact auto-hiding control bar — restored and refined"], ["15.5", "Streaming library — files play straight from disk, manifest-based"], ["15.4", "File add/delete merge moved off the main thread"], ["15.3", "No folder prompt when a library folder is already saved"], ["15.2", "Background-thread loading and saving — no more page freezes"], ["15.1", "Library folder remembered — auto-loads on refresh"], ["15.0", "No more freezes on large files, loading progress toasts"], ["14.9", "Library saved to a real file on disk"], ["14.8", "Floating auto-hiding control bar, quality always reachable"], ["14.7", "Cleaner player: quality menu, hover highlight, idle UI hidden"], ["14.6", "Audio playback fix and warning cleanup"], ["14.5", "Local-file fixes: cleaner startup, working wallpaper sharing"], ["14.4", "Player hot-swap hardening and IDB fix"], ["14.3", "Startup splash step labels fixed"], ["14.2", "Player button styling and local-file storage fixes"], ["14.1", "Player startup animation options"], ["14.0", "Searchable capture history in the site saver"], ["13.9", "Shortcut conflict detector"], ["13.8", "Capture presets in app Settings"], ["13.7", "Build-mode guide in app Settings"], ["13.6", "App Settings + player features guide"], ["13.5", "Default player language"], ["13.4", "Editable app shortcuts"], ["13.3", "Editable keyboard shortcuts"], ["13.2", "10-language player"], ["13.1", "Playlists + smart playlists"], ["13.0", "Right-click track menu"], ["12.9", "Tab progress, video thumbs, bookmarks I/O, keyboard nav"], ["12.8", "Media info + multi-select + undo"], ["12.7", "Smart shuffle + installable site"], ["12.6", "Adjustable panel transparency"], ["12.5", "Duplicate cleanup fixes counts and sizes"], ["12.4", "Ambient video glow"], ["12.3", "Dark reader for captures + media guidance"], ["12.2", "Skip buttons (-10s / +10s / +30s)"], ["12.1", "Per-video quality + subtitle memory"], ["12.0", "Video crossfade"], ["11.9", "Adjustable crossfade duration"], ["11.8", "Crossfade + continue-listening row"], ["11.7", "Mini video, EQ presets, synced lyrics"], ["11.6", "Universal 8-second resume retry"], ["11.5", "Retrying resume for large files"], ["11.4", "Listening stats always visible"], ["11.3", "Wheel volume, listening stats, shortcut sheet"], ["11.2", "Up next queue + per-track speed"], ["11.1", "Gentle sleep fade-out"], ["11.0", "Player tab icon"], ["10.9", "Render-time duplicate filter"], ["10.8", "Track list panel for readability"], ["10.7", "Text chips + smarter duplicate detection"], ["10.6", "Library storage guards"], ["10.5", "Bookmarks, screenshots, folder import, portable copy"], ["10.4", "Persistent library storage"], ["10.3", "Auto theme follows your system"], ["10.2", "Type filter and name/size/newest sorting"], ["10.1", "The app name appears next to each What’s New point"], ["10.0", "What’s New panels are named per app"], ["9.9", "Removed the startup sound"], ["9.8", "The app plays the chime for the player"], ["9.7", "Chime synced to the ink splat"], ["9.6", "Startup chime fixed and slightly louder"], ["9.5", "Players keep watch for updates and refresh themselves"], ["9.4", "Startup chime plays with the splash"], ["9.3", "Auto-update is back — safe in-place refresh"], ["9.2", "Glowing white music note in the splash"], ["9.1", "Full-screen ink splash — every particle its own color"], ["9.0", "Auto-update removed — library players are now permanent standalone files"], ["8.5", "The full Material You palette is applied"], ["8.4", "Accent matches the app"], ["8.1", "Wallpaper previews work without the database"], ["8.0", "Match the app reads the app\u2019s current background directly"], ["7.7", "Backgrounds from the app and a What\u2019s New panel in the player"], ["7.6", "The update toast appears only once per version"], ["7.5", "Shuffle visibly reorders the playlist"], ["7.4", "About counts update live from the library"], ["7.3", "Shuffle applies to Next and Prev, with toasts"], ["7.2", "Refresh-to-update hot-swap"], ["7.1", "Modern file picker for Add tracks"], ["7.0", "Drag and drop adding"], ["6.9", "Library startup fix"], ["6.8", "Library mode with browser storage"]];
+  const PWNS = [["22.4", "Track metadata editor — title, artist and album, searchable and sortable"], ["22.3", "Full accent theming — a custom accent now recolors the whole player, same as the app"], ["22.2", "Maskable PWA icons — the installed icon no longer crops the glyph"], ["22.1", "Mobile PWA fix — real PNG icons, saver icon, and keyboard UI hidden on touch devices"], ["22.0", "Players are installable PWAs — inline manifest, icons and an offline-launch service worker"], ["21.9", "The update-popup toggle now lives with the notifications settings"], ["21.8", "Disable-able update popup; player remembers sort and type filter"], ["21.7", "Update popup polish — ✕-only banner; player lists changes since your last visit"], ["21.6", "Onboarding refresh — first-visit welcome and version-change What\u2019s New popup"], ["21.5", "Collapsible sub-sections in the saver settings (history, offline player)"], ["21.4", "Control-bar list accuracy fix — moves no longer double-fire"], ["21.3", "Collapsible control-bar list with a live shown-count"], ["21.2", "Control bar customization — add/remove and reorder every button"], ["21.1", "Ambience mode removed (archived — can be restored on request)"], ["20.9", "Ambience refinements — ⚙ opens settings in place; clock off by default"], ["20.8", "Ambience mode — fullscreen video/art experience with clock, colors and wallpapers"], ["20.7", "What’s New and the last labels translated in all languages"], ["20.6", "Batch 3 — player fully translated in Dutch, Polish and Korean"], ["20.5", "Translation batch 1 complete + batch 2 — saver Help in 12 languages"], ["20.4", "Batch 1 translations — player help, toasts and dialogs in 12 languages"], ["20.3", "Video crossfade rebuilt — freeze-frame overlay, no canvas"], ["20.2", "Undo bar fix, video crossfade when paused, more translations"], ["20.1", "Test button now always shows what happened"], ["20.0", "Notifications that work — renamed setting, real test button, in-app fallback"], ["19.9", "Notification permission is requested exactly once"], ["19.8", "Notification permission asked once, never on every capture"], ["19.7", "Control bar moved under the media — never covers it; live captions removed"], ["19.6", "Live captions, .lrc subtitles, notifications and more languages"], ["19.5", "Playback stability, working settings search, fonts and wallpaper previews"], ["19.4", "Reset-all-settings card on the main Settings page"], ["19.3", "Reset-all-settings button in the site saver"], ["19.2", "Light-theme splash — background follows your theme"], ["19.1", "Snapshot video crossfade — smooth fades without double decode"], ["19.0", "Video crossfade restored — fades work for audio and video"], ["18.9", "Idle-only thumbnails — no freeze after loading or switching"], ["18.8", "Thumbnail decoder deferred — no more page freeze on switch"], ["18.7", "Crossfade limited to audio — video switches instantly, no lag"], ["18.6", "Reverted to the last fully working version"], ["18.8", "Cascade guard rebuilt — per-element playback check"], ["18.7", "Instant track switching — crossfade no longer traps the old media"], ["18.6", "Critical fix — broken guard was killing all playback"], ["18.5", "Revert to the last known-good behavior"], ["18.4", "Autoplay cascade guard — no more instant title cycling"], ["18.3", "Folder-scan errors now surface as toasts"], ["18.2", "Fixed stale-resolution race — switching tracks sticks"], ["18.1", "Thumbnail generator fixed for file-based tracks"], ["18.0", "Scan render race fixed — list shows files immediately"], ["17.9", "Startup toast timing + list resets to All tracks after scan"], ["17.8", "Honest startup toast — reflects what actually happened"], ["17.7", "Toast timing fixed + scan failures surfaced"], ["17.6", "Calm startup: splash, pause, then a clear load prompt"], ["17.5", "Real file sizes on scan + play-click guidance"], ["17.4", "Race fix — folder picker no longer fires while the handle probe runs"], ["17.3", "Read-grant verification fixed — no re-picker on reload"], ["17.2", "Read-only folder grant — no more 'save changes' prompts"], ["17.1", "Auto-scan library — the folder is the track list"], ["17.0", "One-click install for persistent library access"], ["16.9", "Persistent folder access — never re-grant after 'Allow on every visit'"], ["16.8", "Splash glow fixed — soft halo instead of dark square"], ["16.7", "Seven new glowing splash styles"], ["16.6", "Listening stats: 14-day chart, per-week totals, top tracks"], ["16.5", "Add to playlist from the right-click menu"], ["16.4", "Playlists: manager UI, drag-reorder, smart playlists"], ["16.3", "Removed the quality selector — cleaner control bar"], ["16.2", "Readable selector + volume toast"], ["16.1", "Selector visibility fix in light theme"], ["16.0", "Quick-switch selector: pick any track from the control bar"], ["15.9", "Quality groups index fixed; stable layout when bar hides"], ["15.8", "Slim glass control bar — one-row, blends with video"], ["15.7", "Control bar wraps fully — no clipped second row"], ["15.6", "Compact auto-hiding control bar — restored and refined"], ["15.5", "Streaming library — files play straight from disk, manifest-based"], ["15.4", "File add/delete merge moved off the main thread"], ["15.3", "No folder prompt when a library folder is already saved"], ["15.2", "Background-thread loading and saving — no more page freezes"], ["15.1", "Library folder remembered — auto-loads on refresh"], ["15.0", "No more freezes on large files, loading progress toasts"], ["14.9", "Library saved to a real file on disk"], ["14.8", "Floating auto-hiding control bar, quality always reachable"], ["14.7", "Cleaner player: quality menu, hover highlight, idle UI hidden"], ["14.6", "Audio playback fix and warning cleanup"], ["14.5", "Local-file fixes: cleaner startup, working wallpaper sharing"], ["14.4", "Player hot-swap hardening and IDB fix"], ["14.3", "Startup splash step labels fixed"], ["14.2", "Player button styling and local-file storage fixes"], ["14.1", "Player startup animation options"], ["14.0", "Searchable capture history in the site saver"], ["13.9", "Shortcut conflict detector"], ["13.8", "Capture presets in app Settings"], ["13.7", "Build-mode guide in app Settings"], ["13.6", "App Settings + player features guide"], ["13.5", "Default player language"], ["13.4", "Editable app shortcuts"], ["13.3", "Editable keyboard shortcuts"], ["13.2", "10-language player"], ["13.1", "Playlists + smart playlists"], ["13.0", "Right-click track menu"], ["12.9", "Tab progress, video thumbs, bookmarks I/O, keyboard nav"], ["12.8", "Media info + multi-select + undo"], ["12.7", "Smart shuffle + installable site"], ["12.6", "Adjustable panel transparency"], ["12.5", "Duplicate cleanup fixes counts and sizes"], ["12.4", "Ambient video glow"], ["12.3", "Dark reader for captures + media guidance"], ["12.2", "Skip buttons (-10s / +10s / +30s)"], ["12.1", "Per-video quality + subtitle memory"], ["12.0", "Video crossfade"], ["11.9", "Adjustable crossfade duration"], ["11.8", "Crossfade + continue-listening row"], ["11.7", "Mini video, EQ presets, synced lyrics"], ["11.6", "Universal 8-second resume retry"], ["11.5", "Retrying resume for large files"], ["11.4", "Listening stats always visible"], ["11.3", "Wheel volume, listening stats, shortcut sheet"], ["11.2", "Up next queue + per-track speed"], ["11.1", "Gentle sleep fade-out"], ["11.0", "Player tab icon"], ["10.9", "Render-time duplicate filter"], ["10.8", "Track list panel for readability"], ["10.7", "Text chips + smarter duplicate detection"], ["10.6", "Library storage guards"], ["10.5", "Bookmarks, screenshots, folder import, portable copy"], ["10.4", "Persistent library storage"], ["10.3", "Auto theme follows your system"], ["10.2", "Type filter and name/size/newest sorting"], ["10.1", "The app name appears next to each What’s New point"], ["10.0", "What’s New panels are named per app"], ["9.9", "Removed the startup sound"], ["9.8", "The app plays the chime for the player"], ["9.7", "Chime synced to the ink splat"], ["9.6", "Startup chime fixed and slightly louder"], ["9.5", "Players keep watch for updates and refresh themselves"], ["9.4", "Startup chime plays with the splash"], ["9.3", "Auto-update is back — safe in-place refresh"], ["9.2", "Glowing white music note in the splash"], ["9.1", "Full-screen ink splash — every particle its own color"], ["9.0", "Auto-update removed — library players are now permanent standalone files"], ["8.5", "The full Material You palette is applied"], ["8.4", "Accent matches the app"], ["8.1", "Wallpaper previews work without the database"], ["8.0", "Match the app reads the app\u2019s current background directly"], ["7.7", "Backgrounds from the app and a What\u2019s New panel in the player"], ["7.6", "The update toast appears only once per version"], ["7.5", "Shuffle visibly reorders the playlist"], ["7.4", "About counts update live from the library"], ["7.3", "Shuffle applies to Next and Prev, with toasts"], ["7.2", "Refresh-to-update hot-swap"], ["7.1", "Modern file picker for Add tracks"], ["7.0", "Drag and drop adding"], ["6.9", "Library startup fix"], ["6.8", "Library mode with browser storage"]];
 
   const pwnJ = JSON.stringify(PWNS);
 
@@ -9690,7 +9690,7 @@ ${tourPanel}
 
     <select id="typef"><option value="all">All types</option><option value="audio">Music only</option><option value="video">Video only</option></select>
 
-    <select id="sort"><option value="builtin">Built-in order</option><option value="added">Newest first</option><option value="name">Name A–Z</option><option value="size">Largest first</option><option value="played">Most played</option><option value="fav">Favorites first</option></select>
+    <select id="sort"><option value="builtin">Built-in order</option><option value="added">Newest first</option><option value="name">Name A–Z</option><option value="artist">Artist A–Z</option><option value="album">Album A–Z</option><option value="size">Largest first</option><option value="played">Most played</option><option value="fav">Favorites first</option></select>
 
     <button id="add" class="btn" type="button" hidden>Add tracks…</button><button id="addd" class="btn" type="button" hidden>📁 Folder</button>
 
@@ -9915,6 +9915,15 @@ ${tourPanel}
   <div style="display:flex;align-items:center;margin-bottom:8px"><strong style="font-size:13px">Keyboard shortcuts</strong><button id="keysclose" class="sec" type="button" style="margin-left:auto">✕</button></div>
 
   <div id="klist" style="max-height:340px;overflow:auto"></div>
+
+  <div id="metaDlg" hidden style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:85;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;width:320px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45)">
+  <div style="display:flex;align-items:center;margin-bottom:8px"><strong style="font-size:13px">Track details</strong><button id="metaclose" class="sec" type="button" style="margin-left:auto">✕</button></div>
+  <div class="srow"><label>Title</label><input id="meta-t" type="text" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;flex:1;min-width:0"></div>
+  <div class="srow"><label>Artist</label><input id="meta-ar" type="text" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;flex:1;min-width:0"></div>
+  <div class="srow"><label>Album</label><input id="meta-al" type="text" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;flex:1;min-width:0"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button id="metasave" class="btn" type="button">Save</button><button id="metaclear" class="sec" type="button">Reset to filename</button></div>
+</div>
+
 
   <div id="keyConflicts" hidden style="margin:6px 0;font-size:12px;color:#ff6b6b;line-height:1.5"></div>
 
@@ -10145,7 +10154,7 @@ function applyPlayerLang(root) {
 
 var S = {lang:${LANGJ}, showUpdPop:true, sortSel:"", typef:"", barOrder:null, barHidden:{}, keys:{}, autoplayNext:true, resume:true, speed:1, volume:100, theme:"dark", accent:"#4f8cff", viz:true, splash:"progress", gapless:false, bass:0, treble:0, bgMode:"app", wallId:"", accentMode:"app", xf:true, xfd:1500, subSize:15, subColor:"#ffffff", amb:true, chipA:50, fontFamily:"system", fontSize:16};
 
-var ST = {pos:{}, dur:{}, fav:{}, cnt:{}, bm:{}, sp:{}, lt:0, lp:{}, vst:{}, hist:{}, day:{}};
+var ST = {pos:{}, dur:{}, fav:{}, cnt:{}, bm:{}, sp:{}, lt:0, lp:{}, vst:{}, hist:{}, day:{}, meta:{}};
 
 var PLAYLISTS = [];
 
@@ -10187,9 +10196,11 @@ try {
 
   if (SV.dy) ST.day = SV.dy;
 
+  if (SV.m) ST.meta = SV.m;
+
 } catch (e) {}
 
-function persist() { try { localStorage.setItem("omPlayer.v1", JSON.stringify({ s: S, p: ST.pos, d: ST.dur, f: ST.fav, c: ST.cnt, b: ST.bm, e: ST.sp, l: ST.lt, w: ST.lp, v: ST.vst, h: ST.hist, dy: ST.day })); } catch (e) {} }
+function persist() { try { localStorage.setItem("omPlayer.v1", JSON.stringify({ s: S, p: ST.pos, d: ST.dur, f: ST.fav, c: ST.cnt, b: ST.bm, e: ST.sp, l: ST.lt, w: ST.lp, v: ST.vst, h: ST.hist, dy: ST.day, m: ST.meta })); } catch (e) {} }
 
 function tkey(i) { return T[i].k || (T[i].n + "|" + T[i].s); }
 
@@ -11348,7 +11359,7 @@ function rowHtml(i) {
 
   var pf14 = playlistHas(i) ? "★" : (canReorder ? "☰" : "☆");
 
-  return '<div class="track" data-i="' + i + '"' + (canReorder ? ' draggable="true"' : '') + '>' + (selMode ? '<input type="checkbox" class="selcb" data-i="' + i + '"' + (selSet[i] ? " checked" : "") + '>' : '') + (canReorder ? '<span class="pf grab" data-grab="' + i + '" title="Drag to reorder">' + pf14 + '</span>' : '<span class="pf" data-pf="' + i + '" title="Add/remove ' + (curPlaylistId === "all" ? "from a playlist" : "from this playlist") + '">' + pf14 + '</span>') + (isVid(i) && T[i].thumb ? '<img class="thm" src="' + T[i].thumb + '" style="width:64px;height:36px;object-fit:cover;border-radius:4px;flex:none">' : '') + '<span class="nm">' + T[i].n + '</span><span class="pbar"><span style="width:' + prPct(i) + '%"></span></span><button class="star' + (ST.fav[tkey(i)] ? " on" : "") + '" data-star="' + i + '" type="button">' + (ST.fav[tkey(i)] ? "★" : "☆") + '</button>' + (LIBMODE ? '<button class="rm" data-rm="' + i + '" type="button" title="Remove from library">✕</button>' : '') + '<span class="sz">' + fmt(T[i].s) + '</span></div>';
+  return '<div class="track" data-i="' + i + '"' + (canReorder ? ' draggable="true"' : '') + '>' + (selMode ? '<input type="checkbox" class="selcb" data-i="' + i + '"' + (selSet[i] ? " checked" : "") + '>' : '') + (canReorder ? '<span class="pf grab" data-grab="' + i + '" title="Drag to reorder">' + pf14 + '</span>' : '<span class="pf" data-pf="' + i + '" title="Add/remove ' + (curPlaylistId === "all" ? "from a playlist" : "from this playlist") + '">' + pf14 + '</span>') + (isVid(i) && T[i].thumb ? '<img class="thm" src="' + T[i].thumb + '" style="width:64px;height:36px;object-fit:cover;border-radius:4px;flex:none">' : '') + '<span class="nm">' + escL2(trackTitle(i)) + (trackSub(i) ? '<span class="msub" style="color:var(--dim);font-size:11px"> — ' + escL2(trackSub(i)) + '</span>' : '') + '</span><span class="pbar"><span style="width:' + prPct(i) + '%"></span></span><button class="star' + (ST.fav[tkey(i)] ? " on" : "") + '" data-star="' + i + '" type="button">' + (ST.fav[tkey(i)] ? "★" : "☆") + '</button>' + '<button class="medit" data-med="' + i + '" type="button" title="Edit title / artist / album" style="background:none;border:0;color:var(--dim);cursor:pointer;font-size:12px;padding:0 2px">✎</button>' + (LIBMODE ? '<button class="rm" data-rm="' + i + '" type="button" title="Remove from library">✕</button>' : '') + '<span class="sz">' + fmt(T[i].s) + '</span></div>';
 
 }
 
@@ -11396,7 +11407,7 @@ function renderList() {
 
     var ii = idxs[i];
 
-    if (q && T[ii].n.toLowerCase().indexOf(q) < 0) continue;
+    if (q && searchBlob(ii).indexOf(q) < 0) continue;
 
     filtered.push(ii);
 
@@ -11434,7 +11445,11 @@ function renderList() {
 
   if (!manualOrdered) {
 
-    if (so === "name") idxs.sort(function (a, b) { var na = T[a].n.toLowerCase(), nb = T[b].n.toLowerCase(); return na < nb ? -1 : na > nb ? 1 : 0; });
+    if (so === "name") idxs.sort(function (a, b) { var na = trackTitle(a).toLowerCase(), nb = trackTitle(b).toLowerCase(); return na < nb ? -1 : na > nb ? 1 : 0; });
+
+    else if (so === "artist") idxs.sort(function (a, b) { var na = (metaOf(a).ar || "～").toLowerCase(), nb = (metaOf(b).ar || "～").toLowerCase(); return na < nb ? -1 : na > nb ? 1 : 0; });
+
+    else if (so === "album") idxs.sort(function (a, b) { var na = (metaOf(a).al || "～").toLowerCase(), nb = (metaOf(b).al || "～").toLowerCase(); return na < nb ? -1 : na > nb ? 1 : 0; });
 
     else if (so === "size") idxs.sort(function (a, b) { return (T[b].s || 0) - (T[a].s || 0); });
 
@@ -11897,7 +11912,36 @@ try {
 
 } catch (eStat) {}
 
-function updNp() { npT.textContent = cur >= 0 ? T[cur].n : "—"; npTi.textContent = fmtT(el ? el.currentTime : 0) + " / " + fmtT(el && el.duration ? el.duration : 0); document.title = (cur >= 0 && el) ? ("▶ " + fmtT(el.currentTime) + " · " + T[cur].n) : "Offline Player"; var idle = cur < 0 || !el; var pn = document.querySelector(".np"); var vc = document.getElementById("viz"); var pl = document.querySelector(".player"); var lh = document.getElementById("listHead"); if (pn) pn.hidden = idle; if (vc) vc.hidden = idle || (S && S.viz === false); if (pl) pl.hidden = idle; if (lh) lh.style.display = idle ? "none" : "block"; }
+// ===== Track metadata editor (v22.4) =====
+function metaOf(i) { var m = ST.meta && ST.meta[tkey(i)]; return m || {}; }
+function trackTitle(i) { var m = ST.meta && ST.meta[tkey(i)]; return (m && m.t) ? m.t : T[i].n; }
+function trackSub(i) { var m = ST.meta && ST.meta[tkey(i)]; if (!m) return ""; var b = []; if (m.ar) b.push(m.ar); if (m.al) b.push(m.al); return b.join(" · "); }
+function searchBlob(i) { var m = metaOf(i); return (trackTitle(i) + " " + (m.ar || "") + " " + (m.al || "")).toLowerCase(); }
+
+var metaEditI = -1;
+function openMetaEdit(i) {
+  metaEditI = i;
+  var m = metaOf(i);
+  document.getElementById("meta-t").value = m.t || "";
+  document.getElementById("meta-ar").value = m.ar || "";
+  document.getElementById("meta-al").value = m.al || "";
+  document.getElementById("metaDlg").hidden = false;
+}
+function saveMetaEdit() {
+  if (metaEditI < 0) return;
+  var k = tkey(metaEditI);
+  var t = document.getElementById("meta-t").value.trim();
+  var ar = document.getElementById("meta-ar").value.trim();
+  var al = document.getElementById("meta-al").value.trim();
+  if (!ST.meta) ST.meta = {};
+  if (!t && !ar && !al) delete ST.meta[k];
+  else ST.meta[k] = { t: t, ar: ar, al: al };
+  metaEditI = -1;
+  document.getElementById("metaDlg").hidden = true;
+  persist(); renderList(); updNp();
+}
+
+function updNp() { npT.textContent = cur >= 0 ? (trackTitle(cur) + (trackSub(cur) ? " — " + trackSub(cur) : "")) : "—"; npTi.textContent = fmtT(el ? el.currentTime : 0) + " / " + fmtT(el && el.duration ? el.duration : 0); document.title = (cur >= 0 && el) ? ("▶ " + fmtT(el.currentTime) + " · " + T[cur].n) : "Offline Player"; var idle = cur < 0 || !el; var pn = document.querySelector(".np"); var vc = document.getElementById("viz"); var pl = document.querySelector(".player"); var lh = document.getElementById("listHead"); if (pn) pn.hidden = idle; if (vc) vc.hidden = idle || (S && S.viz === false); if (pl) pl.hidden = idle; if (lh) lh.style.display = idle ? "none" : "block"; }
 
 function showPlayerIdle(state) { var idle = !!state; var pn = document.querySelector(".np"); var vc = document.getElementById("viz"); var pl = document.querySelector(".player"); var lh = document.getElementById("listHead"); if (pn) pn.hidden = idle; if (vc) vc.hidden = idle; if (pl) pl.hidden = idle; if (lh) lh.style.display = idle ? "none" : "block"; }
 
@@ -13639,6 +13683,29 @@ document.getElementById("klist").addEventListener("click", function (e) {
   captureAction = b.getAttribute("data-k");
   b.textContent = "Press a key…";
 });
+
+document.getElementById("metasave").addEventListener("click", saveMetaEdit);
+document.getElementById("metaclose").addEventListener("click", function () { metaEditI = -1; document.getElementById("metaDlg").hidden = true; });
+document.getElementById("metaclear").addEventListener("click", function () {
+  if (metaEditI < 0) return;
+  delete (ST.meta || (ST.meta = {}))[tkey(metaEditI)];
+  metaEditI = -1;
+  document.getElementById("metaDlg").hidden = true;
+  persist(); renderList(); updNp();
+});
+listEl.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".medit") : null;
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  openMetaEdit(+b.getAttribute("data-med"));
+});
+document.addEventListener("keydown", function (e) {
+  var dlg = document.getElementById("metaDlg");
+  if (!dlg || dlg.hidden) return;
+  if (e.key === "Escape") { metaEditI = -1; dlg.hidden = true; e.preventDefault(); e.stopPropagation(); }
+  else if (e.key === "Enter" && e.target && e.target.id && e.target.id.indexOf("meta-") === 0) { saveMetaEdit(); e.preventDefault(); }
+}, true);
+
 
 document.getElementById("s-resume").addEventListener("change", function () { S.resume = this.checked; persist(); });
 
@@ -18691,7 +18758,9 @@ const WHATSNEW = {
 
   v188: '<h4 style="margin:0 0 8px">v18.8 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li>Rebuilt the autoplay cascade guard: the old check used your lifetime listening total (always positive), so it never blocked anything. The guard now checks whether the individual media element actually played — a failed source fires "ended" instantly and is skipped with a toast instead of chaining through the library</li></ul>',
 
-  v223: '<h4 style="margin:0 0 8px">v22.3 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Offline Player:</b> full accent theming — the Site Saver\u2019s Material 3 accent engine now runs in every player, so a custom accent recolors surfaces, cards, borders and text in both light and dark, and \u201cAccent matches the app\u201d follows the app even when themes differ</li></ul>',
+  v224: '<h4 style="margin:0 0 8px">v22.4 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Offline Player:</b> track metadata editor — set a title, artist and album for any track (✎ on the row), shown in the list and now-playing bar, searchable, with new Artist and Album sort options; details persist between visits</li></ul>',
+
+  v223: '<h4 style="margin:0 0 8px">v22.3</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Offline Player:</b> full accent theming — the Site Saver\u2019s Material 3 accent engine now runs in every player, so a custom accent recolors surfaces, cards, borders and text in both light and dark, and \u201cAccent matches the app\u201d follows the app even when themes differ</li></ul>',
 
   v222: '<h4 style="margin:0 0 8px">v22.2</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Offline Player:</b> install icon fix — the generated manifest now includes maskable icons with the glyph inside the safe zone, so launchers no longer crop it</li><li><b>Site Saver:</b> dedicated maskable icon — the installed saver app icon is no longer zoomed in</li></ul>',
 
