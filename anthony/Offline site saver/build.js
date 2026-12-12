@@ -114,6 +114,7 @@ function writeShellFiles(version) {
   }
   fs.writeFileSync(path.join(ROOT, 'player-shell.html'), shell);
   fs.writeFileSync(path.join(ROOT, 'player-version.json'), '{"v":"' + version + '"}');
+  fs.writeFileSync(path.join(ROOT, 'app-version.json'), '{"v":"' + version + '"}');
 }
 
 function main() {
