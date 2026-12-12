@@ -1,6 +1,11 @@
 const LANGS = {
   en: {
     title: 'Offline Site Saver',
+    featBackup: "Copy your preferences to another PC. Settings → Backup settings: press Export settings to save a settings JSON file, then on the other PC press Import settings and choose that file → everything applies automatically. Unknown or missing entries fall back to defaults safely.",
+    featKeys: "Rebind keys in Settings → Shortcuts.",
+    featPlayer: "Turn your saved audio and video into one playlist page. In Settings → Capture history → Offline player: choose Embed (media is packed inside the page, plays anywhere with nothing else needed) or Link (small page, media files sit next to it in the same folder), press Build player, pick your files, and you get an offline-player.html with a playlist, Prev/Play/Next buttons, auto-advance, and Space / Left / Right keyboard control.",
+    featStats: "Press Show stats beside the history buttons for a live dashboard of your captures: total count, total storage, pages vs media files, average size, your biggest captures, and a captures-per-month chart. Press Hide stats to close it.",
+    helpBatch: "Paste multiple URLs (one per line) to capture several pages in one batch — each page saves as its own file.",
     sub: 'Paste a link to any public webpage. Every stylesheet, script, image and font gets downloaded and packed into a single HTML file that opens and works with no internet connection.',
     capture: 'Capture', saveBtn: 'Save .html',
     settings: 'Settings',
