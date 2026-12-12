@@ -59,7 +59,7 @@
     </div>
   </div>
 </div>
-<script>/* Splash: reveal as soon as the app is ready, keeping the press animation visible for at least a moment. The failsafe guarantees a script error can never leave it covering the app. When reduce motion is on (OS preference or the Reduce animations setting) the splash is skipped entirely; Performance mode no longer hides it. */
+<script>/* Splash: reveal as soon as the app is ready, keeping the press animation visible for at least a moment. The failsafe guarantees a script error can never leave it covering the app. When reduce motion is on (OS preference or the Reduce animations setting) the splash still appears — CSS renders it static — for a slightly longer hold, instead of being skipped. Performance mode never hides it. */
 (function () {
   var el = document.getElementById('splash');
   if (!el) return;
@@ -72,7 +72,7 @@
   var details = !!s.splashDetails;
   var preset = s.splashPreset || 'default';
   el.classList.add('splash-preset-' + preset);
-  var MIN = details ? 2000 : 900;
+  var MIN = details ? 2000 : (reduce ? 1200 : 900);
   var MAX = details ? 5000 : 6000;
 
   function hideSplash() {
@@ -82,10 +82,8 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 600);
   }
 
-  if (reduce) {
-    hideSplash();
-    return;
-  }
+  /* With reduce motion the splash shows statically (global CSS disables the
+     animations) instead of being skipped entirely. */
 
   /* __akSplashDone is called by anthkeys.js when the app is ready, and by the
      MAX failsafe. It only records readiness; in details mode the tick animation
@@ -1098,6 +1096,12 @@
                 <div class="whatsnew-title" data-i18n="whatsnew.title">What's new</div>
                 <p class="whatsnew-sub" data-i18n="whatsnew.sub">Recent changes to Anthkeys</p>
                 <select id="whatsnewSelect" aria-label="Version" style="width:100%;padding:.45rem .7rem;border:1px solid var(--outline-variant);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:var(--size) var(--font);font-size:.8rem;margin-bottom:.6rem;box-sizing:border-box;outline:none"></select>
+                <div class="wn-entry">
+                  <div class="wn-ver">v54.9 <span class="wn-date">Dec 12, 2026</span></div>
+                  <ul>
+                    <li>Fixed: the startup screen now always appears &mdash; with Reduce animations on it shows without motion and fades out, instead of being skipped.</li>
+                  </ul>
+                </div>
                 <div class="wn-entry">
                   <div class="wn-ver">v54.8 <span class="wn-date">Dec 12, 2026</span></div>
                   <ul>
@@ -2258,7 +2262,7 @@
   <script src="js/qrcode.js"></script>
   <script src="js/i18n-recent.js"></script>
 <script src="js/i18n-wn.js"></script>
-<script src="js/anthkeys.js?v=54.8">
+<script src="js/anthkeys.js?v=54.9">
 </script>
 </body>
 </html>

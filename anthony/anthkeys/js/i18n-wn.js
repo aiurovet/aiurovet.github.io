@@ -6,6 +6,9 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.9': [
+    'Corregido: la pantalla de inicio ahora siempre aparece &mdash; con la opción de reducir animaciones se muestra sin movimiento y se desvanece, en lugar de omitirse.',
+  ],
   'v54.8': [
     'Corregido: la animación de inicio ya no se salta cuando el modo Rendimiento está activado.',
     'Nuevo: un estilo de inicio Aurora &mdash; el logotipo cambia de color mientras Anthkeys carga.',
@@ -330,6 +333,9 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.9': [
+    'Corrigé : l’écran de démarrage apparaît désormais toujours &mdash; avec la réduction d’animations, il s’affiche sans mouvement puis s’estompe, au lieu d’être ignoré.',
+  ],
   'v54.8': [
     'Corrigé : l’animation de démarrage n’est plus ignorée lorsque le mode Performance est activé.',
     'Nouveau : un style de démarrage Aurora &mdash; le logo change de couleur pendant le chargement d’Anthkeys.',
@@ -654,6 +660,9 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.9': [
+    'Behoben: Der Startbildschirm erscheint jetzt immer &mdash; bei reduzierten Animationen wird er ohne Bewegung angezeigt und blendet aus, statt übersprungen zu werden.',
+  ],
   'v54.8': [
     'Behoben: Die Startanimation wird nicht mehr übersprungen, wenn der Leistungsmodus aktiv ist.',
     'Neu: ein Aurora-Startstil &mdash; das Logo wechselt beim Laden von Anthkeys die Farben.',
@@ -978,6 +987,9 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.9': [
+    'Corretto: la schermata di avvio ora appare sempre &mdash; con la riduzione delle animazioni viene mostrata senza movimento e sfuma, invece di essere saltata.',
+  ],
   'v54.8': [
     'Corretto: l’animazione di avvio non viene più saltata quando la modalità Prestazioni è attiva.',
     'Novità: uno stile di avvio Aurora &mdash; il logo cambia colore mentre Anthkeys si carica.',
@@ -1302,6 +1314,9 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.9': [
+    'Corrigido: a tela de início agora sempre aparece &mdash; com a opção de reduzir animações, ela é mostrada sem movimento e desaparece suavemente, em vez de ser pulada.',
+  ],
   'v54.8': [
     'Corrigido: a animação de início não é mais pulada quando o modo Desempenho está ativado.',
     'Novo: um estilo de início Aurora &mdash; o logotipo muda de cor enquanto o Anthkeys carrega.',
@@ -1626,6 +1641,9 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.9': [
+    'Opgelost: het startscherm verschijnt nu altijd &mdash; met animaties verminderen wordt het zonder beweging getoond en vervaagt, in plaats van overgeslagen te worden.',
+  ],
   'v54.8': [
     'Opgelost: de startanimatie wordt niet meer overgeslagen als Prestatiemodus aan staat.',
     'Nieuw: een Aurora-startstijl &mdash; het logo wisselt van kleur terwijl Anthkeys laadt.',
@@ -1950,6 +1968,9 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.9': [
+    '修正：起動画面が常に表示されるようになりました &mdash; アニメーション減少が有効な場合は動きなしで表示し、フェードアウトします。',
+  ],
   'v54.8': [
     '修正：パフォーマンスモードが有効でも起動アニメーションがスキップされなくなりました。',
     '新機能：「オーロラ」起動スタイル &mdash; Anthkeysの読み込み中にロゴの色が変化します。',
@@ -2274,6 +2295,9 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.9': [
+    'Исправлено: экран запуска теперь появляется всегда &mdash; при уменьшении анимаций он показывается без движения и плавно исчезает, вместо того чтобы пропускаться.',
+  ],
   'v54.8': [
     'Исправлено: анимация запуска больше не пропускается, когда включён режим производительности.',
     'Новое: стиль запуска «Аврора» &mdash; логотип меняет цвет, пока Anthkeys загружается.',
@@ -2598,6 +2622,9 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.9': [
+    '수정: 시작 화면이 이제 항상 나타납니다 &mdash; 애니메이션 줄이기가 켬蠄 있으면 움직임 없이 표시된 후 서서히 사라집니다.',
+  ],
   'v54.8': [
     '수정: 성능 모드가 켬蠄 어도 시작 애니메이션이 건너뛰글지 않습니다.',
     '새 기능: 오로라 시작 스타일 &mdash; Anthkeys가 로드되는 동안 로고 색상이 변합니다.',
@@ -2922,6 +2949,9 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.9': [
+    'Naprawiono: ekran startowy zawsze się pojawia &mdash; przy włączonym ograniczeniu animacji jest pokazywany bez ruchu i płynnie znika, zamiast być pomijany.',
+  ],
   'v54.8': [
     'Naprawiono: animacja startowa nie jest już pomijana, gdy włączony jest tryb Wydajność.',
     'Nowość: styl startowy Aurora &mdash; logo zmienia kolory podczas wczytywania Anthkeys.',
@@ -3246,6 +3276,9 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.9': [
+    'Düzeltildi: başlangıç ekranı artık her zaman görünüyor &mdash; animasyonları azalt açıkken hareketsiz gösterilir ve kaybolur, atlanmaz.',
+  ],
   'v54.8': [
     'Düzeltildi: Performans modu açıkken başlangıç animasyonu artık atlanmıyor.',
     'Yeni: Aurora başlangıç stili &mdash; Anthkeys yüklenirken logos renk değiştiriyor.',
@@ -3570,6 +3603,9 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.9': [
+    'Đã sửa: màn hình khởi động giờ luôn xuất hiện &mdash; khi bật giảm hoạt ảnh, nó hiển thị không chuyển động rồi mờ dần, thay vì bị bỏ qua.',
+  ],
   'v54.8': [
     'Đã sửa: hoạt ảnh khởi động không còn bị bỏ qua khi chế độ Hiệu suất đang bật.',
     'Mới: kiểu khởi động Aurora &mdash; logo đổi màu trong khi Anthkeys tải.',
@@ -3894,6 +3930,9 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.9': [
+    'إصلاح: شاشة البداية تظهر الآن دائمًا &mdash; مع تفعيل تقليل الرسوم تُعرض بدون حركة ثم تتلاشى، بدلاً من التخطي.',
+  ],
   'v54.8': [
     'إصلاح: لم تعد رسوم البداية تُتخطى عند تفعيل وضع الأداء.',
     'جديد: نمط بدء «الشفق» &mdash; يتغير لون الشعار أثناء تحميل Anthkeys.',
@@ -4218,6 +4257,9 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.9': [
+    'ठीक किया गया: स्टार्टअप स्क्रीन अब हमेशा दिखती है &mdash; एनिमेशन घटाना चालू होने पर यह बिन गति के दिखती है और फीक हो जाती है, छोड़ी नहीं जाती।',
+  ],
   'v54.8': [
     'ठीक किया गया: परफ़ॉर्मेंस मोड चालू होने पर भी स्टार्टअप एनिमेशन अब छोड़ा नहीं जाता।',
     'नया: Aurora स्टार्टअप शैली &mdash; Anthkeys लोड होते समय लोगो का रंग बदलता है।',
@@ -4542,6 +4584,9 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.9': [
+    'Fixat: startskärmen visas nu alltid &mdash; med reducerade animationer visas den utan rörelse och tonas bort i stället för att hoppas över.',
+  ],
   'v54.8': [
     'Fixat: startanimationen hoppas inte längre över när Prestandaläge är på.',
     'Nytt: en Aurora-startstil &mdash; logotypen byter färg medan Anthkeys laddar.',
@@ -4866,6 +4911,9 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.9': [
+    'Rettet: startskærmen vises nu altid &mdash; med reducerede animationer vises den uden bevægelse og fader ud i stedet for at blive sprunget over.',
+  ],
   'v54.8': [
     'Rettet: startanimationen springes ikke længere over, når Ydelsestilstand er slået til.',
     'Nyt: en Aurora-startstil &mdash; logoet skifter farve, mens Anthkeys loader.',
@@ -5190,6 +5238,9 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.9': [
+    'Korjattu: käynnistysruutu näkyy nyt aina &mdash; animaatioiden vähentäminen käytössä se näkyy ilman liikettä ja häipyy pois ohittamisen sijaan.',
+  ],
   'v54.8': [
     'Korjattu: käynnistysanimaatio ei jää enää väliin, kun Suorituskykytila on päällä.',
     'Uutta: Aurora-käynnistystyyli &mdash; logo vaihtaa väriä Anthkeysin latautuessa.',
@@ -5514,6 +5565,9 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.9': [
+    'Fikset: oppstartsskjermen vises nå alltid &mdash; med reduserte animasjoner vises den uten bevegelse og toner ut i stedet for å hoppes over.',
+  ],
   'v54.8': [
     'Fikset: startanimasjonen hoppes ikke lenger over når Ytelsesmodus er på.',
     'Nytt: en Aurora-startstil &mdash; logoet skifter farge mens Anthkeys laster.',
@@ -5838,6 +5892,9 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.9': [
+    'Opraveno: úvodní obrazovka se nyní zobrazuje vždy &mdash; se zapnutým omezením animací se zobrazí bez pohybu a zmízné, namísto přeskočení.',
+  ],
   'v54.8': [
     'Opraveno: úvodní animace se již nepřeskakuje, když je zapnutý režim Výkon.',
     'Nové: úvodní styl Aurora &mdash; logo mění barvy během načítání Anthkeys.',
@@ -6162,6 +6219,9 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.9': [
+    'Javítva: az indító képernyő mostantól mindig megjelenik &mdash; az animációk csökkentése bekapcsolása esetén mozgás nélkül jelenik meg és halványodik el, kihagyás helyett.',
+  ],
   'v54.8': [
     'Javítva: az indító animációt már nem ugorjuk át, ha a Teljesítmény mód be van kapcsolva.',
     'Új: Aurora indítóstílus &mdash; a logó színt vált, miközben az Anthkeys töltődik.',
