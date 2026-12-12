@@ -555,6 +555,10 @@ tr.drag-over { outline: 2px dashed var(--accent-1); outline-offset: -2px; }
 .daily-tip { display:flex; align-items:center; gap:.5rem; padding:.45rem .75rem; background:rgba(var(--accent-rgb),.1); border-radius:var(--radius-sm); font-size:.8rem; color:var(--text-variant); margin-bottom:.4rem; }
 .install-banner { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; padding:.5rem .8rem; margin-bottom:.4rem; background:var(--primary-container); color:var(--on-primary-container); border-radius:var(--radius-sm); font-size:.8rem; }
 .install-banner[hidden] { display:none; }
+.install-banner strong { font-weight:600; }
+.install-list { width:100%; margin:.1rem 0 .2rem; padding-left:1.15rem; font-size:.75rem; line-height:1.5; }
+.install-list[hidden] { display:none; }
+.wn-ver-chip { display:inline-block; padding:.05rem .5rem; border:1px solid var(--outline-variant); border-radius:10px; background:var(--surface-variant); font-size:.7rem; font-weight:500; }
 .install-text { flex:1; min-width:10rem; }
 .install-actions { display:flex; align-items:center; gap:.5rem; }
 .install-dismiss { background:none; border:none; color:inherit; cursor:pointer; font-size:1.1rem; line-height:1; padding:0 .2rem; opacity:.7; }
@@ -733,3 +737,7 @@ body.font-jetbrains { --font: 'JetBrains Mono',monospace; }
 .splash-preset-wave .splash-dots i:nth-child(2) { animation-delay: .2s; }
 .splash-preset-wave .splash-dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes splashDotWave { 0%, 100% { transform: translateY(0); opacity: .3; } 50% { transform: translateY(-8px); opacity: 1; } }
+
+.splash-preset-aurora .splash-key { animation: splashPress 1.15s ease-in-out infinite, splashAurora 4s linear infinite; box-shadow: 0 9px 0 -1px rgba(0,0,0,.16), 0 18px 30px rgba(var(--accent-rgb), .38); }
+.splash-preset-aurora .splash-dots i { animation: splashDot 1.15s ease-in-out infinite, splashAurora 4s linear infinite; }
+@keyframes splashAurora { 0% { filter: hue-rotate(0deg); } 33% { filter: hue-rotate(120deg); } 66% { filter: hue-rotate(240deg); } 100% { filter: hue-rotate(360deg); } }

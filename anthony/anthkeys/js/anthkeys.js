@@ -359,6 +359,14 @@ const i18n = {
     'tab.chromeos': 'ChromeOS',
     'whatsnew.title': "What's new",
     'whatsnew.sub': 'Recent changes to Anthkeys',
+    'welcome.title': 'Welcome to Anthkeys!',
+    'welcome.start': 'Get started',
+    'setting.splash-details': 'Startup animation details',
+    'setting.splash-preset': 'Startup animation style',
+    'splash.details.label': 'Show loading progress on startup',
+    'splash.details.desc': 'When on, Anthkeys shows a loading bar and status while opening (adds a short delay).',
+    'splash.preset.desc': 'Choose how the startup key-press splash animates.',
+    'splash.loading-font': 'Loading font…',
     'cat.vscode': 'VS Code',
     'cat.figma': 'Figma',
     'cat.photoshop': 'Photoshop',
@@ -12661,6 +12669,7 @@ function applyLanguage(lang) {
     if (val) el.setAttribute('title', val);
   });
   applyWhatsNewLanguage(lang);
+  refreshWhatsNewBanner();
   renderNotifyUI();
   updateSearchCount();
 }
@@ -13571,7 +13580,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=32').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=33').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;
@@ -14873,6 +14882,87 @@ renderAccentPresets();
 loadSettings();
 applyLinuxDistro(linuxDistroState || 'ubuntu');
 applyAppsFilter();
+// ---- What's-new + welcome banners (v54.8) ----
+// The update banner appears when the running build is newer than the last one
+// the visitor was told about (anthkeys-seen-version); it lists the bullets of
+// every What's-new entry released since. The welcome banner appears only on a
+// true first launch (no stored version or settings at all). Dismissing either
+// records the running version so the banner stays gone.
+function wnVersionOf(entry) {
+  const verEl = entry.querySelector('.wn-ver');
+  if (!verEl) return '';
+  const tn = verEl.childNodes[0];
+  const txt = (tn && tn.nodeType === 3) ? tn.nodeValue : verEl.textContent;
+  return (txt || '').trim().replace(/^v/, '');
+}
+function updateBannerBody(seen) {
+  const list = document.getElementById('updateBannerList');
+  if (!list) return;
+  list.innerHTML = '';
+  const entries = Array.from(document.querySelectorAll('.whatsnew .wn-entry'));
+  let count = 0;
+  for (const e of entries) {
+    const v = wnVersionOf(e);
+    if (!v || !seen || verCmp(v, seen) <= 0) continue;
+    const ul = e.querySelector('ul');
+    if (!ul) continue;
+    for (const li of Array.from(ul.children)) {
+      if (count >= 4) break;
+      const n = document.createElement('li');
+      n.innerHTML = li.innerHTML;
+      list.appendChild(n);
+      count++;
+    }
+    if (count >= 4) break;
+  }
+  list.hidden = count === 0;
+}
+function showUpdateBanner() {
+  const banner = document.getElementById('updateBanner');
+  if (!banner || !APP_VERSION) return;
+  const chip = document.getElementById('updateBannerVer');
+  if (chip) chip.textContent = 'v' + APP_VERSION;
+  updateBannerBody(lsGet('anthkeys-seen-version', ''));
+  banner.hidden = false;
+}
+function dismissUpdateBanner(open) {
+  if (APP_VERSION) lsSet('anthkeys-seen-version', String(APP_VERSION));
+  const banner = document.getElementById('updateBanner');
+  if (banner) banner.hidden = true;
+  if (open) openWhatsNew();
+}
+function dismissWelcomeBanner() {
+  if (APP_VERSION) lsSet('anthkeys-seen-version', String(APP_VERSION));
+  lsSet('anthkeys-welcome-done', '1');
+  const banner = document.getElementById('welcomeBanner');
+  if (banner) banner.hidden = true;
+}
+function refreshWhatsNewBanner() {
+  const banner = document.getElementById('updateBanner');
+  if (!banner || banner.hidden) return;
+  updateBannerBody(lsGet('anthkeys-seen-version', ''));
+}
+(function initVersionBanners() {
+  if (!APP_VERSION) return;
+  const bind = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', fn);
+  };
+  bind('btnWelcomeStart', dismissWelcomeBanner);
+  bind('btnWelcomeDismiss', () => dismissWelcomeBanner());
+  bind('btnUpdateMore', () => dismissUpdateBanner(true));
+  bind('btnUpdateDismiss', () => dismissUpdateBanner(false));
+  let seen = lsGet('anthkeys-seen-version', '');
+  if (!seen && lsGet('anthkeys-welcome-done', '') !== '1' && !lsGet('anthkeys-last-version', '')) {
+    // True first launch: introduce the site instead of announcing changes.
+    const banner = document.getElementById('welcomeBanner');
+    if (banner) banner.hidden = false;
+    return;
+  }
+  if (!seen) seen = lsGet('anthkeys-last-version', '');
+  if (seen && verCmp(seen, APP_VERSION) < 0) showUpdateBanner();
+})();
+
 checkForUpdate();
 
 // Hand the worker the running version so it can watch for newer builds on its

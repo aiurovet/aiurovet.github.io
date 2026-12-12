@@ -6,6 +6,11 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.8': [
+    'Corregido: la animación de inicio ya no se salta cuando el modo Rendimiento está activado.',
+    'Nuevo: un estilo de inicio Aurora &mdash; el logotipo cambia de color mientras Anthkeys carga.',
+    'Nuevo: un banner en la parte superior anuncia las novedades desde tu última visita, y los visitantes primerizos reciben un banner de bienvenida.',
+  ],
   'v53.9': [
     'Nuevo: una animación de inicio &mdash; Anthkeys ahora se abre con una pantalla de pulsación de tecla mientras carga, en escritorio y móvil.',
     'Mejorado: la app ahora se abre directamente en tu tema guardado &mdash; los usuarios del modo oscuro ya no ven un destello claro antes de que la página se asiente.',
@@ -325,6 +330,11 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.8': [
+    'Corrigé : l’animation de démarrage n’est plus ignorée lorsque le mode Performance est activé.',
+    'Nouveau : un style de démarrage Aurora &mdash; le logo change de couleur pendant le chargement d’Anthkeys.',
+    'Nouveau : un bandeau en haut annonce les nouveautés depuis votre dernière visite, et les nouveaux visiteurs reçoivent un bandeau de bienvenue.',
+  ],
   'v53.9': [
     'Nouveau : une animation de démarrage &mdash; Anthkeys s\'ouvre désormais avec un écran d\'accueil montrant une touche pressée pendant le chargement, sur ordinateur et mobile.',
     'Amélioré : l\'application s\'ouvre maintenant directement dans votre thème enregistré &mdash; les utilisateurs du mode sombre ne voient plus de flash clair avant que la page ne se stabilise.',
@@ -644,6 +654,11 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.8': [
+    'Behoben: Die Startanimation wird nicht mehr übersprungen, wenn der Leistungsmodus aktiv ist.',
+    'Neu: ein Aurora-Startstil &mdash; das Logo wechselt beim Laden von Anthkeys die Farben.',
+    'Neu: ein Banner oben zeigt, was seit Ihrem letzten Besuch neu ist, und Erstbesucher erhalten eine Willkommensmeldung.',
+  ],
   'v53.9': [
     'Neu: eine Startanimation &mdash; Anthkeys öffnet jetzt mit einem Tastendruck-Startbildschirm, während es lädt, auf Desktop und Mobil.',
     'Verbessert: Die App öffnet jetzt direkt in deinem gespeicherten Theme &mdash; Nutzer des dunklen Modus sehen kein helles Aufblitzen mehr, bevor die Seite steht.',
@@ -963,6 +978,11 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.8': [
+    'Corretto: l’animazione di avvio non viene più saltata quando la modalità Prestazioni è attiva.',
+    'Novità: uno stile di avvio Aurora &mdash; il logo cambia colore mentre Anthkeys si carica.',
+    'Novità: un banner in alto annuncia le novità dall’ultima visita, e i nuovi visitatori ricevono un messaggio di benvenuto.',
+  ],
   'v53.9': [
     'Nuovo: un\'animazione di avvio &mdash; Anthkeys ora si apre con una schermata che mostra la pressione di un tasto durante il caricamento, su desktop e mobile.',
     'Migliorato: l\'app ora si apre direttamente nel tuo tema salvato &mdash; gli utenti della modalità scura non vedono più un lampo chiaro prima che la pagina si stabilizzi.',
@@ -1282,6 +1302,11 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.8': [
+    'Corrigido: a animação de início não é mais pulada quando o modo Desempenho está ativado.',
+    'Novo: um estilo de início Aurora &mdash; o logotipo muda de cor enquanto o Anthkeys carrega.',
+    'Novo: um banner no topo anuncia as novidades desde sua última visita, e visitantes estreantes recebem uma mensagem de boas-vindas.',
+  ],
   'v53.9': [
     'Novo: uma animação de inicialização &mdash; o Anthkeys agora abre com uma tela de abertura mostrando uma tecla sendo pressionada enquanto carrega, no desktop e no celular.',
     'Melhorado: o app agora abre direto no seu tema salvo &mdash; usuários do modo escuro não veem mais um clarão claro antes de a página se estabilizar.',
@@ -1601,6 +1626,11 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.8': [
+    'Opgelost: de startanimatie wordt niet meer overgeslagen als Prestatiemodus aan staat.',
+    'Nieuw: een Aurora-startstijl &mdash; het logo wisselt van kleur terwijl Anthkeys laadt.',
+    'Nieuw: een banner bovenaan meldt wat er nieuw is sinds je laatste bezoek, en eerste bezoekers krijgen een welkomstbanner.',
+  ],
   'v53.9': [
     'Nieuw: een opstartanimatie &mdash; Anthkeys opent nu met een opstartscherm met een ingedrukte toets tijdens het laden, op desktop en mobiel.',
     'Verbeterd: de app opent nu direct in je opgeslagen thema &mdash; gebruikers van de donkere modus zien geen lichte flits meer voordat de pagina staat.',
@@ -1920,6 +1950,11 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.8': [
+    '修正：パフォーマンスモードが有効でも起動アニメーションがスキップされなくなりました。',
+    '新機能：「オーロラ」起動スタイル &mdash; Anthkeysの読み込み中にロゴの色が変化します。',
+    '新機能：上部のバナーで前回の訪問以降の新着情報をお知らせし、初めての訪問にはウェルカムバナーを表示します。',
+  ],
   'v53.9': [
     '新機能：起動アニメーション &mdash; Anthkeysは読み込み中にキーを押すスプラッシュ画面で開くようになりました（PC・モバイル）。',
     '改善：アプリが保存したテーマで直接開くように &mdash; ダークモードのユーザーはページが落ち着く前に明るいフラッシュを見ることがなくなりました。',
@@ -2239,6 +2274,11 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.8': [
+    'Исправлено: анимация запуска больше не пропускается, когда включён режим производительности.',
+    'Новое: стиль запуска «Аврора» &mdash; логотип меняет цвет, пока Anthkeys загружается.',
+    'Новое: баннер наверху сообщает, что нового с последнего визита, а новым посетителям показывается приветствие.',
+  ],
   'v53.9': [
     'Новое: анимация запуска &mdash; Anthkeys теперь открывается с экраном загрузки, показывающим нажатие клавиши, на компьютере и телефоне.',
     'Улучшено: приложение теперь открывается сразу в вашей сохранённой теме &mdash; пользователи тёмного режима больше не видят светлую вспышку до того, как страница установится.',
@@ -2558,6 +2598,11 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.8': [
+    '수정: 성능 모드가 켬蠄 어도 시작 애니메이션이 건너뛰글지 않습니다.',
+    '새 기능: 오로라 시작 스타일 &mdash; Anthkeys가 로드되는 동안 로고 색상이 변합니다.',
+    '새 기능: 상단 배너가 마지막 방문 이후의 새 소식을 알려주고, 첫 방문자에감 환예 배너가 표시됩니다.',
+  ],
   'v53.9': [
     '새 기능: 시작 애니메이션 &mdash; Anthkeys가 로딩 중 키를 누르는 스플래시 화면과 함께 열립니다(데스크톱 및 모바일).',
     '개선: 앱이 저장된 테마로 바로 열립니다 &mdash; 다크 모드 사용자는 페이지가 안정되기 전 밝게 번쩍이는 현상을 더 이상 보지 않습니다.',
@@ -2877,6 +2922,11 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.8': [
+    'Naprawiono: animacja startowa nie jest już pomijana, gdy włączony jest tryb Wydajność.',
+    'Nowość: styl startowy Aurora &mdash; logo zmienia kolory podczas wczytywania Anthkeys.',
+    'Nowość: baner u góry informuje, co nowego od ostatniej wizyty, a nowych gości wita baner powitalny.',
+  ],
   'v53.9': [
     'Nowość: animacja uruchamiania &mdash; Anthkeys otwiera się teraz z ekranem startowym przedstawiającym naciśnięcie klawisza podczas ładowania, na komputerze i telefonie.',
     'Ulepszenie: aplikacja otwiera się teraz od razu w zapisanym motywie &mdash; użytkownicy trybu ciemnego nie widzą już jasnego błysku, zanim strona się ustabilizuje.',
@@ -3196,6 +3246,11 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.8': [
+    'Düzeltildi: Performans modu açıkken başlangıç animasyonu artık atlanmıyor.',
+    'Yeni: Aurora başlangıç stili &mdash; Anthkeys yüklenirken logos renk değiştiriyor.',
+    'Yeni: üstteki bildirim, son ziyaretinizden beri nelerin yeni olduğunu duyurur; ilk kez gelen ziyaretçilere karşılama bildirimi gösterilir.',
+  ],
   'v53.9': [
     'Yeni: bir açılış animasyonu &mdash; Anthkeys artık yüklenirken bir tuşa basıldığını gösteren açılış ekranıyla açılıyor, masaüstünde ve mobilde.',
     'İyileştirildi: uygulama artık doğrudan kayıtlı temanızda açılıyor &mdash; koyu mod kullanıcıları sayfa oturmadan önce artık açık renkli bir parlama görmüyor.',
@@ -3515,6 +3570,11 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.8': [
+    'Đã sửa: hoạt ảnh khởi động không còn bị bỏ qua khi chế độ Hiệu suất đang bật.',
+    'Mới: kiểu khởi động Aurora &mdash; logo đổi màu trong khi Anthkeys tải.',
+    'Mới: biểu ngữ ở đầu trang thông báo có gì mới kể từ lần truy cập trước, và khách truy cập lần đầu nhận được biểu ngữ chào mừng.',
+  ],
   'v53.9': [
     'Mới: hiệu ứng khởi động &mdash; Anthkeys giờ mở bằng màn hình nhấn phím trong khi tải, trên máy tính và điện thoại.',
     'Cải thiện: ứng dụng giờ mở thẳng vào chủ đề đã lưu của bạn &mdash; người dùng chế độ tối không còn thấy nháy sáng trước khi trang ổn định.',
@@ -3834,6 +3894,11 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.8': [
+    'إصلاح: لم تعد رسوم البداية تُتخطى عند تفعيل وضع الأداء.',
+    'جديد: نمط بدء «الشفق» &mdash; يتغير لون الشعار أثناء تحميل Anthkeys.',
+    'جديد: لافتة في الأعلى تعلن عما هو جديد منذ زيارتك الأخيرة، ويحصل الزوار الجدد على لافتة ترحيب.',
+  ],
   'v53.9': [
     'جديد: حركة بدء التشغيل &mdash; يفتح Anthkeys الآن بشاشة بدء تُظهر ضغطة مفتاح أثناء التحميل، على الحاسوب والهاتف.',
     'محسَّن: يفتح التطبيق الآن مباشرة على سِمةك المحفوظة &mdash; لم يعد مستخدمو الوضع الداكن يرون وميضاً فاتحاً قبل استقرار الصفحة.',
@@ -4153,6 +4218,11 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.8': [
+    'ठीक किया गया: परफ़ॉर्मेंस मोड चालू होने पर भी स्टार्टअप एनिमेशन अब छोड़ा नहीं जाता।',
+    'नया: Aurora स्टार्टअप शैली &mdash; Anthkeys लोड होते समय लोगो का रंग बदलता है।',
+    'नया: ऊपर एक बैनर बताता है कि आपकी पिछली विज़िट के बाद क्या नया है, और पहली बार आने वालों को स्वागत बैनर मिलता है।',
+  ],
   'v53.9': [
     'नया: स्टार्टअप एनिमेशन &mdash; लोड होते समय Anthkeys अब की-प्रेस स्प्लैश स्क्रीन के साथ खुलता है, डेस्कटॉप और मोबाइल दोनों पर।',
     'बेहतर: ऐप अब सीधे आपकी सहेजी गई थीम में खुलता है &mdash; डार्क मोड उपयोगकर्ताओं को पेज स्थिर होने से पहले अब हल्की झलक नहीं दिखती।',
@@ -4472,6 +4542,11 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.8': [
+    'Fixat: startanimationen hoppas inte längre över när Prestandaläge är på.',
+    'Nytt: en Aurora-startstil &mdash; logotypen byter färg medan Anthkeys laddar.',
+    'Nytt: en banner överst meddelar vad som är nytt sedan ditt senaste besök, och förstagangsbesökare får en välkomstbanner.',
+  ],
   'v53.9': [
     'Nytt: en startanimation &mdash; Anthkeys öppnas nu med en startskärm som visar ett tangenttryck medan den laddas, på dator och mobil.',
     'Förbättrat: appen öppnas nu direkt i ditt sparade tema &mdash; användare av mörkt läge ser inte längre en ljus blinkning innan sidan lägger sig.',
@@ -4791,6 +4866,11 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.8': [
+    'Rettet: startanimationen springes ikke længere over, når Ydelsestilstand er slået til.',
+    'Nyt: en Aurora-startstil &mdash; logoet skifter farve, mens Anthkeys loader.',
+    'Nyt: en banner øverst fortæller, hvad der er nyt siden dit sidste besøg, og førstegangsbesøgende får en velkomstbanner.',
+  ],
   'v53.9': [
     'Ny: startanimation &mdash; Anthkeys åbner nu med en opstartsskærm, der viser et tastetryk, mens den indlæses, på computer og mobil.',
     'Forbedret: appen åbner nu direkte i dit gemte tema &mdash; brugere med mørk tilstand ser ikke længere et lyst glimt, før siden falder på plads.',
@@ -5110,6 +5190,11 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.8': [
+    'Korjattu: käynnistysanimaatio ei jää enää väliin, kun Suorituskykytila on päällä.',
+    'Uutta: Aurora-käynnistystyyli &mdash; logo vaihtaa väriä Anthkeysin latautuessa.',
+    'Uutta: yläosan banneri kertoo, mitä on uutta edellisen käynnin jälkeen, ja uudet kävijät saavat tervetuliabannerin.',
+  ],
   'v53.9': [
     'Uusi: käynnistysanimaatio &mdash; Anthkeys avautuu nyt näppäimen painallusta esittävällä aloitusnäytöllä latautuessaan, sekä työpöydällä että mobiilissa.',
     'Parannettu: sovellus avautuu nyt suoraan tallennettuun teemaasi &mdash; tumman tilan käyttäjät eivät enää näe vaaleaa välähdystä ennen sivun asettumista.',
@@ -5429,6 +5514,11 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.8': [
+    'Fikset: startanimasjonen hoppes ikke lenger over når Ytelsesmodus er på.',
+    'Nytt: en Aurora-startstil &mdash; logoet skifter farge mens Anthkeys laster.',
+    'Nytt: en banner øverst forteller hva som er nytt siden forrige besøk, og førstegangsbesøkende får en velkomstbanner.',
+  ],
   'v53.9': [
     'Ny: en startanimasjon &mdash; Anthkeys åpner nå med en oppstartsskjerm som viser et tastetrykk mens den laster, på PC og mobil.',
     'Forbedret: appen åpner nå rett i ditt lagrede tema &mdash; brukere av mørk modus ser ikke lenger et lyst blink før siden faller på plass.',
@@ -5748,6 +5838,11 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.8': [
+    'Opraveno: úvodní animace se již nepřeskakuje, když je zapnutý režim Výkon.',
+    'Nové: úvodní styl Aurora &mdash; logo mění barvy během načítání Anthkeys.',
+    'Nové: banner nahoře oznamuje, co je nového od vaší poslední návštěvy, a noví návštěvníci dostanou uvítací banner.',
+  ],
   'v53.9': [
     'Novinka: úvodní animace &mdash; Anthkeys se nyní spouští s úvodní obrazovkou stlačovaného klávesu během načítání, na počítači i mobilu.',
     'Vylepšení: aplikace se nyní otevírá rovnou ve vašem uloženém motivu &mdash; uživatelé tmavého režimu už nevidí světlé bliknutí, než se stránka ustálí.',
@@ -6067,6 +6162,11 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.8': [
+    'Javítva: az indító animációt már nem ugorjuk át, ha a Teljesítmény mód be van kapcsolva.',
+    'Új: Aurora indítóstílus &mdash; a logó színt vált, miközben az Anthkeys töltődik.',
+    'Új: a felső szalag értesíti, mi új az utolsó látogatása óta, az első látogatók pedig üdvözlő szalagot kapnak.',
+  ],
   'v53.9': [
     'Új: induló animáció &mdash; az Anthkeys mostantól billentyűlenyomást mutató nyitóképernyővel indul betöltés közben, asztali gépen és mobilon.',
     'Javítva: az alkalmazás mostantól egyenesen a mentett témádban nyílik meg &mdash; a sötét mód használói már nem látnak világos villanást, mielőtt az oldal megállapodik.',

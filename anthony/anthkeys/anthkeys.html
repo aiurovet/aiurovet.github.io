@@ -29,7 +29,7 @@
   <script>if (location.protocol === 'file:') document.getElementById('manifestLink').remove();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Lato:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/anthkeys.css?v=126">
+  <link rel="stylesheet" href="css/anthkeys.css?v=127">
 </head>
 <body class="light style-m3 size-medium font-google-sans">
 <script>/* Paint the splash in the saved theme before the main script runs, so dark-mode users never see a light flash. */
@@ -59,7 +59,7 @@
     </div>
   </div>
 </div>
-<script>/* Splash: reveal as soon as the app is ready, keeping the press animation visible for at least a moment. The failsafe guarantees a script error can never leave it covering the app. When reduce motion is on (OS preference or settings) the splash is skipped entirely. */
+<script>/* Splash: reveal as soon as the app is ready, keeping the press animation visible for at least a moment. The failsafe guarantees a script error can never leave it covering the app. When reduce motion is on (OS preference or the Reduce animations setting) the splash is skipped entirely; Performance mode no longer hides it. */
 (function () {
   var el = document.getElementById('splash');
   if (!el) return;
@@ -68,7 +68,7 @@
   var appReady = false;
   var s = {};
   try { s = JSON.parse(localStorage.getItem('anthkeys-settings') || '{}'); } catch (e) {}
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || s.noAnim || s.perfMode;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || s.noAnim;
   var details = !!s.splashDetails;
   var preset = s.splashPreset || 'default';
   el.classList.add('splash-preset-' + preset);
@@ -170,6 +170,23 @@
     <span class="install-actions">
       <button class="pill" id="btnPerfEnable" data-i18n="perf.banner.cta">Turn on</button>
       <button class="install-dismiss" id="btnPerfDismiss" title="Dismiss" aria-label="Dismiss performance banner">&times;</button>
+    </span>
+  </div>
+
+  <div class="install-banner" id="welcomeBanner" hidden>
+    <span class="install-text"><strong data-i18n="welcome.title">Welcome to Anthkeys!</strong> <span data-i18n="about.site-desc">Anthkeys is a searchable keyboard-shortcut reference for Windows, macOS, Linux, ChromeOS and popular apps. It works offline as a PWA.</span></span>
+    <span class="install-actions">
+      <button class="pill" id="btnWelcomeStart" data-i18n="welcome.start">Get started</button>
+      <button class="install-dismiss" id="btnWelcomeDismiss" title="Dismiss" aria-label="Dismiss welcome banner">&times;</button>
+    </span>
+  </div>
+
+  <div class="install-banner" id="updateBanner" hidden>
+    <span class="install-text"><strong data-i18n="whatsnew.title">What's new</strong> <span class="wn-ver-chip" id="updateBannerVer"></span></span>
+    <ul class="install-list" id="updateBannerList"></ul>
+    <span class="install-actions">
+      <button class="pill" id="btnUpdateMore" data-i18n="help.whatsnew">Open What's new</button>
+      <button class="install-dismiss" id="btnUpdateDismiss" title="Dismiss" aria-label="Dismiss what's-new banner">&times;</button>
     </span>
   </div>
 
@@ -912,6 +929,7 @@
             <button class="pill" data-preset="shake" title="Shake">Shake</button>
             <button class="pill" data-preset="flash" title="Flash">Flash</button>
             <button class="pill" data-preset="wave" title="Wave">Wave</button>
+            <button class="pill" data-preset="aurora" title="Aurora">Aurora</button>
           </div>
           <p style="margin:.45rem 0 0;font-size:.75rem;line-height:1.45;color:var(--text-variant)" data-i18n="splash.preset.desc">Choose how the startup key-press splash animates.</p>
         </div>
@@ -1080,6 +1098,14 @@
                 <div class="whatsnew-title" data-i18n="whatsnew.title">What's new</div>
                 <p class="whatsnew-sub" data-i18n="whatsnew.sub">Recent changes to Anthkeys</p>
                 <select id="whatsnewSelect" aria-label="Version" style="width:100%;padding:.45rem .7rem;border:1px solid var(--outline-variant);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:var(--size) var(--font);font-size:.8rem;margin-bottom:.6rem;box-sizing:border-box;outline:none"></select>
+                <div class="wn-entry">
+                  <div class="wn-ver">v54.8 <span class="wn-date">Dec 12, 2026</span></div>
+                  <ul>
+                    <li>Fixed: the startup animation no longer gets skipped when Performance mode is on.</li>
+                    <li>New: an Aurora startup style &mdash; the keycap logo cycles through colors while Anthkeys loads.</li>
+                    <li>New: a banner at the top announces what&rsquo;s new since your last visit, and first-time visitors get a welcome banner introducing the site.</li>
+                  </ul>
+                </div>
                 <div class="wn-entry">
                   <div class="wn-ver">v54.7 <span class="wn-date">Oct 25, 2026</span></div>
                   <ul>
@@ -2232,7 +2258,7 @@
   <script src="js/qrcode.js"></script>
   <script src="js/i18n-recent.js"></script>
 <script src="js/i18n-wn.js"></script>
-<script src="js/anthkeys.js?v=54.7">
+<script src="js/anthkeys.js?v=54.8">
 </script>
 </body>
 </html>
