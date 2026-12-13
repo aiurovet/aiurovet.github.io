@@ -15512,6 +15512,16 @@ var tfI = document.getElementById("typef"); if (tfI && S.typef) tfI.value = S.ty
 (function konami() {
   var seq = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   var pos = 0;
+  function konamiCard8() {
+    var c = document.createElement("div");
+    c.setAttribute("data-konami-card", "1");
+    c.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:16px 18px;max-width:340px;width:88vw;box-shadow:0 10px 34px rgba(0,0,0,.45);text-align:center;font-size:13px;line-height:1.6;cursor:pointer";
+    c.innerHTML = '<div style="font-size:26px">🎉</div><b style="font-size:15px">You found the Konami code!</b><br><span style="color:var(--dim)">↑ ↑ ↓ ↓ ← → ← → B A — the classic cheat code, alive since 1986.</span><br><span style="color:var(--dim)">Thanks for exploring — © Anthony Iurovetski 2026</span>';
+    document.body.appendChild(c);
+    var kill = function () { try { if (c && c.remove) c.remove(); } catch (eR) {} };
+    c.addEventListener("click", kill);
+    setTimeout(kill, 7000);
+  }
   function burst() {
     try {
       var colors = ["#4f8cff", "#7c5cff", "#e05cff", "#ff5c8a", "#ff8a3d", "#ffc44d", "#3ecf8e", "#22c1c4"];
@@ -15541,7 +15551,7 @@ var tfI = document.getElementById("typef"); if (tfI && S.typef) tfI.value = S.ty
         })(p, i);
       }
       setTimeout(function () { if (holder && holder.remove) holder.remove(); }, 4200);
-      try { showToast("\ud83c\udf89 Konami! You found the easter egg"); } catch (eL2) {}
+      try { showToast("\ud83c\udf89 Konami! You found the easter egg"); } catch (eL2) {} konamiCard8();
     } catch (eK) {}
   }
   document.addEventListener("keydown", function (e) {
@@ -18938,6 +18948,16 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
 (function konami() {
   var seq = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   var pos = 0;
+  function konamiCard8() {
+    var c = document.createElement("div");
+    c.setAttribute("data-konami-card", "1");
+    c.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:16px 18px;max-width:340px;width:88vw;box-shadow:0 10px 34px rgba(0,0,0,.45);text-align:center;font-size:13px;line-height:1.6;cursor:pointer";
+    c.innerHTML = '<div style="font-size:26px">🎉</div><b style="font-size:15px">You found the Konami code!</b><br><span style="color:var(--dim)">↑ ↑ ↓ ↓ ← → ← → B A — the classic cheat code, alive since 1986.</span><br><span style="color:var(--dim)">Thanks for exploring — © Anthony Iurovetski 2026</span>';
+    document.body.appendChild(c);
+    var kill = function () { try { if (c && c.remove) c.remove(); } catch (eR) {} };
+    c.addEventListener("click", kill);
+    setTimeout(kill, 7000);
+  }
   function burst() {
     try {
       var colors = ["#4f8cff", "#7c5cff", "#e05cff", "#ff5c8a", "#ff8a3d", "#ffc44d", "#3ecf8e", "#22c1c4"];
@@ -18967,7 +18987,7 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
         })(p, i);
       }
       setTimeout(function () { if (holder && holder.remove) holder.remove(); }, 4200);
-      try { log("\ud83c\udf89 Konami! You found the easter egg", "ok"); } catch (eL) {}
+      try { log("\ud83c\udf89 Konami! You found the easter egg", "ok"); } catch (eL) {} konamiCard8();
     } catch (eK) {}
   }
   document.addEventListener("keydown", function (e) {
