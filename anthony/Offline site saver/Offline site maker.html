@@ -8641,9 +8641,30 @@ var tfI = document.getElementById("typef"); if (tfI && S.typef) tfI.value = S.ty
     h += '</div><span style="color:var(--dim)">© Anthony Iurovetski 2026</span>';
     eggCard8(h, 12000);
   }
+  function partyHex8(h8) {
+    var s8 = 0.9, l8 = 0.62;
+    var c8 = (1 - Math.abs(2 * l8 - 1)) * s8;
+    var x8 = c8 * (1 - Math.abs((h8 / 60) % 2 - 1));
+    var m8 = l8 - c8 / 2;
+    var r8 = 0, g8 = 0, b8 = 0;
+    if (h8 < 60) { r8 = c8; g8 = x8; } else if (h8 < 120) { r8 = x8; g8 = c8; }
+    else if (h8 < 180) { g8 = c8; b8 = x8; } else if (h8 < 240) { g8 = x8; b8 = c8; }
+    else if (h8 < 300) { r8 = x8; b8 = c8; } else { r8 = c8; b8 = x8; }
+    var to8 = function (v8) { var h9 = Math.round((v8 + m8) * 255).toString(16); return h9.length < 2 ? "0" + h9 : h9; };
+    return "#" + to8(r8) + to8(g8) + to8(b8);
+  }
+  function hexLum8(hex9) {
+    var m9 = /^#([0-9a-f]{6})$/i.exec(hex9 || "");
+    if (!m9) return 0;
+    var n9 = parseInt(m9[1], 16);
+    return (0.2126 * ((n9 >> 16) & 255) + 0.7152 * ((n9 >> 8) & 255) + 0.0722 * (n9 & 255)) / 255;
+  }
   function partyTick8() {
     partyHue = (partyHue + 26) % 360;
-    document.body.style.setProperty("--accent", "hsl(" + partyHue + ",90%,62%)");
+    var hex8 = partyHex8(partyHue);
+    var on8 = hexLum8(hex8) > 0.55 ? "#10131a" : "#ffffff";
+    var fam8 = { "--accent": hex8, "--accent-h": hex8, "--primary": hex8, "--on-primary": on8, "--onaccent": on8, "--primary-container": hex8, "--on-primary-container": on8 };
+    for (var v9 in fam8) document.body.style.setProperty(v9, fam8[v9]);
   }
   function setParty8(on) {
     if (on && !partyTimer) { partyTimer = setInterval(partyTick8, 900); partyTick8(); }
@@ -8652,7 +8673,10 @@ var tfI = document.getElementById("typef"); if (tfI && S.typef) tfI.value = S.ty
   }
   function setRetro8(on) {
     document.body.classList.toggle("retro", !!on);
-    if (on) document.body.style.setProperty("--accent", "#3ddc84");
+    if (on) {
+      var fam9 = { "--accent": "#3ddc84", "--accent-h": "#3ddc84", "--primary": "#3ddc84", "--on-primary": "#0b2818", "--onaccent": "#0b2818", "--primary-container": "#3ddc84", "--on-primary-container": "#0b2818" };
+      for (var vA in fam9) document.body.style.setProperty(vA, fam9[vA]);
+    }
     else { try { applyTheme(); } catch (eT8) {} }
     try { localStorage.setItem(RETROK, on ? "1" : ""); } catch (eG5) {}
   }
@@ -8691,14 +8715,21 @@ var tfI = document.getElementById("typef"); if (tfI && S.typef) tfI.value = S.ty
       b.addEventListener("click", fn);
       row.appendChild(b);
     };
-    var pOn = partyTimer !== null;
-    mk("🌈 Party mode: " + (pOn ? "ON" : "OFF"), function () { setParty8(!pOn); eggChips8(); });
-    var rOn = document.body.classList.contains("retro");
-    mk("🕹️ Retro theme: " + (rOn ? "ON" : "OFF"), function () { setRetro8(!rOn); if (!rOn) eggBurst8(60); eggChips8(); });
-    mk("📜 Journey", function () { journeyCard8(); });
+    if (EGG_ON.rainbow) {
+      var pOn = partyTimer !== null;
+      mk("🌈 Party mode: " + (pOn ? "ON" : "OFF"), function () { setParty8(!pOn); eggChips8(); });
+    }
+    if (EGG_ON.retro) {
+      var rOn = document.body.classList.contains("retro");
+      mk("🕹️ Retro theme: " + (rOn ? "ON" : "OFF"), function () { setRetro8(!rOn); if (!rOn) eggBurst8(60); eggChips8(); });
+    }
+    if (EGG_ON.credits) {
+      mk("📜 Journey", function () { journeyCard8(); });
+    }
   }
   try { if (localStorage.getItem(PARTYK) === "1") { partyTimer = setInterval(partyTick8, 900); partyTick8(); } } catch (eG7) {}
-  if (countOn() > 0) { showBadge8(); eggChips8(); }
+  if (EGG_ON.badge) showBadge8();
+  if (EGG_ON.rainbow || EGG_ON.retro || EGG_ON.credits) eggChips8();
 window.__eggMini = function (n8) { if (EGG_ON.confetti) eggBurst8(n8 || 46); if (EGG_ON.sound) eggCoin8(); };
   function unlock8(egg9) {
     if (EGG_ON[egg9.id]) return;
@@ -8706,8 +8737,7 @@ window.__eggMini = function (n8) { if (EGG_ON.confetti) eggBurst8(n8 || 46); if 
     saveOn();
     var n9 = countOn();
     msg(egg9.emo + " " + egg9.name + " unlocked! (" + n9 + "/6)");
-    showBadge8();
-    eggChips8();
+    if (egg9.id === "badge") showBadge8(); else eggChips8();
     eggBurst8(90);
     eggCoin8();
     if (egg9.id === "confetti") { eggBurst8(120); }
@@ -11227,7 +11257,19 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
   var eggCtx = null, partyTimer = null, partyHue = 0;
   function countOn() { var n = 0; for (var k in EGG_ON) if (EGG_ON[k]) n++; return n; }
   function saveOn() { try { localStorage.setItem(STORE, JSON.stringify(EGG_ON)); } catch (eG1) {} }
-  function msg(m8) { try { log(m8, "ok"); } catch (eM8) {} }
+  function toast8(m9) {
+    try {
+      var t9 = document.createElement("div");
+      t9.className = "eggToast8";
+      t9.textContent = m9;
+      t9.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99995;background:var(--accent);color:var(--onaccent);padding:10px 18px;border-radius:10px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.4);opacity:0;transition:opacity .25s";
+      document.body.appendChild(t9);
+      requestAnimationFrame(function () { t9.style.opacity = "1"; });
+      setTimeout(function () { t9.style.opacity = "0"; }, 2400);
+      setTimeout(function () { if (t9 && t9.remove) t9.remove(); }, 2800);
+    } catch (eT9) {}
+  }
+  function msg(m8) { toast8(m8); try { log(m8, "ok"); } catch (eM8) {} }
   function eggCoin8(times) {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -11311,9 +11353,30 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
     h += '</div><span style="color:var(--dim)">© Anthony Iurovetski 2026</span>';
     eggCard8(h, 12000);
   }
+  function partyHex8(h8) {
+    var s8 = 0.9, l8 = 0.62;
+    var c8 = (1 - Math.abs(2 * l8 - 1)) * s8;
+    var x8 = c8 * (1 - Math.abs((h8 / 60) % 2 - 1));
+    var m8 = l8 - c8 / 2;
+    var r8 = 0, g8 = 0, b8 = 0;
+    if (h8 < 60) { r8 = c8; g8 = x8; } else if (h8 < 120) { r8 = x8; g8 = c8; }
+    else if (h8 < 180) { g8 = c8; b8 = x8; } else if (h8 < 240) { g8 = x8; b8 = c8; }
+    else if (h8 < 300) { r8 = x8; b8 = c8; } else { r8 = c8; b8 = x8; }
+    var to8 = function (v8) { var h9 = Math.round((v8 + m8) * 255).toString(16); return h9.length < 2 ? "0" + h9 : h9; };
+    return "#" + to8(r8) + to8(g8) + to8(b8);
+  }
+  function hexLum8(hex9) {
+    var m9 = /^#([0-9a-f]{6})$/i.exec(hex9 || "");
+    if (!m9) return 0;
+    var n9 = parseInt(m9[1], 16);
+    return (0.2126 * ((n9 >> 16) & 255) + 0.7152 * ((n9 >> 8) & 255) + 0.0722 * (n9 & 255)) / 255;
+  }
   function partyTick8() {
     partyHue = (partyHue + 26) % 360;
-    document.body.style.setProperty("--accent", "hsl(" + partyHue + ",90%,62%)");
+    var hex8 = partyHex8(partyHue);
+    var on8 = hexLum8(hex8) > 0.55 ? "#10131a" : "#ffffff";
+    var fam8 = { "--accent": hex8, "--accent-h": hex8, "--primary": hex8, "--on-primary": on8, "--onaccent": on8, "--primary-container": hex8, "--on-primary-container": on8 };
+    for (var v9 in fam8) document.body.style.setProperty(v9, fam8[v9]);
   }
   function setParty8(on) {
     if (on && !partyTimer) { partyTimer = setInterval(partyTick8, 900); partyTick8(); }
@@ -11322,7 +11385,10 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
   }
   function setRetro8(on) {
     document.body.classList.toggle("retro", !!on);
-    if (on) document.body.style.setProperty("--accent", "#3ddc84");
+    if (on) {
+      var fam9 = { "--accent": "#3ddc84", "--accent-h": "#3ddc84", "--primary": "#3ddc84", "--on-primary": "#0b2818", "--onaccent": "#0b2818", "--primary-container": "#3ddc84", "--on-primary-container": "#0b2818" };
+      for (var vA in fam9) document.body.style.setProperty(vA, fam9[vA]);
+    }
     else { try { applyAccent(); } catch (eT8) {} }
     try { localStorage.setItem(RETROK, on ? "1" : ""); } catch (eG5) {}
   }
@@ -11361,14 +11427,21 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
       b.addEventListener("click", fn);
       row.appendChild(b);
     };
-    var pOn = partyTimer !== null;
-    mk("🌈 Party mode: " + (pOn ? "ON" : "OFF"), function () { setParty8(!pOn); eggChips8(); });
-    var rOn = document.body.classList.contains("retro");
-    mk("🕹️ Retro theme: " + (rOn ? "ON" : "OFF"), function () { setRetro8(!rOn); if (!rOn) eggBurst8(60); eggChips8(); });
-    mk("📜 Journey", function () { journeyCard8(); });
+    if (EGG_ON.rainbow) {
+      var pOn = partyTimer !== null;
+      mk("🌈 Party mode: " + (pOn ? "ON" : "OFF"), function () { setParty8(!pOn); eggChips8(); });
+    }
+    if (EGG_ON.retro) {
+      var rOn = document.body.classList.contains("retro");
+      mk("🕹️ Retro theme: " + (rOn ? "ON" : "OFF"), function () { setRetro8(!rOn); if (!rOn) eggBurst8(60); eggChips8(); });
+    }
+    if (EGG_ON.credits) {
+      mk("📜 Journey", function () { journeyCard8(); });
+    }
   }
   try { if (localStorage.getItem(PARTYK) === "1") { partyTimer = setInterval(partyTick8, 900); partyTick8(); } } catch (eG7) {}
-  if (countOn() > 0) { showBadge8(); eggChips8(); }
+  if (EGG_ON.badge) showBadge8();
+  if (EGG_ON.rainbow || EGG_ON.retro || EGG_ON.credits) eggChips8();
 window.__eggMini = function (n8) { if (EGG_ON.confetti) eggBurst8(n8 || 46); if (EGG_ON.sound) eggCoin8(); };
   function unlock8(egg9) {
     if (EGG_ON[egg9.id]) return;
@@ -11376,8 +11449,7 @@ window.__eggMini = function (n8) { if (EGG_ON.confetti) eggBurst8(n8 || 46); if 
     saveOn();
     var n9 = countOn();
     msg(egg9.emo + " " + egg9.name + " unlocked! (" + n9 + "/6)");
-    showBadge8();
-    eggChips8();
+    if (egg9.id === "badge") showBadge8(); else eggChips8();
     eggBurst8(90);
     eggCoin8();
     if (egg9.id === "confetti") { eggBurst8(120); }
