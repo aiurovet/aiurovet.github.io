@@ -6,6 +6,9 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.18': [
+    'Nuevo: el botón Instalar Anthkeys ahora aparece también en Firefox y en iPhone &mdash; al tocarlo muestra los pasos exactos de instalación para tu navegador, ya que esos navegadores no admiten avisos automáticos.',
+  ],
   'v54.17': [
     'Corregido: el botón Instalar Anthkeys ahora se oculta de verdad en la app instalada &mdash; un conflicto de estilos lo mantenía visible a pesar del arreglo.',
   ],
@@ -390,6 +393,9 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.18': [
+    'Nouveau : le bouton Installer Anthkeys apparaît désormais aussi dans Firefox et sur iPhone &mdash; le toucher affiche les étapes d’installation exactes pour votre navigateur, ces navigateurs ne gérant pas les invites automatiques.',
+  ],
   'v54.17': [
     'Corrigé : le bouton Installer Anthkeys est maintenant vraiment masqué dans l’application installée &mdash; un conflit de style le maintenait visible malgré le correctif.',
   ],
@@ -774,6 +780,9 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.18': [
+    'Neu: Die Schaltfläche „Anthkeys installieren“ erscheint jetzt auch in Firefox und auf dem iPhone &mdash; ein Tipp zeigt die genauen Installationsschritte für Ihren Browser, da diese Browser keine automatischen Dialoge unterstützen.',
+  ],
   'v54.17': [
     'Behoben: Die Schaltfläche „Anthkeys installieren“ wird in der installierten App jetzt wirklich ausgeblendet &mdash; ein Stil-Konflikt hielt sie trotz der Korrektur sichtbar.',
   ],
@@ -1158,6 +1167,9 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.18': [
+    'Novità: il pulsante Installa Anthkeys ora compare anche in Firefox e su iPhone &mdash; toccandolo mostra i passaggi esatti di installazione per il tuo browser, poiché questi browser non supportano i prompt automatici.',
+  ],
   'v54.17': [
     'Corretto: il pulsante Installa Anthkeys ora è davvero nascosto nell’app installata &mdash; un conflitto di stile lo teneva visibile nonostante la correzione.',
   ],
@@ -1542,6 +1554,9 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.18': [
+    'Novo: o botão Instalar Anthkeys agora aparece também no Firefox e no iPhone &mdash; ao tocar, mostra os passos exatos de instalação para o seu navegador, já que esses navegadores não têm avisos automáticos.',
+  ],
   'v54.17': [
     'Corrigido: o botão Instalar Anthkeys agora é de fato ocultado no app instalado &mdash; um conflito de estilo o mantinha visível apesar da correção.',
   ],
@@ -1926,6 +1941,9 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.18': [
+    'Nieuw: de knop Anthkeys installeren verschijnt nu ook in Firefox en op iPhone &mdash; bij tikken zie je de precieze installatiestappen voor jouw browser, omdat die browsers geen automatische prompts ondersteunen.',
+  ],
   'v54.17': [
     'Opgelost: de knop Anthkeys installeren wordt nu echt verborgen in de geïnstalleerde app &mdash; een stijlconflict hield hem zichtbaar ondanks de fix.',
   ],
@@ -2310,6 +2328,9 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.18': [
+    '新機能：「Anthkeysをインストール」ボタンがFirefoxやiPhoneでも表示されるようになりました &mdash; これらのブラウザーは自動ダイアログに対応していないため、タップするとお使いのブラウザーでの正確なインストール手順を表示します。',
+  ],
   'v54.17': [
     '修正：インストール済みアプリ内で「Anthkeysをインストール」ボタンが完全に非表示になりました &mdash; スタイルの競合により、修正後も表示されたままになっていました。',
   ],
@@ -2694,6 +2715,9 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.18': [
+    'Новое: кнопка «Установить Anthkeys» теперь появляется и в Firefox, и на iPhone &mdash; при нажатии показываются точные шаги установки для вашего браузера, так как эти браузеры не поддерживают автоматические запросы.',
+  ],
   'v54.17': [
     'Исправлено: кнопка «Установить Anthkeys» теперь по-настоящему скрыта в установленном приложении &mdash; конфликт стилей удерживал её видимой несмотря на исправление.',
   ],
@@ -3078,6 +3102,9 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.18': [
+    '새 기능: Anthkeys 설치 버튼이 이제 Firefox와 iPhone에서도 나타납니다 &mdash; 이 브라우저들은 자동 프롬프트를 지원하지 않으므로, 누르면 사용 중인 브라우저의 정확한 설치 단계를 보여줍니다.',
+  ],
   'v54.17': [
     '수정: 설치된 앱에서 Anthkeys 설치 버튼이 이제 완전히 숨겨집니다 &mdash; 스타일 충돌 때문에 수정 후에도 계속 보였었습니다.',
   ],
@@ -3462,6 +3489,9 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.18': [
+    'Nowość: przycisk Zainstaluj Anthkeys pojawia się teraz także w Firefoksie i na iPhonie &mdash; dotknięcie pokazuje dokładne kroki instalacji dla Twojej przeglądarki, bo te przeglądarki nie obsługują automatycznych monitów.',
+  ],
   'v54.17': [
     'Naprawiono: przycisk Zainstaluj Anthkeys jest teraz faktycznie ukryty w zainstalowanej aplikacji &mdash; konflikt stylów utrzymywał go widocznym mimo poprawki.',
   ],
@@ -3846,6 +3876,9 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.18': [
+    'Yeni: Anthkeys’i Yükle düğmesi artık Firefox ve iPhone’da da görünüyor &mdash; bu tarayıcılar otomatik istemleri desteklemediğinden, dokunduğunuzda tarayıcınıza özel yükleme adımlarını gösterir.',
+  ],
   'v54.17': [
     'Düzeltildi: Anthkeys’i Yükle düğmesi yüklü uygulamada artık gerçekten gizli &mdash; bir stil çakışması, düzeltmeye rağmen görünür tutuyordu.',
   ],
@@ -4230,6 +4263,9 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.18': [
+    'Mới: nút Cài đặt Anthkeys giờ xuất hiện cả trên Firefox và iPhone &mdash; chạm vào sẽ thấy các bước cài đặt chính xác cho trình duyệt của bạn, vì các trình duyệt này không hỗ trợ lời nhắc tự động.',
+  ],
   'v54.17': [
     'Đã sửa: nút Cài đặt Anthkeys giờ thực sự bị ẩn trong ứng dụng đã cài &mdash; xung đột kiểu dáng khiến nó vẫn hiển thị dù đã sửa.',
   ],
@@ -4614,6 +4650,9 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.18': [
+    'جديد: زر تثبيت Anthkeys يظهر الآن أيضاً في فايرفوكس وعلى الآيفون &mdash; والنقر عليه يعرض خطوات التثبيت الدقيقة لمتصفحك، فهذه المتصفحات لا تدعم الطلبات التلقائية.',
+  ],
   'v54.17': [
     'إصلاح: زر تثبيت Anthkeys يختفي الآن فعلياً في التطبيق المثبت &mdash; تعارض في الأنماط كان يُبقيه ظاهراً رغم الإصلاح.',
   ],
@@ -4998,6 +5037,9 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.18': [
+    'नया: Anthkeys इंस्टॉल करें बटन अब Firefox और iPhone पर भी दिखता है &mdash; ये ब्राउज़र स्वचालित प्रॉम्प्ट का समर्थन नहीं करते, इसलिए टैप करने पर आपके ब्राउज़र के लिए सटीक इंस्टॉल चरण दिखते हैं।',
+  ],
   'v54.17': [
     'ठीक किया गया: इंस्टॉल किए गए ऐप में Anthkeys इंस्टॉल करें बटन अब सचमुच छिप जाता है &mdash; स्टाइल टकराव ने इसे सुधार के बाद भी दिखाए रखा था।',
   ],
@@ -5382,6 +5424,9 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.18': [
+    'Nytt: knappen Installera Anthkeys visas nu även i Firefox och på iPhone &mdash; ett tryck visar de exakta installationsstegen för din webbläsare, eftersom de webbläsarna inte stödjer automatiska prompter.',
+  ],
   'v54.17': [
     'Fixat: knappen Installera Anthkeys göms nu på riktigt i den installerade appen &mdash; en stilkonflikt höll den synlig trots fixen.',
   ],
@@ -5766,6 +5811,9 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.18': [
+    'Nyt: knappen Installer Anthkeys vises nu også i Firefox og på iPhone &mdash; et tryk viser de præcise installationstrin til din browser, da de browsere ikke understøtter automatiske anmodninger.',
+  ],
   'v54.17': [
     'Rettet: knappen Installer Anthkeys gemmes nu for alvor i den installerede app &mdash; en stilkonflikt holdt den synlig trods rettelsen.',
   ],
@@ -6150,6 +6198,9 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.18': [
+    'Uutta: Asenna Anthkeys -painike näkyy nyt myös Firefoxissa ja iPhonessa &mdash; napautus näyttää tarkat asennusvaiheet selaimellesi, koska kyseiset selaimet eivät tue automaattisia kehotteita.',
+  ],
   'v54.17': [
     'Korjattu: Asenna Anthkeys -painike piilotetaan nyt oikeasti asennetussa sovelluksessa &mdash; tyylikonflikti piti sen näkyvän korjauksesta huolimatta.',
   ],
@@ -6534,6 +6585,9 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.18': [
+    'Nytt: knappen Installer Anthkeys vises nå også i Firefox og på iPhone &mdash; et trykk viser de nøyaktige installasjonstrinnene for nettleseren din, siden de nettleserne ikke støtter automatiske ledetekster.',
+  ],
   'v54.17': [
     'Fikset: knappen Installer Anthkeys skjules nå for alvor i den installerte appen &mdash; en stilkonflikt holdt den synlig til tross for rettelsen.',
   ],
@@ -6918,6 +6972,9 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.18': [
+    'Nové: tlačítko Nainstalovat Anthkeys se nyní zobrazuje i ve Firefoxu a na iPhonu &mdash; klepnutím se zobrazí přesné kroky instalace pro váš prohlížeč, protože tyto prohlížeče nepodporují automatické výzvy.',
+  ],
   'v54.17': [
     'Opraveno: tlačítko Nainstalovat Anthkeys je teď v nainstalované aplikaci skutečně skryté &mdash; konflikt stylů ho dřív udržoval viditelné i po opravě.',
   ],
@@ -7302,6 +7359,9 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.18': [
+    'Új: az Anthkeys telepítése gomb most már Firefoxben és iPhone-on is megjelenik &mdash; megnyomásra a telepítés pontos lépéseit mutatja a böngészőjéhez, mivel ezek a böngészők nem támogatják az automatikus kéréseket.',
+  ],
   'v54.17': [
     'Javítva: az Anthkeys telepítése gomb most már valóban rejtett a telepített alkalmazásban &mdash; egy stílusütközés a javítás ellenére is láthatóan tartotta.',
   ],

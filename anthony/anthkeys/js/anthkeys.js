@@ -13452,6 +13452,25 @@ window.addEventListener('appinstalled', function() {
   lsSet('anthkeys-installed', '1');
   akHideInstallAffordances();
 });
+function akBrowserKind() {
+  const ua = navigator.userAgent || '';
+  const isIOS = (/iPad|iPhone|iPod/.test(ua)) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) return 'ios';
+  if (/Firefox\//.test(ua)) return /Android|Mobile/.test(ua) ? 'firefox-mobile' : 'firefox';
+  if (/Edg\//.test(ua) || /Chrome\//.test(ua) || /Chromium/.test(ua) || /SamsungBrowser/.test(ua)) return 'chromium';
+  if (/Safari\//.test(ua)) return 'safari';
+  return 'other';
+}
+// Firefox and iOS never fire beforeinstallprompt, so offer the button manually:
+// after a short wait, show it in those browsers unless the app is already installed.
+function akMaybeShowInstallRow() {
+  if (_akInstallPrompt || akIsStandalone() || lsGet('anthkeys-installed', '') === '1') return;
+  const kind = akBrowserKind();
+  if (kind !== 'firefox' && kind !== 'firefox-mobile' && kind !== 'ios') return;
+  const row = document.getElementById('installAppRow');
+  if (row) row.hidden = false;
+}
+setTimeout(akMaybeShowInstallRow, 4000);
 // Belt and braces: if Anthkeys is installed (webapp entry, remembered install or
 // standalone display), keep every install affordance hidden.
 function akHideInstallAffordances() {
@@ -13497,18 +13516,30 @@ function akHideInstallAffordances() {
     fill('n/a');
   }
 })();
+function showInstallHint() {
+  const hint = document.getElementById('installHint');
+  if (!hint) return;
+  const steps = {
+    'firefox': 'To install in Firefox: use the install icon in the address bar, or the \u2630 menu \u2192 Install.',
+    'firefox-mobile': 'To install in Firefox: open the \u2630 menu and tap Install (Add to Home screen).',
+    'ios': 'To install on iPhone/iPad: in Safari, tap the Share icon, then Add to Home Screen.'
+  };
+  hint.textContent = steps[akBrowserKind()] || 'To install: look for Install / Add to Home Screen in your browser\u2019s menu.';
+  hint.hidden = false;
+  setTimeout(function() { hint.hidden = true; }, 8000);
+}
 document.addEventListener('click', function(e) {
   const btn = e.target.closest ? e.target.closest('#btnInstallApp') : null;
-  if (!btn || !_akInstallPrompt) return;
+  if (!btn) return;
+  const row = document.getElementById('installAppRow');
   if (lsGet('anthkeys-installed', '') === '1' || akIsStandalone()) {
-    const gone = document.getElementById('installAppRow');
-    if (gone) gone.hidden = true;
+    if (row) row.hidden = true;
     return;
   }
+  if (!_akInstallPrompt) { showInstallHint(); return; }
   const prompt = _akInstallPrompt;
   _akInstallPrompt = null;
   btn.disabled = true;
-  const row = document.getElementById('installAppRow');
   const finish = function(accepted) {
     btn.disabled = false;
     if (accepted) lsSet('anthkeys-installed', '1');
@@ -13669,7 +13700,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=42').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=43').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;
