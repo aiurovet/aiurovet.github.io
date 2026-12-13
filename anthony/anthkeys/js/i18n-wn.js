@@ -6,6 +6,11 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.12': [
+    'Corregido: hacer clics rápidos en la insignia de versión o en el chip del banner ya no resalta el texto.',
+    'Mejorado: el punto de ajustes ahora tiene 15 píxeles &mdash; más grande y más fácil de pulsar.',
+    'Mejorado: todo el historial de novedades ya está traducido en los 21 idiomas.',
+  ],
   'v54.0': [
     'Nuevo: detalles de la animación de inicio &mdash; activa “Mostrar el progreso de carga al iniciar” en Ajustes para ver una barra de progreso con el color del acento, porcentaje y estado mientras Anthkeys abre (el arranque tarda 2–5 segundos).',
     'Mejorado: la animación de inicio se omite por completo cuando la reducción de movimiento está activa en el sistema o en los ajustes.',
@@ -369,6 +374,11 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.12': [
+    'Corrigé : les clics rapides sur le badge de version ou la puce du bandeau ne surlignent plus le texte.',
+    'Amélioré : le point des réglages fait maintenant 15 pixels &mdash; plus grand et plus facile à toucher.',
+    'Amélioré : tout l’historique des nouveautés est désormais traduit dans les 21 langues.',
+  ],
   'v54.0': [
     'Nouveau : détails de l’animation de démarrage &mdash; activez « Afficher la progression du chargement au démarrage » dans les Réglages pour voir une barre de progression aux couleurs de l’accent, avec pourcentage et état, pendant l’ouverture d’Anthkeys (le démarrage prend 2–5 secondes).',
     'Amélioré : l’animation de démarrage est entièrement ignorée quand la réduction des animations est active dans l’OS ou dans les réglages.',
@@ -732,6 +742,11 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.12': [
+    'Behoben: Schnelles Klicken auf den Versions-Badge oder den Banner-Chip markiert den Text nicht mehr.',
+    'Verbessert: Der Einstellungs-Punkt ist jetzt 15 Pixel groß &mdash; größer und leichter zu tippen.',
+    'Verbessert: Der gesamte Neuigkeiten-Verlauf ist jetzt in allen 21 Sprachen übersetzt.',
+  ],
   'v54.0': [
     'Neu: Details zur Startanimation &mdash; aktivieren Sie „Ladefortschritt beim Start anzeigen“ in den Einstellungen, um beim Öffnen von Anthkeys eine Fortschrittsleiste in Akzentfarben mit Prozentwert und Status zu sehen (der Start dauert 2–5 Sekunden).',
     'Verbessert: Die Startanimation wird komplett übersprungen, wenn Bewegung reduzieren im Betriebssystem oder in den Einstellungen aktiv ist.',
@@ -1095,6 +1110,11 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.12': [
+    'Corretto: clic rapidi sul badge di versione o sul chip del banner non evidenziano più il testo.',
+    'Migliorato: il punto delle impostazioni ora è di 15 pixel &mdash; più grande e più facile da toccare.',
+    'Migliorato: tutta la cronologia delle novità è ora tradotta in 21 lingue.',
+  ],
   'v54.0': [
     'Novità: dettagli dell’animazione di avvio &mdash; attiva “Mostra l’avanzamento del caricamento all’avvio” nelle Impostazioni per vedere una barra di avanzamento nei colori dell’accento, con percentuale e stato, mentre Anthkeys si apre (l’avvio richiede 2–5 secondi).',
     'Migliorato: l’animazione di avvio viene saltata del tutto quando la riduzione del movimento è attiva nel sistema o nelle impostazioni.',
@@ -1458,6 +1478,11 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.12': [
+    'Corrigido: clicar rápido na insígnia de versão ou no chip do banner não seleciona mais o texto.',
+    'Melhorado: o ponto das configurações agora tem 15 pixels &mdash; maior e mais fácil de tocar.',
+    'Melhorado: todo o histórico de novidades agora está traduzido nos 21 idiomas.',
+  ],
   'v54.0': [
     'Novo: detalhes da animação de início &mdash; ative “Mostrar o progresso do carregamento ao iniciar” nas Configurações para ver uma barra de progresso na cor do acento, com porcentagem e status, enquanto o Anthkeys abre (o início leva 2–5 segundos).',
     'Melhorado: a animação de início é totalmente pulada quando a redução de movimento está ativa no sistema ou nas configurações.',
@@ -1821,6 +1846,11 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.12': [
+    'Opgelost: snel klikken op de versiebadge of de bannerchip selecteert de tekst niet meer.',
+    'Verbeterd: het stipje bij instellingen is nu 15 pixels &mdash; groter en makkelijker aan te tikken.',
+    'Verbeterd: de hele nieuwighedengeschiedenis is nu in 21 talen vertaald.',
+  ],
   'v54.0': [
     'Nieuw: details van de startanimatie &mdash; zet “Laadvoortgang bij het starten tonen” aan bij Instellingen om tijdens het openen van Anthkeys een voortgangsbalk in accentkleur te zien, met percentage en status (de start duurt 2–5 seconden).',
     'Verbeterd: de startanimatie wordt volledig overgeslagen wanneer beweging verminderen aan staat in het besturingssysteem of de instellingen.',
@@ -2184,6 +2214,11 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.12': [
+    '修正：バージョンバッジやバナーのチップを素早くクリックしても文字が選択されなくなりました。',
+    '改善：設定のドットは現在15ピクセルで、より大きくタップしやすくなりました。',
+    '改善：新着情報の履歴全体が21言語に翻訳されました。',
+  ],
   'v54.0': [
     '新機能：起動アニメーションの詳細 &mdash; 設定で「起動時に読み込み状況を表示」をオンにすると、Anthkeysの起動中にアクセント色のプログレスバーとパーセント・状態が表示されます（起動には2〜5秒かかります）。',
     '改善：OSや設定でアニメーションを減らすが有効な場合、起動アニメーションは完全にスキップされます。',
@@ -2547,6 +2582,11 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.12': [
+    'Исправлено: быстрый щелчок по значку версии или плашке баннера больше не выделяет текст.',
+    'Улучшено: точка у настроек теперь 15 пикселей &mdash; больше и проще нажать.',
+    'Улучшено: вся история новинок теперь переведена на все 21 язык.',
+  ],
   'v54.0': [
     'Новое: детали анимации запуска &mdash; включите «Показывать прогресс загрузки при запуске» в настройках, чтобы во время открытия Anthkeys видеть полосу прогресса в цветах акцента с процентами и статусом (запуск занимает 2–5 секунд).',
     'Улучшено: анимация запуска полностью пропускается, когда уменьшение движения включено в системе или в настройках.',
@@ -2910,6 +2950,11 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.12': [
+    '수정: 버전 배지나 배너 칩을 빠르게 클릭해도 텍스트가 선택되지 않습니다.',
+    '개선: 설정 점은 이제 15픽셀로 더 크고 누르기 쉽습니다.',
+    '개선: 새 소식 전체 기록이 21개 언어로 번역되었습니다.',
+  ],
   'v54.0': [
     '새 기능: 시작 애니메이션 세부 정보 &mdash; 설정에서 “시작 시 로딩 진행률 표시”를 켜면 Anthkeys가 열리는 동안 강조 색 진행률 표시줄과 백분율, 상태가 표시됩니다 (시작에는 2–5초가 걸립니다).',
     '개선: OS나 설정에서 움직임 줄이기가 켜져 있으면 시작 애니메이션은 완전히 건너뛰어집니다.',
@@ -3273,6 +3318,11 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.12': [
+    'Naprawiono: szybkie klikanie plakietki wersji lub odznaki banera nie zaznacza już tekstu.',
+    'Poprawiono: kropka przy ustawieniach ma teraz 15 pikseli &mdash; większa i łatwiejsza do dotknięcia.',
+    'Poprawiono: cała historia nowości jest teraz przetłumaczona na 21 języków.',
+  ],
   'v54.0': [
     'Nowość: szczegóły animacji startowej &mdash; włącz „Pokaż postęp wczytywania przy uruchamianiu” w Ustawieniach, aby podczas otwierania Anthkeys widzieć pasek postępu w kolorze akcentu z procentami i statusem (uruchamianie trwa 2–5 sekund).',
     'Poprawiono: animacja startowa jest w całości pomijana, gdy ograniczenie ruchu jest włączone w systemie lub w ustawieniach.',
@@ -3636,6 +3686,11 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.12': [
+    'Düzeltildi: sürüm rozetine veya banner rozetine hızlıca tıklamak artık metni seçmiyor.',
+    'Geliştirildi: ayarlar noktası artık 15 piksel &mdash; daha büyük ve dokunması kolay.',
+    'Geliştirildi: yenilikler geçmişi artık 21 dilin tamamına çevrildi.',
+  ],
   'v54.0': [
     'Yeni: başlangıç animasyonu ayrıntıları &mdash; Ayarlar’da “Açılışta yükleme ilerlemesini göster” seçeneğini açın; Anthkeys açılırken vurgu renkli bir ilerleme çubuğu, yüzde ve durum görünür (açılış 2–5 saniye sürer).',
     'Geliştirildi: işletim sisteminde veya ayarlarda hareketi azalt açıksa başlangıç animasyonu tamamen atlanır.',
@@ -3999,6 +4054,11 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.12': [
+    'Đã sửa: nhấp nhanh vào huy hiệu phiên bản hoặc chip trên biểu ngữ không còn chọn văn bản.',
+    'Cải thiện: chấm ở cài đặt giờ là 15 pixel &mdash; to hơn và dễ chạm hơn.',
+    'Cải thiện: toàn bộ lịch sử tin mới giờ đã được dịch sang 21 ngôn ngữ.',
+  ],
   'v54.0': [
     'Mới: chi tiết hoạt ảnh khởi động &mdash; bật “Hiện tiến trình tải khi khởi động” trong Cài đặt để thấy thanh tiến trình màu nhấn với phần trăm và trạng thái trong lúc Anthkeys mở (khởi động mất 2–5 giây).',
     'Cải thiện: hoạt ảnh khởi động được bỏ qua hoàn toàn khi giảm chuyển động đang bật trên hệ điều hành hoặc trong cài đặt.',
@@ -4362,6 +4422,11 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.12': [
+    'إصلاح: النقر السريع على شارة الإصدار أو شارة اللافتة لم يعد يحدد النص.',
+    'تحسين: نقطة الإعدادات الآن 15 بكسل &mdash; أكبر وأسهل للنقر.',
+    'تحسين: سجل الجديد كله مترجم الآن إلى 21 لغة.',
+  ],
   'v54.0': [
     'جديد: تفاصيل رسوم البداية &mdash; فعّل «إظهار تقدم التحميل عند البدء» في الإعدادات لترى شريط تقدم بلون التمييز مع نسبة وحالة أثناء فتح Anthkeys (تستغرق البداية 2–5 ثوانٍ).',
     'تحسين: رسوم البداية تُتخطى تماماً عند تفعيل تقليل الحركة في نظام التشغيل أو الإعدادات.',
@@ -4725,6 +4790,11 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.12': [
+    'ठीक किया गया: संस्करण बैज या बैनर चिप पर तेज़ी से क्लिक करने से अब टेक्स्ट चयनित नहीं होता।',
+    'सुधरा: सेटिंग्स का डॉट अब 15 पिक्सेल है &mdash; बड़ा और टैप करने में आसान।',
+    'सुधरा: नए बदलावों का पूरा इतिहास अब 21 भाषाओं में अनुवादित है।',
+  ],
   'v54.0': [
     'नया: स्टार्टअप एनिमेशन विवरण &mdash; सेटिंग्स में “स्टार्टअप पर लोडिंग प्रगति दिखाएँ” चालू करें ताकि Anthkeys खुलते समय एक्सेंट रंग की प्रगति पट्टी, प्रतिशत और स्थिति दिखे (स्टार्टअप में 2–5 सेकंड लगते हैं)।',
     'सुधरा: जब OS या सेटिंग्स में गति घटाना चालू होता है, तब स्टार्टअप एनिमेशन पूरी तरह छोड़ दिया जाता है।',
@@ -5088,6 +5158,11 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.12': [
+    'Fixat: snabba klick på versionsbrickan eller bannerbrickan markerar inte längre texten.',
+    'Förbättrad: punkten vid inställningar är nu 15 pixlar &mdash; större och lättare att trycka på.',
+    'Förbättrad: hela nyhetshistoriken är nu översatt till alla 21 språk.',
+  ],
   'v54.0': [
     'Nytt: detaljer för startanimationen &mdash; slå på “Visa laddningsförlopp vid start” i Inställningar för att se en förloppsindikator i accentfärg med procent och status medan Anthkeys öppnas (starten tar 2–5 sekunder).',
     'Förbättrad: startanimationen hoppas helt över när minska rörelse är på i operativsystemet eller i inställningarna.',
@@ -5451,6 +5526,11 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.12': [
+    'Rettet: hurtige klik på versionsmærket eller bannermærket markerer ikke længere teksten.',
+    'Forbedret: prikken ved indstillinger er nu 15 pixler &mdash; større og lettere at trykke på.',
+    'Forbedret: hele nyhedshistorikken er nu oversat til alle 21 sprog.',
+  ],
   'v54.0': [
     'Nyt: detaljer om startanimationen &mdash; slå “Vis indlæsningsfremskridt ved start” til under Indstillinger for at se en fremdriftslinje i accentfarve med procent og status, mens Anthkeys åbner (starten tager 2–5 sekunder).',
     'Forbedret: startanimationen springes helt over, når reducer bevægelse er slået til i styresystemet eller indstillingerne.',
@@ -5814,6 +5894,11 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.12': [
+    'Korjattu: versiomerkin tai bannerimerkin nopea napsuttelu ei enää valitse tekstiä.',
+    'Parannettu: asetusten piste on nyt 15 pikseliä &mdash; suurempi ja helpompi napauttaa.',
+    'Parannettu: koko uutishistoria on nyt käännetty kaikille 21 kielelle.',
+  ],
   'v54.0': [
     'Uutta: käynnistysanimaation tiedot &mdash; ota käyttöön “Näytä latauksen edistyminen käynnistyessä” asetuksissa nähdäksesi aksentin värinen edistymispalkki prosentteineen ja tilanteineen Anthkeysin avautuessa (käynnistys kestää 2–5 sekuntia).',
     'Parannettu: käynnistysanimaatio jätetään kokonaan väliin, kun liikkeen vähentäminen on käytössä käyttöjärjestelmässä tai asetuksissa.',
@@ -6177,6 +6262,11 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.12': [
+    'Fikset: hurtigklikk på versjonmerket eller bannermerket markerer ikke lenger teksten.',
+    'Forbedret: prikken ved innstillinger er nå 15 piksler &mdash; større og enklere å trykke på.',
+    'Forbedret: hele nyhetshistorikken er nå oversatt til alle 21 språk.',
+  ],
   'v54.0': [
     'Nytt: detaljer for oppstartsanimasjonen &mdash; slå på “Vis lastefremdrift ved oppstart” i Innstillinger for å se en fremdriftslinje i aksentfarge med prosent og status mens Anthkeys åpner (oppstarten tar 2–5 sekunder).',
     'Forbedret: oppstartsanimasjonen hoppes helt over når reduser bevegelse er på i operativsystemet eller innstillingene.',
@@ -6540,6 +6630,11 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.12': [
+    'Opraveno: rychlé klikání na odznak verze nebo odznak banneru už nevybírá text.',
+    'Vylepšeno: tečka u nastavení má nyní 15 pixelů &mdash; je větší a snadněji se klepá.',
+    'Vylepšeno: celá historie novinek je nyní přeložena do všech 21 jazyků.',
+  ],
   'v54.0': [
     'Nové: podrobnosti úvodní animace &mdash; zapněte „Zobrazit průběh načítání při spuštění“ v Nastavení a při otevírání Anthkeys uvidíte ukazatel průběhu v barvě zvýraznění s procenty a stavem (spuštění trvá 2–5 sekund).',
     'Vylepšeno: úvodní animace se zcela vynechá, když je zapnuto omezení pohybu v systému nebo v nastavení.',
@@ -6903,6 +6998,11 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.12': [
+    'Javítva: a verziójelvény vagy a szalag jelvény gyors kattintása már nem jelöli ki a szöveget.',
+    'Tökéletesítve: a beállítások pontja most 15 pixel &mdash; nagyobb és könnyebben megnyomható.',
+    'Tökéletesítve: az újdonságok teljes története most már mind a 21 nyelvre le van fordítva.',
+  ],
   'v54.0': [
     'Új: az indító animáció részletei &mdash; a Beállításokban kapcsolja be az „Betöltési folyamat mutatása indításkor” opciót, hogy az Anthkeys megnyitásakor a kiemelés színű folyamatjelző, százalék és állapot látszódjon (az indítás 2–5 másodpercig tart).',
     'Tökéletesítve: az indító animáció teljesen átugródik, ha a mozgás csökkentése be van kapcsolva az OS-ben vagy a beállításokban.',
