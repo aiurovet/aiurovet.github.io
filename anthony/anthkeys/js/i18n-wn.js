@@ -6,6 +6,9 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.11': [
+    'Nuevo: el punto de ajustes es más grande, abre las novedades al pulsarlo y muestra un mensaje al pasar el cursor.',
+  ],
   'v54.10': [
     'Corregido: el interruptor de reducir animaciones ya se puede apagar (su estado visual ahora sigue la configuración).',
     'Cambiado: el banner de novedades ahora muestra solo un botón de cerrar.',
@@ -337,6 +340,9 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.11': [
+    'Nouveau : le point des réglages est plus grand, ouvre les nouveautés au clic et affiche une info-bulle au survol.',
+  ],
   'v54.10': [
     'Corrigé : l’interrupteur de réduction des animations peut de nouveau être désactivé (son état visuel suit désormais le réglage).',
     'Modifié : le bandeau des nouveautés n’affiche plus qu’un bouton de fermeture.',
@@ -668,6 +674,9 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.11': [
+    'Neu: Der Punkt an den Einstellungen ist größer, öffnet beim Klick die Neuigkeiten und zeigt beim Hovern einen Hinweis.',
+  ],
   'v54.10': [
     'Behoben: Der Schalter „Animationen reduzieren“ lässt sich wieder ausschalten (sein Zustand folgt nun der Einstellung).',
     'Geändert: Das Neuigkeiten-Banner zeigt jetzt nur noch eine Schaltfläche zum Schließen.',
@@ -999,6 +1008,9 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.11': [
+    'Novità: il punto delle impostazioni è più grande, apre le novità al tocco e mostra un suggerimento al passaggio del mouse.',
+  ],
   'v54.10': [
     'Corretto: l’interruttore di riduzione delle animazioni si può di nuovo disattivare (il suo stato visivo ora segue l’impostazione).',
     'Modificato: il banner delle novità ora mostra solo un pulsante di chiusura.',
@@ -1330,6 +1342,9 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.11': [
+    'Novo: o ponto das configurações é maior, abre as novidades ao toque e mostra um aviso ao passar o mouse.',
+  ],
   'v54.10': [
     'Corrigido: o interruptor de reduzir animações pode ser desligado novamente (seu estado visual agora segue a configuração).',
     'Alterado: o banner de novidades agora mostra apenas um botão de fechar.',
@@ -1661,6 +1676,9 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.11': [
+    'Nieuw: het stipje bij instellingen is groter, opent bij tikken de nieuwigheden en toont een tip bij zweven.',
+  ],
   'v54.10': [
     'Opgelost: de schakelaar voor animaties verminderen kan weer worden uitgezet (de visuele staat volgt nu de instelling).',
     'Gewijzigd: de nieuwiteitenbanner toont nu alleen een sluitknop.',
@@ -1992,6 +2010,9 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.11': [
+    '新機能：設定のドットが大きくなり、タップすると新着情報が開き、ホバーすると説明が表示されます。',
+  ],
   'v54.10': [
     '修正：「アニメーションを減らす」スイッチが再びオフにできるようになりました（スイッチの表示が設定に追従します）。',
     '変更：新着情報バナーには閉じるボタンだけを表示するようにしました。',
@@ -2323,6 +2344,9 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.11': [
+    'Новое: точка у настроек стала больше, по нажатию открывает новинки, а при наведении показывает подсказку.',
+  ],
   'v54.10': [
     'Исправлено: переключатель уменьшения анимаций снова можно выключить (вид переключателя теперь следует настройке).',
     'Изменено: в баннере новинок теперь только кнопка закрытия.',
@@ -2654,6 +2678,9 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.11': [
+    '새 기능: 설정 점이 더 커졌고, 누르면 새 소식이 열리면, 마우스를 올리면 안내가 표시됩니다.',
+  ],
   'v54.10': [
     '수정: 애니메이션 줄이기 스위치를 다시 끌 수 있습니다 (스위치 표시가 이제 설정을 따릅니다).',
     '변경: 새 소식 배너에는 닫기 버튼만 표시됩니다.',
@@ -2985,6 +3012,9 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.11': [
+    'Nowość: kropka przy ustawieniach jest większa, otwiera nowości po kliknięciu i pokazuje podpowiedź przy najechaniu.',
+  ],
   'v54.10': [
     'Naprawiono: przełącznik ograniczania animacji można znów wyłączyć (jego wygląd odpowiada teraz ustawieniu).',
     'Zmieniono: baner nowości pokazuje teraz tylko przycisk zamykania.',
@@ -3316,6 +3346,9 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.11': [
+    'Yeni: ayarlar düğmesindeki nokta büyütüldü; tıklayınca yenilikleri açar, üzerine gelince ipucu gösterir.',
+  ],
   'v54.10': [
     'Düzeltildi: animasyonları azalt düğmesi artık kapatılabiliyor (düğmenin görünümü artık ayarı takip ediyor).',
     'Değiştirildi: yenilik bildirimi artık yalnızca bir kapatma düğmesi gösteriyor.',
@@ -3647,6 +3680,9 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.11': [
+    'Mới: chấm ở cài đặt lớn hơn, mở tin mới khi chạm và hiển thị gợi ý khi di chuột.',
+  ],
   'v54.10': [
     'Đã sửa: công tắc giảm hoạt ảnh giờ có thể tắt lại (giao diện công tắc bây giờ theo đúng cài đặt).',
     'Đã thay đổi: biểu ngữ tin mới giờ chỉ hiển thị một nút đóng.',
@@ -3978,6 +4014,9 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.11': [
+    'جديد: نقطة الإعدادات أكبر، وتفتح الجديد عند النقر، وتعرض تلميحًا عند التمرير.',
+  ],
   'v54.10': [
     'إصلاح: مفتاح تقليل الرسوم يمكن إيقافه مجددًا (حالته المرئية تتبع الآن الإعداد).',
     'تغيير: لافتة الجديد تعرض الآن زر إغلاق فقط.',
@@ -4309,6 +4348,9 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.11': [
+    'नया: सेटिंग्स का डॉट बड़ा है, क्लिक करने पर नए बदलाव खुलते हैं, और होवर करने पर संकेत दिखता है।',
+  ],
   'v54.10': [
     'ठीक किया गया: एनिमेशन घटाने का टॉगल अब फिर से बंद किया जा सकता है (टॉगल की स्थिति अब सेटिंग के अनुसार दिखती है)।',
     'बदला गया: नॏयबदलाव के बैनर में अब केवल बंद करने का बटन है।',
@@ -4640,6 +4682,9 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.11': [
+    'Nytt: punkten vid inställningar är större, öppnar nyheter vid tryck och visar ett tips vid hovring.',
+  ],
   'v54.10': [
     'Fixat: reglaget för reducerade animationer kan stängas av igen (reglagets utseende följer nu inställningen).',
     'Ändrat: nyhetsbannern visar nu bara en stängningsknapp.',
@@ -4971,6 +5016,9 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.11': [
+    'Nyt: prikken ved indstillinger er større, åbner nyt ved tryk og viser et tip, når man holder musen over.',
+  ],
   'v54.10': [
     'Rettet: kontakten til reducerede animationer kan slås fra igen (kontaktens udseende følger nu indstillingen).',
     'Ændret: nyhedsbanneret viser nu kun en lukknap.',
@@ -5302,6 +5350,9 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.11': [
+    'Uutta: asetusten piste on suurempi, avaa uutiset napauttamalla ja näyttää vihjeen osoittaessa.',
+  ],
   'v54.10': [
     'Korjattu: animaatioiden vähentämisen vipu voi taas kytkeä pois pois (vivun tila vastaa nyt asetusta).',
     'Muutettu: uutisbannerissa on nyt vain sulkemispainike.',
@@ -5633,6 +5684,9 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.11': [
+    'Nytt: prikken ved innstillinger er større, åpner nyheter ved trykk og viser et tips når du peker på den.',
+  ],
   'v54.10': [
     'Fikset: bryteren for reduserte animasjoner kan slås av igjen (bryterens utseende følger nå innstillingen).',
     'Endret: nyhetsbanneret viser nå bare en lukkeknapp.',
@@ -5964,6 +6018,9 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.11': [
+    'Nově: tečka u nastavení je větší, klepením otevře novinky a při najetí myší zobrazí nápovědu.',
+  ],
   'v54.10': [
     'Opraveno: přepínač omezení animací lze znovu vypnout (jeho stav nyní odpovídá nastavení).',
     'Změněno: banner novinek nyní zobrazuje pouze tlačítko zavření.',
@@ -6295,6 +6352,9 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.11': [
+    'Új: a beállítások pontja nagyobb, kattintásra megnyitja az újdonságokat, és rámutatáskor súgót mutat.',
+  ],
   'v54.10': [
     'Javítva: az animációk csökkentése kapcsoló újra kikapcsolható (megjelenése mostantól követi a beállítást).',
     'Módosítva: az újdonságok szalagja mostantól csak egy bezárás gombot mutat.',

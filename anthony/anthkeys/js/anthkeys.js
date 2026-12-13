@@ -13580,7 +13580,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=35').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=36').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;
@@ -13877,13 +13877,22 @@ function verCmp(a, b) {
         if (!hlAt || Date.now() - hlAt < 259200000) {
           verEl.classList.add('pill-new');
           const badge = document.getElementById('settingsBadge');
-          if (badge) badge.hidden = false;
+          if (badge) {
+            badge.hidden = false;
+            badge.title = wnBadgeTitle();
+          }
         }
       }
     }
     verEl.addEventListener('click', onVersionBadgeClick);
+    // The settings dot is its own control: tapping it goes straight to What's new.
+    const dot = document.getElementById('settingsBadge');
+    if (dot) dot.addEventListener('click', e => { e.stopPropagation(); openWhatsNew(); });
   }
 })();
+function wnBadgeTitle() {
+  return 'Check out what\u2019s new in Anthkeys v' + APP_VERSION;
+}
 var VERSION_ANIMS = ['vx-squash', 'vx-wiggle', 'vx-spin', 'vx-flip', 'vx-flop', 'vx-pulse', 'vx-jiggle', 'vx-swing', 'vx-bounce', 'vx-teeter', 'vx-squeeze', 'vx-stretch', 'vx-shakex', 'vx-shakey', 'vx-flash', 'vx-heart', 'vx-wobble', 'vx-rattle', 'vx-zoom', 'vx-roll', 'vx-leap', 'vx-blob'];
 function onVersionBadgeClick() {
   const pill = document.getElementById('appVersion');
@@ -13954,7 +13963,10 @@ function showUpdateNotification() {
   // there is nothing to announce. All that is left is marking the version pill
   // and the What's New entry so the change is findable when they look.
   const badge = document.getElementById('settingsBadge');
-  if (badge) badge.hidden = false;
+  if (badge) {
+    badge.hidden = false;
+    badge.title = wnBadgeTitle();
+  }
   lsSet('anthkeys-last-version', String(APP_VERSION));
   lsSet('anthkeys-highlight-version', String(APP_VERSION));
   lsSet('anthkeys-highlight-at', String(Date.now()));
