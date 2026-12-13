@@ -557,6 +557,8 @@ tr.drag-over { outline: 2px dashed var(--accent-1); outline-offset: -2px; }
 .daily-tip { display:flex; align-items:center; gap:.5rem; padding:.45rem .75rem; background:rgba(var(--accent-rgb),.1); border-radius:var(--radius-sm); font-size:.8rem; color:var(--text-variant); margin-bottom:.4rem; }
 .install-banner { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; padding:.5rem .8rem; margin-bottom:.4rem; background:var(--primary-container); color:var(--on-primary-container); border-radius:var(--radius-sm); font-size:.8rem; }
 .install-banner[hidden] { display:none; }
+/* the install row has inline display:flex, which defeats the hidden attribute without this */
+#installAppRow[hidden] { display:none !important; }
 .install-banner strong { font-weight:600; }
 .install-list { width:100%; margin:.1rem 0 .2rem; padding-left:1.15rem; font-size:.75rem; line-height:1.5; }
 .install-list[hidden] { display:none; }
