@@ -106,7 +106,7 @@ const OM_TITLE = document.title;
 
 
 
-const CURRENT_VERSION = '23.4';
+const CURRENT_VERSION = '23.5';
 
 
 
@@ -5081,7 +5081,7 @@ async function capture(rawUrl, preHtml) {
 
 
 
-    if (CAP.autoSave) saveNow();
+    if (window.__eggMini) window.__eggMini(); if (CAP.autoSave) saveNow();
 
 
 
@@ -6614,7 +6614,7 @@ async function runYoutubeSave(yt) {
 
 
 
-    if (CAP.autoSave) saveNow();
+    if (window.__eggMini) window.__eggMini(); if (CAP.autoSave) saveNow();
 
 
 
@@ -9093,7 +9093,7 @@ function buildPlayerHtml(tracks, embed, tour, library, portable) {
 
   const bdate = new Date().toLocaleDateString();
 
-  const PWNS = [["23.4", "A little secret is hidden — happy exploring"], ["23.3", "Browser-neutral install guidance in About"], ["23.2", "Install fix — Chrome’s native install UI no longer suppressed"], ["23.1", "Hosted app installable — PNG-icon manifest like the player"], ["23.0", "About actions polish — visible status, smart Install hiding, real update reload"], ["22.9", "Help fix — English descriptions instead of raw keys"], ["22.8", "About tab — install button, update check, regenerate player file"], ["22.7", "Copyright in About; pencil button bigger and fixed"], ["22.6", "Universal hot swap — players update from the site, any origin, whenever online"], ["22.5", "Hot-swap fix — updated players now swap cleanly and announce it"], ["22.4", "Track metadata editor — title, artist and album, searchable and sortable"], ["22.3", "Full accent theming — a custom accent now recolors the whole player, same as the app"], ["22.2", "Maskable PWA icons — the installed icon no longer crops the glyph"], ["22.1", "Mobile PWA fix — real PNG icons, saver icon, and keyboard UI hidden on touch devices"], ["22.0", "Players are installable PWAs — inline manifest, icons and an offline-launch service worker"], ["21.9", "The update-popup toggle now lives with the notifications settings"], ["21.8", "Disable-able update popup; player remembers sort and type filter"], ["21.7", "Update popup polish — ✕-only banner; player lists changes since your last visit"], ["21.6", "Onboarding refresh — first-visit welcome and version-change What\u2019s New popup"], ["21.5", "Collapsible sub-sections in the saver settings (history, offline player)"], ["21.4", "Control-bar list accuracy fix — moves no longer double-fire"], ["21.3", "Collapsible control-bar list with a live shown-count"], ["21.2", "Control bar customization — add/remove and reorder every button"], ["21.1", "Ambience mode removed (archived — can be restored on request)"], ["20.9", "Ambience refinements — ⚙ opens settings in place; clock off by default"], ["20.8", "Ambience mode — fullscreen video/art experience with clock, colors and wallpapers"], ["20.7", "What’s New and the last labels translated in all languages"], ["20.6", "Batch 3 — player fully translated in Dutch, Polish and Korean"], ["20.5", "Translation batch 1 complete + batch 2 — saver Help in 12 languages"], ["20.4", "Batch 1 translations — player help, toasts and dialogs in 12 languages"], ["20.3", "Video crossfade rebuilt — freeze-frame overlay, no canvas"], ["20.2", "Undo bar fix, video crossfade when paused, more translations"], ["20.1", "Test button now always shows what happened"], ["20.0", "Notifications that work — renamed setting, real test button, in-app fallback"], ["19.9", "Notification permission is requested exactly once"], ["19.8", "Notification permission asked once, never on every capture"], ["19.7", "Control bar moved under the media — never covers it; live captions removed"], ["19.6", "Live captions, .lrc subtitles, notifications and more languages"], ["19.5", "Playback stability, working settings search, fonts and wallpaper previews"], ["19.4", "Reset-all-settings card on the main Settings page"], ["19.3", "Reset-all-settings button in the site saver"], ["19.2", "Light-theme splash — background follows your theme"], ["19.1", "Snapshot video crossfade — smooth fades without double decode"], ["19.0", "Video crossfade restored — fades work for audio and video"], ["18.9", "Idle-only thumbnails — no freeze after loading or switching"], ["18.8", "Thumbnail decoder deferred — no more page freeze on switch"], ["18.7", "Crossfade limited to audio — video switches instantly, no lag"], ["18.6", "Reverted to the last fully working version"], ["18.8", "Cascade guard rebuilt — per-element playback check"], ["18.7", "Instant track switching — crossfade no longer traps the old media"], ["18.6", "Critical fix — broken guard was killing all playback"], ["18.5", "Revert to the last known-good behavior"], ["18.4", "Autoplay cascade guard — no more instant title cycling"], ["18.3", "Folder-scan errors now surface as toasts"], ["18.2", "Fixed stale-resolution race — switching tracks sticks"], ["18.1", "Thumbnail generator fixed for file-based tracks"], ["18.0", "Scan render race fixed — list shows files immediately"], ["17.9", "Startup toast timing + list resets to All tracks after scan"], ["17.8", "Honest startup toast — reflects what actually happened"], ["17.7", "Toast timing fixed + scan failures surfaced"], ["17.6", "Calm startup: splash, pause, then a clear load prompt"], ["17.5", "Real file sizes on scan + play-click guidance"], ["17.4", "Race fix — folder picker no longer fires while the handle probe runs"], ["17.3", "Read-grant verification fixed — no re-picker on reload"], ["17.2", "Read-only folder grant — no more 'save changes' prompts"], ["17.1", "Auto-scan library — the folder is the track list"], ["17.0", "One-click install for persistent library access"], ["16.9", "Persistent folder access — never re-grant after 'Allow on every visit'"], ["16.8", "Splash glow fixed — soft halo instead of dark square"], ["16.7", "Seven new glowing splash styles"], ["16.6", "Listening stats: 14-day chart, per-week totals, top tracks"], ["16.5", "Add to playlist from the right-click menu"], ["16.4", "Playlists: manager UI, drag-reorder, smart playlists"], ["16.3", "Removed the quality selector — cleaner control bar"], ["16.2", "Readable selector + volume toast"], ["16.1", "Selector visibility fix in light theme"], ["16.0", "Quick-switch selector: pick any track from the control bar"], ["15.9", "Quality groups index fixed; stable layout when bar hides"], ["15.8", "Slim glass control bar — one-row, blends with video"], ["15.7", "Control bar wraps fully — no clipped second row"], ["15.6", "Compact auto-hiding control bar — restored and refined"], ["15.5", "Streaming library — files play straight from disk, manifest-based"], ["15.4", "File add/delete merge moved off the main thread"], ["15.3", "No folder prompt when a library folder is already saved"], ["15.2", "Background-thread loading and saving — no more page freezes"], ["15.1", "Library folder remembered — auto-loads on refresh"], ["15.0", "No more freezes on large files, loading progress toasts"], ["14.9", "Library saved to a real file on disk"], ["14.8", "Floating auto-hiding control bar, quality always reachable"], ["14.7", "Cleaner player: quality menu, hover highlight, idle UI hidden"], ["14.6", "Audio playback fix and warning cleanup"], ["14.5", "Local-file fixes: cleaner startup, working wallpaper sharing"], ["14.4", "Player hot-swap hardening and IDB fix"], ["14.3", "Startup splash step labels fixed"], ["14.2", "Player button styling and local-file storage fixes"], ["14.1", "Player startup animation options"], ["14.0", "Searchable capture history in the site saver"], ["13.9", "Shortcut conflict detector"], ["13.8", "Capture presets in app Settings"], ["13.7", "Build-mode guide in app Settings"], ["13.6", "App Settings + player features guide"], ["13.5", "Default player language"], ["13.4", "Editable app shortcuts"], ["13.3", "Editable keyboard shortcuts"], ["13.2", "10-language player"], ["13.1", "Playlists + smart playlists"], ["13.0", "Right-click track menu"], ["12.9", "Tab progress, video thumbs, bookmarks I/O, keyboard nav"], ["12.8", "Media info + multi-select + undo"], ["12.7", "Smart shuffle + installable site"], ["12.6", "Adjustable panel transparency"], ["12.5", "Duplicate cleanup fixes counts and sizes"], ["12.4", "Ambient video glow"], ["12.3", "Dark reader for captures + media guidance"], ["12.2", "Skip buttons (-10s / +10s / +30s)"], ["12.1", "Per-video quality + subtitle memory"], ["12.0", "Video crossfade"], ["11.9", "Adjustable crossfade duration"], ["11.8", "Crossfade + continue-listening row"], ["11.7", "Mini video, EQ presets, synced lyrics"], ["11.6", "Universal 8-second resume retry"], ["11.5", "Retrying resume for large files"], ["11.4", "Listening stats always visible"], ["11.3", "Wheel volume, listening stats, shortcut sheet"], ["11.2", "Up next queue + per-track speed"], ["11.1", "Gentle sleep fade-out"], ["11.0", "Player tab icon"], ["10.9", "Render-time duplicate filter"], ["10.8", "Track list panel for readability"], ["10.7", "Text chips + smarter duplicate detection"], ["10.6", "Library storage guards"], ["10.5", "Bookmarks, screenshots, folder import, portable copy"], ["10.4", "Persistent library storage"], ["10.3", "Auto theme follows your system"], ["10.2", "Type filter and name/size/newest sorting"], ["10.1", "The app name appears next to each What’s New point"], ["10.0", "What’s New panels are named per app"], ["9.9", "Removed the startup sound"], ["9.8", "The app plays the chime for the player"], ["9.7", "Chime synced to the ink splat"], ["9.6", "Startup chime fixed and slightly louder"], ["9.5", "Players keep watch for updates and refresh themselves"], ["9.4", "Startup chime plays with the splash"], ["9.3", "Auto-update is back — safe in-place refresh"], ["9.2", "Glowing white music note in the splash"], ["9.1", "Full-screen ink splash — every particle its own color"], ["9.0", "Auto-update removed — library players are now permanent standalone files"], ["8.5", "The full Material You palette is applied"], ["8.4", "Accent matches the app"], ["8.1", "Wallpaper previews work without the database"], ["8.0", "Match the app reads the app\u2019s current background directly"], ["7.7", "Backgrounds from the app and a What\u2019s New panel in the player"], ["7.6", "The update toast appears only once per version"], ["7.5", "Shuffle visibly reorders the playlist"], ["7.4", "About counts update live from the library"], ["7.3", "Shuffle applies to Next and Prev, with toasts"], ["7.2", "Refresh-to-update hot-swap"], ["7.1", "Modern file picker for Add tracks"], ["7.0", "Drag and drop adding"], ["6.9", "Library startup fix"], ["6.8", "Library mode with browser storage"]];
+  const PWNS = [["23.5", "Six hidden codes — collect all the easter eggs"], ["23.4", "A little secret is hidden — happy exploring"], ["23.3", "Browser-neutral install guidance in About"], ["23.2", "Install fix — Chrome’s native install UI no longer suppressed"], ["23.1", "Hosted app installable — PNG-icon manifest like the player"], ["23.0", "About actions polish — visible status, smart Install hiding, real update reload"], ["22.9", "Help fix — English descriptions instead of raw keys"], ["22.8", "About tab — install button, update check, regenerate player file"], ["22.7", "Copyright in About; pencil button bigger and fixed"], ["22.6", "Universal hot swap — players update from the site, any origin, whenever online"], ["22.5", "Hot-swap fix — updated players now swap cleanly and announce it"], ["22.4", "Track metadata editor — title, artist and album, searchable and sortable"], ["22.3", "Full accent theming — a custom accent now recolors the whole player, same as the app"], ["22.2", "Maskable PWA icons — the installed icon no longer crops the glyph"], ["22.1", "Mobile PWA fix — real PNG icons, saver icon, and keyboard UI hidden on touch devices"], ["22.0", "Players are installable PWAs — inline manifest, icons and an offline-launch service worker"], ["21.9", "The update-popup toggle now lives with the notifications settings"], ["21.8", "Disable-able update popup; player remembers sort and type filter"], ["21.7", "Update popup polish — ✕-only banner; player lists changes since your last visit"], ["21.6", "Onboarding refresh — first-visit welcome and version-change What\u2019s New popup"], ["21.5", "Collapsible sub-sections in the saver settings (history, offline player)"], ["21.4", "Control-bar list accuracy fix — moves no longer double-fire"], ["21.3", "Collapsible control-bar list with a live shown-count"], ["21.2", "Control bar customization — add/remove and reorder every button"], ["21.1", "Ambience mode removed (archived — can be restored on request)"], ["20.9", "Ambience refinements — ⚙ opens settings in place; clock off by default"], ["20.8", "Ambience mode — fullscreen video/art experience with clock, colors and wallpapers"], ["20.7", "What’s New and the last labels translated in all languages"], ["20.6", "Batch 3 — player fully translated in Dutch, Polish and Korean"], ["20.5", "Translation batch 1 complete + batch 2 — saver Help in 12 languages"], ["20.4", "Batch 1 translations — player help, toasts and dialogs in 12 languages"], ["20.3", "Video crossfade rebuilt — freeze-frame overlay, no canvas"], ["20.2", "Undo bar fix, video crossfade when paused, more translations"], ["20.1", "Test button now always shows what happened"], ["20.0", "Notifications that work — renamed setting, real test button, in-app fallback"], ["19.9", "Notification permission is requested exactly once"], ["19.8", "Notification permission asked once, never on every capture"], ["19.7", "Control bar moved under the media — never covers it; live captions removed"], ["19.6", "Live captions, .lrc subtitles, notifications and more languages"], ["19.5", "Playback stability, working settings search, fonts and wallpaper previews"], ["19.4", "Reset-all-settings card on the main Settings page"], ["19.3", "Reset-all-settings button in the site saver"], ["19.2", "Light-theme splash — background follows your theme"], ["19.1", "Snapshot video crossfade — smooth fades without double decode"], ["19.0", "Video crossfade restored — fades work for audio and video"], ["18.9", "Idle-only thumbnails — no freeze after loading or switching"], ["18.8", "Thumbnail decoder deferred — no more page freeze on switch"], ["18.7", "Crossfade limited to audio — video switches instantly, no lag"], ["18.6", "Reverted to the last fully working version"], ["18.8", "Cascade guard rebuilt — per-element playback check"], ["18.7", "Instant track switching — crossfade no longer traps the old media"], ["18.6", "Critical fix — broken guard was killing all playback"], ["18.5", "Revert to the last known-good behavior"], ["18.4", "Autoplay cascade guard — no more instant title cycling"], ["18.3", "Folder-scan errors now surface as toasts"], ["18.2", "Fixed stale-resolution race — switching tracks sticks"], ["18.1", "Thumbnail generator fixed for file-based tracks"], ["18.0", "Scan render race fixed — list shows files immediately"], ["17.9", "Startup toast timing + list resets to All tracks after scan"], ["17.8", "Honest startup toast — reflects what actually happened"], ["17.7", "Toast timing fixed + scan failures surfaced"], ["17.6", "Calm startup: splash, pause, then a clear load prompt"], ["17.5", "Real file sizes on scan + play-click guidance"], ["17.4", "Race fix — folder picker no longer fires while the handle probe runs"], ["17.3", "Read-grant verification fixed — no re-picker on reload"], ["17.2", "Read-only folder grant — no more 'save changes' prompts"], ["17.1", "Auto-scan library — the folder is the track list"], ["17.0", "One-click install for persistent library access"], ["16.9", "Persistent folder access — never re-grant after 'Allow on every visit'"], ["16.8", "Splash glow fixed — soft halo instead of dark square"], ["16.7", "Seven new glowing splash styles"], ["16.6", "Listening stats: 14-day chart, per-week totals, top tracks"], ["16.5", "Add to playlist from the right-click menu"], ["16.4", "Playlists: manager UI, drag-reorder, smart playlists"], ["16.3", "Removed the quality selector — cleaner control bar"], ["16.2", "Readable selector + volume toast"], ["16.1", "Selector visibility fix in light theme"], ["16.0", "Quick-switch selector: pick any track from the control bar"], ["15.9", "Quality groups index fixed; stable layout when bar hides"], ["15.8", "Slim glass control bar — one-row, blends with video"], ["15.7", "Control bar wraps fully — no clipped second row"], ["15.6", "Compact auto-hiding control bar — restored and refined"], ["15.5", "Streaming library — files play straight from disk, manifest-based"], ["15.4", "File add/delete merge moved off the main thread"], ["15.3", "No folder prompt when a library folder is already saved"], ["15.2", "Background-thread loading and saving — no more page freezes"], ["15.1", "Library folder remembered — auto-loads on refresh"], ["15.0", "No more freezes on large files, loading progress toasts"], ["14.9", "Library saved to a real file on disk"], ["14.8", "Floating auto-hiding control bar, quality always reachable"], ["14.7", "Cleaner player: quality menu, hover highlight, idle UI hidden"], ["14.6", "Audio playback fix and warning cleanup"], ["14.5", "Local-file fixes: cleaner startup, working wallpaper sharing"], ["14.4", "Player hot-swap hardening and IDB fix"], ["14.3", "Startup splash step labels fixed"], ["14.2", "Player button styling and local-file storage fixes"], ["14.1", "Player startup animation options"], ["14.0", "Searchable capture history in the site saver"], ["13.9", "Shortcut conflict detector"], ["13.8", "Capture presets in app Settings"], ["13.7", "Build-mode guide in app Settings"], ["13.6", "App Settings + player features guide"], ["13.5", "Default player language"], ["13.4", "Editable app shortcuts"], ["13.3", "Editable keyboard shortcuts"], ["13.2", "10-language player"], ["13.1", "Playlists + smart playlists"], ["13.0", "Right-click track menu"], ["12.9", "Tab progress, video thumbs, bookmarks I/O, keyboard nav"], ["12.8", "Media info + multi-select + undo"], ["12.7", "Smart shuffle + installable site"], ["12.6", "Adjustable panel transparency"], ["12.5", "Duplicate cleanup fixes counts and sizes"], ["12.4", "Ambient video glow"], ["12.3", "Dark reader for captures + media guidance"], ["12.2", "Skip buttons (-10s / +10s / +30s)"], ["12.1", "Per-video quality + subtitle memory"], ["12.0", "Video crossfade"], ["11.9", "Adjustable crossfade duration"], ["11.8", "Crossfade + continue-listening row"], ["11.7", "Mini video, EQ presets, synced lyrics"], ["11.6", "Universal 8-second resume retry"], ["11.5", "Retrying resume for large files"], ["11.4", "Listening stats always visible"], ["11.3", "Wheel volume, listening stats, shortcut sheet"], ["11.2", "Up next queue + per-track speed"], ["11.1", "Gentle sleep fade-out"], ["11.0", "Player tab icon"], ["10.9", "Render-time duplicate filter"], ["10.8", "Track list panel for readability"], ["10.7", "Text chips + smarter duplicate detection"], ["10.6", "Library storage guards"], ["10.5", "Bookmarks, screenshots, folder import, portable copy"], ["10.4", "Persistent library storage"], ["10.3", "Auto theme follows your system"], ["10.2", "Type filter and name/size/newest sorting"], ["10.1", "The app name appears next to each What’s New point"], ["10.0", "What’s New panels are named per app"], ["9.9", "Removed the startup sound"], ["9.8", "The app plays the chime for the player"], ["9.7", "Chime synced to the ink splat"], ["9.6", "Startup chime fixed and slightly louder"], ["9.5", "Players keep watch for updates and refresh themselves"], ["9.4", "Startup chime plays with the splash"], ["9.3", "Auto-update is back — safe in-place refresh"], ["9.2", "Glowing white music note in the splash"], ["9.1", "Full-screen ink splash — every particle its own color"], ["9.0", "Auto-update removed — library players are now permanent standalone files"], ["8.5", "The full Material You palette is applied"], ["8.4", "Accent matches the app"], ["8.1", "Wallpaper previews work without the database"], ["8.0", "Match the app reads the app\u2019s current background directly"], ["7.7", "Backgrounds from the app and a What\u2019s New panel in the player"], ["7.6", "The update toast appears only once per version"], ["7.5", "Shuffle visibly reorders the playlist"], ["7.4", "About counts update live from the library"], ["7.3", "Shuffle applies to Next and Prev, with toasts"], ["7.2", "Refresh-to-update hot-swap"], ["7.1", "Modern file picker for Add tracks"], ["7.0", "Drag and drop adding"], ["6.9", "Library startup fix"], ["6.8", "Library mode with browser storage"]];
 
   const pwnJ = JSON.stringify(PWNS);
 
@@ -9236,10 +9236,10 @@ body.touchui .kb-only{display:none!important}
 
 .track .star{background:none;border:0;color:var(--dim);font-size:15px;cursor:pointer;padding:2px 4px}
 
-.track .star.on{color:var(--accent)}
-
-.track .medit{background:none;border:0;color:var(--dim);font-size:16px;cursor:pointer;padding:2px 4px}
-
+.track .star.on{color:var(--accent)}
+
+.track .medit{background:none;border:0;color:var(--dim);font-size:16px;cursor:pointer;padding:2px 4px}
+
 .track .medit:hover{color:var(--text)}
 
 .track .sz{color:var(--dim);font-size:12px;flex:none}
@@ -15508,21 +15508,50 @@ loadPlaylists();
 
 var soI = document.getElementById("sort"); if (soI && S.sortSel) soI.value = S.sortSel;
 var tfI = document.getElementById("typef"); if (tfI && S.typef) tfI.value = S.typef;
-// ---- Konami easter egg (v23.4) ----
-(function konami() {
-  var seq = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
-  var pos = 0;
-  function konamiCard8() {
-    var c = document.createElement("div");
-    c.setAttribute("data-konami-card", "1");
-    c.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:16px 18px;max-width:340px;width:88vw;box-shadow:0 10px 34px rgba(0,0,0,.45);text-align:center;font-size:13px;line-height:1.6;cursor:pointer";
-    c.innerHTML = '<div style="font-size:26px">🎉</div><b style="font-size:15px">You found the Konami code!</b><br><span style="color:var(--dim)">↑ ↑ ↓ ↓ ← → ← → B A — the classic cheat code, alive since 1986.</span><br><span style="color:var(--dim)">Thanks for exploring — © Anthony Iurovetski 2026</span>';
-    document.body.appendChild(c);
-    var kill = function () { try { if (c && c.remove) c.remove(); } catch (eR) {} };
-    c.addEventListener("click", kill);
-    setTimeout(kill, 7000);
+// ---- Easter eggs (v23.5): six secrets, collect them all ----
+(function easterEggs() {
+  var STORE = "omPlayerEggs";
+  var PARTYK = "omPlayerParty";
+  var RETROK = "omPlayerRetro";
+  var ABOUTID = "p-about";
+  var EGGS = [
+    { id: "badge",    emo: "🏆", name: "Explorer badge",     code: ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"] },
+    { id: "confetti", emo: "🎊", name: "Capture confetti",   code: "party".split("") },
+    { id: "sound",    emo: "🔊", name: "1-up sound",         code: "1up".split("") },
+    { id: "rainbow",  emo: "🌈", name: "Rainbow party mode", code: "rainbow".split("") },
+    { id: "retro",    emo: "🕹️", name: "1986 retro theme",   code: "retro".split("") },
+    { id: "credits",  emo: "📜", name: "Developer journey",  code: "credits".split("") }
+  ];
+  var EGG_ON = {};
+  try { EGG_ON = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (eG0) {}
+  var eggCtx = null, partyTimer = null, partyHue = 0;
+
+  function countOn() { var n = 0; for (var k in EGG_ON) if (EGG_ON[k]) n++; return n; }
+  function saveOn() { try { localStorage.setItem(STORE, JSON.stringify(EGG_ON)); } catch (eG1) {} }
+  function msg(m8) { try { showToast(m8); } catch (eM8) {} }
+
+  function eggCoin8(times) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var a = eggCtx || (eggCtx = new AC());
+      if (a.state === "suspended") { try { a.resume(); } catch (eR0) {} }
+      var t0 = a.currentTime;
+      var notes = [[987.77, 0, 0.09], [1318.51, 0.1, 0.18]];
+      for (var rep = 0; rep < (times || 1); rep++) {
+        for (var i = 0; i < notes.length; i++) {
+          var n = notes[i], o = a.createOscillator(), g = a.createGain();
+          o.type = "square"; o.frequency.value = n[0];
+          g.gain.setValueAtTime(0.12, t0 + n[1] + rep * 0.35);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + n[2] + rep * 0.35);
+          o.connect(g); g.connect(a.destination);
+          o.start(t0 + n[1] + rep * 0.35); o.stop(t0 + n[2] + rep * 0.35);
+        }
+      }
+    } catch (eG2) {}
   }
-  function burst() {
+
+  function eggBurst8(count) {
     try {
       var colors = ["#4f8cff", "#7c5cff", "#e05cff", "#ff5c8a", "#ff8a3d", "#ffc44d", "#3ecf8e", "#22c1c4"];
       try {
@@ -15534,7 +15563,8 @@ var tfI = document.getElementById("typef"); if (tfI && S.typef) tfI.value = S.ty
       holder.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:99998;overflow:hidden";
       document.body.appendChild(holder);
       var W = window.innerWidth || 900;
-      for (var i = 0; i < 140; i++) {
+      var n = count || 140;
+      for (var i = 0; i < n; i++) {
         var p = document.createElement("div");
         var sz = 6 + Math.random() * 10;
         p.style.cssText = "position:absolute;left:" + (W / 2 - 6) + "px;top:-14px;width:" + sz + "px;height:" + sz + "px;border-radius:" + (Math.random() < 0.3 ? "2px" : "50%") + ";background:" + colors[i % colors.length] + ";opacity:.95";
@@ -15551,22 +15581,152 @@ var tfI = document.getElementById("typef"); if (tfI && S.typef) tfI.value = S.ty
         })(p, i);
       }
       setTimeout(function () { if (holder && holder.remove) holder.remove(); }, 4200);
-      try { showToast("\ud83c\udf89 Konami! You found the easter egg"); } catch (eL2) {} konamiCard8();
-    } catch (eK) {}
+    } catch (eG3) {}
   }
+
+  function eggCard8(html9, ms9) {
+    var c = document.createElement("div");
+    c.setAttribute("data-egg-card", "1");
+    c.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:16px 18px;max-width:360px;width:88vw;box-shadow:0 10px 34px rgba(0,0,0,.45);text-align:center;font-size:13px;line-height:1.6;cursor:pointer";
+    c.innerHTML = html9;
+    document.body.appendChild(c);
+    var kill = function () { try { if (c && c.remove) c.remove(); } catch (eR2) {} };
+    c.addEventListener("click", kill);
+    setTimeout(kill, ms9 || 7000);
+  }
+
+  function konamiCard8() {
+    eggCard8('<div style="font-size:26px">🎉</div><b style="font-size:15px">You found the Konami code!</b><br><span style="color:var(--dim)">↑ ↑ ↓ ↓ ← → ← → B A — the classic cheat code, alive since 1986.</span><br><span style="color:var(--dim)">Thanks for exploring — © Anthony Iurovetski 2026</span>', 7000);
+  }
+
+  function journeyCard8() {
+    var rows = [
+      ["v6.8", "Library mode with browser storage"],
+      ["v9.x", "ink splashes, chimes and glowing splashes"],
+      ["v12.x", "ambient glow, dark reader, skip buttons"],
+      ["v13.x", "shortcuts, presets, conflict detector"],
+      ["v15.x", "streaming library and the control bar"],
+      ["v17.x", "auto-scan library, persistent folder access"],
+      ["v19.x", "live captions, notifications, 12 languages"],
+      ["v21.x", "reset card, popups, control-bar editor"],
+      ["v22.x", "installable PWAs, hot swap, accent theming"],
+      ["v23.x", "you are here 🎉"]
+    ];
+    var h = '<div style="font-size:24px">📜</div><b style="font-size:15px">The journey so far</b><div style="margin-top:8px;text-align:left;font-size:12px;color:var(--dim);line-height:1.7">';
+    for (var i = 0; i < rows.length; i++) h += '<b>' + rows[i][0] + '</b> — ' + rows[i][1] + '<br>';
+    h += '</div><span style="color:var(--dim)">© Anthony Iurovetski 2026</span>';
+    eggCard8(h, 12000);
+  }
+
+  function partyTick8() {
+    partyHue = (partyHue + 26) % 360;
+    document.body.style.setProperty("--accent", "hsl(" + partyHue + ",90%,62%)");
+  }
+  function setParty8(on) {
+    if (on && !partyTimer) { partyTimer = setInterval(partyTick8, 900); partyTick8(); }
+    else if (!on && partyTimer) { clearInterval(partyTimer); partyTimer = null; try { applyTheme(); } catch (eT8) {} }
+    try { localStorage.setItem(PARTYK, on ? "1" : ""); } catch (eG4) {}
+  }
+  function setRetro8(on) {
+    document.body.classList.toggle("retro", !!on);
+    if (on) document.body.style.setProperty("--accent", "#3ddc84");
+    else { try { applyTheme(); } catch (eT8) {} }
+    try { localStorage.setItem(RETROK, on ? "1" : ""); } catch (eG5) {}
+  }
+  function applyRetro8() {
+    try { if (localStorage.getItem(RETROK) === "1") { document.body.classList.add("retro"); document.body.style.setProperty("--accent", "#3ddc84"); } } catch (eG6) {}
+  }
+  applyRetro8();
+
+  var retroStyle = document.createElement("style");
+  retroStyle.textContent = 'body.retro::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99990;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}body.retro::before{content:"1986";position:fixed;right:10px;bottom:6px;z-index:99990;color:var(--dim);font:11px monospace;opacity:.7;pointer-events:none}';
+  document.head.appendChild(retroStyle);
+
+  function showBadge8() {
+    var ap9 = document.getElementById(ABOUTID);
+    if (!ap9 || ap9.querySelector("[data-egg-badge]")) return;
+    var b9 = document.createElement("span");
+    b9.setAttribute("data-egg-badge", "1");
+    b9.textContent = "🏆 Explorer";
+    b9.style.cssText = "display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:10px;border:1px solid var(--accent);color:var(--accent);font-size:12px";
+    ap9.appendChild(b9);
+  }
+  function eggChips8() {
+    var ap9 = document.getElementById(ABOUTID);
+    if (!ap9) return;
+    var row = document.getElementById("eggChips8");
+    if (!row) {
+      row = document.createElement("div");
+      row.id = "eggChips8";
+      row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+      ap9.appendChild(row);
+    }
+    row.innerHTML = "";
+    var mk = function (lbl, fn) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = lbl;
+      b.style.cssText = "padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:12px";
+      b.addEventListener("click", fn);
+      row.appendChild(b);
+    };
+    var pOn = partyTimer !== null;
+    mk("🌈 Party mode: " + (pOn ? "ON" : "OFF"), function () { setParty8(!pOn); eggChips8(); });
+    var rOn = document.body.classList.contains("retro");
+    mk("🕹️ Retro theme: " + (rOn ? "ON" : "OFF"), function () { setRetro8(!rOn); if (!rOn) eggBurst8(60); eggChips8(); });
+    mk("📜 Journey", function () { journeyCard8(); });
+  }
+  try { if (localStorage.getItem(PARTYK) === "1") { partyTimer = setInterval(partyTick8, 900); partyTick8(); } } catch (eG7) {}
+  if (countOn() > 0) { showBadge8(); eggChips8(); }
+window.__eggMini = function (n8) { if (EGG_ON.confetti) eggBurst8(n8 || 46); if (EGG_ON.sound) eggCoin8(); };
+
+  function unlock8(egg9) {
+    if (EGG_ON[egg9.id]) return;
+    EGG_ON[egg9.id] = 1;
+    saveOn();
+    var n9 = countOn();
+    msg(egg9.emo + " " + egg9.name + " unlocked! (" + n9 + "/6)");
+    showBadge8();
+    eggChips8();
+    eggBurst8(90);
+    eggCoin8();
+    if (egg9.id === "confetti") { eggBurst8(120); }
+    if (egg9.id === "sound") { eggCoin8(2); }
+    if (egg9.id === "rainbow") { setParty8(true); }
+    if (egg9.id === "retro") { setRetro8(true); eggBurst8(120); }
+    if (egg9.id === "credits") { journeyCard8(); }
+    if (n9 === EGGS.length) {
+      setTimeout(function () {
+        eggBurst8(260);
+        eggCoin8(3);
+        eggCard8('<div style="font-size:30px">🏆</div><b style="font-size:16px">ALL easter eggs found!</b><br><span style="color:var(--dim)">You are a true Offline Explorer — all six secrets, every one of them. Respect.</span><br><span style="color:var(--dim)">Thanks for playing — © Anthony Iurovetski 2026</span>', 11000);
+      }, 1200);
+    }
+  }
+
+  var positions = {};
+  for (var ei = 0; ei < EGGS.length; ei++) positions[EGGS[ei].id] = 0;
   document.addEventListener("keydown", function (e) {
     var t = e.target;
-    if (t && t.tagName && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) { pos = 0; return; }
+    if (t && t.tagName && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) { for (var r9 in positions) positions[r9] = 0; return; }
     var k = e.key;
     var kk = (k && k.length === 1) ? k.toLowerCase() : k;
-    if (kk === seq[pos]) {
-      pos++;
-      if (pos === seq.length) { pos = 0; burst(); }
-    } else {
-      pos = (kk === seq[0]) ? 1 : 0;
+    for (var ci = 0; ci < EGGS.length; ci++) {
+      var egg = EGGS[ci];
+      if (EGG_ON[egg.id]) continue;
+      var pos = positions[egg.id] || 0;
+      if (kk === egg.code[pos]) {
+        pos++;
+        if (pos === egg.code.length) { positions[egg.id] = 0; unlock8(egg); }
+        else positions[egg.id] = pos;
+      } else {
+        positions[egg.id] = (kk === egg.code[0]) ? 1 : 0;
+      }
     }
   });
 })();
+
+
 applyTheme(); applyPlayerLang(); syncSettingsUi(); applyBar(); renderBarCfg(); renderKeys(); renderList(); drawViz(); showPlayerIdle(true);
 
 try { var hs9 = sessionStorage.getItem("omHotSwapped"); if (hs9) { sessionStorage.removeItem("omHotSwapped"); if (hs9 === (document.documentElement.getAttribute("data-pv") || "")) setTimeout(function () { showToast("Player updated to v" + hs9); }, 7500); } } catch (eHs) {}
@@ -18944,21 +19104,50 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
   } catch (ePw) {}
 })();
 
-// ---- Konami easter egg (v23.4) ----
-(function konami() {
-  var seq = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
-  var pos = 0;
-  function konamiCard8() {
-    var c = document.createElement("div");
-    c.setAttribute("data-konami-card", "1");
-    c.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:16px 18px;max-width:340px;width:88vw;box-shadow:0 10px 34px rgba(0,0,0,.45);text-align:center;font-size:13px;line-height:1.6;cursor:pointer";
-    c.innerHTML = '<div style="font-size:26px">🎉</div><b style="font-size:15px">You found the Konami code!</b><br><span style="color:var(--dim)">↑ ↑ ↓ ↓ ← → ← → B A — the classic cheat code, alive since 1986.</span><br><span style="color:var(--dim)">Thanks for exploring — © Anthony Iurovetski 2026</span>';
-    document.body.appendChild(c);
-    var kill = function () { try { if (c && c.remove) c.remove(); } catch (eR) {} };
-    c.addEventListener("click", kill);
-    setTimeout(kill, 7000);
+// ---- Easter eggs (v23.5): six secrets, collect them all ----
+(function easterEggs() {
+  var STORE = "omEggs";
+  var PARTYK = "omParty";
+  var RETROK = "omRetro";
+  var ABOUTID = "aboutPanelAbout";
+  var EGGS = [
+    { id: "badge",    emo: "🏆", name: "Explorer badge",     code: ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"] },
+    { id: "confetti", emo: "🎊", name: "Capture confetti",   code: "party".split("") },
+    { id: "sound",    emo: "🔊", name: "1-up sound",         code: "1up".split("") },
+    { id: "rainbow",  emo: "🌈", name: "Rainbow party mode", code: "rainbow".split("") },
+    { id: "retro",    emo: "🕹️", name: "1986 retro theme",   code: "retro".split("") },
+    { id: "credits",  emo: "📜", name: "Developer journey",  code: "credits".split("") }
+  ];
+  var EGG_ON = {};
+  try { EGG_ON = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (eG0) {}
+  var eggCtx = null, partyTimer = null, partyHue = 0;
+
+  function countOn() { var n = 0; for (var k in EGG_ON) if (EGG_ON[k]) n++; return n; }
+  function saveOn() { try { localStorage.setItem(STORE, JSON.stringify(EGG_ON)); } catch (eG1) {} }
+  function msg(m8) { try { log(m8, "ok"); } catch (eM8) {} }
+
+  function eggCoin8(times) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var a = eggCtx || (eggCtx = new AC());
+      if (a.state === "suspended") { try { a.resume(); } catch (eR0) {} }
+      var t0 = a.currentTime;
+      var notes = [[987.77, 0, 0.09], [1318.51, 0.1, 0.18]];
+      for (var rep = 0; rep < (times || 1); rep++) {
+        for (var i = 0; i < notes.length; i++) {
+          var n = notes[i], o = a.createOscillator(), g = a.createGain();
+          o.type = "square"; o.frequency.value = n[0];
+          g.gain.setValueAtTime(0.12, t0 + n[1] + rep * 0.35);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + n[2] + rep * 0.35);
+          o.connect(g); g.connect(a.destination);
+          o.start(t0 + n[1] + rep * 0.35); o.stop(t0 + n[2] + rep * 0.35);
+        }
+      }
+    } catch (eG2) {}
   }
-  function burst() {
+
+  function eggBurst8(count) {
     try {
       var colors = ["#4f8cff", "#7c5cff", "#e05cff", "#ff5c8a", "#ff8a3d", "#ffc44d", "#3ecf8e", "#22c1c4"];
       try {
@@ -18970,7 +19159,8 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
       holder.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:99998;overflow:hidden";
       document.body.appendChild(holder);
       var W = window.innerWidth || 900;
-      for (var i = 0; i < 140; i++) {
+      var n = count || 140;
+      for (var i = 0; i < n; i++) {
         var p = document.createElement("div");
         var sz = 6 + Math.random() * 10;
         p.style.cssText = "position:absolute;left:" + (W / 2 - 6) + "px;top:-14px;width:" + sz + "px;height:" + sz + "px;border-radius:" + (Math.random() < 0.3 ? "2px" : "50%") + ";background:" + colors[i % colors.length] + ";opacity:.95";
@@ -18987,22 +19177,152 @@ $('#aboutRegen').addEventListener('click', function () { buildLibraryPlayer(); }
         })(p, i);
       }
       setTimeout(function () { if (holder && holder.remove) holder.remove(); }, 4200);
-      try { log("\ud83c\udf89 Konami! You found the easter egg", "ok"); } catch (eL) {} konamiCard8();
-    } catch (eK) {}
+    } catch (eG3) {}
   }
+
+  function eggCard8(html9, ms9) {
+    var c = document.createElement("div");
+    c.setAttribute("data-egg-card", "1");
+    c.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:14px;padding:16px 18px;max-width:360px;width:88vw;box-shadow:0 10px 34px rgba(0,0,0,.45);text-align:center;font-size:13px;line-height:1.6;cursor:pointer";
+    c.innerHTML = html9;
+    document.body.appendChild(c);
+    var kill = function () { try { if (c && c.remove) c.remove(); } catch (eR2) {} };
+    c.addEventListener("click", kill);
+    setTimeout(kill, ms9 || 7000);
+  }
+
+  function konamiCard8() {
+    eggCard8('<div style="font-size:26px">🎉</div><b style="font-size:15px">You found the Konami code!</b><br><span style="color:var(--dim)">↑ ↑ ↓ ↓ ← → ← → B A — the classic cheat code, alive since 1986.</span><br><span style="color:var(--dim)">Thanks for exploring — © Anthony Iurovetski 2026</span>', 7000);
+  }
+
+  function journeyCard8() {
+    var rows = [
+      ["v6.8", "Library mode with browser storage"],
+      ["v9.x", "ink splashes, chimes and glowing splashes"],
+      ["v12.x", "ambient glow, dark reader, skip buttons"],
+      ["v13.x", "shortcuts, presets, conflict detector"],
+      ["v15.x", "streaming library and the control bar"],
+      ["v17.x", "auto-scan library, persistent folder access"],
+      ["v19.x", "live captions, notifications, 12 languages"],
+      ["v21.x", "reset card, popups, control-bar editor"],
+      ["v22.x", "installable PWAs, hot swap, accent theming"],
+      ["v23.x", "you are here 🎉"]
+    ];
+    var h = '<div style="font-size:24px">📜</div><b style="font-size:15px">The journey so far</b><div style="margin-top:8px;text-align:left;font-size:12px;color:var(--dim);line-height:1.7">';
+    for (var i = 0; i < rows.length; i++) h += '<b>' + rows[i][0] + '</b> — ' + rows[i][1] + '<br>';
+    h += '</div><span style="color:var(--dim)">© Anthony Iurovetski 2026</span>';
+    eggCard8(h, 12000);
+  }
+
+  function partyTick8() {
+    partyHue = (partyHue + 26) % 360;
+    document.body.style.setProperty("--accent", "hsl(" + partyHue + ",90%,62%)");
+  }
+  function setParty8(on) {
+    if (on && !partyTimer) { partyTimer = setInterval(partyTick8, 900); partyTick8(); }
+    else if (!on && partyTimer) { clearInterval(partyTimer); partyTimer = null; try { applyAccent(); } catch (eT8) {} }
+    try { localStorage.setItem(PARTYK, on ? "1" : ""); } catch (eG4) {}
+  }
+  function setRetro8(on) {
+    document.body.classList.toggle("retro", !!on);
+    if (on) document.body.style.setProperty("--accent", "#3ddc84");
+    else { try { applyAccent(); } catch (eT8) {} }
+    try { localStorage.setItem(RETROK, on ? "1" : ""); } catch (eG5) {}
+  }
+  function applyRetro8() {
+    try { if (localStorage.getItem(RETROK) === "1") { document.body.classList.add("retro"); document.body.style.setProperty("--accent", "#3ddc84"); } } catch (eG6) {}
+  }
+  applyRetro8();
+
+  var retroStyle = document.createElement("style");
+  retroStyle.textContent = 'body.retro::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99990;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}body.retro::before{content:"1986";position:fixed;right:10px;bottom:6px;z-index:99990;color:var(--dim);font:11px monospace;opacity:.7;pointer-events:none}';
+  document.head.appendChild(retroStyle);
+
+  function showBadge8() {
+    var ap9 = document.getElementById(ABOUTID);
+    if (!ap9 || ap9.querySelector("[data-egg-badge]")) return;
+    var b9 = document.createElement("span");
+    b9.setAttribute("data-egg-badge", "1");
+    b9.textContent = "🏆 Explorer";
+    b9.style.cssText = "display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:10px;border:1px solid var(--accent);color:var(--accent);font-size:12px";
+    ap9.appendChild(b9);
+  }
+  function eggChips8() {
+    var ap9 = document.getElementById(ABOUTID);
+    if (!ap9) return;
+    var row = document.getElementById("eggChips8");
+    if (!row) {
+      row = document.createElement("div");
+      row.id = "eggChips8";
+      row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+      ap9.appendChild(row);
+    }
+    row.innerHTML = "";
+    var mk = function (lbl, fn) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = lbl;
+      b.style.cssText = "padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:12px";
+      b.addEventListener("click", fn);
+      row.appendChild(b);
+    };
+    var pOn = partyTimer !== null;
+    mk("🌈 Party mode: " + (pOn ? "ON" : "OFF"), function () { setParty8(!pOn); eggChips8(); });
+    var rOn = document.body.classList.contains("retro");
+    mk("🕹️ Retro theme: " + (rOn ? "ON" : "OFF"), function () { setRetro8(!rOn); if (!rOn) eggBurst8(60); eggChips8(); });
+    mk("📜 Journey", function () { journeyCard8(); });
+  }
+  try { if (localStorage.getItem(PARTYK) === "1") { partyTimer = setInterval(partyTick8, 900); partyTick8(); } } catch (eG7) {}
+  if (countOn() > 0) { showBadge8(); eggChips8(); }
+window.__eggMini = function (n8) { if (EGG_ON.confetti) eggBurst8(n8 || 46); if (EGG_ON.sound) eggCoin8(); };
+
+  function unlock8(egg9) {
+    if (EGG_ON[egg9.id]) return;
+    EGG_ON[egg9.id] = 1;
+    saveOn();
+    var n9 = countOn();
+    msg(egg9.emo + " " + egg9.name + " unlocked! (" + n9 + "/6)");
+    showBadge8();
+    eggChips8();
+    eggBurst8(90);
+    eggCoin8();
+    if (egg9.id === "confetti") { eggBurst8(120); }
+    if (egg9.id === "sound") { eggCoin8(2); }
+    if (egg9.id === "rainbow") { setParty8(true); }
+    if (egg9.id === "retro") { setRetro8(true); eggBurst8(120); }
+    if (egg9.id === "credits") { journeyCard8(); }
+    if (n9 === EGGS.length) {
+      setTimeout(function () {
+        eggBurst8(260);
+        eggCoin8(3);
+        eggCard8('<div style="font-size:30px">🏆</div><b style="font-size:16px">ALL easter eggs found!</b><br><span style="color:var(--dim)">You are a true Offline Explorer — all six secrets, every one of them. Respect.</span><br><span style="color:var(--dim)">Thanks for playing — © Anthony Iurovetski 2026</span>', 11000);
+      }, 1200);
+    }
+  }
+
+  var positions = {};
+  for (var ei = 0; ei < EGGS.length; ei++) positions[EGGS[ei].id] = 0;
   document.addEventListener("keydown", function (e) {
     var t = e.target;
-    if (t && t.tagName && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) { pos = 0; return; }
+    if (t && t.tagName && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) { for (var r9 in positions) positions[r9] = 0; return; }
     var k = e.key;
     var kk = (k && k.length === 1) ? k.toLowerCase() : k;
-    if (kk === seq[pos]) {
-      pos++;
-      if (pos === seq.length) { pos = 0; burst(); }
-    } else {
-      pos = (kk === seq[0]) ? 1 : 0;
+    for (var ci = 0; ci < EGGS.length; ci++) {
+      var egg = EGGS[ci];
+      if (EGG_ON[egg.id]) continue;
+      var pos = positions[egg.id] || 0;
+      if (kk === egg.code[pos]) {
+        pos++;
+        if (pos === egg.code.length) { positions[egg.id] = 0; unlock8(egg); }
+        else positions[egg.id] = pos;
+      } else {
+        positions[egg.id] = (kk === egg.code[0]) ? 1 : 0;
+      }
     }
   });
 })();
+
+
 
 
 
@@ -19017,7 +19337,9 @@ const WHATSNEW = {
 
   v188: '<h4 style="margin:0 0 8px">v18.8 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li>Rebuilt the autoplay cascade guard: the old check used your lifetime listening total (always positive), so it never blocked anything. The guard now checks whether the individual media element actually played — a failed source fires "ended" instantly and is skipped with a toast instead of chaining through the library</li></ul>',
 
-  v234: '<h4 style="margin:0 0 8px">v23.4 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Both:</b> a little secret is hidden somewhere — happy exploring 🎉</li></ul>',
+  v235: '<h4 style="margin:0 0 8px">v23.5 — Current</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Both:</b> the secret grew — there are now six hidden codes to discover, each unlocking something real (a badge, capture confetti, a 1-up sound, rainbow party mode, a 1986 retro theme and the developer journey). Find all six for a little extra something 🏆</li></ul>',
+
+  v234: '<h4 style="margin:0 0 8px">v23.4</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Both:</b> a little secret is hidden somewhere — happy exploring 🎉</li></ul>',
 
   v233: '<h4 style="margin:0 0 8px">v23.3</h4><ul style="margin:0;padding-left:20px;line-height:1.6"><li><b>Site Saver:</b> the About install guidance is browser-neutral now — it covers Chrome and Edge, iPhone Add to Home Screen and Mac Safari Add to Dock instead of naming Chrome only</li></ul>',
 
