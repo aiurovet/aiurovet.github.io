@@ -567,6 +567,8 @@ tr.drag-over { outline: 2px dashed var(--accent-1); outline-offset: -2px; }
 .install-dismiss:hover { opacity:1; }
 .tip-icon { font-size:1rem; flex-shrink:0; }
 .tip-label { font-weight:600; color:var(--accent-1); }
+/* Lighthouse: small accent text on white needs 4.5:1 (gold #c98910 is 2.97) — deepen it in light mode only */
+body.light .tip-label, body.light .filter-menu-btn { color: color-mix(in srgb, var(--accent-1) 60%, black); }
 .tip-close { margin-left:auto; background:none; border:none; color:var(--text-variant); cursor:pointer; font-size:1.1rem; line-height:1; padding:0 .2rem; opacity:.6; }
 .tip-close:hover { opacity:1; }
 #quizBody { flex:1; display:flex; flex-direction:column; padding:1.5rem 2rem; overflow-y:auto; gap:1rem; }
