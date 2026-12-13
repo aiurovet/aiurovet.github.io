@@ -6,6 +6,9 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.14': [
+    'Corregido: el botón Instalar Anthkeys ya no aparece cuando la app ya está instalada &mdash; se reserva para los visitantes del navegador.',
+  ],
   'v54.13': [
     'Nuevo: el chip de versión del banner ahora reproduce las mismas animaciones divertidas que la insignia de versión al tocarlo.',
   ],
@@ -377,6 +380,9 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.14': [
+    'Corrigé : le bouton Installer Anthkeys n’apparaît plus lorsque l’application est déjà installée &mdash; il reste réservé aux visiteurs du navigateur.',
+  ],
   'v54.13': [
     'Nouveau : la puce de version du bandeau joue désormais les mêmes animations amusantes que le badge de version quand on la touche.',
   ],
@@ -748,6 +754,9 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.14': [
+    'Behoben: Die Schaltfläche „Anthkeys installieren“ erscheint nicht mehr, wenn die App bereits installiert ist &mdash; sie bleibt Browser-Besuchern vorbehalten.',
+  ],
   'v54.13': [
     'Neu: Der Versions-Chip im Banner spielt jetzt dieselben verspielten Animationen wie der Versions-Badge beim Antippen.',
   ],
@@ -1119,6 +1128,9 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.14': [
+    'Corretto: il pulsante Installa Anthkeys non compare più quando l’app è già installata &mdash; resta solo per chi visita dal browser.',
+  ],
   'v54.13': [
     'Novità: il chip di versione nel banner ora riproduce le stesse animazioni giocose del badge di versione al tocco.',
   ],
@@ -1490,6 +1502,9 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.14': [
+    'Corrigido: o botão Instalar Anthkeys não aparece mais quando o app já está instalado &mdash; fica apenas para quem visita pelo navegador.',
+  ],
   'v54.13': [
     'Novo: o chip de versão do banner agora reproduz as mesmas animações divertidas da insígnia de versão ao tocar.',
   ],
@@ -1861,6 +1876,9 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.14': [
+    'Opgelost: de knop Anthkeys installeren verschijnt niet meer als de app al geïnstalleerd is &mdash; hij blijft voor browserbezoekers.',
+  ],
   'v54.13': [
     'Nieuw: de versiechip in de banner speelt nu dezelfde speelse animaties als de versiebadge bij tikken.',
   ],
@@ -2232,6 +2250,9 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.14': [
+    '修正：アプリがすでにインストールされている場合、「Anthkeysをインストール」ボタンは表示されなくなりました &mdash; ブラウザーでの訪問者向けに残ります。',
+  ],
   'v54.13': [
     '新機能：新着情報バナーのバージョンチップをタップすると、バージョンバッジと同じ楽しいアニメーションが再生されます。',
   ],
@@ -2603,6 +2624,9 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.14': [
+    'Исправлено: кнопка «Установить Anthkeys» больше не появляется, когда приложение уже установлено &mdash; она остаётся только для посетителей в браузере.',
+  ],
   'v54.13': [
     'Новое: плашка версии в баннере теперь при нажатии проигрывает те же игривые анимации, что и значок версии.',
   ],
@@ -2974,6 +2998,9 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.14': [
+    '수정: 앱이 이미 설치되어 있으면 Anthkeys 설치 버튼이 더 이상 나타나지 않습니다 &mdash; 브라우저 방문자에게만 표시됩니다.',
+  ],
   'v54.13': [
     '새 기능: 배너의 버전 칩을 누르면 버전 배지와 같은 재미있는 애니메이션이 재생됩니다.',
   ],
@@ -3345,6 +3372,9 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.14': [
+    'Naprawiono: przycisk Zainstaluj Anthkeys nie pojawia się już, gdy aplikacja jest już zainstalowana &mdash; pozostaje dla odwiedzających w przeglądarce.',
+  ],
   'v54.13': [
     'Nowość: plakietka wersji w banerze odtwarza teraz te same zabawne animacje co plakietka wersji po dotknięciu.',
   ],
@@ -3716,6 +3746,9 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.14': [
+    'Düzeltildi: uygulama zaten yüklüyken Anthkeys’i Yükle düğmesi artık görünmüyor &mdash; yalnızca tarayıcı ziyaretçileri için kalıyor.',
+  ],
   'v54.13': [
     'Yeni: yenilik bildirimindeki sürüm rozeti, dokunulduğunda sürüm rozetindekiyle aynı eğlenceli animasyonları oynatıyor.',
   ],
@@ -4087,6 +4120,9 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.14': [
+    'Đã sửa: nút Cài đặt Anthkeys không còn xuất hiện khi ứng dụng đã được cài đặt &mdash; chỉ dành cho khách truy cập bằng trình duyệt.',
+  ],
   'v54.13': [
     'Mới: chip phiên bản trong biểu ngữ giờ chơi cùng hoạt ảnh vui nhộn như huy hiệu phiên bản khi chạm.',
   ],
@@ -4458,6 +4494,9 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.14': [
+    'إصلاح: زر تثبيت Anthkeys لم يعد يظهر عندما يكون التطبيق مثبتاً بالفعل &mdash; يبقى لزوار المتصفح فقط.',
+  ],
   'v54.13': [
     'جديد: شارة الإصدار في اللافتة تعرض الآن نفس الرسوم المرحة عند النقر عليها.',
   ],
@@ -4829,6 +4868,9 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.14': [
+    'ठीक किया गया: ऐप पहले से इंस्टॉल होने पर Anthkeys इंस्टॉल करें बटन अब नहीं दिखता &mdash; यह केवल ब्राउज़र आने वालों के लिए रहता है।',
+  ],
   'v54.13': [
     'नया: बैनर का संस्करण चिप अब टैप करने पर संस्करण बैज जैसे ही मज़ेदार एनिमेशन चलाता है।',
   ],
@@ -5200,6 +5242,9 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.14': [
+    'Fixat: knappen Installera Anthkeys visas inte längre när appen redan är installerad &mdash; den är kvar för besökare i webbläsaren.',
+  ],
   'v54.13': [
     'Nytt: versionsbrickan i nyhetsbannern spelar nu samma lekfulla animationer som versionsbrickan vid tryck.',
   ],
@@ -5571,6 +5616,9 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.14': [
+    'Rettet: knappen Installer Anthkeys vises ikke længere, når appen allerede er installeret &mdash; den er kun til besøgende i browseren.',
+  ],
   'v54.13': [
     'Nyt: versionsmærket i nyhedsbanneret spiller nu de samme legende animationer som versionsmærket ved tryk.',
   ],
@@ -5942,6 +5990,9 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.14': [
+    'Korjattu: Asenna Anthkeys -painiketta ei enää näy, kun sovellus on jo asennettu &mdash; se on vain selainkävijöille.',
+  ],
   'v54.13': [
     'Uutta: uutisbannerin versiomerkki toistaa nyt samat leikkisät animaatiot kuin versiomerkki napautettaessa.',
   ],
@@ -6313,6 +6364,9 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.14': [
+    'Fikset: knappen Installer Anthkeys vises ikke lenger når appen allerede er installert &mdash; den er kun for besøkende i nettleseren.',
+  ],
   'v54.13': [
     'Nytt: versjonmerket i nyhetsbanneret spiller nå de samme lekne animasjonene som versjonsmerket ved trykk.',
   ],
@@ -6684,6 +6738,9 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.14': [
+    'Opraveno: tlačítko Nainstalovat Anthkeys se už nezobrazuje, když je aplikace již nainstalována &mdash; zůstává jen pro návštěvníky v prohlížeči.',
+  ],
   'v54.13': [
     'Nové: odznak verze v banneru novinek nyní při klepnutí přehrává stejné hravé animace jako odznak verze.',
   ],
@@ -7055,6 +7112,9 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.14': [
+    'Javítva: az Anthkeys telepítése gomb már nem jelenik meg, ha az alkalmazás már telepítve van &mdash; csak a böngészős látogatóknak marad.',
+  ],
   'v54.13': [
     'Új: a szalag verziójelvénye kattintásra most ugyanazokat a játékos animációkat játssza, mint a verziójelvény.',
   ],

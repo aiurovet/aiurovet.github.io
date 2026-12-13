@@ -13425,9 +13425,13 @@ function askSWForUpdate(timeoutMs, manual) {
 // update controls. Without this the worker simply never wakes up.
 let _akInstallPrompt = null;
 let _akVisibilityHook = false;
+function akIsStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   _akInstallPrompt = e;
+  if (akIsStandalone()) return; // already installed as an app — nothing to install
   const row = document.getElementById('installAppRow');
   if (row) row.hidden = false;
 });
@@ -13436,6 +13440,12 @@ window.addEventListener('appinstalled', function() {
   const row = document.getElementById('installAppRow');
   if (row) row.hidden = true;
 });
+// Belt and braces: if the app is running standalone, keep the install row hidden.
+(function() {
+  if (!akIsStandalone()) return;
+  const row = document.getElementById('installAppRow');
+  if (row) row.hidden = true;
+})();
 document.addEventListener('click', function(e) {
   const btn = e.target.closest ? e.target.closest('#btnInstallApp') : null;
   if (!btn || !_akInstallPrompt) return;
@@ -13596,7 +13606,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=38').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=39').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;
