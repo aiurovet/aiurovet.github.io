@@ -1,6 +1,12 @@
 const I18N_RECENT = {
 
   es: {
+    'install.support.title': 'Compatibilidad de instalación por navegador',
+    'install.support.onetap': 'Instalación de un toque',
+    'install.support.manual': 'Manual: pasos arriba',
+    'install.support.no': 'No compatible',
+    'install.support.other': 'Otros navegadores',
+    'install.support.yours': 'Tu navegador',
     'sync.peers': '{0} dispositivo(s) en la sala',
     'sync.to': 'Para',
     'tour.s10.title': 'Actualizar para ver novedades',
@@ -127,6 +133,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Activar'
   },
   fr: {
+    'install.support.title': 'Prise en charge de l’installation par navigateur',
+    'install.support.onetap': 'Installation en un clic',
+    'install.support.manual': 'Manuel — étapes ci-dessus',
+    'install.support.no': 'Non pris en charge',
+    'install.support.other': 'Autres navigateurs',
+    'install.support.yours': 'Votre navigateur',
     'sync.peers': '{0} appareil(s) dans le salon',
     'sync.to': 'À',
     'tour.s10.title': 'Actualiser pour les mises à jour',
@@ -253,6 +265,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Activer'
   },
   de: {
+    'install.support.title': 'Installationsunterstützung nach Browser',
+    'install.support.onetap': 'Installation mit einem Tipp',
+    'install.support.manual': 'Manuell — Schritte oben',
+    'install.support.no': 'Nicht unterstützt',
+    'install.support.other': 'Andere Browser',
+    'install.support.yours': 'Ihr Browser',
     'sync.peers': '{0} Gerät(e) im Raum',
     'sync.to': 'An',
     'tour.s10.title': 'Für Updates neu laden',
@@ -379,6 +397,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Aktivieren'
   },
   ja: {
+    'install.support.title': 'ブラウザー別のインストール対応',
+    'install.support.onetap': 'ワンタップでインストール',
+    'install.support.manual': '手動 — 上記の手順',
+    'install.support.no': '未対応',
+    'install.support.other': 'その他のブラウザー',
+    'install.support.yours': 'お使いのブラウザー',
     'sync.peers': 'ルーム内の{0}台のデバイス',
     'sync.to': '宛先',
     'tour.s10.title': '更新を確認して再読み込み',
@@ -505,6 +529,12 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u30aa\u30f3\u306b\u3059\u308b'
   },
   it: {
+    'install.support.title': 'Supporto di installazione per browser',
+    'install.support.onetap': 'Installazione con un tocco',
+    'install.support.manual': 'Manuale — passaggi sopra',
+    'install.support.no': 'Non supportato',
+    'install.support.other': 'Altri browser',
+    'install.support.yours': 'Il tuo browser',
     'sync.peers': '{0} dispositivo(i) nella stanza',
     'sync.to': 'A',
     'tour.s10.title': 'Aggiorna per novità',
@@ -631,6 +661,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Attiva'
   },
   pt: {
+    'install.support.title': 'Suporte de instalação por navegador',
+    'install.support.onetap': 'Instalação com um toque',
+    'install.support.manual': 'Manual — passos acima',
+    'install.support.no': 'Não compatível',
+    'install.support.other': 'Outros navegadores',
+    'install.support.yours': 'Seu navegador',
     'sync.peers': '{0} dispositivo(s) na sala',
     'sync.to': 'Para',
     'tour.s10.title': 'Atualizar para novidades',
@@ -757,6 +793,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Ativar'
   },
   nl: {
+    'install.support.title': 'Installatieondersteuning per browser',
+    'install.support.onetap': 'Installeren met één tik',
+    'install.support.manual': 'Handmatig — stappen hierboven',
+    'install.support.no': 'Niet ondersteund',
+    'install.support.other': 'Andere browsers',
+    'install.support.yours': 'Jouw browser',
     'sync.peers': '{0} apparaat(en) in de kamer',
     'sync.to': 'Aan',
     'tour.s10.title': 'Verversen voor updates',
@@ -883,6 +925,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Inschakelen'
   },
   ko: {
+    'install.support.title': '브라우저별 설치 지원',
+    'install.support.onetap': '한 번 눌러 설치',
+    'install.support.manual': '수동 — 위의 단계',
+    'install.support.no': '지원되지 않음',
+    'install.support.other': '기타 브라우저',
+    'install.support.yours': '사용 중인 브라우저',
     'sync.peers': '방에 있는 {0}개 기기',
     'sync.to': '받는 사람',
     'tour.s10.title': '새로 고침으로 업데이트 확인',
@@ -1009,6 +1057,12 @@ const I18N_RECENT = {
     'perf.banner.cta': '\ucf1c\uae30'
   },
   ru: {
+    'install.support.title': 'Поддержка установки по браузерам',
+    'install.support.onetap': 'Установка в одно касание',
+    'install.support.manual': 'Вручную — шаги выше',
+    'install.support.no': 'Не поддерживается',
+    'install.support.other': 'Другие браузеры',
+    'install.support.yours': 'Ваш браузер',
     'sync.peers': 'Устройств в комнате: {0}',
     'sync.to': 'Кому',
     'tour.s10.title': 'Обновить, чтобы получить обновления',
@@ -1135,6 +1189,12 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c'
   },
   pl: {
+    'install.support.title': 'Obsługa instalacji w przeglądarkach',
+    'install.support.onetap': 'Instalacja jednym dotknięciem',
+    'install.support.manual': 'Ręcznie — kroki powyżej',
+    'install.support.no': 'Nieobsługiwane',
+    'install.support.other': 'Inne przeglądarki',
+    'install.support.yours': 'Twoja przeglądarka',
     'sync.peers': '{0} urządzeń w pokoju',
     'sync.to': 'Do',
     'tour.s10.title': 'Odśwież, aby pobrać aktualizacje',
@@ -1261,6 +1321,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'W\u0142\u0105cz'
   },
   tr: {
+    'install.support.title': 'Tarayıcıya göre yükleme desteği',
+    'install.support.onetap': 'Tek dokunuşla yükleme',
+    'install.support.manual': 'Manuel — yukarıdaki adımlar',
+    'install.support.no': 'Desteklenmiyor',
+    'install.support.other': 'Diğer tarayıcılar',
+    'install.support.yours': 'Tarayıcınız',
     'sync.peers': 'Odada {0} cihaz',
     'sync.to': 'Kime',
     'tour.s10.title': 'Güncellemeler için yenile',
@@ -1387,6 +1453,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'A\u00e7'
   },
   vi: {
+    'install.support.title': 'Hỗ trợ cài đặt theo trình duyệt',
+    'install.support.onetap': 'Cài đặt bằng một chạm',
+    'install.support.manual': 'Thủ công — các bước ở trên',
+    'install.support.no': 'Không được hỗ trợ',
+    'install.support.other': 'Trình duyệt khác',
+    'install.support.yours': 'Trình duyệt của bạn',
     'sync.peers': '{0} thiết bị trong phòng',
     'sync.to': 'Tới',
     'tour.s10.title': 'Làm mới để cập nhật',
@@ -1513,6 +1585,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'B\u1eadt'
   },
   ar: {
+    'install.support.title': 'دعم التثبيت حسب المتصفح',
+    'install.support.onetap': 'تثبيت بلمسة واحدة',
+    'install.support.manual': 'يدويًا — الخطوات أعلاه',
+    'install.support.no': 'غير مدعوم',
+    'install.support.other': 'متصفحات أخرى',
+    'install.support.yours': 'متصفحك',
     'sync.peers': '{0} جهاز في الغرفة',
     'sync.to': 'إلى',
     'tour.s10.title': 'تحديث للحصول على التحديثات',
@@ -1639,6 +1717,12 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u062a\u0641\u0639\u064a\u0644'
   },
   hi: {
+    'install.support.title': 'ब्राउज़र के अनुसार इंस्टॉल समर्थन',
+    'install.support.onetap': 'एक टैप में इंस्टॉल',
+    'install.support.manual': 'मैन्युअल — ऊपर के चरण',
+    'install.support.no': 'समर्थित नहीं',
+    'install.support.other': 'अन्य ब्राउज़र',
+    'install.support.yours': 'आपका ब्राउज़र',
     'sync.peers': 'कमरे में {0} डिवाइस',
     'sync.to': 'को',
     'tour.s10.title': 'अपडेट के लिए रीफ्रेश करें',
@@ -1765,6 +1849,12 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u091a\u093e\u0932\u0942 \u0915\u0930\u0947\u0902'
   },
   sv: {
+    'install.support.title': 'Installationsstöd per webbläsare',
+    'install.support.onetap': 'Installation med ett tryck',
+    'install.support.manual': 'Manuellt — steg ovan',
+    'install.support.no': 'Stöds inte',
+    'install.support.other': 'Andra webbläsare',
+    'install.support.yours': 'Din webbläsare',
     'sync.peers': '{0} enhet(er) i rummet',
     'sync.to': 'Till',
     'tour.s10.title': 'Uppdatera för nyheter',
@@ -1891,6 +1981,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Aktivera'
   },
   da: {
+    'install.support.title': 'Installationsunderstøttelse pr. browser',
+    'install.support.onetap': 'Installation med ét tryk',
+    'install.support.manual': 'Manuelt — trin ovenfor',
+    'install.support.no': 'Understøttes ikke',
+    'install.support.other': 'Andre browsere',
+    'install.support.yours': 'Din browser',
     'sync.peers': '{0} enhed(er) i rummet',
     'sync.to': 'Til',
     'tour.s10.title': 'Genindlæs for opdateringer',
@@ -2017,6 +2113,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Sl\u00e5 til'
   },
   fi: {
+    'install.support.title': 'Asennustuki selaimittain',
+    'install.support.onetap': 'Asennus yhdellä napautuksella',
+    'install.support.manual': 'Manuaalinen — vaiheet yllä',
+    'install.support.no': 'Ei tuettu',
+    'install.support.other': 'Muut selaimet',
+    'install.support.yours': 'Selaimesi',
     'sync.peers': '{0} laite huoneessa',
     'sync.to': 'Vastaanottaja',
     'tour.s10.title': 'Päivitä päivitysten vuoksi',
@@ -2143,6 +2245,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Ota k\u00e4ytt\u00f6\u00f6n'
   },
   no: {
+    'install.support.title': 'Installeringsstøtte per nettleser',
+    'install.support.onetap': 'Installasjon med ett trykk',
+    'install.support.manual': 'Manuelt — trinn ovenfor',
+    'install.support.no': 'Støttes ikke',
+    'install.support.other': 'Andre nettlesere',
+    'install.support.yours': 'Nettleseren din',
     'sync.peers': '{0} enhet(er) i rommet',
     'sync.to': 'Til',
     'tour.s10.title': 'Oppdater for nyheter',
@@ -2269,6 +2377,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Sl\u00e5 p\u00e5'
   },
   cs: {
+    'install.support.title': 'Podpora instalace v prohlížečích',
+    'install.support.onetap': 'Instalace jedním klepnutím',
+    'install.support.manual': 'Ručně — kroky výše',
+    'install.support.no': 'Nepodporováno',
+    'install.support.other': 'Jiné prohlížeče',
+    'install.support.yours': 'Váš prohlížeč',
     'sync.peers': '{0} zařízení v místnosti',
     'sync.to': 'Komu',
     'tour.s10.title': 'Obnovit kvůli aktualizacím',
@@ -2395,6 +2509,12 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Zapnout'
   },
   hu: {
+    'install.support.title': 'Telepítési támogatás böngészőnként',
+    'install.support.onetap': 'Telepítés egy koppintással',
+    'install.support.manual': 'Kézi — a fenti lépések',
+    'install.support.no': 'Nem támogatott',
+    'install.support.other': 'Egyéb böngészők',
+    'install.support.yours': 'A böngészője',
     'sync.peers': '{0} eszköz a szobában',
     'sync.to': 'Címzett',
     'tour.s10.title': 'Frissítés az új verzióért',

@@ -6,6 +6,9 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.19': [
+    'Nuevo: la pestaña Acerca de muestra ahora qué navegadores pueden instalar Anthkeys y cómo, incluido si tu navegador actual es compatible.',
+  ],
   'v54.18': [
     'Nuevo: el botón Instalar Anthkeys ahora aparece también en Firefox y en iPhone &mdash; al tocarlo muestra los pasos exactos de instalación para tu navegador, ya que esos navegadores no admiten avisos automáticos.',
   ],
@@ -393,6 +396,9 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.19': [
+    'Nouveau : l’onglet À propos indique désormais quels navigateurs peuvent installer Anthkeys et comment, y compris si votre navigateur actuel est pris en charge.',
+  ],
   'v54.18': [
     'Nouveau : le bouton Installer Anthkeys apparaît désormais aussi dans Firefox et sur iPhone &mdash; le toucher affiche les étapes d’installation exactes pour votre navigateur, ces navigateurs ne gérant pas les invites automatiques.',
   ],
@@ -780,6 +786,9 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.19': [
+    'Neu: Der Tab „Über“ zeigt jetzt, welche Browser Anthkeys installieren können und wie – auch, ob Ihr aktueller Browser unterstützt wird.',
+  ],
   'v54.18': [
     'Neu: Die Schaltfläche „Anthkeys installieren“ erscheint jetzt auch in Firefox und auf dem iPhone &mdash; ein Tipp zeigt die genauen Installationsschritte für Ihren Browser, da diese Browser keine automatischen Dialoge unterstützen.',
   ],
@@ -1167,6 +1176,9 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.19': [
+    'Novità: la scheda Informazioni ora mostra quali browser possono installare Anthkeys e come, incluso se il tuo browser attuale è supportato.',
+  ],
   'v54.18': [
     'Novità: il pulsante Installa Anthkeys ora compare anche in Firefox e su iPhone &mdash; toccandolo mostra i passaggi esatti di installazione per il tuo browser, poiché questi browser non supportano i prompt automatici.',
   ],
@@ -1554,6 +1566,9 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.19': [
+    'Novo: a aba Sobre agora mostra quais navegadores podem instalar o Anthkeys e como, incluindo se o seu navegador atual é compatível.',
+  ],
   'v54.18': [
     'Novo: o botão Instalar Anthkeys agora aparece também no Firefox e no iPhone &mdash; ao tocar, mostra os passos exatos de instalação para o seu navegador, já que esses navegadores não têm avisos automáticos.',
   ],
@@ -1941,6 +1956,9 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.19': [
+    'Nieuw: het Over-tabblad laat nu zien welke browsers Anthkeys kunnen installeren en hoe, inclusief of jouw huidige browser wordt ondersteund.',
+  ],
   'v54.18': [
     'Nieuw: de knop Anthkeys installeren verschijnt nu ook in Firefox en op iPhone &mdash; bij tikken zie je de precieze installatiestappen voor jouw browser, omdat die browsers geen automatische prompts ondersteunen.',
   ],
@@ -2328,6 +2346,9 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.19': [
+    '新機能：「情報」タブに、どのブラウザーがAnthkeysをインストールでき、その方法かが表示されるようになりました。お使いのブラウザーが対応しているかもわかります。',
+  ],
   'v54.18': [
     '新機能：「Anthkeysをインストール」ボタンがFirefoxやiPhoneでも表示されるようになりました &mdash; これらのブラウザーは自動ダイアログに対応していないため、タップするとお使いのブラウザーでの正確なインストール手順を表示します。',
   ],
@@ -2715,6 +2736,9 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.19': [
+    'Новое: вкладка «О программе» теперь показывает, какие браузеры могут установить Anthkeys и как — в том числе, поддерживается ли ваш текущий браузер.',
+  ],
   'v54.18': [
     'Новое: кнопка «Установить Anthkeys» теперь появляется и в Firefox, и на iPhone &mdash; при нажатии показываются точные шаги установки для вашего браузера, так как эти браузеры не поддерживают автоматические запросы.',
   ],
@@ -3102,6 +3126,9 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.19': [
+    '새 기능: 정보 탭에서 어떤 브라우저가 Anthkeys를 설치할 수 있는지와 방법, 그리고 현재 브라우저가 지원되는지 확인할 수 있습니다.',
+  ],
   'v54.18': [
     '새 기능: Anthkeys 설치 버튼이 이제 Firefox와 iPhone에서도 나타납니다 &mdash; 이 브라우저들은 자동 프롬프트를 지원하지 않으므로, 누르면 사용 중인 브라우저의 정확한 설치 단계를 보여줍니다.',
   ],
@@ -3489,6 +3516,9 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.19': [
+    'Nowość: karta O programie pokazuje teraz, które przeglądarki mogą zainstalować Anthkeys i jak — w tym czy Twoja obecna przeglądarka jest obsługiwana.',
+  ],
   'v54.18': [
     'Nowość: przycisk Zainstaluj Anthkeys pojawia się teraz także w Firefoksie i na iPhonie &mdash; dotknięcie pokazuje dokładne kroki instalacji dla Twojej przeglądarki, bo te przeglądarki nie obsługują automatycznych monitów.',
   ],
@@ -3876,6 +3906,9 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.19': [
+    'Yeni: Hakkında sekmesi artık hangi tarayıcıların Anthkeys’i yükleyebileceğini ve nasıl olduğunu gösteriyor; mevcut tarayıcınızın desteklenip desteklenmediği de dahil.',
+  ],
   'v54.18': [
     'Yeni: Anthkeys’i Yükle düğmesi artık Firefox ve iPhone’da da görünüyor &mdash; bu tarayıcılar otomatik istemleri desteklemediğinden, dokunduğunuzda tarayıcınıza özel yükleme adımlarını gösterir.',
   ],
@@ -4263,6 +4296,9 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.19': [
+    'Mới: tab Giới thiệu giờ cho biết trình duyệt nào có thể cài đặt Anthkeys và cách cài, kể cả trình duyệt hiện tại của bạn có được hỗ trợ hay không.',
+  ],
   'v54.18': [
     'Mới: nút Cài đặt Anthkeys giờ xuất hiện cả trên Firefox và iPhone &mdash; chạm vào sẽ thấy các bước cài đặt chính xác cho trình duyệt của bạn, vì các trình duyệt này không hỗ trợ lời nhắc tự động.',
   ],
@@ -4650,6 +4686,9 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.19': [
+    'جديد: تبويب «حول» يعرض الآن المتصفحات التي يمكنها تثبيت Anthkeys وكيف، بما في ذلك ما إذا كان متصفحك الحالي مدعوماً.',
+  ],
   'v54.18': [
     'جديد: زر تثبيت Anthkeys يظهر الآن أيضاً في فايرفوكس وعلى الآيفون &mdash; والنقر عليه يعرض خطوات التثبيت الدقيقة لمتصفحك، فهذه المتصفحات لا تدعم الطلبات التلقائية.',
   ],
@@ -5037,6 +5076,9 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.19': [
+    'नया: About टैब अब दिखाता है कि कौन से ब्राउज़र Anthkeys इंस्टॉल कर सकते हैं और कैसे — यह भी कि आपका मौजूदा ब्राउज़र समर्थित है या नहीं।',
+  ],
   'v54.18': [
     'नया: Anthkeys इंस्टॉल करें बटन अब Firefox और iPhone पर भी दिखता है &mdash; ये ब्राउज़र स्वचालित प्रॉम्प्ट का समर्थन नहीं करते, इसलिए टैप करने पर आपके ब्राउज़र के लिए सटीक इंस्टॉल चरण दिखते हैं।',
   ],
@@ -5424,6 +5466,9 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.19': [
+    'Nytt: Om-fliken visar nu vilka webbläsare som kan installera Anthkeys och hur — inklusive om din nuvarande webbläsare stöds.',
+  ],
   'v54.18': [
     'Nytt: knappen Installera Anthkeys visas nu även i Firefox och på iPhone &mdash; ett tryck visar de exakta installationsstegen för din webbläsare, eftersom de webbläsarna inte stödjer automatiska prompter.',
   ],
@@ -5811,6 +5856,9 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.19': [
+    'Nyt: Om-fanen viser nu, hvilke browsere der kan installere Anthkeys og hvordan — inklusive om din nuværende browser understøttes.',
+  ],
   'v54.18': [
     'Nyt: knappen Installer Anthkeys vises nu også i Firefox og på iPhone &mdash; et tryk viser de præcise installationstrin til din browser, da de browsere ikke understøtter automatiske anmodninger.',
   ],
@@ -6198,6 +6246,9 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.19': [
+    'Uutta: Tietoja-välilehti näyttää nyt, mitkä selaimet voivat asentaa Anthkeysin ja miten – myös tukeeko nykyinen selaimesi sitä.',
+  ],
   'v54.18': [
     'Uutta: Asenna Anthkeys -painike näkyy nyt myös Firefoxissa ja iPhonessa &mdash; napautus näyttää tarkat asennusvaiheet selaimellesi, koska kyseiset selaimet eivät tue automaattisia kehotteita.',
   ],
@@ -6585,6 +6636,9 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.19': [
+    'Nytt: Om-fanen viser nå hvilke nettlesere som kan installere Anthkeys og hvordan – inkludert om nettleseren din støttes.',
+  ],
   'v54.18': [
     'Nytt: knappen Installer Anthkeys vises nå også i Firefox og på iPhone &mdash; et trykk viser de nøyaktige installasjonstrinnene for nettleseren din, siden de nettleserne ikke støtter automatiske ledetekster.',
   ],
@@ -6972,6 +7026,9 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.19': [
+    'Nové: karta O aplikaci nyní ukazuje, které prohlížeče mohou Anthkeys nainstalovat a jak – včetně toho, zda je váš aktuální prohlížeč podporován.',
+  ],
   'v54.18': [
     'Nové: tlačítko Nainstalovat Anthkeys se nyní zobrazuje i ve Firefoxu a na iPhonu &mdash; klepnutím se zobrazí přesné kroky instalace pro váš prohlížeč, protože tyto prohlížeče nepodporují automatické výzvy.',
   ],
@@ -7359,6 +7416,9 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.19': [
+    'Új: a Névjegy fül most már azt is mutatja, mely böngészők képesek az Anthkeys telepítésére és hogyan – azt is, hogy az Ön jelenlegi böngészője támogatott-e.',
+  ],
   'v54.18': [
     'Új: az Anthkeys telepítése gomb most már Firefoxben és iPhone-on is megjelenik &mdash; megnyomásra a telepítés pontos lépéseit mutatja a böngészőjéhez, mivel ezek a böngészők nem támogatják az automatikus kéréseket.',
   ],

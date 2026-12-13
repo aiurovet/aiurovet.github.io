@@ -35,6 +35,12 @@ const i18n = {
     'action.toggle-floating': 'Toggle Floating',
     'action.toggle-fullscreen': 'Toggle Fullscreen',
     'subtitle': 'Common shortcuts for every platform',
+    'install.support.title': 'Install support by browser',
+    'install.support.onetap': 'One-tap install',
+    'install.support.manual': 'Manual \u2014 steps above',
+    'install.support.no': 'Not supported',
+    'install.support.other': 'Other browsers',
+    'install.support.yours': 'Your browser',
     'setting.notifications': 'Notifications',
     'notify.label': 'Send me notifications',
     'notify.state.default': 'Click the switch and allow notifications in the browser prompt.',
@@ -12686,6 +12692,7 @@ function applyLanguage(lang) {
   });
   applyWhatsNewLanguage(lang);
   refreshWhatsNewBanner();
+  akUpdateInstallSupportYourBrowser();
   renderNotifyUI();
   updateSearchCount();
 }
@@ -13471,6 +13478,29 @@ function akMaybeShowInstallRow() {
   if (row) row.hidden = false;
 }
 setTimeout(akMaybeShowInstallRow, 4000);
+function akBrowserName() {
+  const ua = navigator.userAgent || '';
+  if (/Edg\//.test(ua)) return 'Edge';
+  if (/OPR\//.test(ua) || /Opera/.test(ua)) return 'Opera';
+  if (/Vivaldi/.test(ua)) return 'Vivaldi';
+  if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';
+  if (/Firefox\//.test(ua)) return /Android|Mobile/.test(ua) ? 'Firefox (Android)' : 'Firefox';
+  const isIOS = (/iPad|iPhone|iPod/.test(ua)) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) return 'iPhone / iPad';
+  if (/Chrome\//.test(ua) || /Chromium/.test(ua)) return 'Chrome';
+  if (/Safari\//.test(ua)) return 'Safari (Mac)';
+  return '';
+}
+function akUpdateInstallSupportYourBrowser() {
+  const el = document.getElementById('installSupportYours');
+  if (!el) return;
+  const name = akBrowserName();
+  const kind = akBrowserKind();
+  const statusKey = kind === 'chromium' ? 'install.support.onetap'
+    : (kind === 'firefox' || kind === 'firefox-mobile' || kind === 'ios') ? 'install.support.manual'
+    : 'install.support.no';
+  el.textContent = tx('install.support.yours') + ': ' + (name || tx('install.support.other')) + ' \u2014 ' + tx(statusKey);
+}
 // Belt and braces: if Anthkeys is installed (webapp entry, remembered install or
 // standalone display), keep every install affordance hidden.
 function akHideInstallAffordances() {
@@ -13700,7 +13730,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=43').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=44').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;

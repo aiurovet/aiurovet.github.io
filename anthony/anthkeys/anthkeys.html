@@ -1092,10 +1092,27 @@
             <span style="font-size:.72rem;color:var(--text-variant);line-height:1.4" data-i18n="update.install-note">Installed apps can check for updates in the background.</span>
           </div>
           <p id="installHint" hidden style="margin:.4rem 0 0;font-size:.72rem;color:var(--text-variant);text-align:center;line-height:1.45"></p>
+          <div class="install-support" style="margin:.6rem 0 0">
+            <div class="whatsnew-title" style="font-size:.72rem" data-i18n="install.support.title">Install support by browser</div>
+            <ul style="list-style:none;margin:.3rem 0 0;padding:0;font-size:.72rem;color:var(--text-variant);line-height:1.7">
+              <li style="display:flex;justify-content:space-between;gap:.5rem"><span>Chrome · Edge · Brave · Opera · Vivaldi · Samsung</span><span data-i18n="install.support.onetap">One-tap install</span></li>
+              <li style="display:flex;justify-content:space-between;gap:.5rem"><span>Firefox</span><span data-i18n="install.support.manual">Manual — steps above</span></li>
+              <li style="display:flex;justify-content:space-between;gap:.5rem"><span>iPhone / iPad</span><span data-i18n="install.support.manual">Manual — steps above</span></li>
+              <li style="display:flex;justify-content:space-between;gap:.5rem"><span>Safari (Mac)</span><span data-i18n="install.support.no">Not supported</span></li>
+              <li style="display:flex;justify-content:space-between;gap:.5rem"><span data-i18n="install.support.other">Other browsers</span><span data-i18n="install.support.no">Not supported</span></li>
+            </ul>
+            <p id="installSupportYours" style="margin:.35rem 0 0;font-size:.72rem;color:var(--text);text-align:center"></p>
+          </div>
           <div class="whatsnew">
                 <div class="whatsnew-title" data-i18n="whatsnew.title">What's new</div>
                 <p class="whatsnew-sub" data-i18n="whatsnew.sub">Recent changes to Anthkeys</p>
                 <select id="whatsnewSelect" aria-label="Version" style="width:100%;padding:.45rem .7rem;border:1px solid var(--outline-variant);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:var(--size) var(--font);font-size:.8rem;margin-bottom:.6rem;box-sizing:border-box;outline:none"></select>
+                <div class="wn-entry">
+                  <div class="wn-ver">v54.19 <span class="wn-date">Dec 13, 2026</span></div>
+                  <ul>
+                    <li>New: the About tab now shows which browsers can install Anthkeys and how &mdash; including whether your current browser is supported.</li>
+                  </ul>
+                </div>
                 <div class="wn-entry">
                   <div class="wn-ver">v54.18 <span class="wn-date">Dec 13, 2026</span></div>
                   <ul>
@@ -2320,7 +2337,7 @@
   <script src="js/qrcode.js"></script>
   <script src="js/i18n-recent.js"></script>
 <script src="js/i18n-wn.js"></script>
-<script src="js/anthkeys.js?v=54.18">
+<script src="js/anthkeys.js?v=54.19">
 </script>
 </body>
 </html>
