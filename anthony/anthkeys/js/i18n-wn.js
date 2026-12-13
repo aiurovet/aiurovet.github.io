@@ -6,6 +6,35 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.0': [
+    'Nuevo: detalles de la animación de inicio &mdash; activa “Mostrar el progreso de carga al iniciar” en Ajustes para ver una barra de progreso con el color del acento, porcentaje y estado mientras Anthkeys abre (el arranque tarda 2–5 segundos).',
+    'Mejorado: la animación de inicio se omite por completo cuando la reducción de movimiento está activa en el sistema o en los ajustes.',
+  ],
+  'v54.1': [
+    'Corregido: la barra de progreso de inicio muestra porcentajes sin decimales y solo aparece con recarga forzada (Ctrl+Mayús+R), no en recargas normales.',
+    'Corregido: la barra ya no salta directo al 100% &mdash; se llena suavemente durante los 2–5 segundos de arranque.',
+  ],
+  'v54.2': [
+    'Corregido: la barra de progreso de inicio ahora muestra porcentajes sin decimales.',
+    'Corregido: la barra se llena suavemente en lugar de saltar directo al 100%.',
+    'Mejorado: la barra aparece en cada inicio (recarga normal y forzada), no solo con recarga forzada.',
+  ],
+  'v54.3': [
+    'Corregido: la barra de progreso de inicio usa los colores del acento degradado (no solo el primero).',
+  ],
+  'v54.4': [
+    'Nuevo: estilos de animación de inicio &mdash; elige Default, Minimal, Bounce, Spin o Glow en Ajustes &rarr; General.',
+  ],
+  'v54.5': [
+    'Corregido: el estilo Glow ya no rebota (ahora solo pulsa el resplandor).',
+    'Corregido: el estilo Bounce ahora hace saltar la tecla en lugar de usar la animación por defecto.',
+  ],
+  'v54.6': [
+    'Corregido: el estilo Glow ahora escala la tecla y pulsa una sombra mucho más grande para que se vea con claridad.',
+  ],
+  'v54.7': [
+    'Nuevo: más estilos de animación de inicio &mdash; se añaden Pulse, Shake, Flash y Wave junto a Default, Minimal, Bounce, Spin y Glow.',
+  ],
   'v54.11': [
     'Nuevo: el punto de ajustes es más grande, abre las novedades al pulsarlo y muestra un mensaje al pasar el cursor.',
   ],
@@ -340,6 +369,35 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.0': [
+    'Nouveau : détails de l’animation de démarrage &mdash; activez « Afficher la progression du chargement au démarrage » dans les Réglages pour voir une barre de progression aux couleurs de l’accent, avec pourcentage et état, pendant l’ouverture d’Anthkeys (le démarrage prend 2–5 secondes).',
+    'Amélioré : l’animation de démarrage est entièrement ignorée quand la réduction des animations est active dans l’OS ou dans les réglages.',
+  ],
+  'v54.1': [
+    'Corrigé : la barre de progression du démarrage affiche des pourcentages arrondis et n’apparaît qu’au rechargement forcé (Ctrl+Maj+R), pas aux rechargements normaux.',
+    'Corrigé : la barre ne saute plus directement à 100 % &mdash; elle se remplit progressivement sur les 2–5 secondes du démarrage.',
+  ],
+  'v54.2': [
+    'Corrigé : la barre de progression du démarrage affiche désormais des pourcentages arrondis.',
+    'Corrigé : la barre se remplit progressivement au lieu de sauter directement à 100 %.',
+    'Amélioré : la barre apparaît à chaque démarrage (rechargement simple et forcé), pas seulement au rechargement forcé.',
+  ],
+  'v54.3': [
+    'Corrigé : la barre de progression du démarrage reprend les couleurs de l’accent dégradé (pas seulement la première).',
+  ],
+  'v54.4': [
+    'Nouveau : styles d’animation de démarrage &mdash; choisissez Default, Minimal, Bounce, Spin ou Glow dans Réglages &rarr; Général.',
+  ],
+  'v54.5': [
+    'Corrigé : le style Glow ne rebondit plus (il fait seulement pulser la lueur).',
+    'Corrigé : le style Bounce fait désormais sauter la touche au lieu de reproduire l’animation par défaut.',
+  ],
+  'v54.6': [
+    'Corrigé : le style Glow agrandit désormais la touche et fait pulser une ombre bien plus grande pour qu’elle soit clairement visible.',
+  ],
+  'v54.7': [
+    'Nouveau : davantage de styles d’animation de démarrage &mdash; Pulse, Shake, Flash et Wave s’ajoutent à Default, Minimal, Bounce, Spin et Glow.',
+  ],
   'v54.11': [
     'Nouveau : le point des réglages est plus grand, ouvre les nouveautés au clic et affiche une info-bulle au survol.',
   ],
@@ -674,6 +732,35 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.0': [
+    'Neu: Details zur Startanimation &mdash; aktivieren Sie „Ladefortschritt beim Start anzeigen“ in den Einstellungen, um beim Öffnen von Anthkeys eine Fortschrittsleiste in Akzentfarben mit Prozentwert und Status zu sehen (der Start dauert 2–5 Sekunden).',
+    'Verbessert: Die Startanimation wird komplett übersprungen, wenn Bewegung reduzieren im Betriebssystem oder in den Einstellungen aktiv ist.',
+  ],
+  'v54.1': [
+    'Behoben: Die Start-Fortschrittsleiste zeigt ganzzahlige Prozentwerte und erscheint nur bei erzwungenem Neuladen (Strg+Umschalt+R), nicht bei normalem Neuladen.',
+    'Behoben: Die Leiste springt nicht mehr direkt auf 100 % &mdash; sie füllt sich gleichmäßig über die 2–5 Sekunden des Starts.',
+  ],
+  'v54.2': [
+    'Behoben: Die Start-Fortschrittsleiste zeigt nun ganzzahlige Prozentwerte.',
+    'Behoben: Die Leiste füllt sich fließend, statt direkt auf 100 % zu springen.',
+    'Verbessert: Die Leiste erscheint bei jedem Start (normales und erzwungenes Neuladen), nicht nur beim erzwungenen Neuladen.',
+  ],
+  'v54.3': [
+    'Behoben: Die Start-Fortschrittsleiste verwendet die Farben des Verlaufs-Akzents (nicht nur die erste).',
+  ],
+  'v54.4': [
+    'Neu: Startanimationsstile &mdash; wählen Sie Default, Minimal, Bounce, Spin oder Glow unter Einstellungen &rarr; Allgemein.',
+  ],
+  'v54.5': [
+    'Behoben: Der Glow-Stil hüpft nicht mehr (er lässt jetzt nur den Schein pulsieren).',
+    'Behoben: Der Bounce-Stil lässt die Taste nun springen, statt die Standardanimation zu kopieren.',
+  ],
+  'v54.6': [
+    'Behoben: Der Glow-Stil skaliert die Taste nun und lässt einen viel größeren Schatten pulsieren, damit er klar sichtbar ist.',
+  ],
+  'v54.7': [
+    'Neu: Weitere Startanimationsstile &mdash; Pulse, Shake, Flash und Wave kommen zu Default, Minimal, Bounce, Spin und Glow dazu.',
+  ],
   'v54.11': [
     'Neu: Der Punkt an den Einstellungen ist größer, öffnet beim Klick die Neuigkeiten und zeigt beim Hovern einen Hinweis.',
   ],
@@ -1008,6 +1095,35 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.0': [
+    'Novità: dettagli dell’animazione di avvio &mdash; attiva “Mostra l’avanzamento del caricamento all’avvio” nelle Impostazioni per vedere una barra di avanzamento nei colori dell’accento, con percentuale e stato, mentre Anthkeys si apre (l’avvio richiede 2–5 secondi).',
+    'Migliorato: l’animazione di avvio viene saltata del tutto quando la riduzione del movimento è attiva nel sistema o nelle impostazioni.',
+  ],
+  'v54.1': [
+    'Corretto: la barra di avanzamento mostra percentuali intere e compare solo con la ricarica forzata (Ctrl+Shift+R), non con quella normale.',
+    'Corretto: la barra non salta più al 100% &mdash; si riempie gradualmente nei 2–5 secondi di avvio.',
+  ],
+  'v54.2': [
+    'Corretto: la barra di avanzamento di avvio ora mostra percentuali intere.',
+    'Corretto: la barra si riempie gradualmente invece di saltare subito al 100%.',
+    'Migliorato: la barra compare a ogni avvio (ricarica normale e forzata), non solo con quella forzata.',
+  ],
+  'v54.3': [
+    'Corretto: la barra di avanzamento di avvio usa i colori dell’accento sfumato (non solo il primo).',
+  ],
+  'v54.4': [
+    'Novità: stili di animazione di avvio &mdash; scegli Default, Minimal, Bounce, Spin o Glow in Impostazioni &rarr; Generali.',
+  ],
+  'v54.5': [
+    'Corretto: lo stile Glow non rimbalza più (ora fa solo pulsare il bagliore).',
+    'Corretto: lo stile Bounce ora fa saltare il tasto invece di riprodurre l’animazione predefinita.',
+  ],
+  'v54.6': [
+    'Corretto: lo stile Glow ora ingrandisce il tasto e fa pulsare un’ombra molto più grande per renderlo ben visibile.',
+  ],
+  'v54.7': [
+    'Novità: più stili di animazione di avvio &mdash; Pulse, Shake, Flash e Wave si aggiungono a Default, Minimal, Bounce, Spin e Glow.',
+  ],
   'v54.11': [
     'Novità: il punto delle impostazioni è più grande, apre le novità al tocco e mostra un suggerimento al passaggio del mouse.',
   ],
@@ -1342,6 +1458,35 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.0': [
+    'Novo: detalhes da animação de início &mdash; ative “Mostrar o progresso do carregamento ao iniciar” nas Configurações para ver uma barra de progresso na cor do acento, com porcentagem e status, enquanto o Anthkeys abre (o início leva 2–5 segundos).',
+    'Melhorado: a animação de início é totalmente pulada quando a redução de movimento está ativa no sistema ou nas configurações.',
+  ],
+  'v54.1': [
+    'Corrigido: a barra de progresso de início mostra porcentagens inteiras e só aparece na recarga forçada (Ctrl+Shift+R), não nas normais.',
+    'Corrigido: a barra não pula mais direto para 100% &mdash; ela preenche suavemente ao longo dos 2–5 segundos de abertura.',
+  ],
+  'v54.2': [
+    'Corrigido: a barra de progresso de início agora mostra porcentagens inteiras.',
+    'Corrigido: a barra preenche suavemente em vez de pular direto para 100%.',
+    'Melhorado: a barra aparece em todo início (recarga normal e forçada), não só na forçada.',
+  ],
+  'v54.3': [
+    'Corrigido: a barra de progresso de início combina com as cores do acento em degradê (não só a primeira).',
+  ],
+  'v54.4': [
+    'Novo: estilos de animação de início &mdash; escolha Default, Minimal, Bounce, Spin ou Glow em Configurações &rarr; Geral.',
+  ],
+  'v54.5': [
+    'Corrigido: o estilo Glow não quica mais (agora só pulsa o brilho).',
+    'Corrigido: o estilo Bounce agora faz a tecla saltar em vez de repetir a animação padrão.',
+  ],
+  'v54.6': [
+    'Corrigido: o estilo Glow agora amplia a tecla e pulsa uma sombra muito maior para ficar bem visível.',
+  ],
+  'v54.7': [
+    'Novo: mais estilos de animação de início &mdash; Pulse, Shake, Flash e Wave adicionados junto a Default, Minimal, Bounce, Spin e Glow.',
+  ],
   'v54.11': [
     'Novo: o ponto das configurações é maior, abre as novidades ao toque e mostra um aviso ao passar o mouse.',
   ],
@@ -1676,6 +1821,35 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.0': [
+    'Nieuw: details van de startanimatie &mdash; zet “Laadvoortgang bij het starten tonen” aan bij Instellingen om tijdens het openen van Anthkeys een voortgangsbalk in accentkleur te zien, met percentage en status (de start duurt 2–5 seconden).',
+    'Verbeterd: de startanimatie wordt volledig overgeslagen wanneer beweging verminderen aan staat in het besturingssysteem of de instellingen.',
+  ],
+  'v54.1': [
+    'Opgelost: de voortgangsbalk toont hele procenten en verschijnt alleen bij harde verversing (Ctrl+Shift+R), niet bij normale.',
+    'Opgelost: de balk springt niet meer direct naar 100% &mdash; hij vult gelijkmatig over de 2–5 seconden start.',
+  ],
+  'v54.2': [
+    'Opgelost: de voortgangsbalk toont nu hele procenten.',
+    'Opgelost: de balk vult geleidelijk in plaats van direct naar 100% te springen.',
+    'Verbeterd: de balk verschijnt bij elke start (normale en harde verversing), niet alleen bij harde verversing.',
+  ],
+  'v54.3': [
+    'Opgelost: de voortgangsbalk bij het starten gebruikt de kleuren van de verloop-accent (niet alleen de eerste).',
+  ],
+  'v54.4': [
+    'Nieuw: startanimatiestijlen &mdash; kies Default, Minimal, Bounce, Spin of Glow bij Instellingen &rarr; Algemeen.',
+  ],
+  'v54.5': [
+    'Opgelost: de Glow-stijl stuitert niet meer (laat nu alleen de gloed pulseren).',
+    'Opgelost: de Bounce-stijl laat de toets nu springen in plaats van de standaardanimatie te kopiëren.',
+  ],
+  'v54.6': [
+    'Opgelost: de Glow-stijl schaalt de toets nu en laat een veel grotere schaduw pulseren zodat hij goed zichtbaar is.',
+  ],
+  'v54.7': [
+    'Nieuw: meer startanimatiestijlen &mdash; Pulse, Shake, Flash en Wave komen naast Default, Minimal, Bounce, Spin en Glow.',
+  ],
   'v54.11': [
     'Nieuw: het stipje bij instellingen is groter, opent bij tikken de nieuwigheden en toont een tip bij zweven.',
   ],
@@ -2010,6 +2184,35 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.0': [
+    '新機能：起動アニメーションの詳細 &mdash; 設定で「起動時に読み込み状況を表示」をオンにすると、Anthkeysの起動中にアクセント色のプログレスバーとパーセント・状態が表示されます（起動には2〜5秒かかります）。',
+    '改善：OSや設定でアニメーションを減らすが有効な場合、起動アニメーションは完全にスキップされます。',
+  ],
+  'v54.1': [
+    '修正：起動時のプログレスバーは整数のパーセントを表示し、強制更新（Ctrl+Shift+R）のときだけ表示されるようになりました。',
+    '修正：バーが一気に100%へ飛ばず、起動の2〜5秒かけてなめらかに満ちます。',
+  ],
+  'v54.2': [
+    '修正：起動時のプログレスバーが整数のパーセントを表示するようになりました。',
+    '修正：バーが一気に100%へ飛ばず、なめらかに満ちるようになりました。',
+    '改善：プログレスバーが毎回の起動で表示されます（通常更新も強制更新も）。',
+  ],
+  'v54.3': [
+    '修正：起動時のプログレスバーがグラデーションアクセントの色に一致するようになりました（最初の色だけではありません）。',
+  ],
+  'v54.4': [
+    '新機能：起動アニメーションのスタイル &mdash; 設定 → 全般で Default、Minimal、Bounce、Spin、Glow から選べます。',
+  ],
+  'v54.5': [
+    '修正：Glow スタイルがバウンドしなくなりました（今は光だけを脈動させます）。',
+    '修正：Bounce スタイルが既定の動きの代わりに、キーをジャンプさせるようになりました。',
+  ],
+  'v54.6': [
+    '修正：Glow スタイルがキーを拡大し、はるかに大きな影を脈動させるので、はっきり見えるようになりました。',
+  ],
+  'v54.7': [
+    '新機能：起動アニメーションのスタイルがさらに増えました &mdash; Default、Minimal、Bounce、Spin、Glow に加えて Pulse、Shake、Flash、Wave を追加。',
+  ],
   'v54.11': [
     '新機能：設定のドットが大きくなり、タップすると新着情報が開き、ホバーすると説明が表示されます。',
   ],
@@ -2344,6 +2547,35 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.0': [
+    'Новое: детали анимации запуска &mdash; включите «Показывать прогресс загрузки при запуске» в настройках, чтобы во время открытия Anthkeys видеть полосу прогресса в цветах акцента с процентами и статусом (запуск занимает 2–5 секунд).',
+    'Улучшено: анимация запуска полностью пропускается, когда уменьшение движения включено в системе или в настройках.',
+  ],
+  'v54.1': [
+    'Исправлено: полоса прогресса показывает целые проценты и появляется только при жёстком обновлении (Ctrl+Shift+R), а не при обычном.',
+    'Исправлено: полоса больше не перескакивает сразу на 100% &mdash; она плавно заполняется за 2–5 секунд запуска.',
+  ],
+  'v54.2': [
+    'Исправлено: полоса прогресса при запуске теперь показывает целые проценты.',
+    'Исправлено: полоса заполняется плавно, а не перескакивает сразу на 100%.',
+    'Улучшено: полоса показывается при каждом запуске (обычное и жёсткое обновление), а не только при жёстком.',
+  ],
+  'v54.3': [
+    'Исправлено: полоса прогресса при запуске использует цвета градиентного акцента (а не только первый цвет).',
+  ],
+  'v54.4': [
+    'Новое: стили анимации запуска &mdash; выберите Default, Minimal, Bounce, Spin или Glow в Настройки &rarr; Основные.',
+  ],
+  'v54.5': [
+    'Исправлено: стиль Glow больше не подпрыгивает (теперь просто пульсирует свечение).',
+    'Исправлено: стиль Bounce теперь заставляет клавишу прыгать, а не повторять стандартную анимацию.',
+  ],
+  'v54.6': [
+    'Исправлено: стиль Glow теперь увеличивает клавишу и пульсирует гораздо большей тенью, чтобы её было хорошо видно.',
+  ],
+  'v54.7': [
+    'Новое: больше стилей анимации запуска &mdash; Pulse, Shake, Flash и Wave добавлены к Default, Minimal, Bounce, Spin и Glow.',
+  ],
   'v54.11': [
     'Новое: точка у настроек стала больше, по нажатию открывает новинки, а при наведении показывает подсказку.',
   ],
@@ -2678,6 +2910,35 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.0': [
+    '새 기능: 시작 애니메이션 세부 정보 &mdash; 설정에서 “시작 시 로딩 진행률 표시”를 켜면 Anthkeys가 열리는 동안 강조 색 진행률 표시줄과 백분율, 상태가 표시됩니다 (시작에는 2–5초가 걸립니다).',
+    '개선: OS나 설정에서 움직임 줄이기가 켜져 있으면 시작 애니메이션은 완전히 건너뛰어집니다.',
+  ],
+  'v54.1': [
+    '수정: 시작 진행률 표시줄이 정수 백분율을 표시하고 강력 새로 고침(Ctrl+Shift+R)에서만 나타납니다.',
+    '수정: 진행률이 100%로 바로 뛰지 않고 2–5초의 시작 시간에 걸쳐 부드럽게 채워집니다.',
+  ],
+  'v54.2': [
+    '수정: 시작 진행률 표시줄이 이제 정수 백분율을 표시합니다.',
+    '수정: 진행률이 100%로 바로 뛰지 않고 부드럽게 채워집니다.',
+    '개선: 진행률 표시줄이 매 시작마다 나타납니다 (일반 새로 고침과 강력 새로 고침 모두).',
+  ],
+  'v54.3': [
+    '수정: 시작 진행률 표시줄이 그라데이션 강조 색상을 따릅니다 (첫 번째 색상만이 아님).',
+  ],
+  'v54.4': [
+    '새 기능: 시작 애니메이션 스타일 &mdash; 설정 → 일반에서 Default, Minimal, Bounce, Spin, Glow 중 선택하세요.',
+  ],
+  'v54.5': [
+    '수정: Glow 스타일이 더 이상 튀지 않습니다 (이제 빛만 맥동합니다).',
+    '수정: Bounce 스타일이 기본 애니메이션 대신 키가 점프하도록 바뀌었습니다.',
+  ],
+  'v54.6': [
+    '수정: Glow 스타일이 이제 키를 확대하고 훨씬 큰 그림자를 맥동시켜 잘 보이도록 했습니다.',
+  ],
+  'v54.7': [
+    '새 기능: 시작 애니메이션 스타일이 더 추가되었습니다 &mdash; Default, Minimal, Bounce, Spin, Glow에 Pulse, Shake, Flash, Wave가 더해졌습니다.',
+  ],
   'v54.11': [
     '새 기능: 설정 점이 더 커졌고, 누르면 새 소식이 열리면, 마우스를 올리면 안내가 표시됩니다.',
   ],
@@ -3012,6 +3273,35 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.0': [
+    'Nowość: szczegóły animacji startowej &mdash; włącz „Pokaż postęp wczytywania przy uruchamianiu” w Ustawieniach, aby podczas otwierania Anthkeys widzieć pasek postępu w kolorze akcentu z procentami i statusem (uruchamianie trwa 2–5 sekund).',
+    'Poprawiono: animacja startowa jest w całości pomijana, gdy ograniczenie ruchu jest włączone w systemie lub w ustawieniach.',
+  ],
+  'v54.1': [
+    'Naprawiono: pasek postępu pokazuje procenty bez ułamków i pojawia się tylko przy wymuszonym odświeżeniu (Ctrl+Shift+R), nie przy zwykłym.',
+    'Naprawiono: pasek nie przeskakuje od razu do 100% &mdash; wypełnia się płynnie w ciągu 2–5 sekund uruchamiania.',
+  ],
+  'v54.2': [
+    'Naprawiono: pasek postępu startowego pokazuje teraz procenty bez ułamków.',
+    'Naprawiono: pasek wypełnia się płynnie, zamiast przeskakiwać od razu do 100%.',
+    'Poprawiono: pasek pokazuje się przy każdym uruchomieniu (zwykłe i wymuszone odświeżenie), nie tylko przy wymuszonym.',
+  ],
+  'v54.3': [
+    'Naprawiono: pasek postępu startowego używa kolorów gradientowego akcentu (nie tylko pierwszego).',
+  ],
+  'v54.4': [
+    'Nowość: style animacji startowej &mdash; wybierz Default, Minimal, Bounce, Spin lub Glow w Ustawienia &rarr; Ogólne.',
+  ],
+  'v54.5': [
+    'Naprawiono: styl Glow nie odbija się już (teraz tylko pulsuje poświatą).',
+    'Naprawiono: styl Bounce sprawia, że klawisz podskakuje, zamiast powielać domyślną animację.',
+  ],
+  'v54.6': [
+    'Naprawiono: styl Glow teraz powiększa klawisz i pulsuje znacznie większym cieniem, aby był wyraźnie widoczny.',
+  ],
+  'v54.7': [
+    'Nowość: więcej stylów animacji startowej &mdash; Pulse, Shake, Flash i Wave dołączają do Default, Minimal, Bounce, Spin i Glow.',
+  ],
   'v54.11': [
     'Nowość: kropka przy ustawieniach jest większa, otwiera nowości po kliknięciu i pokazuje podpowiedź przy najechaniu.',
   ],
@@ -3346,6 +3636,35 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.0': [
+    'Yeni: başlangıç animasyonu ayrıntıları &mdash; Ayarlar’da “Açılışta yükleme ilerlemesini göster” seçeneğini açın; Anthkeys açılırken vurgu renkli bir ilerleme çubuğu, yüzde ve durum görünür (açılış 2–5 saniye sürer).',
+    'Geliştirildi: işletim sisteminde veya ayarlarda hareketi azalt açıksa başlangıç animasyonu tamamen atlanır.',
+  ],
+  'v54.1': [
+    'Düzeltildi: ilerleme çubuğu tam sayı yüzde gösteriyor ve yalnızca zorlanmış yenilemede (Ctrl+Shift+R) görünüyor, normal yenilemede değil.',
+    'Düzeltildi: çubuk artık doğrudan %100’e atlamıyor &mdash; 2–5 saniyelik açılış boyunca yumuşakça doluyor.',
+  ],
+  'v54.2': [
+    'Düzeltildi: başlangıç ilerleme çubuğu artık tam sayı yüzde gösteriyor.',
+    'Düzeltildi: çubuk aniden %100’e atlamak yerine yumuşakça doluyor.',
+    'Geliştirildi: ilerleme çubuğu her açılışta görünüyor (normal ve zorlanmış yenileme), yalnızca zorlanmışta değil.',
+  ],
+  'v54.3': [
+    'Düzeltildi: başlangıç ilerleme çubuğu degrade vurgu renklerini kullanıyor (yalnızca ilk rengi değil).',
+  ],
+  'v54.4': [
+    'Yeni: başlangıç animasyonu stilleri &mdash; Ayarlar → Genel bölümünden Default, Minimal, Bounce, Spin veya Glow seçin.',
+  ],
+  'v54.5': [
+    'Düzeltildi: Glow stili artık zıplamıyor (şimdi yalnızca parıltı atıyor).',
+    'Düzeltildi: Bounce stili artık varsayılan yerine tuşun zıplamasını sağlıyor.',
+  ],
+  'v54.6': [
+    'Düzeltildi: Glow stili artık tuşu büyütüyor ve çok daha büyük bir gölge hareket ettiriyor, böylece net görünüyor.',
+  ],
+  'v54.7': [
+    'Yeni: daha fazla başlangıç animasyonu stili &mdash; Default, Minimal, Bounce, Spin ve Glow’a Pulse, Shake, Flash ve Wave eklendi.',
+  ],
   'v54.11': [
     'Yeni: ayarlar düğmesindeki nokta büyütüldü; tıklayınca yenilikleri açar, üzerine gelince ipucu gösterir.',
   ],
@@ -3680,6 +3999,35 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.0': [
+    'Mới: chi tiết hoạt ảnh khởi động &mdash; bật “Hiện tiến trình tải khi khởi động” trong Cài đặt để thấy thanh tiến trình màu nhấn với phần trăm và trạng thái trong lúc Anthkeys mở (khởi động mất 2–5 giây).',
+    'Cải thiện: hoạt ảnh khởi động được bỏ qua hoàn toàn khi giảm chuyển động đang bật trên hệ điều hành hoặc trong cài đặt.',
+  ],
+  'v54.1': [
+    'Đã sửa: thanh tiến trình hiển thị phần trăm tròn số và chỉ xuất hiện khi tải lại bắt buộc (Ctrl+Shift+R), không có ở lần tải lại thường.',
+    'Đã sửa: thanh không còn nhảy thẳng lên 100% &mdash; nó làm đầy mượt trong 2–5 giây khởi động.',
+  ],
+  'v54.2': [
+    'Đã sửa: thanh tiến trình khởi động giờ hiển thị phần trăm tròn số.',
+    'Đã sửa: thanh làm đầy mượt thay vì nhảy thẳng lên 100%.',
+    'Cải thiện: thanh hiển thị ở mọi lần khởi động (tải lại thường và bắt buộc), không chỉ bắt buộc.',
+  ],
+  'v54.3': [
+    'Đã sửa: thanh tiến trình khởi động dùng màu của điểm nhấn chuyển sắc (không chỉ màu đầu tiên).',
+  ],
+  'v54.4': [
+    'Mới: kiểu hoạt ảnh khởi động &mdash; chọn Default, Minimal, Bounce, Spin hoặc Glow trong Cài đặt → Chung.',
+  ],
+  'v54.5': [
+    'Đã sửa: kiểu Glow không còn nảy nữa (giờ chỉ làm ánh sáng phập phồng).',
+    'Đã sửa: kiểu Bounce giờ làm phím nhảy lên thay vì theo hoạt ảnh mặc định.',
+  ],
+  'v54.6': [
+    'Đã sửa: kiểu Glow giờ phóng to phím và làm bóng lớn hơn nhiều đúng nhịp để nhìn rõ ràng.',
+  ],
+  'v54.7': [
+    'Mới: thêm kiểu hoạt ảnh khởi động &mdash; Pulse, Shake, Flash và Wave được bổ sung cùng Default, Minimal, Bounce, Spin và Glow.',
+  ],
   'v54.11': [
     'Mới: chấm ở cài đặt lớn hơn, mở tin mới khi chạm và hiển thị gợi ý khi di chuột.',
   ],
@@ -4014,6 +4362,35 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.0': [
+    'جديد: تفاصيل رسوم البداية &mdash; فعّل «إظهار تقدم التحميل عند البدء» في الإعدادات لترى شريط تقدم بلون التمييز مع نسبة وحالة أثناء فتح Anthkeys (تستغرق البداية 2–5 ثوانٍ).',
+    'تحسين: رسوم البداية تُتخطى تماماً عند تفعيل تقليل الحركة في نظام التشغيل أو الإعدادات.',
+  ],
+  'v54.1': [
+    'إصلاح: شريط التقدم يعرض نسباً صحيحة ويظهر فقط مع التحديث القسري (Ctrl+Shift+R)، وليس العادي.',
+    'إصلاح: الشريط لم يعد يقفز مباشرة إلى 100% &mdash; يمتلئ بسلاسة على مدى 2–5 ثوانٍ من البدء.',
+  ],
+  'v54.2': [
+    'إصلاح: شريط تقدم البداية يعرض الآن نسباً صحيحة.',
+    'إصلاح: الشريط يمتلئ بسلاسة بدلاً من القفز مباشرة إلى 100%.',
+    'تحسين: الشريط يظهر في كل بدء (تحديث عادي وقسري)، وليس القسري فقط.',
+  ],
+  'v54.3': [
+    'إصلاح: شريط تقدم البداية يستخدم ألوان التمييز المتدرّج (ليس اللون الأول فقط).',
+  ],
+  'v54.4': [
+    'جديد: أنماط رسوم البداية &mdash; اختر Default أو Minimal أو Bounce أو Spin أو Glow من الإعدادات ← عام.',
+  ],
+  'v54.5': [
+    'إصلاح: نمط Glow لم يعد يقفز (الآن يُومض التوهج فقط).',
+    'إصلاح: نمط Bounce يجعل المفتاح يقفز الآن بدلاً من محاكاة الرسوم الافتراضية.',
+  ],
+  'v54.6': [
+    'إصلاح: نمط Glow يكبّر المفتاح الآن ويُحرّك ظلاً أكبر بكثير ليكون واضحاً تماماً.',
+  ],
+  'v54.7': [
+    'جديد: المزيد من أنماط رسوم البداية &mdash; أُضيف Pulse وShake وFlash وWave إلى جانب Default وMinimal وBounce وSpin وGlow.',
+  ],
   'v54.11': [
     'جديد: نقطة الإعدادات أكبر، وتفتح الجديد عند النقر، وتعرض تلميحًا عند التمرير.',
   ],
@@ -4348,6 +4725,35 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.0': [
+    'नया: स्टार्टअप एनिमेशन विवरण &mdash; सेटिंग्स में “स्टार्टअप पर लोडिंग प्रगति दिखाएँ” चालू करें ताकि Anthkeys खुलते समय एक्सेंट रंग की प्रगति पट्टी, प्रतिशत और स्थिति दिखे (स्टार्टअप में 2–5 सेकंड लगते हैं)।',
+    'सुधरा: जब OS या सेटिंग्स में गति घटाना चालू होता है, तब स्टार्टअप एनिमेशन पूरी तरह छोड़ दिया जाता है।',
+  ],
+  'v54.1': [
+    'ठीक किया गया: प्रगति पट्टी पूर्णांक प्रतिशत दिखाती है और केवल हार्ड रीफ्रेश (Ctrl+Shift+R) पर दिखती है, सामान्य रीफ्रेश पर नहीं।',
+    'ठीक किया गया: पट्टी अब सीधे 100% पर नहीं कूदती &mdash; स्टार्टअप के 2–5 सेकंड में धीरे-धीरे भरती है।',
+  ],
+  'v54.2': [
+    'ठीक किया गया: स्टार्टअप प्रगति पट्टी अब पूर्णांक प्रतिशत दिखाती है।',
+    'ठीक किया गया: पट्टी सीधे 100% पर कूदने के बजाय धीरे-धीरे भरती है।',
+    'सुधरा: प्रगति पट्टी हर स्टार्टअप पर दिखती है (सामान्य और हार्ड रीफ्रेश दोनों), केवल हार्ड रीफ्रेश पर नहीं।',
+  ],
+  'v54.3': [
+    'ठीक किया गया: स्टार्टअप प्रगति पट्टी ग्रेडिएंट एक्सेंट रंगों का उपयोग करती है (केवल पहला रंग नहीं)।',
+  ],
+  'v54.4': [
+    'नया: स्टार्टअप एनिमेशन शैलियाँ &mdash; सेटिंग्स → सामान्य में Default, Minimal, Bounce, Spin या Glow चुनें।',
+  ],
+  'v54.5': [
+    'ठीक किया गया: Glow शैली अब उछलती नहीं (अब केवल चमक थरथराती है)।',
+    'ठीक किया गया: Bounce शैली अब डिफ़ॉल्ट की जगह कुंजी को उछालती है।',
+  ],
+  'v54.6': [
+    'ठीक किया गया: Glow शैली अब कुंजी को बड़ा करती है और बहुत बड़ी छाया को थरथराती है ताकि वह साफ़ दिखे।',
+  ],
+  'v54.7': [
+    'नया: और स्टार्टअप एनिमेशन शैलियाँ &mdash; Default, Minimal, Bounce, Spin और Glow के साथ Pulse, Shake, Flash और Wave जोड़ी गईं।',
+  ],
   'v54.11': [
     'नया: सेटिंग्स का डॉट बड़ा है, क्लिक करने पर नए बदलाव खुलते हैं, और होवर करने पर संकेत दिखता है।',
   ],
@@ -4682,6 +5088,35 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.0': [
+    'Nytt: detaljer för startanimationen &mdash; slå på “Visa laddningsförlopp vid start” i Inställningar för att se en förloppsindikator i accentfärg med procent och status medan Anthkeys öppnas (starten tar 2–5 sekunder).',
+    'Förbättrad: startanimationen hoppas helt över när minska rörelse är på i operativsystemet eller i inställningarna.',
+  ],
+  'v54.1': [
+    'Fixat: förloppsindikatorn visar hela procenttal och visas bara vid forcerad omladdning (Ctrl+Skift+R), inte vid vanlig.',
+    'Fixat: indikatorn hoppar inte längre direkt till 100% &mdash; den fylls jämnt under de 2–5 sekunder som starten tar.',
+  ],
+  'v54.2': [
+    'Fixat: startens förloppsindikator visar nu hela procenttal.',
+    'Fixat: indikatorn fylls jämnt i stället för att hoppa direkt till 100%.',
+    'Förbättrad: indikatorn visas vid varje start (vanlig och forcerad omladdning), inte bara vid forcerad.',
+  ],
+  'v54.3': [
+    'Fixat: startens förloppsindikator använder accentens övergångsfärger (inte bara den första).',
+  ],
+  'v54.4': [
+    'Nytt: startanimationsstilar &mdash; välj Default, Minimal, Bounce, Spin eller Glow under Inställningar → Allmänt.',
+  ],
+  'v54.5': [
+    'Fixat: Glow-stilen studsar inte längre (den pulserar bara med glödet nu).',
+    'Fixat: Bounce-stilen får nu tangenten att hoppa i stället för att följa standarden.',
+  ],
+  'v54.6': [
+    'Fixat: Glow-stilen skalar nu upp tangenten och pulserar med en mycket större skugga så att den syns tydligt.',
+  ],
+  'v54.7': [
+    'Nytt: fler startanimationsstilar &mdash; Pulse, Shake, Flash och Wave läggs till vid sidan av Default, Minimal, Bounce, Spin och Glow.',
+  ],
   'v54.11': [
     'Nytt: punkten vid inställningar är större, öppnar nyheter vid tryck och visar ett tips vid hovring.',
   ],
@@ -5016,6 +5451,35 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.0': [
+    'Nyt: detaljer om startanimationen &mdash; slå “Vis indlæsningsfremskridt ved start” til under Indstillinger for at se en fremdriftslinje i accentfarve med procent og status, mens Anthkeys åbner (starten tager 2–5 sekunder).',
+    'Forbedret: startanimationen springes helt over, når reducer bevægelse er slået til i styresystemet eller indstillingerne.',
+  ],
+  'v54.1': [
+    'Rettet: fremdriftslinjen viser hele procenttal og vises kun ved hård genindlæsning (Ctrl+Shift+R), ikke ved normal.',
+    'Rettet: linjen springer ikke længere direkte til 100% &mdash; den fyldes jævnt over de 2–5 sekunder, starten tager.',
+  ],
+  'v54.2': [
+    'Rettet: startens fremdriftslinje viser nu hele procenttal.',
+    'Rettet: linjen fyldes jævnt i stedet for at springe direkte til 100%.',
+    'Forbedret: linjen vises ved hver start (normal og hård genindlæsning), ikke kun ved hård.',
+  ],
+  'v54.3': [
+    'Rettet: startens fremdriftslinje bruger accentens gradientfarver (ikke kun den første).',
+  ],
+  'v54.4': [
+    'Nyt: startanimationsstile &mdash; vælg Default, Minimal, Bounce, Spin eller Glow under Indstillinger → Generelt.',
+  ],
+  'v54.5': [
+    'Rettet: Glow-stilen hopper ikke længere (den pulserer blot med gløden nu).',
+    'Rettet: Bounce-stilen får nu tasten til at hoppe i stedet for at følge standarden.',
+  ],
+  'v54.6': [
+    'Rettet: Glow-stilen skalerer nu tasten og pulserer med en meget større skygge, så den er tydeligt synlig.',
+  ],
+  'v54.7': [
+    'Nyt: flere startanimationsstile &mdash; Pulse, Shake, Flash og Wave tilføjes ved siden af Default, Minimal, Bounce, Spin og Glow.',
+  ],
   'v54.11': [
     'Nyt: prikken ved indstillinger er større, åbner nyt ved tryk og viser et tip, når man holder musen over.',
   ],
@@ -5350,6 +5814,35 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.0': [
+    'Uutta: käynnistysanimaation tiedot &mdash; ota käyttöön “Näytä latauksen edistyminen käynnistyessä” asetuksissa nähdäksesi aksentin värinen edistymispalkki prosentteineen ja tilanteineen Anthkeysin avautuessa (käynnistys kestää 2–5 sekuntia).',
+    'Parannettu: käynnistysanimaatio jätetään kokonaan väliin, kun liikkeen vähentäminen on käytössä käyttöjärjestelmässä tai asetuksissa.',
+  ],
+  'v54.1': [
+    'Korjattu: edistymispalkki näyttää kokonaisia prosentteja ja näkyy vain pakotetussa latauksessa (Ctrl+Shift+R), ei tavallisessa.',
+    'Korjattu: palkki ei enää hyppää suoraan 100 %:iin &mdash; se täyttyy tasaisesti 2–5 sekunnin käynnistyksen aikana.',
+  ],
+  'v54.2': [
+    'Korjattu: käynnistyksen edistymispalkki näyttää nyt kokonaisia prosenttilukuja.',
+    'Korjattu: palkki täyttyy sulavesti eikä hyppää suoraan 100 %:iin.',
+    'Parannettu: palkki näkyy jokaisella käynnistyksellä (tavallinen ja pakotettu lataus), ei vain pakotetulla.',
+  ],
+  'v54.3': [
+    'Korjattu: käynnistyksen edistymispalkki käyttää liukuväriaksentin värejä (ei vain ensimmäistä).',
+  ],
+  'v54.4': [
+    'Uutta: käynnistysanimaation tyylit &mdash; valitse Default, Minimal, Bounce, Spin tai Glow kohdasta Asetukset → Yleiset.',
+  ],
+  'v54.5': [
+    'Korjattu: Glow-tyyli ei enää pomppaa (se vain sykkii hehkua nyt).',
+    'Korjattu: Bounce-tyyli nyt saa näppäimän pomppaamaan oletuksen sijaan.',
+  ],
+  'v54.6': [
+    'Korjattu: Glow-tyyli nyt suurentaa näppäintä ja sykkii paljon suuremmalla varjolla, jotta se näkyy selvästi.',
+  ],
+  'v54.7': [
+    'Uutta: lisää käynnistysanimaation tyylejä &mdash; Pulse, Shake, Flash ja Wave rinnalla Default, Minimal, Bounce, Spin ja Glow.',
+  ],
   'v54.11': [
     'Uutta: asetusten piste on suurempi, avaa uutiset napauttamalla ja näyttää vihjeen osoittaessa.',
   ],
@@ -5684,6 +6177,35 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.0': [
+    'Nytt: detaljer for oppstartsanimasjonen &mdash; slå på “Vis lastefremdrift ved oppstart” i Innstillinger for å se en fremdriftslinje i aksentfarge med prosent og status mens Anthkeys åpner (oppstarten tar 2–5 sekunder).',
+    'Forbedret: oppstartsanimasjonen hoppes helt over når reduser bevegelse er på i operativsystemet eller innstillingene.',
+  ],
+  'v54.1': [
+    'Fikset: fremdriftslinjen viser hele prosenttall og vises bare ved hard oppdatering (Ctrl+Shift+R), ikke ved vanlig.',
+    'Fikset: linjen hopper ikke lenger rett til 100% &mdash; den fylles jevnt over de 2–5 sekundene oppstarten tar.',
+  ],
+  'v54.2': [
+    'Fikset: startens fremdriftslinje viser nå hele prosenttall.',
+    'Fikset: linjen fylles jevnt i stedet for å hoppe rett til 100%.',
+    'Forbedret: linjen vises ved hver start (vanlig og hard oppdatering), ikke bare ved hard.',
+  ],
+  'v54.3': [
+    'Fikset: startens fremdriftslinje bruker aksentens gradientfarger (ikke bare den første).',
+  ],
+  'v54.4': [
+    'Nytt: oppstartsanimasjonsstiler &mdash; velg Default, Minimal, Bounce, Spin eller Glow under Innstillinger → Generelt.',
+  ],
+  'v54.5': [
+    'Fikset: Glow-stilen spretter ikke lenger (den pulserer bare med gløden nå).',
+    'Fikset: Bounce-stilen får nå tasten til å hoppe i stedet for å kopiere standarden.',
+  ],
+  'v54.6': [
+    'Fikset: Glow-stilen skalerer nå tasten og pulserer med en mye større skygge så den er tydelig synlig.',
+  ],
+  'v54.7': [
+    'Nytt: flere oppstartsanimasjonsstiler &mdash; Pulse, Shake, Flash og Wave kommer i tillegg til Default, Minimal, Bounce, Spin og Glow.',
+  ],
   'v54.11': [
     'Nytt: prikken ved innstillinger er større, åpner nyheter ved trykk og viser et tips når du peker på den.',
   ],
@@ -6018,6 +6540,35 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.0': [
+    'Nové: podrobnosti úvodní animace &mdash; zapněte „Zobrazit průběh načítání při spuštění“ v Nastavení a při otevírání Anthkeys uvidíte ukazatel průběhu v barvě zvýraznění s procenty a stavem (spuštění trvá 2–5 sekund).',
+    'Vylepšeno: úvodní animace se zcela vynechá, když je zapnuto omezení pohybu v systému nebo v nastavení.',
+  ],
+  'v54.1': [
+    'Opraveno: ukazatel průběhu ukazuje celočíselná procenta a zobrazuje se jen při vynucené obnově (Ctrl+Shift+R), ne při běžné.',
+    'Opraveno: ukazatel už neskočí rovnou na 100 % &mdash; plynule se plní během 2–5 sekund spuštění.',
+  ],
+  'v54.2': [
+    'Opraveno: ukazatel průběhu při spuštění nyní ukazuje celočíselná procenta.',
+    'Opraveno: ukazatel se plní plynule místo skoku rovnou na 100 %.',
+    'Vylepšeno: ukazatel se zobrazuje při každém spuštění (běžná i vynucená obnova), ne jen při vynucené.',
+  ],
+  'v54.3': [
+    'Opraveno: ukazatel průběhu při spuštění používá barvy gradientního zvýraznění (nejen první).',
+  ],
+  'v54.4': [
+    'Nové: styly úvodní animace &mdash; vyberte Default, Minimal, Bounce, Spin nebo Glow v Nastavení → Obecné.',
+  ],
+  'v54.5': [
+    'Opraveno: styl Glow už nepeská (nyní jen pulzuje září).',
+    'Opraveno: styl Bounce nyní rozhýbe klávesu místo kopírování výchozí animace.',
+  ],
+  'v54.6': [
+    'Opraveno: styl Glow nyní zvětšuje klávesu a pulzuje mnohem větším stínem, aby byl jasně viditelný.',
+  ],
+  'v54.7': [
+    'Nové: další styly úvodní animace &mdash; Pulse, Shake, Flash a Wave se přidávají k Default, Minimal, Bounce, Spin a Glow.',
+  ],
   'v54.11': [
     'Nově: tečka u nastavení je větší, klepením otevře novinky a při najetí myší zobrazí nápovědu.',
   ],
@@ -6352,6 +6903,35 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.0': [
+    'Új: az indító animáció részletei &mdash; a Beállításokban kapcsolja be az „Betöltési folyamat mutatása indításkor” opciót, hogy az Anthkeys megnyitásakor a kiemelés színű folyamatjelző, százalék és állapot látszódjon (az indítás 2–5 másodpercig tart).',
+    'Tökéletesítve: az indító animáció teljesen átugródik, ha a mozgás csökkentése be van kapcsolva az OS-ben vagy a beállításokban.',
+  ],
+  'v54.1': [
+    'Javítva: a folyamatjelző egész számú százalékot mutat, és csak erőltetett frissítésnél (Ctrl+Shift+R) jelenik meg, normálnál nem.',
+    'Javítva: a jelző már nem ugrik egyből 100%-ra &mdash; a 2–5 másodperces indítás alatt egyenletesen telik meg.',
+  ],
+  'v54.2': [
+    'Javítva: az indító folyamatjelző most már egész számú százalékot mutat.',
+    'Javítva: a jelző simán telik meg, ahelyett hogy egyből 100%-ra ugrana.',
+    'Tökéletesítve: a jelző minden indításkor megjelenik (normál és erőltetett frissítés), nem csak erőltetettnél.',
+  ],
+  'v54.3': [
+    'Javítva: az indító folyamatjelző a színátmenetes kiemelés színeit használja (nem csak az elsőt).',
+  ],
+  'v54.4': [
+    'Új: indító animációs stílusok &mdash; a Beállítások → Általános részen válasszon a Default, Minimal, Bounce, Spin és Glow közül.',
+  ],
+  'v54.5': [
+    'Javítva: a Glow stílus már nem pattog (most csak a fény pulzál).',
+    'Javítva: a Bounce stílus most a gombot ugratja, az alapértelmezett animáció helyett.',
+  ],
+  'v54.6': [
+    'Javítva: a Glow stílus most már nagyobbra skálázza a gombot és sokkal nagyobb árnyékot pörget, hogy jól látható legyen.',
+  ],
+  'v54.7': [
+    'Új: több indító animációs stílus &mdash; a Pulse, Shake, Flash és a Wave csatlakozik a Default, Minimal, Bounce, Spin és Glow mellé.',
+  ],
   'v54.11': [
     'Új: a beállítások pontja nagyobb, kattintásra megnyitja az újdonságokat, és rámutatáskor súgót mutat.',
   ],

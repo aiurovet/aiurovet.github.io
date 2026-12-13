@@ -19,6 +19,14 @@ window.addEventListener('unhandledrejection', function (ev) {
 
 const i18n = {
   en: {
+    'action.workspace-switch': 'Switch Workspace',
+    'action.activities-overview': 'Activities Overview',
+    'action.screenshot-clipboard': 'Screenshot to Clipboard',
+    'action.minimize-window': 'Minimize Window',
+    'action.maximize-window': 'Maximize Window',
+    'action.file-search': 'File Search',
+    'action.terminal-launcher': 'Terminal Launcher',
+    'action.system-monitor': 'System Monitor',
     'setting.notifications': 'Notifications',
     'notify.label': 'Send me notifications',
     'notify.state.default': 'Click the switch and allow notifications in the browser prompt.',

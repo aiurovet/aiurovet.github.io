@@ -1,6 +1,14 @@
 const I18N_RECENT = {
 
   es: {
+    'action.workspace-switch': 'Cambiar de escritorio',
+    'action.activities-overview': 'Vista de actividades',
+    'action.screenshot-clipboard': 'Captura al portapapeles',
+    'action.minimize-window': 'Minimizar ventana',
+    'action.maximize-window': 'Maximizar ventana',
+    'action.file-search': 'Búsqueda de archivos',
+    'action.terminal-launcher': 'Lanzador de terminal',
+    'action.system-monitor': 'Monitor del sistema',
     'setting.splash-details': 'Detalles de la animación de inicio',
     'setting.splash-preset': 'Estilo de animación de inicio',
     'splash.details.label': 'Mostrar el progreso de carga al iniciar',
@@ -115,6 +123,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Activar'
   },
   fr: {
+    'action.workspace-switch': 'Changer d’espace de travail',
+    'action.activities-overview': 'Vue d’ensemble des activités',
+    'action.screenshot-clipboard': 'Capture vers le presse-papiers',
+    'action.minimize-window': 'Réduire la fenêtre',
+    'action.maximize-window': 'Agrandir la fenêtre',
+    'action.file-search': 'Recherche de fichiers',
+    'action.terminal-launcher': 'Lanceur de terminal',
+    'action.system-monitor': 'Moniteur système',
     'setting.splash-details': 'Détails de l’animation de démarrage',
     'setting.splash-preset': 'Style d’animation de démarrage',
     'splash.details.label': 'Afficher la progression du chargement au démarrage',
@@ -229,6 +245,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Activer'
   },
   de: {
+    'action.workspace-switch': 'Arbeitsfläche wechseln',
+    'action.activities-overview': 'Aktivitätenübersicht',
+    'action.screenshot-clipboard': 'Screenshot in die Zwischenablage',
+    'action.minimize-window': 'Fenster minimieren',
+    'action.maximize-window': 'Fenster maximieren',
+    'action.file-search': 'Dateisuche',
+    'action.terminal-launcher': 'Terminal-Starter',
+    'action.system-monitor': 'Systemmonitor',
     'setting.splash-details': 'Details zur Startanimation',
     'setting.splash-preset': 'Stil der Startanimation',
     'splash.details.label': 'Ladefortschritt beim Start anzeigen',
@@ -343,6 +367,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Aktivieren'
   },
   ja: {
+    'action.workspace-switch': 'ワークスペースを切り替え',
+    'action.activities-overview': 'アクティビティの概要',
+    'action.screenshot-clipboard': 'クリップボードにスクリーンショット',
+    'action.minimize-window': 'ウィンドウを最小化',
+    'action.maximize-window': 'ウィンドウを最大化',
+    'action.file-search': 'ファイル検索',
+    'action.terminal-launcher': '端末を起動',
+    'action.system-monitor': 'システムモニター',
     'setting.splash-details': '起動アニメーションの詳細',
     'setting.splash-preset': '起動アニメーションのスタイル',
     'splash.details.label': '起動時に読み込み状況を表示',
@@ -457,6 +489,14 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u30aa\u30f3\u306b\u3059\u308b'
   },
   it: {
+    'action.workspace-switch': 'Cambia spazio di lavoro',
+    'action.activities-overview': 'Panoramica attività',
+    'action.screenshot-clipboard': 'Screenshot negli appunti',
+    'action.minimize-window': 'Riduci a icona la finestra',
+    'action.maximize-window': 'Ingrandisci la finestra',
+    'action.file-search': 'Ricerca file',
+    'action.terminal-launcher': 'Avvio del terminale',
+    'action.system-monitor': 'Monitor di sistema',
     'setting.splash-details': 'Dettagli dell’animazione di avvio',
     'setting.splash-preset': 'Stile dell’animazione di avvio',
     'splash.details.label': 'Mostra l’avanzamento del caricamento all’avvio',
@@ -571,6 +611,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Attiva'
   },
   pt: {
+    'action.workspace-switch': 'Trocar de área de trabalho',
+    'action.activities-overview': 'Visão de atividades',
+    'action.screenshot-clipboard': 'Captura para a área de transferência',
+    'action.minimize-window': 'Minimizar janela',
+    'action.maximize-window': 'Maximizar janela',
+    'action.file-search': 'Busca de arquivos',
+    'action.terminal-launcher': 'Lançador de terminal',
+    'action.system-monitor': 'Monitor do sistema',
     'setting.splash-details': 'Detalhes da animação de início',
     'setting.splash-preset': 'Estilo da animação de início',
     'splash.details.label': 'Mostrar o progresso do carregamento ao iniciar',
@@ -685,6 +733,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Ativar'
   },
   nl: {
+    'action.workspace-switch': 'Werkblad wisselen',
+    'action.activities-overview': 'Overzicht van activiteiten',
+    'action.screenshot-clipboard': 'Schermafbeelding naar klembord',
+    'action.minimize-window': 'Venster minimaliseren',
+    'action.maximize-window': 'Venster maximaliseren',
+    'action.file-search': 'Bestanden zoeken',
+    'action.terminal-launcher': 'Terminal starten',
+    'action.system-monitor': 'Systeemmonitor',
     'setting.splash-details': 'Details van de startanimatie',
     'setting.splash-preset': 'Stijl van de startanimatie',
     'splash.details.label': 'Laadvoortgang bij het starten tonen',
@@ -799,6 +855,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Inschakelen'
   },
   ko: {
+    'action.workspace-switch': '작업 공간 전환',
+    'action.activities-overview': '전체 활동 보기',
+    'action.screenshot-clipboard': '클립보드로 스크린샷',
+    'action.minimize-window': '창 최소화',
+    'action.maximize-window': '창 최대화',
+    'action.file-search': '파일 검색',
+    'action.terminal-launcher': '터미널 실행',
+    'action.system-monitor': '시스템 모니터',
     'setting.splash-details': '시작 애니메이션 세부 정보',
     'setting.splash-preset': '시작 애니메이션 스타일',
     'splash.details.label': '시작 시 로딩 진행률 표시',
@@ -913,6 +977,14 @@ const I18N_RECENT = {
     'perf.banner.cta': '\ucf1c\uae30'
   },
   ru: {
+    'action.workspace-switch': 'Переключить рабочее пространство',
+    'action.activities-overview': 'Обзор действий',
+    'action.screenshot-clipboard': 'Снимок экрана в буфер',
+    'action.minimize-window': 'Свернуть окно',
+    'action.maximize-window': 'Развернуть окно',
+    'action.file-search': 'Поиск файлов',
+    'action.terminal-launcher': 'Запуск терминала',
+    'action.system-monitor': 'Системный монитор',
     'setting.splash-details': 'Детали анимации запуска',
     'setting.splash-preset': 'Стиль анимации запуска',
     'splash.details.label': 'Показывать прогресс загрузки при запуске',
@@ -1027,6 +1099,14 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c'
   },
   pl: {
+    'action.workspace-switch': 'Przełącz obszar roboczy',
+    'action.activities-overview': 'Przegląd działań',
+    'action.screenshot-clipboard': 'Zrzut do schowka',
+    'action.minimize-window': 'Minimalizuj okno',
+    'action.maximize-window': 'Maksymalizuj okno',
+    'action.file-search': 'Wyszukiwanie plików',
+    'action.terminal-launcher': 'Uruchamianie terminala',
+    'action.system-monitor': 'Monitor systemu',
     'setting.splash-details': 'Szczegóły animacji startowej',
     'setting.splash-preset': 'Styl animacji startowej',
     'splash.details.label': 'Pokaż postęp wczytywania przy uruchamianiu',
@@ -1141,6 +1221,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'W\u0142\u0105cz'
   },
   tr: {
+    'action.workspace-switch': 'Çalışma alanı değiştir',
+    'action.activities-overview': 'Etkinlikler görünümü',
+    'action.screenshot-clipboard': 'Pano için ekran görüntüsü',
+    'action.minimize-window': 'Pencereyi küçült',
+    'action.maximize-window': 'Pencereyi büyüt',
+    'action.file-search': 'Dosya arama',
+    'action.terminal-launcher': 'Terminal başlatıcı',
+    'action.system-monitor': 'Sistem izleyici',
     'setting.splash-details': 'Başlangıç animasyonu ayrıntıları',
     'setting.splash-preset': 'Başlangıç animasyonu stili',
     'splash.details.label': 'Açılışta yükleme ilerlemesini göster',
@@ -1255,6 +1343,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'A\u00e7'
   },
   vi: {
+    'action.workspace-switch': 'Chuyển vùng làm việc',
+    'action.activities-overview': 'Tổng quan hoạt động',
+    'action.screenshot-clipboard': 'Chụp màn hình vào bộ nhớ tạm',
+    'action.minimize-window': 'Thu nhỏ cửa sổ',
+    'action.maximize-window': 'Phóng to cửa sổ',
+    'action.file-search': 'Tìm kiếm tệp',
+    'action.terminal-launcher': 'Trình mở terminal',
+    'action.system-monitor': 'Giám sát hệ thống',
     'setting.splash-details': 'Chi tiết hoạt ảnh khởi động',
     'setting.splash-preset': 'Kiểu hoạt ảnh khởi động',
     'splash.details.label': 'Hiện tiến trình tải khi khởi động',
@@ -1369,6 +1465,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'B\u1eadt'
   },
   ar: {
+    'action.workspace-switch': 'تبديل مساحة العمل',
+    'action.activities-overview': 'نظرة عامة على الأنشطة',
+    'action.screenshot-clipboard': 'لقطة شاشة إلى الحافظة',
+    'action.minimize-window': 'تصغير النافذة',
+    'action.maximize-window': 'تكبير النافذة',
+    'action.file-search': 'البحث عن الملفات',
+    'action.terminal-launcher': 'مشغّل الطرفية',
+    'action.system-monitor': 'مراقب النظام',
     'setting.splash-details': 'تفاصيل رسوم البداية',
     'setting.splash-preset': 'نمط رسوم البداية',
     'splash.details.label': 'إظهار تقدم التحميل عند البدء',
@@ -1483,6 +1587,14 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u062a\u0641\u0639\u064a\u0644'
   },
   hi: {
+    'action.workspace-switch': 'वर्कस्पेस बदलें',
+    'action.activities-overview': 'गतिविधियों का अवलोकन',
+    'action.screenshot-clipboard': 'क्लिपबोर्ड पर स्क्रीनशॉट',
+    'action.minimize-window': 'विंडो छोटी करें',
+    'action.maximize-window': 'विंडो बड़ी करें',
+    'action.file-search': 'फ़ाइल खोज',
+    'action.terminal-launcher': 'टर्मिनल लॉन्चर',
+    'action.system-monitor': 'सिस्टम मॉनिटर',
     'setting.splash-details': 'स्टार्टअप एनिमेशन विवरण',
     'setting.splash-preset': 'स्टार्टअप एनिमेशन शैली',
     'splash.details.label': 'स्टार्टअप पर लोडिंग प्रगति दिखाएँ',
@@ -1597,6 +1709,14 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u091a\u093e\u0932\u0942 \u0915\u0930\u0947\u0902'
   },
   sv: {
+    'action.workspace-switch': 'Växla arbetsyta',
+    'action.activities-overview': 'Översikt av aktiviteter',
+    'action.screenshot-clipboard': 'Skärmdump till urklipp',
+    'action.minimize-window': 'Minimera fönster',
+    'action.maximize-window': 'Maximera fönster',
+    'action.file-search': 'Filsökning',
+    'action.terminal-launcher': 'Terminalstartare',
+    'action.system-monitor': 'Systemövervakare',
     'setting.splash-details': 'Detaljer för startanimationen',
     'setting.splash-preset': 'Stil för startanimationen',
     'splash.details.label': 'Visa laddningsförlopp vid start',
@@ -1711,6 +1831,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Aktivera'
   },
   da: {
+    'action.workspace-switch': 'Skift arbejdsområde',
+    'action.activities-overview': 'Aktivitetsoversigt',
+    'action.screenshot-clipboard': 'Skærmbillede til udklipsholder',
+    'action.minimize-window': 'Minimér vindue',
+    'action.maximize-window': 'Maksimér vindue',
+    'action.file-search': 'Filsøgning',
+    'action.terminal-launcher': 'Terminalstarter',
+    'action.system-monitor': 'Systemovervåger',
     'setting.splash-details': 'Detaljer om startanimationen',
     'setting.splash-preset': 'Stil for startanimationen',
     'splash.details.label': 'Vis indlæsningsfremskridt ved start',
@@ -1825,6 +1953,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Sl\u00e5 til'
   },
   fi: {
+    'action.workspace-switch': 'Vaihda työtilaa',
+    'action.activities-overview': 'Toimintojen yleiskuva',
+    'action.screenshot-clipboard': 'Kuvakaappaus leikepöydälle',
+    'action.minimize-window': 'Pienennä ikkuna',
+    'action.maximize-window': 'Suurenna ikkuna',
+    'action.file-search': 'Tiedostohaku',
+    'action.terminal-launcher': 'Terminaalinkäynnistin',
+    'action.system-monitor': 'Järjestelmämonitori',
     'setting.splash-details': 'Käynnistysanimaation tiedot',
     'setting.splash-preset': 'Käynnistysanimaation tyyli',
     'splash.details.label': 'Näytä latauksen edistyminen käynnistyessä',
@@ -1939,6 +2075,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Ota k\u00e4ytt\u00f6\u00f6n'
   },
   no: {
+    'action.workspace-switch': 'Bytt arbeidsområde',
+    'action.activities-overview': 'Aktivitetsoversikt',
+    'action.screenshot-clipboard': 'Skjermbilde til utklippstavle',
+    'action.minimize-window': 'Minimer vindu',
+    'action.maximize-window': 'Maksimer vindu',
+    'action.file-search': 'Filsøk',
+    'action.terminal-launcher': 'Terminalstarter',
+    'action.system-monitor': 'Systemovervåker',
     'setting.splash-details': 'Detaljer for oppstartsanimasjonen',
     'setting.splash-preset': 'Stil for oppstartsanimasjonen',
     'splash.details.label': 'Vis lastefremdrift ved oppstart',
@@ -2053,6 +2197,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Sl\u00e5 p\u00e5'
   },
   cs: {
+    'action.workspace-switch': 'Přepnout pracovní plochu',
+    'action.activities-overview': 'Přehled činností',
+    'action.screenshot-clipboard': 'Snímek do schránky',
+    'action.minimize-window': 'Minimalizovat okno',
+    'action.maximize-window': 'Maximalizovat okno',
+    'action.file-search': 'Hledání souborů',
+    'action.terminal-launcher': 'Spouštěč terminálu',
+    'action.system-monitor': 'Monitor systému',
     'setting.splash-details': 'Podrobnosti úvodní animace',
     'setting.splash-preset': 'Styl úvodní animace',
     'splash.details.label': 'Zobrazit průběh načítání při spuštění',
@@ -2167,6 +2319,14 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Zapnout'
   },
   hu: {
+    'action.workspace-switch': 'Munkaterület váltása',
+    'action.activities-overview': 'Tevékenységek áttekintése',
+    'action.screenshot-clipboard': 'Képernyőkép a vágólapra',
+    'action.minimize-window': 'Ablak minimalizálása',
+    'action.maximize-window': 'Ablak maximalizálása',
+    'action.file-search': 'Fájlkeresés',
+    'action.terminal-launcher': 'Terminálindító',
+    'action.system-monitor': 'Rendszermonitor',
     'setting.splash-details': 'Az indító animáció részletei',
     'setting.splash-preset': 'Az indító animáció stílusa',
     'splash.details.label': 'Betöltési folyamat mutatása indításkor',
