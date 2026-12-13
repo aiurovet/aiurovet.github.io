@@ -1,4 +1,4 @@
-var CACHE = 'osm-v23.6';
+var CACHE = 'osm-v23.7';
 var ASSETS = ['Offline site maker.html', 'multifile/app.js', 'multifile/styles.css', 'multifile/translations.js', 'multifile/wallpapers.js', 'multifile/router.js', 'multifile/yt-fallback.js', 'multifile/nav-inject.js', 'multifile/index.html', 'oss-icon.svg', 'oss-icon-maskable.svg', 'manifest.json'];
 
 self.addEventListener('install', function (e) {
