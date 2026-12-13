@@ -13426,25 +13426,51 @@ function askSWForUpdate(timeoutMs, manual) {
 let _akInstallPrompt = null;
 let _akVisibilityHook = false;
 function akIsStandalone() {
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const modes = ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'];
+  return modes.some(m => window.matchMedia('(display-mode: ' + m + ')').matches) || window.navigator.standalone === true;
 }
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   _akInstallPrompt = e;
   if (akIsStandalone()) return; // already installed as an app — nothing to install
   const row = document.getElementById('installAppRow');
-  if (row) row.hidden = false;
+  if (!row) return;
+  // Some home-screen shortcuts open in a browser-ish context where display-mode
+  // lies, so also ask the browser directly whether Anthkeys is installed.
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(function(apps) {
+      if (akIsStandalone() || (apps && apps.length)) return;
+      row.hidden = false;
+    }).catch(function() { row.hidden = false; });
+  } else {
+    row.hidden = false;
+  }
 });
 window.addEventListener('appinstalled', function() {
   _akInstallPrompt = null;
   const row = document.getElementById('installAppRow');
   if (row) row.hidden = true;
 });
-// Belt and braces: if the app is running standalone, keep the install row hidden.
-(function() {
-  if (!akIsStandalone()) return;
+// Belt and braces: if Anthkeys is installed (webapp entry or standalone display),
+// keep every install affordance hidden.
+function akHideInstallAffordances() {
   const row = document.getElementById('installAppRow');
   if (row) row.hidden = true;
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.hidden = true;
+}
+(function() {
+  if (!akIsStandalone()) return;
+  akHideInstallAffordances();
+})();
+(function() {
+  if (!navigator.getInstalledRelatedApps) return;
+  navigator.getInstalledRelatedApps().then(function(apps) {
+    if (apps && apps.length) {
+      _akInstallPrompt = null;
+      akHideInstallAffordances();
+    }
+  }).catch(function() {});
 })();
 document.addEventListener('click', function(e) {
   const btn = e.target.closest ? e.target.closest('#btnInstallApp') : null;
@@ -13452,12 +13478,18 @@ document.addEventListener('click', function(e) {
   const prompt = _akInstallPrompt;
   _akInstallPrompt = null;
   btn.disabled = true;
-  prompt.prompt();
-  prompt.userChoice.then(function() {
+  const row = document.getElementById('installAppRow');
+  const finish = function() {
     btn.disabled = false;
-    const row = document.getElementById('installAppRow');
     if (row) row.hidden = true;
-  });
+  };
+  try {
+    prompt.prompt();
+    prompt.userChoice.then(finish, finish);
+  } catch (err) {
+    // The prompt can be refused (e.g. the app is already installed) — never leave the button stuck.
+    finish();
+  }
 });
 
 
@@ -13606,7 +13638,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=39').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=40').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;
@@ -13637,7 +13669,7 @@ onId('btnRefresh', 'click', refreshForUpdates);
 (function() {
   const banner = document.getElementById('installBanner');
   if (!banner) return;
-  if (window.matchMedia('(display-mode: standalone)').matches) return;
+  if (akIsStandalone()) return;
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -13646,8 +13678,10 @@ onId('btnRefresh', 'click', refreshForUpdates);
   });
   document.getElementById('btnInstall')?.addEventListener('click', async () => {
     if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+    try {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+    } catch (err) { /* prompt refused — just hide */ }
     deferredPrompt = null;
     banner.hidden = true;
   });

@@ -6,6 +6,9 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.15': [
+    'Corregido: el botón Instalar Anthkeys ahora se oculta de forma fiable dentro de la app instalada, y al pulsarlo ya no se bloquea.',
+  ],
   'v54.14': [
     'Corregido: el botón Instalar Anthkeys ya no aparece cuando la app ya está instalada &mdash; se reserva para los visitantes del navegador.',
   ],
@@ -380,6 +383,9 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.15': [
+    'Corrigé : le bouton Installer Anthkeys est maintenant bien masqué dans l’application installée, et le toucher ne peut plus se bloquer.',
+  ],
   'v54.14': [
     'Corrigé : le bouton Installer Anthkeys n’apparaît plus lorsque l’application est déjà installée &mdash; il reste réservé aux visiteurs du navigateur.',
   ],
@@ -754,6 +760,9 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.15': [
+    'Behoben: Die Schaltfläche „Anthkeys installieren“ ist in der installierten App nun zuverlässig ausgeblendet, und ein Tipp darauf bleibt nicht mehr hängen.',
+  ],
   'v54.14': [
     'Behoben: Die Schaltfläche „Anthkeys installieren“ erscheint nicht mehr, wenn die App bereits installiert ist &mdash; sie bleibt Browser-Besuchern vorbehalten.',
   ],
@@ -1128,6 +1137,9 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.15': [
+    'Corretto: il pulsante Installa Anthkeys ora è nascosto in modo affidabile nell’app installata, e toccarlo non si blocca più.',
+  ],
   'v54.14': [
     'Corretto: il pulsante Installa Anthkeys non compare più quando l’app è già installata &mdash; resta solo per chi visita dal browser.',
   ],
@@ -1502,6 +1514,9 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.15': [
+    'Corrigido: o botão Instalar Anthkeys agora fica oculto de forma confiável dentro do app instalado, e tocar nele não trava mais.',
+  ],
   'v54.14': [
     'Corrigido: o botão Instalar Anthkeys não aparece mais quando o app já está instalado &mdash; fica apenas para quem visita pelo navegador.',
   ],
@@ -1876,6 +1891,9 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.15': [
+    'Opgelost: de knop Anthkeys installeren is nu betrouwbaar verborgen in de geïnstalleerde app, en erop tikken loopt niet meer vast.',
+  ],
   'v54.14': [
     'Opgelost: de knop Anthkeys installeren verschijnt niet meer als de app al geïnstalleerd is &mdash; hij blijft voor browserbezoekers.',
   ],
@@ -2250,6 +2268,9 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.15': [
+    '修正：インストール済みアプリ内では「Anthkeysをインストール」ボタンが確実に非表示になり、タップしても固まらなくなりました。',
+  ],
   'v54.14': [
     '修正：アプリがすでにインストールされている場合、「Anthkeysをインストール」ボタンは表示されなくなりました &mdash; ブラウザーでの訪問者向けに残ります。',
   ],
@@ -2624,6 +2645,9 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.15': [
+    'Исправлено: кнопка «Установить Anthkeys» теперь надёжно скрыта в установленном приложении, и нажатие на неё больше не зависает.',
+  ],
   'v54.14': [
     'Исправлено: кнопка «Установить Anthkeys» больше не появляется, когда приложение уже установлено &mdash; она остаётся только для посетителей в браузере.',
   ],
@@ -2998,6 +3022,9 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.15': [
+    '수정: 설치된 앱 안에서 Anthkeys 설치 버튼이 확실히 숨겨지고, 눌러도 멈추지 않습니다.',
+  ],
   'v54.14': [
     '수정: 앱이 이미 설치되어 있으면 Anthkeys 설치 버튼이 더 이상 나타나지 않습니다 &mdash; 브라우저 방문자에게만 표시됩니다.',
   ],
@@ -3372,6 +3399,9 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.15': [
+    'Naprawiono: przycisk Zainstaluj Anthkeys jest teraz niezawodnie ukryty w zainstalowanej aplikacji, a jego dotknięcie już się nie zawiesza.',
+  ],
   'v54.14': [
     'Naprawiono: przycisk Zainstaluj Anthkeys nie pojawia się już, gdy aplikacja jest już zainstalowana &mdash; pozostaje dla odwiedzających w przeglądarce.',
   ],
@@ -3746,6 +3776,9 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.15': [
+    'Düzeltildi: Anthkeys’i Yükle düğmesi yüklü uygulamanın içinde artık güvenilir şekilde gizli ve dokunmak takılmıyor.',
+  ],
   'v54.14': [
     'Düzeltildi: uygulama zaten yüklüyken Anthkeys’i Yükle düğmesi artık görünmüyor &mdash; yalnızca tarayıcı ziyaretçileri için kalıyor.',
   ],
@@ -4120,6 +4153,9 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.15': [
+    'Đã sửa: nút Cài đặt Anthkeys giờ ẩn đáng tin cậy trong ứng dụng đã cài, và chạm vào không còn bị treo.',
+  ],
   'v54.14': [
     'Đã sửa: nút Cài đặt Anthkeys không còn xuất hiện khi ứng dụng đã được cài đặt &mdash; chỉ dành cho khách truy cập bằng trình duyệt.',
   ],
@@ -4494,6 +4530,9 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.15': [
+    'إصلاح: زر تثبيت Anthkeys يختفي الآن بشكل موثوق داخل التطبيق المثبت، والنقر عليه لا يتعلّقل بعد الآن.',
+  ],
   'v54.14': [
     'إصلاح: زر تثبيت Anthkeys لم يعد يظهر عندما يكون التطبيق مثبتاً بالفعل &mdash; يبقى لزوار المتصفح فقط.',
   ],
@@ -4868,6 +4907,9 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.15': [
+    'ठीक किया गया: इंस्टॉल किए गए ऐप में Anthkeys इंस्टॉल करें बटन अब भरोसेमंद तरीके से छिपा रहता है, और उसे टैप करने पर अटकता नहीं।',
+  ],
   'v54.14': [
     'ठीक किया गया: ऐप पहले से इंस्टॉल होने पर Anthkeys इंस्टॉल करें बटन अब नहीं दिखता &mdash; यह केवल ब्राउज़र आने वालों के लिए रहता है।',
   ],
@@ -5242,6 +5284,9 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.15': [
+    'Fixat: knappen Installera Anthkeys är nu tillförlitligt dold i den installerade appen, och att trycka på den fastnar inte längre.',
+  ],
   'v54.14': [
     'Fixat: knappen Installera Anthkeys visas inte längre när appen redan är installerad &mdash; den är kvar för besökare i webbläsaren.',
   ],
@@ -5616,6 +5661,9 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.15': [
+    'Rettet: knappen Installer Anthkeys er nu pålideligt skjult i den installerede app, og et tryk på den fryser ikke længere.',
+  ],
   'v54.14': [
     'Rettet: knappen Installer Anthkeys vises ikke længere, når appen allerede er installeret &mdash; den er kun til besøgende i browseren.',
   ],
@@ -5990,6 +6038,9 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.15': [
+    'Korjattu: Asenna Anthkeys -painike on nyt luotettavasti piilotettu asennetussa sovelluksessa, eikä sen napauttaminen jää enää jumiin.',
+  ],
   'v54.14': [
     'Korjattu: Asenna Anthkeys -painiketta ei enää näy, kun sovellus on jo asennettu &mdash; se on vain selainkävijöille.',
   ],
@@ -6364,6 +6415,9 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.15': [
+    'Fikset: knappen Installer Anthkeys er nå pålitelig skjult i den installerte appen, og å trykke på den fryser ikke lenger.',
+  ],
   'v54.14': [
     'Fikset: knappen Installer Anthkeys vises ikke lenger når appen allerede er installert &mdash; den er kun for besøkende i nettleseren.',
   ],
@@ -6738,6 +6792,9 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.15': [
+    'Opraveno: tlačítko Nainstalovat Anthkeys je teď v nainstalované aplikaci spolehlivě skryté a jeho klepnutí se už nezasekne.',
+  ],
   'v54.14': [
     'Opraveno: tlačítko Nainstalovat Anthkeys se už nezobrazuje, když je aplikace již nainstalována &mdash; zůstává jen pro návštěvníky v prohlížeči.',
   ],
@@ -7112,6 +7169,9 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.15': [
+    'Javítva: az Anthkeys telepítése gomb most már megbízhatóan rejtett a telepített alkalmazásban, és megnyomása sem akad el.',
+  ],
   'v54.14': [
     'Javítva: az Anthkeys telepítése gomb már nem jelenik meg, ha az alkalmazás már telepítve van &mdash; csak a böngészős látogatóknak marad.',
   ],
