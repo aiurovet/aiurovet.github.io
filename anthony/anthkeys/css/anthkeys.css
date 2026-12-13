@@ -560,7 +560,7 @@ tr.drag-over { outline: 2px dashed var(--accent-1); outline-offset: -2px; }
 .install-banner strong { font-weight:600; }
 .install-list { width:100%; margin:.1rem 0 .2rem; padding-left:1.15rem; font-size:.75rem; line-height:1.5; }
 .install-list[hidden] { display:none; }
-.wn-ver-chip { display:inline-block; padding:.05rem .5rem; border:1px solid var(--outline-variant); border-radius:10px; background:var(--surface-variant); font-size:.7rem; font-weight:500; }
+.wn-ver-chip { display:inline-block; padding:.05rem .5rem; border:1px solid var(--outline-variant); border-radius:10px; background:var(--surface-variant); font-size:.7rem; font-weight:500; cursor:pointer; }
 .install-text { flex:1; min-width:10rem; }
 .install-actions { display:flex; align-items:center; gap:.5rem; }
 .install-dismiss { background:none; border:none; color:inherit; cursor:pointer; font-size:1.1rem; line-height:1; padding:0 .2rem; opacity:.7; }

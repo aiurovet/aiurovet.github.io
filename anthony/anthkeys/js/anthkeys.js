@@ -13588,7 +13588,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=37').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=38').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;
@@ -13902,18 +13902,19 @@ function wnBadgeTitle() {
   return 'Check out what\u2019s new in Anthkeys v' + APP_VERSION;
 }
 var VERSION_ANIMS = ['vx-squash', 'vx-wiggle', 'vx-spin', 'vx-flip', 'vx-flop', 'vx-pulse', 'vx-jiggle', 'vx-swing', 'vx-bounce', 'vx-teeter', 'vx-squeeze', 'vx-stretch', 'vx-shakex', 'vx-shakey', 'vx-flash', 'vx-heart', 'vx-wobble', 'vx-rattle', 'vx-zoom', 'vx-roll', 'vx-leap', 'vx-blob'];
+function playVersionAnim(el) {
+  if (!el) return;
+  const anim = VERSION_ANIMS[Math.floor(Math.random() * VERSION_ANIMS.length)];
+  const v = anim + ' .6s cubic-bezier(.34,1.56,.64,1)';
+  el.style.animation = 'none';
+  el.style.setProperty('--vx-anim', 'none');
+  void el.offsetWidth;
+  el.style.animation = v;
+  el.style.setProperty('--vx-anim', v);
+}
 function onVersionBadgeClick() {
   const pill = document.getElementById('appVersion');
-  if (pill) {
-    const span = pill.querySelector('span') || pill;
-    const anim = VERSION_ANIMS[Math.floor(Math.random() * VERSION_ANIMS.length)];
-    const v = anim + ' .6s cubic-bezier(.34,1.56,.64,1)';
-    span.style.animation = 'none';
-    span.style.setProperty('--vx-anim', 'none');
-    void span.offsetWidth;
-    span.style.animation = v;
-    span.style.setProperty('--vx-anim', v);
-  }
+  if (pill) playVersionAnim(pill.querySelector('span') || pill);
   openWhatsNew();
 }
 function openWhatsNew() {
@@ -14970,6 +14971,8 @@ function refreshWhatsNewBanner() {
   bind('btnWelcomeStart', dismissWelcomeBanner);
   bind('btnWelcomeDismiss', () => dismissWelcomeBanner());
   bind('btnUpdateDismiss', () => dismissUpdateBanner());
+  // The banner's version chip plays the same tap animations as the About badge.
+  bind('updateBannerVer', () => playVersionAnim(document.getElementById('updateBannerVer')));
   let seen = lsGet('anthkeys-seen-version', '');
   if (!seen && lsGet('anthkeys-welcome-done', '') !== '1' && !lsGet('anthkeys-last-version', '')) {
     // True first launch: introduce the site instead of announcing changes.

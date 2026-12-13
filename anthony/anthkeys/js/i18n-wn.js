@@ -6,6 +6,9 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.13': [
+    'Nuevo: el chip de versión del banner ahora reproduce las mismas animaciones divertidas que la insignia de versión al tocarlo.',
+  ],
   'v54.12': [
     'Corregido: hacer clics rápidos en la insignia de versión o en el chip del banner ya no resalta el texto.',
     'Mejorado: el punto de ajustes ahora tiene 15 píxeles &mdash; más grande y más fácil de pulsar.',
@@ -374,6 +377,9 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.13': [
+    'Nouveau : la puce de version du bandeau joue désormais les mêmes animations amusantes que le badge de version quand on la touche.',
+  ],
   'v54.12': [
     'Corrigé : les clics rapides sur le badge de version ou la puce du bandeau ne surlignent plus le texte.',
     'Amélioré : le point des réglages fait maintenant 15 pixels &mdash; plus grand et plus facile à toucher.',
@@ -742,6 +748,9 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.13': [
+    'Neu: Der Versions-Chip im Banner spielt jetzt dieselben verspielten Animationen wie der Versions-Badge beim Antippen.',
+  ],
   'v54.12': [
     'Behoben: Schnelles Klicken auf den Versions-Badge oder den Banner-Chip markiert den Text nicht mehr.',
     'Verbessert: Der Einstellungs-Punkt ist jetzt 15 Pixel groß &mdash; größer und leichter zu tippen.',
@@ -1110,6 +1119,9 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.13': [
+    'Novità: il chip di versione nel banner ora riproduce le stesse animazioni giocose del badge di versione al tocco.',
+  ],
   'v54.12': [
     'Corretto: clic rapidi sul badge di versione o sul chip del banner non evidenziano più il testo.',
     'Migliorato: il punto delle impostazioni ora è di 15 pixel &mdash; più grande e più facile da toccare.',
@@ -1478,6 +1490,9 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.13': [
+    'Novo: o chip de versão do banner agora reproduz as mesmas animações divertidas da insígnia de versão ao tocar.',
+  ],
   'v54.12': [
     'Corrigido: clicar rápido na insígnia de versão ou no chip do banner não seleciona mais o texto.',
     'Melhorado: o ponto das configurações agora tem 15 pixels &mdash; maior e mais fácil de tocar.',
@@ -1846,6 +1861,9 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.13': [
+    'Nieuw: de versiechip in de banner speelt nu dezelfde speelse animaties als de versiebadge bij tikken.',
+  ],
   'v54.12': [
     'Opgelost: snel klikken op de versiebadge of de bannerchip selecteert de tekst niet meer.',
     'Verbeterd: het stipje bij instellingen is nu 15 pixels &mdash; groter en makkelijker aan te tikken.',
@@ -2214,6 +2232,9 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.13': [
+    '新機能：新着情報バナーのバージョンチップをタップすると、バージョンバッジと同じ楽しいアニメーションが再生されます。',
+  ],
   'v54.12': [
     '修正：バージョンバッジやバナーのチップを素早くクリックしても文字が選択されなくなりました。',
     '改善：設定のドットは現在15ピクセルで、より大きくタップしやすくなりました。',
@@ -2582,6 +2603,9 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.13': [
+    'Новое: плашка версии в баннере теперь при нажатии проигрывает те же игривые анимации, что и значок версии.',
+  ],
   'v54.12': [
     'Исправлено: быстрый щелчок по значку версии или плашке баннера больше не выделяет текст.',
     'Улучшено: точка у настроек теперь 15 пикселей &mdash; больше и проще нажать.',
@@ -2950,6 +2974,9 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.13': [
+    '새 기능: 배너의 버전 칩을 누르면 버전 배지와 같은 재미있는 애니메이션이 재생됩니다.',
+  ],
   'v54.12': [
     '수정: 버전 배지나 배너 칩을 빠르게 클릭해도 텍스트가 선택되지 않습니다.',
     '개선: 설정 점은 이제 15픽셀로 더 크고 누르기 쉽습니다.',
@@ -3318,6 +3345,9 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.13': [
+    'Nowość: plakietka wersji w banerze odtwarza teraz te same zabawne animacje co plakietka wersji po dotknięciu.',
+  ],
   'v54.12': [
     'Naprawiono: szybkie klikanie plakietki wersji lub odznaki banera nie zaznacza już tekstu.',
     'Poprawiono: kropka przy ustawieniach ma teraz 15 pikseli &mdash; większa i łatwiejsza do dotknięcia.',
@@ -3686,6 +3716,9 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.13': [
+    'Yeni: yenilik bildirimindeki sürüm rozeti, dokunulduğunda sürüm rozetindekiyle aynı eğlenceli animasyonları oynatıyor.',
+  ],
   'v54.12': [
     'Düzeltildi: sürüm rozetine veya banner rozetine hızlıca tıklamak artık metni seçmiyor.',
     'Geliştirildi: ayarlar noktası artık 15 piksel &mdash; daha büyük ve dokunması kolay.',
@@ -4054,6 +4087,9 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.13': [
+    'Mới: chip phiên bản trong biểu ngữ giờ chơi cùng hoạt ảnh vui nhộn như huy hiệu phiên bản khi chạm.',
+  ],
   'v54.12': [
     'Đã sửa: nhấp nhanh vào huy hiệu phiên bản hoặc chip trên biểu ngữ không còn chọn văn bản.',
     'Cải thiện: chấm ở cài đặt giờ là 15 pixel &mdash; to hơn và dễ chạm hơn.',
@@ -4422,6 +4458,9 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.13': [
+    'جديد: شارة الإصدار في اللافتة تعرض الآن نفس الرسوم المرحة عند النقر عليها.',
+  ],
   'v54.12': [
     'إصلاح: النقر السريع على شارة الإصدار أو شارة اللافتة لم يعد يحدد النص.',
     'تحسين: نقطة الإعدادات الآن 15 بكسل &mdash; أكبر وأسهل للنقر.',
@@ -4790,6 +4829,9 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.13': [
+    'नया: बैनर का संस्करण चिप अब टैप करने पर संस्करण बैज जैसे ही मज़ेदार एनिमेशन चलाता है।',
+  ],
   'v54.12': [
     'ठीक किया गया: संस्करण बैज या बैनर चिप पर तेज़ी से क्लिक करने से अब टेक्स्ट चयनित नहीं होता।',
     'सुधरा: सेटिंग्स का डॉट अब 15 पिक्सेल है &mdash; बड़ा और टैप करने में आसान।',
@@ -5158,6 +5200,9 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.13': [
+    'Nytt: versionsbrickan i nyhetsbannern spelar nu samma lekfulla animationer som versionsbrickan vid tryck.',
+  ],
   'v54.12': [
     'Fixat: snabba klick på versionsbrickan eller bannerbrickan markerar inte längre texten.',
     'Förbättrad: punkten vid inställningar är nu 15 pixlar &mdash; större och lättare att trycka på.',
@@ -5526,6 +5571,9 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.13': [
+    'Nyt: versionsmærket i nyhedsbanneret spiller nu de samme legende animationer som versionsmærket ved tryk.',
+  ],
   'v54.12': [
     'Rettet: hurtige klik på versionsmærket eller bannermærket markerer ikke længere teksten.',
     'Forbedret: prikken ved indstillinger er nu 15 pixler &mdash; større og lettere at trykke på.',
@@ -5894,6 +5942,9 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.13': [
+    'Uutta: uutisbannerin versiomerkki toistaa nyt samat leikkisät animaatiot kuin versiomerkki napautettaessa.',
+  ],
   'v54.12': [
     'Korjattu: versiomerkin tai bannerimerkin nopea napsuttelu ei enää valitse tekstiä.',
     'Parannettu: asetusten piste on nyt 15 pikseliä &mdash; suurempi ja helpompi napauttaa.',
@@ -6262,6 +6313,9 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.13': [
+    'Nytt: versjonmerket i nyhetsbanneret spiller nå de samme lekne animasjonene som versjonsmerket ved trykk.',
+  ],
   'v54.12': [
     'Fikset: hurtigklikk på versjonmerket eller bannermerket markerer ikke lenger teksten.',
     'Forbedret: prikken ved innstillinger er nå 15 piksler &mdash; større og enklere å trykke på.',
@@ -6630,6 +6684,9 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.13': [
+    'Nové: odznak verze v banneru novinek nyní při klepnutí přehrává stejné hravé animace jako odznak verze.',
+  ],
   'v54.12': [
     'Opraveno: rychlé klikání na odznak verze nebo odznak banneru už nevybírá text.',
     'Vylepšeno: tečka u nastavení má nyní 15 pixelů &mdash; je větší a snadněji se klepá.',
@@ -6998,6 +7055,9 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.13': [
+    'Új: a szalag verziójelvénye kattintásra most ugyanazokat a játékos animációkat játssza, mint a verziójelvény.',
+  ],
   'v54.12': [
     'Javítva: a verziójelvény vagy a szalag jelvény gyors kattintása már nem jelöli ki a szöveget.',
     'Tökéletesítve: a beállítások pontja most 15 pixel &mdash; nagyobb és könnyebben megnyomható.',
