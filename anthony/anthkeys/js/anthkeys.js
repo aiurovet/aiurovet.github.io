@@ -13580,7 +13580,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=34').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=35').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;
@@ -14925,11 +14925,10 @@ function showUpdateBanner() {
   updateBannerBody(lsGet('anthkeys-seen-version', ''));
   banner.hidden = false;
 }
-function dismissUpdateBanner(open) {
+function dismissUpdateBanner() {
   if (APP_VERSION) lsSet('anthkeys-seen-version', String(APP_VERSION));
   const banner = document.getElementById('updateBanner');
   if (banner) banner.hidden = true;
-  if (open) openWhatsNew();
 }
 function dismissWelcomeBanner() {
   if (APP_VERSION) lsSet('anthkeys-seen-version', String(APP_VERSION));
@@ -14950,8 +14949,7 @@ function refreshWhatsNewBanner() {
   };
   bind('btnWelcomeStart', dismissWelcomeBanner);
   bind('btnWelcomeDismiss', () => dismissWelcomeBanner());
-  bind('btnUpdateMore', () => dismissUpdateBanner(true));
-  bind('btnUpdateDismiss', () => dismissUpdateBanner(false));
+  bind('btnUpdateDismiss', () => dismissUpdateBanner());
   let seen = lsGet('anthkeys-seen-version', '');
   if (!seen && lsGet('anthkeys-welcome-done', '') !== '1' && !lsGet('anthkeys-last-version', '')) {
     // True first launch: introduce the site instead of announcing changes.
@@ -15081,7 +15079,9 @@ document.querySelectorAll('[data-glass]').forEach(btn => {
 });
 
 onId('toggleAnim', 'click', function() {
-  document.body.classList.toggle('no-anim');
+  const on = document.body.classList.toggle('no-anim');
+  this.classList.toggle('on', on);
+  this.setAttribute('aria-checked', String(on));
   saveSettings();
 });
 

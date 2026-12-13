@@ -6,6 +6,10 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.10': [
+    'Corregido: el interruptor de reducir animaciones ya se puede apagar (su estado visual ahora sigue la configuración).',
+    'Cambiado: el banner de novedades ahora muestra solo un botón de cerrar.',
+  ],
   'v54.9': [
     'Corregido: la pantalla de inicio ahora siempre aparece &mdash; con la opción de reducir animaciones se muestra sin movimiento y se desvanece, en lugar de omitirse.',
   ],
@@ -333,6 +337,10 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.10': [
+    'Corrigé : l’interrupteur de réduction des animations peut de nouveau être désactivé (son état visuel suit désormais le réglage).',
+    'Modifié : le bandeau des nouveautés n’affiche plus qu’un bouton de fermeture.',
+  ],
   'v54.9': [
     'Corrigé : l’écran de démarrage apparaît désormais toujours &mdash; avec la réduction d’animations, il s’affiche sans mouvement puis s’estompe, au lieu d’être ignoré.',
   ],
@@ -660,6 +668,10 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.10': [
+    'Behoben: Der Schalter „Animationen reduzieren“ lässt sich wieder ausschalten (sein Zustand folgt nun der Einstellung).',
+    'Geändert: Das Neuigkeiten-Banner zeigt jetzt nur noch eine Schaltfläche zum Schließen.',
+  ],
   'v54.9': [
     'Behoben: Der Startbildschirm erscheint jetzt immer &mdash; bei reduzierten Animationen wird er ohne Bewegung angezeigt und blendet aus, statt übersprungen zu werden.',
   ],
@@ -987,6 +999,10 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.10': [
+    'Corretto: l’interruttore di riduzione delle animazioni si può di nuovo disattivare (il suo stato visivo ora segue l’impostazione).',
+    'Modificato: il banner delle novità ora mostra solo un pulsante di chiusura.',
+  ],
   'v54.9': [
     'Corretto: la schermata di avvio ora appare sempre &mdash; con la riduzione delle animazioni viene mostrata senza movimento e sfuma, invece di essere saltata.',
   ],
@@ -1314,6 +1330,10 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.10': [
+    'Corrigido: o interruptor de reduzir animações pode ser desligado novamente (seu estado visual agora segue a configuração).',
+    'Alterado: o banner de novidades agora mostra apenas um botão de fechar.',
+  ],
   'v54.9': [
     'Corrigido: a tela de início agora sempre aparece &mdash; com a opção de reduzir animações, ela é mostrada sem movimento e desaparece suavemente, em vez de ser pulada.',
   ],
@@ -1641,6 +1661,10 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.10': [
+    'Opgelost: de schakelaar voor animaties verminderen kan weer worden uitgezet (de visuele staat volgt nu de instelling).',
+    'Gewijzigd: de nieuwiteitenbanner toont nu alleen een sluitknop.',
+  ],
   'v54.9': [
     'Opgelost: het startscherm verschijnt nu altijd &mdash; met animaties verminderen wordt het zonder beweging getoond en vervaagt, in plaats van overgeslagen te worden.',
   ],
@@ -1968,6 +1992,10 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.10': [
+    '修正：「アニメーションを減らす」スイッチが再びオフにできるようになりました（スイッチの表示が設定に追従します）。',
+    '変更：新着情報バナーには閉じるボタンだけを表示するようにしました。',
+  ],
   'v54.9': [
     '修正：起動画面が常に表示されるようになりました &mdash; アニメーション減少が有効な場合は動きなしで表示し、フェードアウトします。',
   ],
@@ -2295,6 +2323,10 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.10': [
+    'Исправлено: переключатель уменьшения анимаций снова можно выключить (вид переключателя теперь следует настройке).',
+    'Изменено: в баннере новинок теперь только кнопка закрытия.',
+  ],
   'v54.9': [
     'Исправлено: экран запуска теперь появляется всегда &mdash; при уменьшении анимаций он показывается без движения и плавно исчезает, вместо того чтобы пропускаться.',
   ],
@@ -2622,6 +2654,10 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.10': [
+    '수정: 애니메이션 줄이기 스위치를 다시 끌 수 있습니다 (스위치 표시가 이제 설정을 따릅니다).',
+    '변경: 새 소식 배너에는 닫기 버튼만 표시됩니다.',
+  ],
   'v54.9': [
     '수정: 시작 화면이 이제 항상 나타납니다 &mdash; 애니메이션 줄이기가 켬蠄 있으면 움직임 없이 표시된 후 서서히 사라집니다.',
   ],
@@ -2949,6 +2985,10 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.10': [
+    'Naprawiono: przełącznik ograniczania animacji można znów wyłączyć (jego wygląd odpowiada teraz ustawieniu).',
+    'Zmieniono: baner nowości pokazuje teraz tylko przycisk zamykania.',
+  ],
   'v54.9': [
     'Naprawiono: ekran startowy zawsze się pojawia &mdash; przy włączonym ograniczeniu animacji jest pokazywany bez ruchu i płynnie znika, zamiast być pomijany.',
   ],
@@ -3276,6 +3316,10 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.10': [
+    'Düzeltildi: animasyonları azalt düğmesi artık kapatılabiliyor (düğmenin görünümü artık ayarı takip ediyor).',
+    'Değiştirildi: yenilik bildirimi artık yalnızca bir kapatma düğmesi gösteriyor.',
+  ],
   'v54.9': [
     'Düzeltildi: başlangıç ekranı artık her zaman görünüyor &mdash; animasyonları azalt açıkken hareketsiz gösterilir ve kaybolur, atlanmaz.',
   ],
@@ -3603,6 +3647,10 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.10': [
+    'Đã sửa: công tắc giảm hoạt ảnh giờ có thể tắt lại (giao diện công tắc bây giờ theo đúng cài đặt).',
+    'Đã thay đổi: biểu ngữ tin mới giờ chỉ hiển thị một nút đóng.',
+  ],
   'v54.9': [
     'Đã sửa: màn hình khởi động giờ luôn xuất hiện &mdash; khi bật giảm hoạt ảnh, nó hiển thị không chuyển động rồi mờ dần, thay vì bị bỏ qua.',
   ],
@@ -3930,6 +3978,10 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.10': [
+    'إصلاح: مفتاح تقليل الرسوم يمكن إيقافه مجددًا (حالته المرئية تتبع الآن الإعداد).',
+    'تغيير: لافتة الجديد تعرض الآن زر إغلاق فقط.',
+  ],
   'v54.9': [
     'إصلاح: شاشة البداية تظهر الآن دائمًا &mdash; مع تفعيل تقليل الرسوم تُعرض بدون حركة ثم تتلاشى، بدلاً من التخطي.',
   ],
@@ -4257,6 +4309,10 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.10': [
+    'ठीक किया गया: एनिमेशन घटाने का टॉगल अब फिर से बंद किया जा सकता है (टॉगल की स्थिति अब सेटिंग के अनुसार दिखती है)।',
+    'बदला गया: नॏयबदलाव के बैनर में अब केवल बंद करने का बटन है।',
+  ],
   'v54.9': [
     'ठीक किया गया: स्टार्टअप स्क्रीन अब हमेशा दिखती है &mdash; एनिमेशन घटाना चालू होने पर यह बिन गति के दिखती है और फीक हो जाती है, छोड़ी नहीं जाती।',
   ],
@@ -4584,6 +4640,10 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.10': [
+    'Fixat: reglaget för reducerade animationer kan stängas av igen (reglagets utseende följer nu inställningen).',
+    'Ändrat: nyhetsbannern visar nu bara en stängningsknapp.',
+  ],
   'v54.9': [
     'Fixat: startskärmen visas nu alltid &mdash; med reducerade animationer visas den utan rörelse och tonas bort i stället för att hoppas över.',
   ],
@@ -4911,6 +4971,10 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.10': [
+    'Rettet: kontakten til reducerede animationer kan slås fra igen (kontaktens udseende følger nu indstillingen).',
+    'Ændret: nyhedsbanneret viser nu kun en lukknap.',
+  ],
   'v54.9': [
     'Rettet: startskærmen vises nu altid &mdash; med reducerede animationer vises den uden bevægelse og fader ud i stedet for at blive sprunget over.',
   ],
@@ -5238,6 +5302,10 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.10': [
+    'Korjattu: animaatioiden vähentämisen vipu voi taas kytkeä pois pois (vivun tila vastaa nyt asetusta).',
+    'Muutettu: uutisbannerissa on nyt vain sulkemispainike.',
+  ],
   'v54.9': [
     'Korjattu: käynnistysruutu näkyy nyt aina &mdash; animaatioiden vähentäminen käytössä se näkyy ilman liikettä ja häipyy pois ohittamisen sijaan.',
   ],
@@ -5565,6 +5633,10 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.10': [
+    'Fikset: bryteren for reduserte animasjoner kan slås av igjen (bryterens utseende følger nå innstillingen).',
+    'Endret: nyhetsbanneret viser nå bare en lukkeknapp.',
+  ],
   'v54.9': [
     'Fikset: oppstartsskjermen vises nå alltid &mdash; med reduserte animasjoner vises den uten bevegelse og toner ut i stedet for å hoppes over.',
   ],
@@ -5892,6 +5964,10 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.10': [
+    'Opraveno: přepínač omezení animací lze znovu vypnout (jeho stav nyní odpovídá nastavení).',
+    'Změněno: banner novinek nyní zobrazuje pouze tlačítko zavření.',
+  ],
   'v54.9': [
     'Opraveno: úvodní obrazovka se nyní zobrazuje vždy &mdash; se zapnutým omezením animací se zobrazí bez pohybu a zmízné, namísto přeskočení.',
   ],
@@ -6219,6 +6295,10 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.10': [
+    'Javítva: az animációk csökkentése kapcsoló újra kikapcsolható (megjelenése mostantól követi a beállítást).',
+    'Módosítva: az újdonságok szalagja mostantól csak egy bezárás gombot mutat.',
+  ],
   'v54.9': [
     'Javítva: az indító képernyő mostantól mindig megjelenik &mdash; az animációk csökkentése bekapcsolása esetén mozgás nélkül jelenik meg és halványodik el, kihagyás helyett.',
   ],
