@@ -1,6 +1,10 @@
 const I18N_RECENT = {
 
   es: {
+    'sync.peers': '{0} dispositivo(s) en la sala',
+    'sync.to': 'Para',
+    'tour.s10.title': 'Actualizar para ver novedades',
+    'tour.s10.text': 'Si la página no muestra la última versión, pulsa este botón para buscar actualizaciones y recargar. Aplica de inmediato cualquier actualización en espera.',
     'action.workspace-switch': 'Cambiar de escritorio',
     'action.activities-overview': 'Vista de actividades',
     'action.screenshot-clipboard': 'Captura al portapapeles',
@@ -123,6 +127,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Activar'
   },
   fr: {
+    'sync.peers': '{0} appareil(s) dans le salon',
+    'sync.to': 'À',
+    'tour.s10.title': 'Actualiser pour les mises à jour',
+    'tour.s10.text': 'Si la page n’affiche pas la dernière version, touchez ce bouton pour vérifier les mises à jour et recharger. Il applique immédiatement toute mise à jour en attente.',
     'action.workspace-switch': 'Changer d’espace de travail',
     'action.activities-overview': 'Vue d’ensemble des activités',
     'action.screenshot-clipboard': 'Capture vers le presse-papiers',
@@ -245,6 +253,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Activer'
   },
   de: {
+    'sync.peers': '{0} Gerät(e) im Raum',
+    'sync.to': 'An',
+    'tour.s10.title': 'Für Updates neu laden',
+    'tour.s10.text': 'Falls die Seite nicht die neueste Version zeigt, tippen Sie auf diese Schaltfläche, um nach Updates zu suchen und neu zu laden. Eine wartende wird sofort angewendet.',
     'action.workspace-switch': 'Arbeitsfläche wechseln',
     'action.activities-overview': 'Aktivitätenübersicht',
     'action.screenshot-clipboard': 'Screenshot in die Zwischenablage',
@@ -367,6 +379,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Aktivieren'
   },
   ja: {
+    'sync.peers': 'ルーム内の{0}台のデバイス',
+    'sync.to': '宛先',
+    'tour.s10.title': '更新を確認して再読み込み',
+    'tour.s10.text': 'ページが最新版を表示していない場合は、このボタンをタップして更新を確認し、再読み込みしてください。待機中の更新はすぐに適用されます。',
     'action.workspace-switch': 'ワークスペースを切り替え',
     'action.activities-overview': 'アクティビティの概要',
     'action.screenshot-clipboard': 'クリップボードにスクリーンショット',
@@ -489,6 +505,10 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u30aa\u30f3\u306b\u3059\u308b'
   },
   it: {
+    'sync.peers': '{0} dispositivo(i) nella stanza',
+    'sync.to': 'A',
+    'tour.s10.title': 'Aggiorna per novità',
+    'tour.s10.text': 'Se la pagina non mostra l’ultima versione, tocca questo pulsante per cercare aggiornamenti e ricaricare. Applica subito qualsiasi aggiornamento in attesa.',
     'action.workspace-switch': 'Cambia spazio di lavoro',
     'action.activities-overview': 'Panoramica attività',
     'action.screenshot-clipboard': 'Screenshot negli appunti',
@@ -611,6 +631,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Attiva'
   },
   pt: {
+    'sync.peers': '{0} dispositivo(s) na sala',
+    'sync.to': 'Para',
+    'tour.s10.title': 'Atualizar para novidades',
+    'tour.s10.text': 'Se a página não mostrar a versão mais recente, toque neste botão para buscar atualizações e recarregar. Ele aplica imediatamente qualquer atualização em espera.',
     'action.workspace-switch': 'Trocar de área de trabalho',
     'action.activities-overview': 'Visão de atividades',
     'action.screenshot-clipboard': 'Captura para a área de transferência',
@@ -733,6 +757,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Ativar'
   },
   nl: {
+    'sync.peers': '{0} apparaat(en) in de kamer',
+    'sync.to': 'Aan',
+    'tour.s10.title': 'Verversen voor updates',
+    'tour.s10.text': 'Als de pagina niet de nieuwste versie toont, tik op deze knop om updates te zoeken en te herladen. Een wachtende wordt meteen toegepast.',
     'action.workspace-switch': 'Werkblad wisselen',
     'action.activities-overview': 'Overzicht van activiteiten',
     'action.screenshot-clipboard': 'Schermafbeelding naar klembord',
@@ -855,6 +883,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Inschakelen'
   },
   ko: {
+    'sync.peers': '방에 있는 {0}개 기기',
+    'sync.to': '받는 사람',
+    'tour.s10.title': '새로 고침으로 업데이트 확인',
+    'tour.s10.text': '페이지가 최신 버전을 표시하지 않으면 이 버튼을 눌러 업데이트를 확인하고 새로 고침하세요. 대기 중인 업데이트는 즉시 적용됩니다.',
     'action.workspace-switch': '작업 공간 전환',
     'action.activities-overview': '전체 활동 보기',
     'action.screenshot-clipboard': '클립보드로 스크린샷',
@@ -977,6 +1009,10 @@ const I18N_RECENT = {
     'perf.banner.cta': '\ucf1c\uae30'
   },
   ru: {
+    'sync.peers': 'Устройств в комнате: {0}',
+    'sync.to': 'Кому',
+    'tour.s10.title': 'Обновить, чтобы получить обновления',
+    'tour.s10.text': 'Если страница показывает не последнюю версию, нажмите эту кнопку, чтобы проверить обновления и перезагрузить. Ожидающее обновление применится сразу.',
     'action.workspace-switch': 'Переключить рабочее пространство',
     'action.activities-overview': 'Обзор действий',
     'action.screenshot-clipboard': 'Снимок экрана в буфер',
@@ -1099,6 +1135,10 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c'
   },
   pl: {
+    'sync.peers': '{0} urządzeń w pokoju',
+    'sync.to': 'Do',
+    'tour.s10.title': 'Odśwież, aby pobrać aktualizacje',
+    'tour.s10.text': 'Jeśli strona nie pokazuje najnowszej wersji, dotknij tego przycisku, aby sprawdzić aktualizacje i odświeżyć. Czekająca aktualizacja zostanie od razu zastosowana.',
     'action.workspace-switch': 'Przełącz obszar roboczy',
     'action.activities-overview': 'Przegląd działań',
     'action.screenshot-clipboard': 'Zrzut do schowka',
@@ -1221,6 +1261,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'W\u0142\u0105cz'
   },
   tr: {
+    'sync.peers': 'Odada {0} cihaz',
+    'sync.to': 'Kime',
+    'tour.s10.title': 'Güncellemeler için yenile',
+    'tour.s10.text': 'Sayfa en son sürümü göstermiyorsa, güncellemeleri kontrol etmek ve yeniden yüklemek için bu düğmeye dokunun. Bekleyen güncelleme hemen uygulanır.',
     'action.workspace-switch': 'Çalışma alanı değiştir',
     'action.activities-overview': 'Etkinlikler görünümü',
     'action.screenshot-clipboard': 'Pano için ekran görüntüsü',
@@ -1343,6 +1387,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'A\u00e7'
   },
   vi: {
+    'sync.peers': '{0} thiết bị trong phòng',
+    'sync.to': 'Tới',
+    'tour.s10.title': 'Làm mới để cập nhật',
+    'tour.s10.text': 'Nếu trang chưa hiển thị phiên bản mới nhất, chạm nút này để kiểm tra cập nhật và tải lại. Bản cập nhật đang chờ sẽ được áp dụng ngay.',
     'action.workspace-switch': 'Chuyển vùng làm việc',
     'action.activities-overview': 'Tổng quan hoạt động',
     'action.screenshot-clipboard': 'Chụp màn hình vào bộ nhớ tạm',
@@ -1465,6 +1513,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'B\u1eadt'
   },
   ar: {
+    'sync.peers': '{0} جهاز في الغرفة',
+    'sync.to': 'إلى',
+    'tour.s10.title': 'تحديث للحصول على التحديثات',
+    'tour.s10.text': 'إذا كانت الصفحة لا تعرض الإصدار الأحدث، انقر هذا الزر للبحث عن التحديثات وإعادة التحميل. يُطبَّق أي تحديث قيد الانتظار فوراً.',
     'action.workspace-switch': 'تبديل مساحة العمل',
     'action.activities-overview': 'نظرة عامة على الأنشطة',
     'action.screenshot-clipboard': 'لقطة شاشة إلى الحافظة',
@@ -1587,6 +1639,10 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u062a\u0641\u0639\u064a\u0644'
   },
   hi: {
+    'sync.peers': 'कमरे में {0} डिवाइस',
+    'sync.to': 'को',
+    'tour.s10.title': 'अपडेट के लिए रीफ्रेश करें',
+    'tour.s10.text': 'यदि पेज नवीनतम संस्करण नहीं दिखा रहा है, तो अपडेट जाँचने और रीलोड करने के लिए इस बटन को टैप करें। प्रतीक्षारत अपडेट तुरंत लागू हो जाता है।',
     'action.workspace-switch': 'वर्कस्पेस बदलें',
     'action.activities-overview': 'गतिविधियों का अवलोकन',
     'action.screenshot-clipboard': 'क्लिपबोर्ड पर स्क्रीनशॉट',
@@ -1709,6 +1765,10 @@ const I18N_RECENT = {
     'perf.banner.cta': '\u091a\u093e\u0932\u0942 \u0915\u0930\u0947\u0902'
   },
   sv: {
+    'sync.peers': '{0} enhet(er) i rummet',
+    'sync.to': 'Till',
+    'tour.s10.title': 'Uppdatera för nyheter',
+    'tour.s10.text': 'Om sidan inte visar den senaste versionen, tryck på den här knappen för att söka efter uppdateringar och ladda om. En väntande uppdatering tillämpas direkt.',
     'action.workspace-switch': 'Växla arbetsyta',
     'action.activities-overview': 'Översikt av aktiviteter',
     'action.screenshot-clipboard': 'Skärmdump till urklipp',
@@ -1831,6 +1891,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Aktivera'
   },
   da: {
+    'sync.peers': '{0} enhed(er) i rummet',
+    'sync.to': 'Til',
+    'tour.s10.title': 'Genindlæs for opdateringer',
+    'tour.s10.text': 'Hvis siden ikke viser den nyeste version, skal du trykke på denne knap for at søge efter opdateringer og genindlæse. En ventende opdatering anvendes straks.',
     'action.workspace-switch': 'Skift arbejdsområde',
     'action.activities-overview': 'Aktivitetsoversigt',
     'action.screenshot-clipboard': 'Skærmbillede til udklipsholder',
@@ -1953,6 +2017,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Sl\u00e5 til'
   },
   fi: {
+    'sync.peers': '{0} laite huoneessa',
+    'sync.to': 'Vastaanottaja',
+    'tour.s10.title': 'Päivitä päivitysten vuoksi',
+    'tour.s10.text': 'Jos sivu ei näytä uusinta versiota, napauta tätä painiketta hakeaksesi päivitykset ja ladataksesi uudelleen. Odottava päivitys otetaan heti käyttöön.',
     'action.workspace-switch': 'Vaihda työtilaa',
     'action.activities-overview': 'Toimintojen yleiskuva',
     'action.screenshot-clipboard': 'Kuvakaappaus leikepöydälle',
@@ -2075,6 +2143,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Ota k\u00e4ytt\u00f6\u00f6n'
   },
   no: {
+    'sync.peers': '{0} enhet(er) i rommet',
+    'sync.to': 'Til',
+    'tour.s10.title': 'Oppdater for nyheter',
+    'tour.s10.text': 'Hvis siden ikke viser den nyeste versjonen, trykk på denne knappen for å søke etter oppdateringer og laste på nytt. En ventende oppdatering brukes med en gang.',
     'action.workspace-switch': 'Bytt arbeidsområde',
     'action.activities-overview': 'Aktivitetsoversikt',
     'action.screenshot-clipboard': 'Skjermbilde til utklippstavle',
@@ -2197,6 +2269,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Sl\u00e5 p\u00e5'
   },
   cs: {
+    'sync.peers': '{0} zařízení v místnosti',
+    'sync.to': 'Komu',
+    'tour.s10.title': 'Obnovit kvůli aktualizacím',
+    'tour.s10.text': 'Pokud stránka nezobrazuje nejnovější verzi, klepněte na toto tlačítko, abyste zkontrolovali aktualizace a obnovili stránku. Čekající aktualizace se okamžitě použije.',
     'action.workspace-switch': 'Přepnout pracovní plochu',
     'action.activities-overview': 'Přehled činností',
     'action.screenshot-clipboard': 'Snímek do schránky',
@@ -2319,6 +2395,10 @@ const I18N_RECENT = {
     'perf.banner.cta': 'Zapnout'
   },
   hu: {
+    'sync.peers': '{0} eszköz a szobában',
+    'sync.to': 'Címzett',
+    'tour.s10.title': 'Frissítés az új verzióért',
+    'tour.s10.text': 'Ha az oldal nem a legújabb verziót mutatja, kattintson erre a gombra a frissítések ellenőrzéséhez és az újratöltéshez. A váró frissítés azonnal érvényesül.',
     'action.workspace-switch': 'Munkaterület váltása',
     'action.activities-overview': 'Tevékenységek áttekintése',
     'action.screenshot-clipboard': 'Képernyőkép a vágólapra',
