@@ -7532,12 +7532,15 @@ applyTheme(); applyI18n(); applyDisplay(); applyFont(); applyAutoTheme(); applyW
     const q = inp.value.trim().toLowerCase();
     if (q === prevQ) return;
     prevQ = q;
+    var scrollY = window.scrollY || document.documentElement.scrollTop;
+    var hadFocus = document.activeElement === inp;
     groups.forEach(g => {
       if (!q) { g.style.display = ''; return; }
       const match = (g.textContent || '').toLowerCase().includes(q);
       g.style.display = match ? '' : 'none';
-      if (match) { if (g.tagName === 'DETAILS') g.open = true; g.querySelectorAll('details').forEach(function (d) { d.open = true; }); }
     });
+    window.scrollTo(0, scrollY);
+    if (hadFocus) inp.focus();
   });
 })();
 
