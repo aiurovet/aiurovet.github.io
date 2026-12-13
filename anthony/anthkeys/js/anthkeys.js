@@ -13433,6 +13433,7 @@ window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   _akInstallPrompt = e;
   if (akIsStandalone()) return; // already installed as an app — nothing to install
+  if (lsGet('anthkeys-installed', '') === '1') return; // remembered install — never promote again
   const row = document.getElementById('installAppRow');
   if (!row) return;
   // Some home-screen shortcuts open in a browser-ish context where display-mode
@@ -13448,11 +13449,11 @@ window.addEventListener('beforeinstallprompt', function(e) {
 });
 window.addEventListener('appinstalled', function() {
   _akInstallPrompt = null;
-  const row = document.getElementById('installAppRow');
-  if (row) row.hidden = true;
+  lsSet('anthkeys-installed', '1');
+  akHideInstallAffordances();
 });
-// Belt and braces: if Anthkeys is installed (webapp entry or standalone display),
-// keep every install affordance hidden.
+// Belt and braces: if Anthkeys is installed (webapp entry, remembered install or
+// standalone display), keep every install affordance hidden.
 function akHideInstallAffordances() {
   const row = document.getElementById('installAppRow');
   if (row) row.hidden = true;
@@ -13460,7 +13461,7 @@ function akHideInstallAffordances() {
   if (banner) banner.hidden = true;
 }
 (function() {
-  if (!akIsStandalone()) return;
+  if (!akIsStandalone() && lsGet('anthkeys-installed', '') !== '1') return;
   akHideInstallAffordances();
 })();
 (function() {
@@ -13468,27 +13469,57 @@ function akHideInstallAffordances() {
   navigator.getInstalledRelatedApps().then(function(apps) {
     if (apps && apps.length) {
       _akInstallPrompt = null;
+      lsSet('anthkeys-installed', '1');
       akHideInstallAffordances();
     }
   }).catch(function() {});
 })();
+// Tiny diagnostics line in About: what this device reports about installation.
+(function() {
+  const el = document.getElementById('installDiag');
+  if (!el) return;
+  function fill(related) {
+    const modes = ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay', 'browser'];
+    let mode = 'none';
+    for (const m of modes) {
+      if (window.matchMedia('(display-mode: ' + m + ')').matches) { mode = m; break; }
+    }
+    let flag = '';
+    try { flag = lsGet('anthkeys-installed', ''); } catch (e) {}
+    el.textContent = 'Install: display:' + mode
+      + (window.navigator.standalone === true ? ' \u00b7 ios-standalone' : '')
+      + ' \u00b7 remembered:' + (flag || 'none')
+      + ' \u00b7 related:' + related;
+  }
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(function(a) { fill(a.length); }).catch(function() { fill('err'); });
+  } else {
+    fill('n/a');
+  }
+})();
 document.addEventListener('click', function(e) {
   const btn = e.target.closest ? e.target.closest('#btnInstallApp') : null;
   if (!btn || !_akInstallPrompt) return;
+  if (lsGet('anthkeys-installed', '') === '1' || akIsStandalone()) {
+    const gone = document.getElementById('installAppRow');
+    if (gone) gone.hidden = true;
+    return;
+  }
   const prompt = _akInstallPrompt;
   _akInstallPrompt = null;
   btn.disabled = true;
   const row = document.getElementById('installAppRow');
-  const finish = function() {
+  const finish = function(accepted) {
     btn.disabled = false;
+    if (accepted) lsSet('anthkeys-installed', '1');
     if (row) row.hidden = true;
   };
   try {
     prompt.prompt();
-    prompt.userChoice.then(finish, finish);
+    prompt.userChoice.then(function(choice) { finish(choice && choice.outcome === 'accepted'); }, function() { finish(false); });
   } catch (err) {
     // The prompt can be refused (e.g. the app is already installed) — never leave the button stuck.
-    finish();
+    finish(false);
   }
 });
 
@@ -13638,7 +13669,7 @@ onId('btnNotifyTest', 'click', async function() {
 let reloadOnUpdate = false;
 if ('serviceWorker' in navigator) {
   let refreshing = false;
-  navigator.serviceWorker.register('sw.js?v=40').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=41').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!reloadOnUpdate || refreshing) return;
     refreshing = true;
@@ -18203,6 +18234,29 @@ function initDebugPanel() {
   st.textContent = stx.length ? stx.join('\n') : '(empty)';
   box.appendChild(st);
   box.appendChild(akDebugRow('sw', (navigator.serviceWorker && navigator.serviceWorker.controller) ? 'active' : 'none'));
+  var instRow = akDebugRow('install', 'checking\u2026');
+  box.appendChild(instRow);
+  (function () {
+    var parts = [];
+    var modes = ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay', 'browser'];
+    var mode = 'none';
+    for (var mi = 0; mi < modes.length; mi++) {
+      if (window.matchMedia('(display-mode: ' + modes[mi] + ')').matches) { mode = modes[mi]; break; }
+    }
+    parts.push('display:' + mode);
+    if (window.navigator.standalone === true) parts.push('ios-standalone');
+    var flag = null;
+    try { flag = localStorage.getItem('anthkeys-installed'); } catch (e2) {}
+    parts.push('remembered:' + (flag || 'none'));
+    instRow.lastChild.textContent = parts.join(' ');
+    if (navigator.getInstalledRelatedApps) {
+      navigator.getInstalledRelatedApps().then(function (apps) {
+        instRow.lastChild.textContent += ' related:' + apps.length;
+      }).catch(function () { instRow.lastChild.textContent += ' related:err'; });
+    } else {
+      instRow.lastChild.textContent += ' related:n/a';
+    }
+  })();
   box.appendChild(akDebugRow('online', navigator.onLine ? 'yes' : 'no'));
   box.appendChild(akDebugRow('lang', document.documentElement.lang || navigator.language || ''));
   var errRow = akDebugRow('errors', '0');

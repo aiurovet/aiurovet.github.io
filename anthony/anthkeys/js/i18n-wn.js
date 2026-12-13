@@ -6,6 +6,10 @@
 const I18N_WN = window.I18N_WN || {};
 
 I18N_WN.es = {
+  'v54.16': [
+    'Corregido: el botón Instalar Anthkeys también se oculta al abrir desde un acceso directo de la pantalla de inicio, y las instalaciones se recuerdan para que no vuelva a aparecer.',
+    'Nuevo: ?debug=1 ahora muestra el estado de instalación (modo de pantalla, instalación recordada, apps relacionadas) para rastrear problemas de cada dispositivo.',
+  ],
   'v54.15': [
     'Corregido: el botón Instalar Anthkeys ahora se oculta de forma fiable dentro de la app instalada, y al pulsarlo ya no se bloquea.',
   ],
@@ -383,6 +387,10 @@ I18N_WN.es = {
 };
 
 I18N_WN.fr = {
+  'v54.16': [
+    'Corrigé : le bouton Installer Anthkeys se masque aussi à l’ouverture via un raccourci d’écran d’accueil, et les installations sont mémorisées pour qu’il ne revienne plus.',
+    'Nouveau : ?debug=1 affiche désormais l’état d’installation (mode d’affichage, installation mémorisée, apps associées) pour cerner les problèmes propres à chaque appareil.',
+  ],
   'v54.15': [
     'Corrigé : le bouton Installer Anthkeys est maintenant bien masqué dans l’application installée, et le toucher ne peut plus se bloquer.',
   ],
@@ -760,6 +768,10 @@ I18N_WN.fr = {
 };
 
 I18N_WN.de = {
+  'v54.16': [
+    'Behoben: Die Schaltfläche „Anthkeys installieren“ wird auch beim Start über eine Home-Screen-Verknüpfung ausgeblendet, und Installationen werden gemerkt, damit sie nie zurückkommt.',
+    'Neu: ?debug=1 zeigt jetzt den Installationsstatus (Anzeigemodus, gemerkte Installation, verwandte Apps) zur Fehlersuche auf jedem Gerät.',
+  ],
   'v54.15': [
     'Behoben: Die Schaltfläche „Anthkeys installieren“ ist in der installierten App nun zuverlässig ausgeblendet, und ein Tipp darauf bleibt nicht mehr hängen.',
   ],
@@ -1137,6 +1149,10 @@ I18N_WN.de = {
 };
 
 I18N_WN.it = {
+  'v54.16': [
+    'Corretto: il pulsante Installa Anthkeys si nasconde anche all’apertura da un collegamento in home screen, e le installazioni vengono ricordate così non torna più.',
+    'Novità: ?debug=1 ora mostra lo stato di installazione (modalità di visualizzazione, installazione memorizzata, app correlate) per diagnosticare i problemi di ogni dispositivo.',
+  ],
   'v54.15': [
     'Corretto: il pulsante Installa Anthkeys ora è nascosto in modo affidabile nell’app installata, e toccarlo non si blocca più.',
   ],
@@ -1514,6 +1530,10 @@ I18N_WN.it = {
 };
 
 I18N_WN.pt = {
+  'v54.16': [
+    'Corrigido: o botão Instalar Anthkeys também fica oculto ao abrir por um atalho da tela inicial, e as instalações são lembradas para que ele não volte.',
+    'Novo: ?debug=1 agora mostra o estado de instalação (modo de exibição, instalação lembrada, apps relacionados) para diagnosticar problemas de cada aparelho.',
+  ],
   'v54.15': [
     'Corrigido: o botão Instalar Anthkeys agora fica oculto de forma confiável dentro do app instalado, e tocar nele não trava mais.',
   ],
@@ -1891,6 +1911,10 @@ I18N_WN.pt = {
 };
 
 I18N_WN.nl = {
+  'v54.16': [
+    'Opgelost: de knop Anthkeys installeren blijft nu ook verborgen bij openen via een startscherm-snelkoppeling, en installaties worden onthouden zodat hij nooit terugkomt.',
+    'Nieuw: ?debug=1 toont nu de installatiestatus (weergavemodus, onthouden installatie, gerelateerde apps) om apparaatspecifieke problemen te vinden.',
+  ],
   'v54.15': [
     'Opgelost: de knop Anthkeys installeren is nu betrouwbaar verborgen in de geïnstalleerde app, en erop tikken loopt niet meer vast.',
   ],
@@ -2268,6 +2292,10 @@ I18N_WN.nl = {
 };
 
 I18N_WN.ja = {
+  'v54.16': [
+    '修正：ホーム画面のショートカットから開いた場合も「Anthkeysをインストール」ボタンを非表示にし、インストール済みを記憶して再表示されないようにしました。',
+    '新機能：?debug=1 にインストール状態（表示モード、記憶したインストール、関連アプリ）が表示され、端末ごとの問題を調べられます。',
+  ],
   'v54.15': [
     '修正：インストール済みアプリ内では「Anthkeysをインストール」ボタンが確実に非表示になり、タップしても固まらなくなりました。',
   ],
@@ -2645,6 +2673,10 @@ I18N_WN.ja = {
 };
 
 I18N_WN.ru = {
+  'v54.16': [
+    'Исправлено: кнопка «Установить Anthkeys» скрывается и при запуске через ярлык на главном экране, а установка запоминается, чтобы кнопка больше не возвращалась.',
+    'Новое: ?debug=1 теперь показывает состояние установки (режим отображения, запомненная установка, связанные приложения) для поиска проблем на конкретных устройствах.',
+  ],
   'v54.15': [
     'Исправлено: кнопка «Установить Anthkeys» теперь надёжно скрыта в установленном приложении, и нажатие на неё больше не зависает.',
   ],
@@ -3022,6 +3054,10 @@ I18N_WN.ru = {
 };
 
 I18N_WN.ko = {
+  'v54.16': [
+    '수정: 홈 화면 바로가기로 열었을 때도 Anthkeys 설치 버튼을 숨기고, 설치를 기억해 다시 나타나지 않게 했습니다.',
+    '새 기능: ?debug=1에 설치 상태(디스플레이 모드, 기억된 설치, 관련 앱)가 표시되어 기기별 문제를 파악할 수 있습니다.',
+  ],
   'v54.15': [
     '수정: 설치된 앱 안에서 Anthkeys 설치 버튼이 확실히 숨겨지고, 눌러도 멈추지 않습니다.',
   ],
@@ -3399,6 +3435,10 @@ I18N_WN.ko = {
 };
 
 I18N_WN.pl = {
+  'v54.16': [
+    'Naprawiono: przycisk Zainstaluj Anthkeys ukrywa się także przy otwieraniu ze skrótu na ekranie głównym, a instalacje są zapamiętywane, by już nie wracał.',
+    'Nowość: ?debug=1 pokazuje teraz stan instalacji (tryb wyświetlania, zapamiętana instalacja, powiązane aplikacje), co pomaga diagnozować problemy na urządzeniach.',
+  ],
   'v54.15': [
     'Naprawiono: przycisk Zainstaluj Anthkeys jest teraz niezawodnie ukryty w zainstalowanej aplikacji, a jego dotknięcie już się nie zawiesza.',
   ],
@@ -3776,6 +3816,10 @@ I18N_WN.pl = {
 };
 
 I18N_WN.tr = {
+  'v54.16': [
+    'Düzeltildi: Anthkeys’i Yükle düğmesi ana ekran kısayoluyla açıldığında da gizleniyor ve yüklemeler hatırlanıyor, böylece bir daha geri gelmiyor.',
+    'Yeni: ?debug=1 artık yükleme durumunu (görüntü modu, hatırlanan yükleme, ilgili uygulamalar) göstererek cihaza özgü sorunları bulmayı kolaylaştırıyor.',
+  ],
   'v54.15': [
     'Düzeltildi: Anthkeys’i Yükle düğmesi yüklü uygulamanın içinde artık güvenilir şekilde gizli ve dokunmak takılmıyor.',
   ],
@@ -4153,6 +4197,10 @@ I18N_WN.tr = {
 };
 
 I18N_WN.vi = {
+  'v54.16': [
+    'Đã sửa: nút Cài đặt Anthkeys cũng ẩn khi mở từ lối tắt màn hình chính, và việc cài đặt được ghi nhớ nên nó không quay lại nữa.',
+    'Mới: ?debug=1 hiện hiển thị trạng thái cài đặt (chế độ hiển thị, cài đặt đã ghi nhớ, ứng dụng liên quan) để chẩn đoán vấn đề trên từng thiết bị.',
+  ],
   'v54.15': [
     'Đã sửa: nút Cài đặt Anthkeys giờ ẩn đáng tin cậy trong ứng dụng đã cài, và chạm vào không còn bị treo.',
   ],
@@ -4530,6 +4578,10 @@ I18N_WN.vi = {
 };
 
 I18N_WN.ar = {
+  'v54.16': [
+    'إصلاح: زر تثبيت Anthkeys يختفي أيضاً عند الفتح عبر اختصار الشاشة الرئيسية، وتُتذكر عمليات التثبيت فلا يعود مرة أخرى.',
+    'جديد: ?debug=1 يعرض الآن حالة التثبيت (وضع العرض، التثبيت المتذكّر، التطبيقات المرتبطة) لتشخيص مشكلات كل جهاز.',
+  ],
   'v54.15': [
     'إصلاح: زر تثبيت Anthkeys يختفي الآن بشكل موثوق داخل التطبيق المثبت، والنقر عليه لا يتعلّقل بعد الآن.',
   ],
@@ -4907,6 +4959,10 @@ I18N_WN.ar = {
 };
 
 I18N_WN.hi = {
+  'v54.16': [
+    'ठीक किया गया: होम स्क्रीन शॉर्टकट से खोलने पर भी Anthkeys इंस्टॉल करें बटन छिप जाता है, और इंस्टॉल याद रखा जाता है ताकि वह दोबारा न आए।',
+    'नया: ?debug=1 अब इंस्टॉल स्थिति (डिस्प्ले मोड, याद किया गया इंस्टॉल, संबंधित ऐप्स) दिखाता है, जिससे डिवाइस-विशिष्ट समस्याएँ पकड़ना आसान होता है।',
+  ],
   'v54.15': [
     'ठीक किया गया: इंस्टॉल किए गए ऐप में Anthkeys इंस्टॉल करें बटन अब भरोसेमंद तरीके से छिपा रहता है, और उसे टैप करने पर अटकता नहीं।',
   ],
@@ -5284,6 +5340,10 @@ I18N_WN.hi = {
 };
 
 I18N_WN.sv = {
+  'v54.16': [
+    'Fixat: knappen Installera Anthkeys göms även vid öppning via en genväg på startskärmen, och installationer minns så att den aldrig kommer tillbaka.',
+    'Nytt: ?debug=1 visar nu installationsstatus (visningsläge, ihågkommen installation, relaterade appar) för att spåra problem per enhet.',
+  ],
   'v54.15': [
     'Fixat: knappen Installera Anthkeys är nu tillförlitligt dold i den installerade appen, och att trycka på den fastnar inte längre.',
   ],
@@ -5661,6 +5721,10 @@ I18N_WN.sv = {
 };
 
 I18N_WN.da = {
+  'v54.16': [
+    'Rettet: knappen Installer Anthkeys skjules også ved åbning via en genvej på hjemmeskærmen, og installationer huskes, så den aldrig vender tilbage.',
+    'Nyt: ?debug=1 viser nu installationsstatus (visningstilstand, husket installation, relaterede apps) til at finde problemsager pr. enhed.',
+  ],
   'v54.15': [
     'Rettet: knappen Installer Anthkeys er nu pålideligt skjult i den installerede app, og et tryk på den fryser ikke længere.',
   ],
@@ -6038,6 +6102,10 @@ I18N_WN.da = {
 };
 
 I18N_WN.fi = {
+  'v54.16': [
+    'Korjattu: Asenna Anthkeys -painike piilotetaan nyt myös avattaessa aloitusnäytön pikakuvakkeesta, ja asennukset muistetaan ettei se palaa.',
+    'Uutta: ?debug=1 näyttää nyt asennustilan (näkymätilan, muistetun asennuksen, liittyvät sovellukset) laitekohtaisten ongelmien jäljittämiseen.',
+  ],
   'v54.15': [
     'Korjattu: Asenna Anthkeys -painike on nyt luotettavasti piilotettu asennetussa sovelluksessa, eikä sen napauttaminen jää enää jumiin.',
   ],
@@ -6415,6 +6483,10 @@ I18N_WN.fi = {
 };
 
 I18N_WN.no = {
+  'v54.16': [
+    'Fikset: knappen Installer Anthkeys skjules også ved åpning via en snarvei på startsiden, og installasjoner huskes slik at den aldri kommer tilbake.',
+    'Nytt: ?debug=1 viser nå installasjonsstatus (visningsmodus, husket installasjon, relaterte apper) for å spore problemer per enhet.',
+  ],
   'v54.15': [
     'Fikset: knappen Installer Anthkeys er nå pålitelig skjult i den installerte appen, og å trykke på den fryser ikke lenger.',
   ],
@@ -6792,6 +6864,10 @@ I18N_WN.no = {
 };
 
 I18N_WN.cs = {
+  'v54.16': [
+    'Opraveno: tlačítko Nainstalovat Anthkeys se skrývá i při otevření ze zástupce na domovské obrazovce a instalace se zapamatují, aby se už nevrátilo.',
+    'Nové: ?debug=1 nyní zobrazuje stav instalace (režim zobrazení, zapamatovaná instalace, související aplikace), což pomáhá řešit problémy na konkrétních zařízeních.',
+  ],
   'v54.15': [
     'Opraveno: tlačítko Nainstalovat Anthkeys je teď v nainstalované aplikaci spolehlivě skryté a jeho klepnutí se už nezasekne.',
   ],
@@ -7169,6 +7245,10 @@ I18N_WN.cs = {
 };
 
 I18N_WN.hu = {
+  'v54.16': [
+    'Javítva: az Anthkeys telepítése gomb a kezdőképernyős parancsikonról történő megnyitáskor is elrejtődik, és a telepítéseket megjegyezzük, így többé nem tér vissza.',
+    'Új: a ?debug=1 most már a telepítési állapotot is mutatja (megjelenítési mód, megjegyzett telepítés, kapcsolódó alkalmazások) az eszközspecifikus problémákhoz.',
+  ],
   'v54.15': [
     'Javítva: az Anthkeys telepítése gomb most már megbízhatóan rejtett a telepített alkalmazásban, és megnyomása sem akad el.',
   ],
