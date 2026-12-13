@@ -7660,6 +7660,22 @@ $('#setTo').addEventListener('change', e => setS('timeoutSec', Math.min(60, Math
 
 $('#setLight').addEventListener('change', e => { if (SETTINGS.autoTheme) { e.target.checked = !!SETTINGS.light; return; } setS('light', e.target.checked); applyTheme(); });
 
+// Seasonal effects toggle (v24.0)
+(function () {
+  var cb = document.getElementById('setSeasonal');
+  if (!cb) return;
+  try { cb.checked = localStorage.getItem('omSeasonal') !== '0'; } catch (eS0) {}
+  cb.addEventListener('change', function () {
+    try {
+      var b = document.querySelector('[data-season]');
+      if (b) b.style.display = this.checked ? '' : 'none';
+      try { localStorage.setItem('omSeasonal', this.checked ? '1' : '0'); } catch (eS1) {}
+    } catch (eS2) {}
+  });
+  // apply saved state on load (hide if off)
+  try { if (localStorage.getItem('omSeasonal') === '0') { var b2 = document.querySelector('[data-season]'); if (b2) b2.style.display = 'none'; } } catch (eS3) {}
+})();
+
 
 
 $('#setSkipImg').addEventListener('change', e => setS('skipImages', e.target.checked));
