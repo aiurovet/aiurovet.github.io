@@ -997,15 +997,22 @@ html[data-scheme="dark"] .toast {
 /* EXPRESSIVE MODES */
 
 html[data-mode="expressive"] .card,
-html[data-mode="expressive"] .file-row {
-  border-radius: var(--shape-full);
+html[data-mode="playful"] .card {
+  border-radius: var(--shape-xl);
 }
-html[data-mode="expressive"] .action-card-icon {
-  border-radius: var(--shape-full);
-}
-html[data-mode="playful"] .card,
+html[data-mode="expressive"] .file-row,
 html[data-mode="playful"] .file-row {
   border-radius: var(--shape-full);
+}
+html[data-mode="expressive"] .action-card-icon,
+html[data-mode="playful"] .action-card-icon {
+  border-radius: var(--shape-full);
+}
+html[data-mode="expressive"] .form-card:not(.collapsible),
+html[data-mode="expressive"] .settings-card:not(.collapsible),
+html[data-mode="playful"] .form-card:not(.collapsible),
+html[data-mode="playful"] .settings-card:not(.collapsible) {
+  padding: 1.6em 2.2em;
 }
 html[data-mode="playful"] #screen-home .action-card {
   background: var(--secondary-container);
