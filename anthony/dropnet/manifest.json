@@ -2,13 +2,13 @@
   "name": "DropNet",
   "short_name": "DropNet",
   "description": "Drop files on the network and pick them up on another device on the same Wi-Fi",
-  "start_url": "index.html?v=0.2.1",
+  "start_url": "index.html?v=0.2.2",
   "display": "standalone",
   "background_color": "#f4f8f5",
   "theme_color": "#007b31",
   "icons": [
     {
-      "src": "ux/images/dropnet.svg?v=0.2.1",
+      "src": "ux/images/dropnet.svg?v=0.2.2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

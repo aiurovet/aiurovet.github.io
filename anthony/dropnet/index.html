@@ -7,18 +7,18 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.1">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.1">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.2">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.2">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.1"></script>
+	<script src="ux/scripts/main.js?v=0.2.2"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.1" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.2" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -82,15 +82,20 @@
 					</div>
 					<div class="live-code-row">
 						<div class="live-code" id="live-code">&mdash;&mdash;&mdash;&mdash;&mdash;</div>
-						<button class="btn small outlined" onclick="Main.onClickCopyCode();">Copy</button>
+					</div>
+					<div class="share-actions">
+						<button class="btn small tonal" onclick="Main.onClickCopyCode();">Copy code</button>
+						<button class="btn small outlined" onclick="Main.onClickCopyLink();">Copy link</button>
+						<button class="btn small outlined" id="btn-share" onclick="Main.onClickShare();">Share</button>
 					</div>
 					<div class="live-qr-wrap"><canvas id="live-qr"></canvas></div>
-					<p class="footnote">On other devices open <span class="mono" id="live-link"></span> or scan the
-						code, then tap <b>Pick up</b>.</p>
+					<p class="footnote">On the other device, open this link or scan the QR, then tap <b>Pick up</b>.</p>
+					<p class="share-link mono" id="live-link"></p>
 					<div class="live-devices">
 						<div class="live-label">Devices in the room</div>
 						<div id="live-devices" class="live-device-list">Waiting&hellip;</div>
 					</div>
+					<p class="footnote subtle">Keep this tab open while sharing. Files go directly between devices.</p>
 					<button class="btn outlined danger" onclick="Main.onClickStop();">Stop sharing</button>
 				</div>
 			</section>
@@ -349,47 +354,69 @@
 						</ul>
 					</div>
 
-					<div class="card settings-card">
-						<div class="settings-title">What&rsquo;s new</div>
-						<p class="help-step"><b>0.2.0</b></p>
-						<ul class="about-list">
-							<li>Twelve accent colors to theme the whole app</li>
-							<li>Start-up animations with three detail levels, and a morph into the main menu</li>
-							<li>Expressive modes: Classic, Expressive and Playful</li>
-							<li>Liquid glass with Off, Soft, Deep and Ultra levels</li>
-							<li>Flow speed for the ambient background glow</li>
-							<li>Settings split into General, Appearance and About tabs</li>
-							<li>Four app fonts: system, rounded, serif and monospace</li>
-							<li>File sorting by added order, name or size</li>
-							<li>Start screen, auto-join from room links, toasts and last-room memory</li>
-							<li>Light and dark themes, or follow the system</li>
-							<li>Auto-save picked-up files straight to the device</li>
-							<li>Device names shown to everyone in the room</li>
-						</ul>
-						<p class="help-step"><b>0.1.0</b></p>
-						<ul class="about-list">
-							<li>First release: drop any files on the network, sort them into eight
-								categories, and pick them up on another device with a room code or QR code</li>
-						</ul>
-					</div>
+					<details class="card settings-card collapsible">
+						<summary class="collapsible-head">
+							<span class="settings-title">What&rsquo;s new</span>
+							<span class="collapsible-mark" aria-hidden="true"></span>
+						</summary>
+						<div class="collapsible-body">
+							<details class="version-details" open>
+								<summary class="version-summary">0.2.2</summary>
+								<ul class="about-list">
+									<li>Ambient flow now sweeps across the whole screen, and the flow speed is much easier to feel</li>
+									<li>Expressive and Playful modes keep text comfortably inside their bubbles</li>
+									<li>Help and What&rsquo;s new are now collapsible, with What&rsquo;s new split by version</li>
+								</ul>
+							</details>
+							<details class="version-details">
+								<summary class="version-summary">0.2.0</summary>
+								<ul class="about-list">
+									<li>Twelve accent colors to theme the whole app</li>
+									<li>Start-up animations with three detail levels, and a morph into the main menu</li>
+									<li>Expressive modes: Classic, Expressive and Playful</li>
+									<li>Liquid glass with Off, Soft, Deep and Ultra levels</li>
+									<li>Flow speed for the ambient background glow</li>
+									<li>Settings split into General, Appearance and About tabs</li>
+									<li>Four app fonts: system, rounded, serif and monospace</li>
+									<li>File sorting by added order, name or size</li>
+									<li>Start screen, auto-join from room links, toasts and last-room memory</li>
+									<li>Light and dark themes, or follow the system</li>
+									<li>Auto-save picked-up files straight to the device</li>
+									<li>Device names shown to everyone in the room</li>
+								</ul>
+							</details>
+							<details class="version-details">
+								<summary class="version-summary">0.1.0</summary>
+								<ul class="about-list">
+									<li>First release: drop any files on the network, sort them into eight
+										categories, and pick them up on another device with a room code or QR code</li>
+								</ul>
+							</details>
+						</div>
+					</details>
 
-					<div class="card settings-card">
-						<div class="settings-title">Help</div>
-						<p class="help-step"><b>1. Drop.</b> On the home screen tap <b>Drop files</b>, add any
-							files, and fix up their categories if you like.</p>
-						<p class="help-step"><b>2. Share.</b> Tap <b>Drop on the network</b>. A room code and
-							QR code appear.</p>
-						<p class="help-step"><b>3. Pick up.</b> On the other device, tap <b>Pick up</b> and
-							enter the code (or scan the QR). Browse by category and tap a file to save it.</p>
-						<p class="help-step"><b>Tips</b></p>
-						<ul class="about-list">
-							<li>Keep both browser tabs open for the whole session &mdash; the tab is the device&rsquo;s mailbox</li>
-							<li>Both devices should be on the same Wi&#8209;Fi for the fastest transfer; the first handshake briefly uses the internet</li>
-							<li>New files added after others joined appear on their devices automatically</li>
-							<li>If a code is rejected, check for typos &mdash; the alphabet skips look-alikes like O, 0 and 1</li>
-							<li>Large files take a while; the progress bar shows the transfer</li>
-						</ul>
-					</div>
+					<details class="card settings-card collapsible">
+						<summary class="collapsible-head">
+							<span class="settings-title">Help</span>
+							<span class="collapsible-mark" aria-hidden="true"></span>
+						</summary>
+						<div class="collapsible-body">
+							<p class="help-step"><b>1. Drop.</b> On the home screen tap <b>Drop files</b>, add any
+								files, and fix up their categories if you like.</p>
+							<p class="help-step"><b>2. Share.</b> Tap <b>Drop on the network</b>. A room code and
+								QR code appear.</p>
+							<p class="help-step"><b>3. Pick up.</b> On the other device, tap <b>Pick up</b> and
+								enter the code (or scan the QR). Browse by category and tap a file to save it.</p>
+							<p class="help-step"><b>Tips</b></p>
+							<ul class="about-list">
+								<li>Keep both browser tabs open for the whole session &mdash; the tab is the device&rsquo;s mailbox</li>
+								<li>Both devices should be on the same Wi&#8209;Fi for the fastest transfer; the first handshake briefly uses the internet</li>
+								<li>New files added after others joined appear on their devices automatically</li>
+								<li>If a code is rejected, check for typos &mdash; the alphabet skips look-alikes like O, 0 and 1</li>
+								<li>Large files take a while; the progress bar shows the transfer</li>
+							</ul>
+						</div>
+					</details>
 				</div>
 			</section>
 		</main>
@@ -397,7 +424,7 @@
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
-			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.1" alt="DropNet"></div>
+			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.2" alt="DropNet"></div>
 			<div class="intro-title">DropNet</div>
 			<div class="intro-sub">drop it and pick it up</div>
 		</div>

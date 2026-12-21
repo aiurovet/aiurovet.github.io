@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -274,11 +274,13 @@ const Main = {
         state.live = true;
         $('live-panel').hidden = false;
         $('live-code').textContent = code.split('').join(' ');
-        $('live-link').textContent = location.origin + location.pathname + '?room=' + code;
+        $('live-link').textContent = shareUrl();
+        const shareBtn = $('btn-share');
+        if (shareBtn) shareBtn.hidden = !navigator.share;
         renderQr();
         try { localStorage.setItem('dropnet-last-code', state.code); } catch (err) { /* ignore */ }
         requestWakeLock();
-        toast('Room is open - keep this tab open');
+        toast('Room is open - share the code or link');
         return;
       } catch (err) {
         if (err && err.type === 'unavailable-id') continue; // code taken, retry
@@ -292,9 +294,31 @@ const Main = {
   onClickCopyCode() {
     const code = state.code;
     if (!code) return;
-    (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject())
-      .then(() => toast('Code copied'))
-      .catch(() => toast('Code: ' + code));
+    copyText(code, 'Code copied', 'Code: ' + code);
+  },
+
+  onClickCopyLink() {
+    if (!state.code) return;
+    copyText(shareUrl(), 'Link copied');
+  },
+
+  async onClickShare() {
+    if (!state.code) return;
+    const url = shareUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'DropNet room',
+          text: `Join my DropNet room with code ${state.code}`,
+          url,
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        // fall through to copy
+      }
+    }
+    copyText(url, 'Link copied');
   },
 
   onClickStop() {
@@ -472,7 +496,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.1" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.2" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1081,9 +1105,19 @@ function setPickStatus(text, isError) {
   el.classList.toggle('error', !!isError);
 }
 
+function shareUrl() {
+  return location.origin + location.pathname + '?room=' + state.code;
+}
+
+function copyText(text, okMsg, fallbackMsg) {
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+    .then(() => toast(okMsg))
+    .catch(() => toast(fallbackMsg || text));
+}
+
 function renderQr() {
   try {
-    const link = location.origin + location.pathname + '?room=' + state.code;
+    const link = shareUrl();
     const qr = window.qrcode(0, 'M');
     qr.addData(link);
     qr.make();
@@ -1153,7 +1187,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.1';
+    link.href = 'manifest.json?v=0.2.2';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
