@@ -1,0 +1,406 @@
+<!--
+  Copyright (C) Alexander Iurovetski 2026
+  All rights reserved under MIT license (see LICENSE file)
+-->
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>DropNet - drop files on the network</title>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.1">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.1">
+	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
+	<script src="ux/scripts/main.js?v=0.2.1"></script>
+</head>
+<body>
+	<div id="app">
+
+		<header class="app-bar">
+			<div class="app-bar-title" id="app-bar-title">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.1" alt="">
+				<span>DropNet</span>
+			</div>
+			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
+				<span class="icon">&#9881;&#65039;</span>
+			</button>
+			<button class="app-bar-action" id="btn-close" onclick="Main.onClickBack();" hidden aria-label="Close">
+				<span class="icon">&#10005;</span>
+			</button>
+		</header>
+
+		<main id="screens">
+
+			<!-- HOME -->
+			<section id="screen-home" class="screen">
+				<h1 class="display">Drop it on the network.<br>Pick it up nearby.</h1>
+				<div class="home-cards">
+					<button class="card action-card" onclick="Main.onClickDrop();">
+						<div class="action-card-icon">&#128228;</div>
+						<div class="action-card-text">
+							<div class="action-card-title">Drop files</div>
+							<div class="action-card-desc">Any files, sorted into categories, on the network</div>
+						</div>
+						<span class="action-card-chevron">&#8250;</span>
+					</button>
+					<button class="card action-card" onclick="Main.onClickPick();">
+						<div class="action-card-icon">&#128230;</div>
+						<div class="action-card-text">
+							<div class="action-card-title">Pick up</div>
+							<div class="action-card-desc">Join with a code and grab what you need</div>
+						</div>
+						<span class="action-card-chevron">&#8250;</span>
+					</button>
+				</div>
+				<p class="footnote">Both devices work best on the same Wi&#8209;Fi. Files travel directly between
+					them &mdash; nothing is stored on any server.</p>
+				<p class="version-tag" id="home-version"></p>
+			</section>
+
+			<!-- DROP (host) -->
+			<section id="screen-drop" class="screen" hidden>
+				<div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Add files">
+					<div class="dropzone-icon">&#11015;&#65039;</div>
+					<div class="dropzone-text">Drop any files here</div>
+					<div class="dropzone-sub">or tap to choose &mdash; any file type, any size</div>
+				</div>
+				<input type="file" id="file-input" multiple hidden>
+
+				<div class="chips" id="drop-chips"></div>
+				<div id="drop-file-list" class="file-list"></div>
+				<p id="drop-empty" class="empty">No files yet</p>
+
+				<div class="drop-actions" id="drop-actions">
+					<button class="btn tonal" id="btn-add-files" onclick="Main.onClickAddFiles();">+ Add files</button>
+					<button class="btn filled large" id="btn-go-live" onclick="Main.onClickGoLive();">Drop on the network</button>
+				</div>
+
+				<div id="live-panel" class="card live-panel" hidden>
+					<div class="live-head">
+						<span class="live-dot"></span>
+						<span>On the network</span>
+					</div>
+					<div class="live-code-row">
+						<div class="live-code" id="live-code">&mdash;&mdash;&mdash;&mdash;&mdash;</div>
+						<button class="btn small outlined" onclick="Main.onClickCopyCode();">Copy</button>
+					</div>
+					<div class="live-qr-wrap"><canvas id="live-qr"></canvas></div>
+					<p class="footnote">On other devices open <span class="mono" id="live-link"></span> or scan the
+						code, then tap <b>Pick up</b>.</p>
+					<div class="live-devices">
+						<div class="live-label">Devices in the room</div>
+						<div id="live-devices" class="live-device-list">Waiting&hellip;</div>
+					</div>
+					<button class="btn outlined danger" onclick="Main.onClickStop();">Stop sharing</button>
+				</div>
+			</section>
+
+			<!-- PICK (join) -->
+			<section id="screen-pick" class="screen narrow" hidden>
+				<div class="card form-card">
+					<h2 class="card-title">Pick up files</h2>
+					<p class="footnote">Enter the room code shown on the other device</p>
+					<input id="code-input" class="code-input" maxlength="5" autocomplete="off"
+						autocapitalize="characters" spellcheck="false" inputmode="latin"
+						placeholder="&#8212;&#8212;&#8212;&#8212;&#8212;">
+					<label class="field-label" for="name-input">Your device shows up as</label>
+					<input id="name-input" class="text-input" maxlength="32" autocomplete="off" spellcheck="false">
+					<button class="btn filled large" id="btn-join" onclick="Main.onClickJoin();">Join room</button>
+					<p id="pick-status" class="status" hidden></p>
+				</div>
+			</section>
+
+			<!-- BROWSE (receiver) -->
+			<section id="screen-browse" class="screen" hidden>
+				<div class="browse-bar">
+					<div class="browse-room">Room <b id="browse-code"></b></div>
+					<div class="browse-devices" id="browse-devices"></div>
+				</div>
+				<p id="browse-status" class="status" hidden></p>
+				<div class="chips" id="rx-chips"></div>
+				<div id="rx-file-list" class="file-list"></div>
+				<p id="rx-empty" class="empty">Nothing in the room yet</p>
+			</section>
+
+			<!-- SETTINGS -->
+			<section id="screen-settings" class="screen narrow" hidden>
+				<h1 class="headline">Settings</h1>
+				<div class="tabs" id="settings-tabs">
+					<button data-tab="general" class="chip" onclick="Main.onClickSettingsTab('general');">General</button>
+					<button data-tab="look" class="chip" onclick="Main.onClickSettingsTab('look');">Appearance</button>
+					<button data-tab="about" class="chip" onclick="Main.onClickSettingsTab('about');">About</button>
+				</div>
+
+				<div id="settings-look">
+				<div class="card settings-card">
+					<div class="settings-title">Accent color</div>
+					<div class="swatch-row" id="swatch-row"></div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Theme</div>
+					<div class="segmented" id="theme-seg">
+						<button data-value="system" onclick="Main.onClickSetting('theme', 'system');">System</button>
+						<button data-value="light" onclick="Main.onClickSetting('theme', 'light');">Light</button>
+						<button data-value="dark" onclick="Main.onClickSetting('theme', 'dark');">Dark</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Font family</div>
+					<div class="segmented" id="font-seg">
+						<button data-value="system" onclick="Main.onClickSetting('font', 'system');">System</button>
+						<button data-value="rounded" onclick="Main.onClickSetting('font', 'rounded');">Rounded</button>
+						<button data-value="serif" onclick="Main.onClickSetting('font', 'serif');">Serif</button>
+						<button data-value="mono" onclick="Main.onClickSetting('font', 'mono');">Mono</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Text size</div>
+					<div class="segmented" id="size-seg">
+						<button data-value="small" onclick="Main.onClickSetting('textSize', 'small');">Small</button>
+						<button data-value="medium" onclick="Main.onClickSetting('textSize', 'medium');">Medium</button>
+						<button data-value="large" onclick="Main.onClickSetting('textSize', 'large');">Large</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Corner style</div>
+					<div class="segmented" id="corners-seg">
+						<button data-value="natural" onclick="Main.onClickSetting('corners', 'natural');">Natural</button>
+						<button data-value="full" onclick="Main.onClickSetting('corners', 'full');">Extra round</button>
+						<button data-value="sharp" onclick="Main.onClickSetting('corners', 'sharp');">Sharp</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Start-up animation</span>
+							<span class="settings-desc">Intro plays on open and on the way to the main menu</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-intro" onchange="Main.onChangeIntro(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Animation detail</span>
+							<span class="settings-desc">How elaborate the intro is</span>
+						</span>
+					</label>
+					<div class="segmented" id="detail-seg">
+						<button data-value="simple" onclick="Main.onClickSetting('introDetail', 'simple');">Simple</button>
+						<button data-value="standard" onclick="Main.onClickSetting('introDetail', 'standard');">Standard</button>
+						<button data-value="rich" onclick="Main.onClickSetting('introDetail', 'rich');">Rich</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Liquid glass</div>
+					<div class="segmented" id="glass-seg">
+						<button data-value="off" onclick="Main.onClickSetting('glass', 'off');">Off</button>
+						<button data-value="soft" onclick="Main.onClickSetting('glass', 'soft');">Soft</button>
+						<button data-value="deep" onclick="Main.onClickSetting('glass', 'deep');">Deep</button>
+						<button data-value="ultra" onclick="Main.onClickSetting('glass', 'ultra');">Ultra</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Expressive mode</div>
+					<div class="segmented" id="mode-seg">
+						<button data-value="classic" onclick="Main.onClickSetting('mode', 'classic');">Classic</button>
+						<button data-value="expressive" onclick="Main.onClickSetting('mode', 'expressive');">Expressive</button>
+						<button data-value="playful" onclick="Main.onClickSetting('mode', 'playful');">Playful</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Glow intensity</div>
+					<div class="segmented" id="glow-seg">
+						<button data-value="dim" onclick="Main.onClickSetting('glow', 'dim');">Dim</button>
+						<button data-value="normal" onclick="Main.onClickSetting('glow', 'normal');">Normal</button>
+						<button data-value="bright" onclick="Main.onClickSetting('glow', 'bright');">Bright</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Flow speed</div>
+					<div class="segmented" id="flow-seg">
+						<button data-value="slow" onclick="Main.onClickSetting('flowSpeed', 'slow');">Slow</button>
+						<button data-value="normal" onclick="Main.onClickSetting('flowSpeed', 'normal');">Normal</button>
+						<button data-value="fast" onclick="Main.onClickSetting('flowSpeed', 'fast');">Fast</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Ambient flow</span>
+							<span class="settings-desc">Drifting color behind the glass</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-blobs" onchange="Main.onChangeBlobs(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+				</div>
+				</div>
+
+				<div id="settings-general" hidden>
+				<div class="card settings-card">
+					<div class="settings-title">Start screen</div>
+					<div class="segmented" id="start-seg">
+						<button data-value="home" onclick="Main.onClickSetting('startScreen', 'home');">Home</button>
+						<button data-value="drop" onclick="Main.onClickSetting('startScreen', 'drop');">Drop files</button>
+						<button data-value="pick" onclick="Main.onClickSetting('startScreen', 'pick');">Pick up</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">File sorting</div>
+					<div class="segmented" id="sort-seg">
+						<button data-value="added" onclick="Main.onClickSetting('sort', 'added');">Added</button>
+						<button data-value="name" onclick="Main.onClickSetting('sort', 'name');">Name</button>
+						<button data-value="size" onclick="Main.onClickSetting('sort', 'size');">Size</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Bounce effects</span>
+							<span class="settings-desc">Springy motion and squishy presses</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-motion" onchange="Main.onChangeMotion(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Auto-join room links</span>
+							<span class="settings-desc">Connect automatically when opening a ?room= link or QR</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-autojoin" onchange="Main.onChangeAutoJoin(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Auto-save picked-up files</span>
+							<span class="settings-desc">Download straight to the device as they arrive</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-autodl" onchange="Main.onChangeAutoDownload(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Show toasts</span>
+							<span class="settings-desc">Small pop-up messages for events and errors</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-toasts" onchange="Main.onChangeToasts(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Remember last room code</span>
+							<span class="settings-desc">Fill it in when you next open Pick up</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-remcode" onchange="Main.onChangeRememberCode(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Keep screen awake while sharing</span>
+							<span class="settings-desc">Stop the sender device from sleeping during a session</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-wake" onchange="Main.onChangeWake(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Notify when new files arrive</span>
+							<span class="settings-desc">Pop up a message as the sender adds files</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-notify" onchange="Main.onChangeNotify(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Test notification</span>
+							<span class="settings-desc">Preview how the pop-up looks</span>
+						</span>
+						<button class="btn small tonal" onclick="Main.onClickTestNotification();">Send</button>
+					</label>
+					<label class="settings-row column">
+						<span class="settings-row-text">
+							<span class="settings-title">Device name</span>
+							<span class="settings-desc">Shown to others in the room</span>
+						</span>
+						<input id="set-name" class="text-input" maxlength="32" autocomplete="off" spellcheck="false" onchange="Main.onChangeName(this.value);">
+					</label>
+				</div>
+
+				<button class="btn outlined danger" onclick="Main.onClickResetSettings();">Reset settings</button>
+				</div>
+
+				<div id="settings-about" hidden>
+					<div class="card settings-card">
+						<div class="settings-title">About DropNet</div>
+						<p>DropNet lets two devices on the same Wi&#8209;Fi trade files as easily as passing a
+							note across the room &mdash; drop files on one device, pick them up on another.</p>
+						<ul class="about-list">
+							<li>&#128279; <b>Rooms</b> &mdash; the sender opens a room and gets a five-letter code
+								and a QR code; receivers join with one tap or scan</li>
+							<li>&#127991; <b>Categories</b> &mdash; every file lands in one of eight categories
+								(Images, Videos, Audio, Documents, Archives, Software, Code, Other) automatically,
+								and can be re-filed before sharing</li>
+							<li>&#128230; <b>Direct transfer</b> &mdash; files move device-to-device over an
+								encrypted WebRTC channel; nothing is stored on any server</li>
+							<li>&#127912; <b>Material 3 Expressive</b> &mdash; twelve accent colors, light and
+								dark themes, text size, corner style, fonts and sorting</li>
+						</ul>
+					</div>
+
+					<div class="card settings-card">
+						<div class="settings-title">What&rsquo;s new</div>
+						<p class="help-step"><b>0.2.0</b></p>
+						<ul class="about-list">
+							<li>Twelve accent colors to theme the whole app</li>
+							<li>Start-up animations with three detail levels, and a morph into the main menu</li>
+							<li>Expressive modes: Classic, Expressive and Playful</li>
+							<li>Liquid glass with Off, Soft, Deep and Ultra levels</li>
+							<li>Flow speed for the ambient background glow</li>
+							<li>Settings split into General, Appearance and About tabs</li>
+							<li>Four app fonts: system, rounded, serif and monospace</li>
+							<li>File sorting by added order, name or size</li>
+							<li>Start screen, auto-join from room links, toasts and last-room memory</li>
+							<li>Light and dark themes, or follow the system</li>
+							<li>Auto-save picked-up files straight to the device</li>
+							<li>Device names shown to everyone in the room</li>
+						</ul>
+						<p class="help-step"><b>0.1.0</b></p>
+						<ul class="about-list">
+							<li>First release: drop any files on the network, sort them into eight
+								categories, and pick them up on another device with a room code or QR code</li>
+						</ul>
+					</div>
+
+					<div class="card settings-card">
+						<div class="settings-title">Help</div>
+						<p class="help-step"><b>1. Drop.</b> On the home screen tap <b>Drop files</b>, add any
+							files, and fix up their categories if you like.</p>
+						<p class="help-step"><b>2. Share.</b> Tap <b>Drop on the network</b>. A room code and
+							QR code appear.</p>
+						<p class="help-step"><b>3. Pick up.</b> On the other device, tap <b>Pick up</b> and
+							enter the code (or scan the QR). Browse by category and tap a file to save it.</p>
+						<p class="help-step"><b>Tips</b></p>
+						<ul class="about-list">
+							<li>Keep both browser tabs open for the whole session &mdash; the tab is the device&rsquo;s mailbox</li>
+							<li>Both devices should be on the same Wi&#8209;Fi for the fastest transfer; the first handshake briefly uses the internet</li>
+							<li>New files added after others joined appear on their devices automatically</li>
+							<li>If a code is rejected, check for typos &mdash; the alphabet skips look-alikes like O, 0 and 1</li>
+							<li>Large files take a while; the progress bar shows the transfer</li>
+						</ul>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<div id="toast" class="toast" role="status" hidden></div>
+
+		<div id="intro" class="intro-overlay" hidden>
+			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.1" alt="DropNet"></div>
+			<div class="intro-title">DropNet</div>
+			<div class="intro-sub">drop it and pick it up</div>
+		</div>
+	</div>
+</body>
+</html>
