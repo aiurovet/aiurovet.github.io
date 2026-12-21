@@ -7,18 +7,18 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.7">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.7">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.8">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.8">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.7"></script>
+	<script src="ux/scripts/main.js?v=0.2.8"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.7" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.8" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -211,15 +211,6 @@
 				</div>
 
 				<div class="card settings-card">
-					<div class="settings-title">Expressive mode</div>
-					<div class="segmented" id="mode-seg">
-						<button data-value="classic" onclick="Main.onClickSetting('mode', 'classic');">Classic</button>
-						<button data-value="expressive" onclick="Main.onClickSetting('mode', 'expressive');">Expressive</button>
-						<button data-value="playful" onclick="Main.onClickSetting('mode', 'playful');">Playful</button>
-					</div>
-				</div>
-
-				<div class="card settings-card">
 					<div class="settings-title">Glow intensity</div>
 					<div class="segmented" id="glow-seg">
 						<button data-value="dim" onclick="Main.onClickSetting('glow', 'dim');">Dim</button>
@@ -361,6 +352,12 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.8</summary>
+								<ul class="about-list">
+									<li>Removed the Expressive mode setting &mdash; the app is now always Classic</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.7</summary>
 								<ul class="about-list">
 									<li>Expressive and Playful cards keep text inside with roomier padding and gentler corners</li>
@@ -455,7 +452,7 @@
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
-			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.7" alt="DropNet"></div>
+			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.8" alt="DropNet"></div>
 			<div class="intro-title">DropNet</div>
 			<div class="intro-sub">drop it and pick it up</div>
 		</div>

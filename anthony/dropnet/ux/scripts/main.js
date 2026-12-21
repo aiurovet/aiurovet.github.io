@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.7';
+const VERSION = '0.2.8';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -92,7 +92,6 @@ const DEFAULT_SETTINGS = {
   font: 'system',
   textSize: 'medium',
   corners: 'natural',
-  mode: 'classic',
   sort: 'added',
   glass: 'soft',
   flowSpeed: 'normal',
@@ -496,7 +495,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.7" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.8" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -940,7 +939,6 @@ function applySettings() {
   html.dataset.motion = s.bounce ? 'full' : 'reduced';
   html.dataset.glass = s.glass === 'off' ? 'off' : 'on';
   html.dataset.blobs = s.blobs ? 'on' : 'off';
-  html.dataset.mode = s.mode || 'classic';
   const rootStyle = html.style;
   const palette = buildPalette(accent, dark);
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
@@ -981,7 +979,7 @@ function renderSettings() {
     btn.style.setProperty('--c', hsl(h, sat, l));
     btn.classList.toggle('selected', ACCENTS[i].id === s.accent);
   });
-  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'detail-seg': 'introDetail', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'mode-seg': 'mode', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow' };
+  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'detail-seg': 'introDetail', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow' };
   for (const seg of document.querySelectorAll('.segmented')) {
     const key = segKeys[seg.id];
     if (!key) continue;
@@ -1026,7 +1024,7 @@ function loadSettings() {
     state.settings.glass = state.settings.glass ? 'soft' : 'off';
   }
   if (!['off', 'soft', 'deep', 'ultra'].includes(state.settings.glass)) state.settings.glass = 'soft';
-  if (!['classic', 'expressive', 'playful'].includes(state.settings.mode)) state.settings.mode = 'classic';
+  delete state.settings.mode; // 0.2.x mode selector removed
   if (!['slow', 'normal', 'fast'].includes(state.settings.flowSpeed)) state.settings.flowSpeed = 'normal';
   if (!['dim', 'normal', 'bright'].includes(state.settings.glow)) state.settings.glow = 'normal';
   if (!['simple', 'standard', 'rich'].includes(state.settings.introDetail)) state.settings.introDetail = 'standard';
@@ -1187,7 +1185,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.7';
+    link.href = 'manifest.json?v=0.2.8';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
