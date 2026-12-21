@@ -7,18 +7,18 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.2">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.2">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.3">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.3">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.2"></script>
+	<script src="ux/scripts/main.js?v=0.2.3"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.2" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.3" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -361,11 +361,18 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.3</summary>
+								<ul class="about-list">
+									<li>Fixed the room code clipping at the top in the sharing panel</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.2</summary>
 								<ul class="about-list">
 									<li>Ambient flow now sweeps across the whole screen, and the flow speed is much easier to feel</li>
 									<li>Expressive and Playful modes keep text comfortably inside their bubbles</li>
 									<li>Help and What&rsquo;s new are now collapsible, with What&rsquo;s new split by version</li>
+									<li>Easier sharing with Copy code, Copy link and Share</li>
 								</ul>
 							</details>
 							<details class="version-details">
@@ -424,7 +431,7 @@
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
-			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.2" alt="DropNet"></div>
+			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.3" alt="DropNet"></div>
 			<div class="intro-title">DropNet</div>
 			<div class="intro-sub">drop it and pick it up</div>
 		</div>
