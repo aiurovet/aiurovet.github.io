@@ -954,6 +954,26 @@ a:hover {
 .about-list li {
   margin: 0.6em 0;
 }
+.about-version {
+  color: var(--on-surface-variant);
+  margin: 1em 0 0;
+}
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  margin-top: 0.8em;
+}
+.about-actions .btn {
+  min-width: 11em;
+  padding: 0.65em 1.6em;
+  white-space: nowrap;
+}
+.about-status {
+  color: var(--on-surface-variant);
+  font-size: 0.9em;
+  margin: 0.8em 0 0;
+}
 .help-step {
   margin: 0.8em 0;
 }

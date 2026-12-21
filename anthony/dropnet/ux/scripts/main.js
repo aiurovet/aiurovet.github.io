@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.8';
+const VERSION = '0.2.9';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -137,6 +137,8 @@ const state = {
   settingsTab: 'general',
   uidSeq: 0,
   toastTimer: null,
+  updateVersion: null,
+  installPrompt: null,
   introTimer: null,
   morphTimer: null,
   firstShow: true,
@@ -464,6 +466,74 @@ const Main = {
     saveSettings();
   },
 
+  async onClickCheckUpdates() {
+    const btn = $('btn-check-updates');
+    if (state.updateVersion) {
+      location.href = location.pathname + '?v=' + encodeURIComponent(state.updateVersion);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Checking\u2026';
+    setAboutStatus('update-status', '');
+    try {
+      if (!/^https?:$/.test(location.protocol)) throw new Error('local file');
+      const res = await fetch('version.json?check=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('bad response');
+      const data = await res.json();
+      const latest = String(data.version || '').trim();
+      if (!/^\d+(\.\d+)*$/.test(latest)) throw new Error('bad version');
+      if (compareVersions(latest, VERSION) > 0) {
+        state.updateVersion = latest;
+        btn.textContent = 'Update now';
+        setAboutStatus('update-status', `Version ${latest} is available. Tap Update now to reload DropNet.`);
+        toast(`Update available: v${latest}`, true);
+      } else {
+        setAboutStatus('update-status', `You're up to date - v${VERSION}.`);
+        toast(`You're up to date - v${VERSION}`, true);
+      }
+    } catch (err) {
+      const msg = location.protocol === 'file:'
+        ? 'Updates can only be checked from the hosted app.'
+        : 'Could not check for updates. Check your connection and try again.';
+      setAboutStatus('update-status', msg);
+      toast(msg, true);
+    } finally {
+      btn.disabled = false;
+      if (!state.updateVersion) btn.textContent = 'Check for updates';
+    }
+  },
+
+  onClickInstallApp() {
+    if (isStandalone()) {
+      setAboutStatus('install-status', 'DropNet is already installed on this device.');
+      toast('DropNet is already installed', true);
+      return;
+    }
+    if (state.installPrompt) {
+      state.installPrompt.prompt();
+      state.installPrompt.userChoice.then((choice) => {
+        if (choice.outcome === 'accepted') {
+          setAboutStatus('install-status', 'Installing DropNet\u2026');
+          toast('Installing DropNet\u2026', true);
+        } else {
+          setAboutStatus('install-status', 'Install cancelled. You can try again any time.');
+        }
+        state.installPrompt = null;
+        refreshInstallButton();
+      }).catch(() => {
+        setAboutStatus('install-status', 'Install did not start. You can try again any time.');
+        state.installPrompt = null;
+        refreshInstallButton();
+      });
+      return;
+    }
+    const msg = location.protocol === 'file:'
+      ? 'Open DropNet from airovet.com to install it.'
+      : 'Open your browser menu, then choose Install app or Add to Home screen.';
+    setAboutStatus('install-status', msg);
+    toast(msg, true);
+  },
+
   onClickResetSettings() {
     state.settings = { ...DEFAULT_SETTINGS };
     saveSettings();
@@ -495,7 +565,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.8" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.9" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -997,6 +1067,7 @@ function renderSettings() {
   $('set-notify').checked = s.notifyFiles;
   $('set-autodl').checked = s.autoDownload;
   if (document.activeElement !== $('set-name')) $('set-name').value = s.deviceName || guessDeviceName();
+  refreshInstallButton();
   const tab = state.settingsTab || 'general';
   for (const el of document.querySelectorAll('#settings-tabs .chip')) {
     el.classList.toggle('selected', el.dataset.tab === tab);
@@ -1149,6 +1220,36 @@ function toast(text, force) {
   state.toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
 }
 
+function setAboutStatus(id, text) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+function compareVersions(a, b) {
+  const left = String(a).split('.').map(Number);
+  const right = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const diff = (left[i] || 0) - (right[i] || 0);
+    if (diff) return diff;
+  }
+  return 0;
+}
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+}
+
+function refreshInstallButton() {
+  const btn = $('btn-install-app');
+  if (!btn) return;
+  btn.title = state.installPrompt
+    ? 'Install DropNet on this device'
+    : 'How to install DropNet';
+}
+
 function stopPeer() {
   releaseWakeLock();
   if (state.peer) {
@@ -1185,11 +1286,23 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.8';
+    link.href = 'manifest.json?v=0.2.9';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
   }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.installPrompt = e;
+    refreshInstallButton();
+  });
+  window.addEventListener('appinstalled', () => {
+    state.installPrompt = null;
+    refreshInstallButton();
+    setAboutStatus('install-status', 'DropNet is installed. Open it from your app list or home screen.');
+    toast('DropNet installed', true);
+  });
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (state.settings.theme === 'system') applySettings();
@@ -1235,8 +1348,9 @@ function init() {
   // About versions
   // (removed - version info lives in the What's new tab)
 
-  // Version tag on home
+  // Version tags
   $('home-version').textContent = 'DropNet v' + VERSION;
+  $('about-version').textContent = 'v' + VERSION;
 
   // Deep link ?room=CODE
   const room = new URLSearchParams(location.search).get('room');
