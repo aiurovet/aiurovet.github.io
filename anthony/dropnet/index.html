@@ -7,18 +7,18 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.5">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.5">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.6">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.6">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.5"></script>
+	<script src="ux/scripts/main.js?v=0.2.6"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.5" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.6" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -361,6 +361,12 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.6</summary>
+								<ul class="about-list">
+									<li>Widened the sharing buttons and device pills so text sits inside with room to breathe</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.5</summary>
 								<ul class="about-list">
 									<li>Made setting bubbles size to their labels so text no longer crowds the edges</li>
@@ -443,7 +449,7 @@
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
-			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.5" alt="DropNet"></div>
+			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.6" alt="DropNet"></div>
 			<div class="intro-title">DropNet</div>
 			<div class="intro-sub">drop it and pick it up</div>
 		</div>
