@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.9">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.11">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.9">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.9">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.11">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.11">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.9"></script>
+	<script src="ux/scripts/main.js?v=0.2.11"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.9" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.11" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -132,7 +132,6 @@
 
 			<!-- SETTINGS -->
 			<section id="screen-settings" class="screen narrow" hidden>
-				<h1 class="headline">Settings</h1>
 				<div class="tabs" id="settings-tabs">
 					<button data-tab="general" class="chip" onclick="Main.onClickSettingsTab('general');">General</button>
 					<button data-tab="look" class="chip" onclick="Main.onClickSettingsTab('look');">Appearance</button>
@@ -346,7 +345,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.9</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.11</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -362,6 +361,19 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.11</summary>
+								<ul class="about-list">
+									<li>Test notification now sends a real system notification when allowed</li>
+								</ul>
+							</details>
+							<details class="version-details">
+								<summary class="version-summary">0.2.10</summary>
+								<ul class="about-list">
+									<li>The Install app button now disappears once DropNet is installed</li>
+									<li>Removed the duplicate Settings heading from the Settings screen</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.9</summary>
 								<ul class="about-list">
 									<li>Added Check for updates and Install app buttons in About</li>
@@ -468,7 +480,7 @@
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
-			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.9" alt="DropNet"></div>
+			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.11" alt="DropNet"></div>
 			<div class="intro-title">DropNet</div>
 			<div class="intro-sub">drop it and pick it up</div>
 		</div>

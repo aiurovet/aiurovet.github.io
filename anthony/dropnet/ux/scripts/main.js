@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.9';
+const VERSION = '0.2.11';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -452,8 +452,12 @@ const Main = {
     saveSettings();
   },
 
-  onClickTestNotification() {
-    toast('\u{1F4E5} Test - "photo.png" arrived from the network', true);
+  async onClickTestNotification() {
+    const sent = await showSystemNotification('DropNet test', {
+      body: '\u{1F4E5} "photo.png" arrived from the network',
+      tag: 'dropnet-test',
+    }, true);
+    toast(sent ? 'Test notification sent' : 'Notifications are blocked - check this site\'s browser settings', true);
   },
 
   onChangeAutoDownload(on) {
@@ -565,7 +569,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.9" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.11" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -813,7 +817,9 @@ function onRxData(msg) {
       rx.files = msg.files || [];
       if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
         const added = rx.files.length - prevCount;
-        toast(added === 1 ? '1 new file in the room' : `${added} new files in the room`);
+        const text = added === 1 ? '1 new file in the room' : `${added} new files in the room`;
+        toast(text);
+        showSystemNotification('New files in DropNet', { body: text, tag: 'dropnet-new-files' });
       }
       rx.deviceCount = msg.devices || rx.deviceCount;
       $('browse-devices').textContent =
@@ -1227,6 +1233,37 @@ function setAboutStatus(id, text) {
   el.hidden = !text;
 }
 
+async function showSystemNotification(title, options, askPermission) {
+  if (!('Notification' in window)) return false;
+  let permission = Notification.permission;
+  if (permission === 'default' && askPermission) {
+    try { permission = await Notification.requestPermission(); } catch (err) { return false; }
+  }
+  if (permission !== 'granted') return false;
+  const details = Object.assign({
+    icon: 'ux/images/dropnet-192.png',
+    badge: 'ux/images/dropnet-192.png',
+  }, options);
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, details);
+        return true;
+      }
+    }
+    new Notification(title, details);
+    return true;
+  } catch (err) {
+    try {
+      new Notification(title, details);
+      return true;
+    } catch (fallbackErr) {
+      return false;
+    }
+  }
+}
+
 function compareVersions(a, b) {
   const left = String(a).split('.').map(Number);
   const right = String(b).split('.').map(Number);
@@ -1245,9 +1282,12 @@ function isStandalone() {
 function refreshInstallButton() {
   const btn = $('btn-install-app');
   if (!btn) return;
+  const installed = isStandalone();
+  btn.hidden = installed;
   btn.title = state.installPrompt
     ? 'Install DropNet on this device'
     : 'How to install DropNet';
+  if (installed) setAboutStatus('install-status', '');
 }
 
 function stopPeer() {
@@ -1286,10 +1326,15 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.9';
+    link.href = 'manifest.json?v=0.2.11';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
+  }
+
+  // Service worker is only used to send real notifications; it does not cache files.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js?v=' + VERSION, { scope: './' }).catch(() => {});
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -1300,7 +1345,6 @@ function init() {
   window.addEventListener('appinstalled', () => {
     state.installPrompt = null;
     refreshInstallButton();
-    setAboutStatus('install-status', 'DropNet is installed. Open it from your app list or home screen.');
     toast('DropNet installed', true);
   });
 
@@ -1351,6 +1395,7 @@ function init() {
   // Version tags
   $('home-version').textContent = 'DropNet v' + VERSION;
   $('about-version').textContent = 'v' + VERSION;
+  refreshInstallButton();
 
   // Deep link ?room=CODE
   const room = new URLSearchParams(location.search).get('room');
