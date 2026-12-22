@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.11';
+const VERSION = '0.2.12';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -29,6 +29,14 @@ const ACCENTS = [
   { id: 'red',     name: 'Red',     hue: 8   },
   { id: 'orange',  name: 'Orange',  hue: 28  },
   { id: 'amber',   name: 'Amber',   hue: 45  },
+  { id: 'lime',    name: 'Lime',    hue: 85  },
+  { id: 'spring',  name: 'Spring',  hue: 135 },
+  { id: 'sky',     name: 'Sky',     hue: 200 },
+  { id: 'lavender', name: 'Lavender', hue: 285 },
+  { id: 'rose',    name: 'Rose',    hue: 350 },
+  { id: 'coral',   name: 'Coral',   hue: 18  },
+  { id: 'sand',    name: 'Sand',    hue: 38, chroma: 0.45, swatch: [38, 35, 55] },
+  { id: 'cocoa',   name: 'Cocoa',   hue: 25, chroma: 0.35, swatch: [25, 28, 45] },
   { id: 'slate',   name: 'Slate',   hue: 220, chroma: 0.25, swatch: [220, 22, 50] },
 ];
 
@@ -107,6 +115,8 @@ const DEFAULT_SETTINGS = {
   notifyFiles: true,
   bounce: true,
   autoDownload: false,
+  autoCopyCode: false,
+  compactList: false,
   deviceName: '',
 };
 
@@ -281,7 +291,12 @@ const Main = {
         renderQr();
         try { localStorage.setItem('dropnet-last-code', state.code); } catch (err) { /* ignore */ }
         requestWakeLock();
-        toast('Room is open - share the code or link');
+        if (state.settings.autoCopyCode) {
+          try { await navigator.clipboard.writeText(state.code); toast('Room is open - code copied'); }
+          catch (err) { toast('Room is open - share the code or link'); }
+        } else {
+          toast('Room is open - share the code or link');
+        }
         return;
       } catch (err) {
         if (err && err.type === 'unavailable-id') continue; // code taken, retry
@@ -465,6 +480,17 @@ const Main = {
     saveSettings();
   },
 
+  onChangeAutoCopy(on) {
+    state.settings.autoCopyCode = on;
+    saveSettings();
+  },
+
+  onChangeCompact(on) {
+    state.settings.compactList = on;
+    saveSettings();
+    applySettings();
+  },
+
   onChangeName(value) {
     state.settings.deviceName = value.trim();
     saveSettings();
@@ -569,7 +595,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.11" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.12" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -603,11 +629,15 @@ function playIntro() {
 function playMorph() {
   if (!state.settings.intro) return;
   const html = document.documentElement;
+  const detail = state.settings.introDetail || 'standard';
+  html.dataset.introDetail = detail;
   html.dataset.morph = 'play';
   clearTimeout(state.morphTimer);
+  const duration = detail === 'rich' ? 950 : detail === 'simple' ? 380 : 650;
   state.morphTimer = setTimeout(() => {
     delete html.dataset.morph;
-  }, 650);
+    delete html.dataset.introDetail;
+  }, duration);
 }
 
 /* HOST: RENDERING */
@@ -1015,6 +1045,7 @@ function applySettings() {
   html.dataset.motion = s.bounce ? 'full' : 'reduced';
   html.dataset.glass = s.glass === 'off' ? 'off' : 'on';
   html.dataset.blobs = s.blobs ? 'on' : 'off';
+  html.dataset.compact = s.compactList ? 'on' : 'off';
   const rootStyle = html.style;
   const palette = buildPalette(accent, dark);
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
@@ -1072,6 +1103,8 @@ function renderSettings() {
   $('set-wake').checked = s.wakeLock;
   $('set-notify').checked = s.notifyFiles;
   $('set-autodl').checked = s.autoDownload;
+  $('set-autocopy').checked = s.autoCopyCode;
+  $('set-compact').checked = s.compactList;
   if (document.activeElement !== $('set-name')) $('set-name').value = s.deviceName || guessDeviceName();
   refreshInstallButton();
   const tab = state.settingsTab || 'general';
@@ -1326,7 +1359,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.11';
+    link.href = 'manifest.json?v=0.2.12';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);

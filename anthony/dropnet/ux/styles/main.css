@@ -1024,8 +1024,16 @@ html[data-scheme="dark"] .toast {
   gap: 0.5em;
   inset: 0;
   justify-content: center;
+  overflow: hidden;
   position: fixed;
   z-index: 100;
+}
+.intro-overlay::before {
+  background: radial-gradient(circle at 50% 42%, var(--glass-tint), transparent 58%);
+  content: "";
+  inset: -25%;
+  opacity: 0;
+  position: absolute;
 }
 /* author display:flex would otherwise defeat the UA [hidden] rule */
 .intro-overlay[hidden] {
@@ -1049,6 +1057,30 @@ html[data-scheme="dark"] .toast {
   height: 100%;
   position: relative;
 }
+.intro-logo::before {
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  content: "";
+  inset: -0.55em;
+  opacity: 0;
+  position: absolute;
+}
+.intro-logo i {
+  --tx: 0;
+  --ty: 0;
+  background: var(--primary);
+  border-radius: 50%;
+  height: 0.4em;
+  left: 50%;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  width: 0.4em;
+}
+.intro-logo i:nth-of-type(1) { --tx: -3.4em; --ty: -2.2em; }
+.intro-logo i:nth-of-type(2) { --tx: 3.2em;  --ty: -2.8em; }
+.intro-logo i:nth-of-type(3) { --tx: -2.8em; --ty: 3em; }
+.intro-logo i:nth-of-type(4) { --tx: 3.4em;  --ty: 2.4em; }
 .intro-logo::after {
   animation: glow-in 900ms var(--ease-standard) 250ms both;
   background: radial-gradient(circle, var(--primary) 0%, transparent 62%);
@@ -1064,46 +1096,88 @@ html[data-scheme="dark"] .toast {
   font-family: var(--font-display);
   font-size: 2.4em;
   font-weight: 700;
+  position: relative;
+}
+.intro-title::after {
+  background: var(--primary);
+  border-radius: var(--shape-full);
+  bottom: -0.18em;
+  content: "";
+  height: 0.12em;
+  left: 50%;
+  opacity: 0;
+  position: absolute;
+  transform: translateX(-50%);
+  width: 0;
 }
 .intro-sub {
   animation: fade-in 550ms var(--ease-standard) 700ms both;
   color: var(--on-surface-variant);
 }
+/* SIMPLE - one quick, clean reveal */
 html[data-intro-detail="simple"] .intro-logo {
-  animation-duration: 550ms;
+  animation-duration: 480ms;
 }
 html[data-intro-detail="simple"] .intro-logo::after {
-  animation: glow-in 600ms var(--ease-standard) 150ms both;
+  animation: glow-in 500ms var(--ease-standard) 150ms both;
   filter: blur(14px);
+  opacity: 0.25;
 }
 html[data-intro-detail="simple"] .intro-title {
-  animation-delay: 180ms;
-  animation-duration: 500ms;
+  animation-delay: 170ms;
+  animation-duration: 480ms;
 }
 html[data-intro-detail="simple"] .intro-sub {
-  animation-delay: 380ms;
-  animation-duration: 450ms;
+  animation-delay: 360ms;
+  animation-duration: 420ms;
+}
+
+/* STANDARD - staggered glow, ring and underline */
+html[data-intro-detail="standard"] .intro-overlay::before {
+  animation: intro-wash 1200ms var(--ease-standard) 120ms both;
+}
+html[data-intro-detail="standard"] .intro-logo::before {
+  animation: intro-ring 900ms var(--ease-standard) 220ms both;
+}
+html[data-intro-detail="standard"] .intro-title::after {
+  animation: line-grow 700ms var(--ease-spring) 720ms both;
 }
 html[data-intro-detail="standard"] .intro-sub {
   animation-delay: 700ms;
 }
+
+/* RICH - spin, blur, sparks and ripples */
 html[data-intro-detail="rich"] .intro-logo {
-  animation: logo-spin 1000ms var(--ease-spring) both;
+  animation: logo-spin 1050ms var(--ease-spring) both;
+}
+html[data-intro-detail="rich"] .intro-logo::before {
+  animation: intro-ring 1300ms var(--ease-standard) 180ms both;
 }
 html[data-intro-detail="rich"] .intro-logo::after {
-  animation: glow-in 1100ms var(--ease-standard) 400ms both;
-  filter: blur(16px);
-  inset: -3em;
+  animation: glow-in 1200ms var(--ease-standard) 350ms both;
+  filter: blur(18px);
+  inset: -3.2em;
 }
+html[data-intro-detail="rich"] .intro-logo i {
+  animation: intro-spark 900ms var(--ease-standard) 480ms both;
+}
+html[data-intro-detail="rich"] .intro-logo i:nth-of-type(2) { animation-delay: 560ms; }
+html[data-intro-detail="rich"] .intro-logo i:nth-of-type(3) { animation-delay: 640ms; }
+html[data-intro-detail="rich"] .intro-logo i:nth-of-type(4) { animation-delay: 720ms; }
 html[data-intro-detail="rich"] .intro-title {
-  animation-delay: 450ms;
-  animation-duration: 800ms;
+  animation: hero-rich 900ms var(--ease-standard) 450ms both;
+}
+html[data-intro-detail="rich"] .intro-title::after {
+  animation: line-grow 900ms var(--ease-spring) 980ms both;
 }
 html[data-intro-detail="rich"] .intro-sub {
-  animation-delay: 950ms;
+  animation: sub-rich 950ms var(--ease-standard) 1000ms both;
+}
+html[data-intro-detail="rich"] .intro-overlay::before {
+  animation: intro-wash 1500ms var(--ease-standard) 120ms both;
 }
 html[data-intro-detail="rich"] .intro-overlay::after {
-  animation: ripple 1s var(--ease-standard) 350ms both;
+  animation: ripple 1.2s var(--ease-standard) 350ms both, ripple 1.2s var(--ease-standard) 850ms both;
   border: 2px solid var(--primary);
   border-radius: 50%;
   content: "";
@@ -1111,6 +1185,53 @@ html[data-intro-detail="rich"] .intro-overlay::after {
   opacity: 0;
   position: absolute;
   width: 11em;
+}
+@keyframes intro-wash {
+  0% { opacity: 0; transform: scale(0.82); }
+  45% { opacity: 0.32; }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+@keyframes intro-ring {
+  0% { opacity: 0; transform: scale(0.5) rotate(-35deg); }
+  45% { opacity: 0.55; }
+  100% { opacity: 0; transform: scale(1.9) rotate(25deg); }
+}
+@keyframes line-grow {
+  from { opacity: 0; width: 0; }
+  to { opacity: 0.9; width: 55%; }
+}
+@keyframes intro-spark {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1); }
+}
+@keyframes hero-rich {
+  from {
+    filter: blur(9px);
+    letter-spacing: 0.18em;
+    opacity: 0;
+    transform: translateY(0.9em) scale(0.92);
+  }
+  to {
+    filter: blur(0);
+    letter-spacing: normal;
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sub-rich {
+  from {
+    filter: blur(7px);
+    letter-spacing: 0.16em;
+    opacity: 0;
+    transform: translateY(0.7em);
+  }
+  to {
+    filter: blur(0);
+    letter-spacing: normal;
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes hero-in {
   from {
@@ -1180,6 +1301,24 @@ html[data-morph="play"] #screen-home .action-card {
 html[data-morph="play"] #screen-home .action-card:nth-child(2) {
   animation-delay: 70ms;
 }
+html[data-intro-detail="simple"][data-morph="play"] #screen-home .display {
+  animation: morph-simple 320ms var(--ease-standard) both;
+}
+html[data-intro-detail="simple"][data-morph="play"] #screen-home .action-card {
+  animation: morph-simple 360ms var(--ease-standard) 40ms both;
+}
+html[data-intro-detail="simple"][data-morph="play"] #screen-home .action-card:nth-child(2) {
+  animation-delay: 90ms;
+}
+html[data-intro-detail="rich"][data-morph="play"] #screen-home .display {
+  animation: morph-hero-rich 700ms var(--ease-standard) both;
+}
+html[data-intro-detail="rich"][data-morph="play"] #screen-home .action-card {
+  animation: morph-card-rich 760ms var(--ease-spring) both;
+}
+html[data-intro-detail="rich"][data-morph="play"] #screen-home .action-card:nth-child(2) {
+  animation-delay: 110ms;
+}
 @keyframes morph-hero {
   from {
     opacity: 0;
@@ -1198,6 +1337,50 @@ html[data-morph="play"] #screen-home .action-card:nth-child(2) {
     transform: none;
     filter: blur(0);
   }
+}
+@keyframes morph-simple {
+  from { opacity: 0; transform: translateY(0.5em); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes morph-hero-rich {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(0.5em);
+    filter: blur(10px);
+    letter-spacing: 0.06em;
+  }
+}
+@keyframes morph-card-rich {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em) scale(0.9);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* COMPACT LIST */
+
+html[data-compact="on"] .file-row {
+  gap: 0.5em;
+  margin: 0.35em 0;
+  padding: 0.5em 0.8em;
+}
+html[data-compact="on"] .file-icon {
+  font-size: 1.2em;
+  width: 1.2em;
+}
+html[data-compact="on"] .file-sub {
+  font-size: 0.8em;
+}
+html[data-compact="on"] .file-btn,
+html[data-compact="on"] .file-remove {
+  min-height: 2em;
+  padding: 0.2em 0.7em;
 }
 
 /* NO AMBIENT FLOW */

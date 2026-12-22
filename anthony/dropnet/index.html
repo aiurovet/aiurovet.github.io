@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.11">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.12">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.11">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.11">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.12">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.12">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.11"></script>
+	<script src="ux/scripts/main.js?v=0.2.12"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.11" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.12" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -140,6 +140,15 @@
 
 				<div id="settings-look">
 				<div class="card settings-card">
+					<div class="settings-title">Start screen</div>
+					<div class="segmented" id="start-seg">
+						<button data-value="home" onclick="Main.onClickSetting('startScreen', 'home');">Home</button>
+						<button data-value="drop" onclick="Main.onClickSetting('startScreen', 'drop');">Drop files</button>
+						<button data-value="pick" onclick="Main.onClickSetting('startScreen', 'pick');">Pick up</button>
+					</div>
+				</div>
+
+				<div class="card settings-card">
 					<div class="settings-title">Accent color</div>
 					<div class="swatch-row" id="swatch-row"></div>
 				</div>
@@ -184,6 +193,16 @@
 				<div class="card settings-card">
 					<label class="settings-row">
 						<span class="settings-row-text">
+							<span class="settings-title">Bounce effects</span>
+							<span class="settings-desc">Springy motion and squishy presses</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-motion" onchange="Main.onChangeMotion(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+				</div>
+
+				<div class="card settings-card">
+					<label class="settings-row">
+						<span class="settings-row-text">
 							<span class="settings-title">Start-up animation</span>
 							<span class="settings-desc">Intro plays on open and on the way to the main menu</span>
 						</span>
@@ -192,7 +211,7 @@
 					<label class="settings-row">
 						<span class="settings-row-text">
 							<span class="settings-title">Animation detail</span>
-							<span class="settings-desc">How elaborate the intro is</span>
+							<span class="settings-desc">Simple: quick reveal · Standard: glow and stagger · Rich: spin, ripple and blur</span>
 						</span>
 					</label>
 					<div class="segmented" id="detail-seg">
@@ -238,19 +257,17 @@
 						</span>
 						<span class="switch"><input type="checkbox" id="set-blobs" onchange="Main.onChangeBlobs(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
 					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Compact file list</span>
+							<span class="settings-desc">Show more files at once with smaller rows</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-compact" onchange="Main.onChangeCompact(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
 				</div>
 				</div>
 
 				<div id="settings-general" hidden>
-				<div class="card settings-card">
-					<div class="settings-title">Start screen</div>
-					<div class="segmented" id="start-seg">
-						<button data-value="home" onclick="Main.onClickSetting('startScreen', 'home');">Home</button>
-						<button data-value="drop" onclick="Main.onClickSetting('startScreen', 'drop');">Drop files</button>
-						<button data-value="pick" onclick="Main.onClickSetting('startScreen', 'pick');">Pick up</button>
-					</div>
-				</div>
-
 				<div class="card settings-card">
 					<div class="settings-title">File sorting</div>
 					<div class="segmented" id="sort-seg">
@@ -263,17 +280,17 @@
 				<div class="card settings-card">
 					<label class="settings-row">
 						<span class="settings-row-text">
-							<span class="settings-title">Bounce effects</span>
-							<span class="settings-desc">Springy motion and squishy presses</span>
-						</span>
-						<span class="switch"><input type="checkbox" id="set-motion" onchange="Main.onChangeMotion(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
-					</label>
-					<label class="settings-row">
-						<span class="settings-row-text">
 							<span class="settings-title">Auto-join room links</span>
 							<span class="settings-desc">Connect automatically when opening a ?room= link or QR</span>
 						</span>
 						<span class="switch"><input type="checkbox" id="set-autojoin" onchange="Main.onChangeAutoJoin(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Auto-copy room code</span>
+							<span class="settings-desc">Copy the code to the clipboard when a room opens</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-autocopy" onchange="Main.onChangeAutoCopy(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
 					</label>
 					<label class="settings-row">
 						<span class="settings-row-text">
@@ -345,7 +362,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.11</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.12</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -361,6 +378,14 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.12</summary>
+								<ul class="about-list">
+									<li>Start-up animation now has real Simple, Standard and Rich sequences</li>
+									<li>More accent colors and more settings, with Start screen and Bounce effects moved to Appearance</li>
+									<li>New options: auto-copy room code and compact file list</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.11</summary>
 								<ul class="about-list">
 									<li>Test notification now sends a real system notification when allowed</li>
@@ -480,7 +505,10 @@
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
-			<div class="intro-logo"><img src="ux/images/dropnet.svg?v=0.2.11" alt="DropNet"></div>
+			<div class="intro-logo">
+				<img src="ux/images/dropnet.svg?v=0.2.12" alt="DropNet">
+				<i></i><i></i><i></i><i></i>
+			</div>
 			<div class="intro-title">DropNet</div>
 			<div class="intro-sub">drop it and pick it up</div>
 		</div>
