@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.13';
+const VERSION = '0.2.14';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -696,7 +696,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.13" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.14" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1148,7 +1148,7 @@ function wallpaperEnabled() {
 function getWallpaperCss() {
   const w = state.settings.wallpaper;
   if (!w || w === 'none') return '';
-  if (w === 'custom') return state.wallpaperData ? `url("${state.wallpaperData}") center / cover no-repeat fixed` : '';
+  if (w === 'custom') return state.wallpaperData ? `url("${state.wallpaperData}")` : '';
   return WALLPAPERS[w] || '';
 }
 
@@ -1158,6 +1158,7 @@ function introStyleDetail(style) {
 
 function applySettings() {
   const sset = state.settings;
+  if (sset.wallpaper === 'custom' && !state.wallpaperData) sset.wallpaper = 'none';
   const accent = ACCENTS.find((a) => a.id === sset.accent) || ACCENTS[0];
   const h = accent.hue;
   const c = accent.chroma == null ? 1 : accent.chroma;
@@ -1549,7 +1550,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.13';
+    link.href = 'manifest.json?v=0.2.14';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
