@@ -1423,6 +1423,7 @@ html[data-wallpaper="on"] body::before {
   background-repeat: no-repeat !important;
   border-radius: 0 !important;
   content: "";
+  display: block !important;
   filter: none !important;
   height: auto !important;
   inset: 0 !important;
