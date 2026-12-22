@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.14';
+const VERSION = '0.2.15';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -96,6 +96,8 @@ const EXT_CATEGORY = {};
 
 const DEFAULT_SETTINGS = {
   accent: 'green',
+  accentSource: 'manual', // manual | device | wallpaper
+  customAccentHue: 120,
   theme: 'system',
   font: 'system',
   textSize: 'medium',
@@ -132,13 +134,13 @@ const INTRO_STYLES = {
 };
 
 const WALLPAPERS = {
-  aurora: 'radial-gradient(circle at 15% 20%, #7cf7d4 0%, transparent 28%), radial-gradient(circle at 80% 15%, #7aa7ff 0%, transparent 30%), linear-gradient(135deg, #10243a, #1d6a63 45%, #4d6edb)',
-  sunset: 'radial-gradient(circle at 20% 15%, #ffd28a 0%, transparent 30%), radial-gradient(circle at 80% 20%, #ff8f8f 0%, transparent 35%), linear-gradient(135deg, #5d2440, #d96b5a 45%, #ffbf7a)',
-  ocean:  'radial-gradient(circle at 20% 20%, #9be7ff 0%, transparent 30%), radial-gradient(circle at 80% 30%, #5ca9ff 0%, transparent 35%), linear-gradient(135deg, #08253d, #0d5f8a 45%, #2ea7a1)',
-  forest: 'radial-gradient(circle at 20% 20%, #d8f2a6 0%, transparent 28%), radial-gradient(circle at 75% 25%, #7fd89a 0%, transparent 32%), linear-gradient(135deg, #102418, #2d6a44 45%, #88a65a)',
-  dusk:   'radial-gradient(circle at 25% 20%, #ffd6a6 0%, transparent 24%), radial-gradient(circle at 75% 30%, #c79bff 0%, transparent 35%), linear-gradient(135deg, #25143f, #6f4aa6 45%, #d07aa8)',
-  rose:   'radial-gradient(circle at 20% 20%, #ffd9e8 0%, transparent 30%), radial-gradient(circle at 80% 25%, #ffb3c8 0%, transparent 32%), linear-gradient(135deg, #4b1f34, #b85f86 45%, #f0a6b8)',
-  slate:  'radial-gradient(circle at 20% 20%, #d7e3ef 0%, transparent 28%), radial-gradient(circle at 80% 25%, #9fb3c9 0%, transparent 34%), linear-gradient(135deg, #1d2733, #526273 45%, #8a9aa8)',
+  aurora: { css: 'radial-gradient(circle at 15% 20%, #7cf7d4 0%, transparent 28%), radial-gradient(circle at 80% 15%, #7aa7ff 0%, transparent 30%), linear-gradient(135deg, #10243a, #1d6a63 45%, #4d6edb)', hue: 175 },
+  sunset: { css: 'radial-gradient(circle at 20% 15%, #ffd28a 0%, transparent 30%), radial-gradient(circle at 80% 20%, #ff8f8f 0%, transparent 35%), linear-gradient(135deg, #5d2440, #d96b5a 45%, #ffbf7a)', hue: 12 },
+  ocean:  { css: 'radial-gradient(circle at 20% 20%, #9be7ff 0%, transparent 30%), radial-gradient(circle at 80% 30%, #5ca9ff 0%, transparent 35%), linear-gradient(135deg, #08253d, #0d5f8a 45%, #2ea7a1)', hue: 200 },
+  forest: { css: 'radial-gradient(circle at 20% 20%, #d8f2a6 0%, transparent 28%), radial-gradient(circle at 75% 25%, #7fd89a 0%, transparent 32%), linear-gradient(135deg, #102418, #2d6a44 45%, #88a65a)', hue: 132 },
+  dusk:   { css: 'radial-gradient(circle at 25% 20%, #ffd6a6 0%, transparent 24%), radial-gradient(circle at 75% 30%, #c79bff 0%, transparent 35%), linear-gradient(135deg, #25143f, #6f4aa6 45%, #d07aa8)', hue: 285 },
+  rose:   { css: 'radial-gradient(circle at 20% 20%, #ffd9e8 0%, transparent 30%), radial-gradient(circle at 80% 25%, #ffb3c8 0%, transparent 32%), linear-gradient(135deg, #4b1f34, #b85f86 45%, #f0a6b8)', hue: 340 },
+  slate:  { css: 'radial-gradient(circle at 20% 20%, #d7e3ef 0%, transparent 28%), radial-gradient(circle at 80% 25%, #9fb3c9 0%, transparent 34%), linear-gradient(135deg, #1d2733, #526273 45%, #8a9aa8)', hue: 210 },
 };
 const WALLPAPER_KEY = 'dropnet-wallpaper';
 
@@ -427,6 +429,7 @@ const Main = {
 
   onClickAccent(id) {
     state.settings.accent = id;
+    state.settings.accentSource = 'manual';
     saveSettings();
     applySettings();
     renderSettings();
@@ -478,6 +481,38 @@ const Main = {
     if (id !== 'none') toast('Wallpaper on - ambient flow is off');
   },
 
+  async onClickMatchDeviceColor() {
+    const hue = await getDeviceAccentHue();
+    if (hue == null) {
+      toast('Device color match is not available on this device/browser');
+      return;
+    }
+    state.settings.accentSource = 'device';
+    state.settings.customAccentHue = hue;
+    saveSettings();
+    applySettings();
+    renderSettings();
+    toast('Matched device colors');
+  },
+
+  async onClickMatchWallpaper() {
+    let hue = getWallpaperAccentHue();
+    if (hue == null && state.settings.wallpaper === 'custom' && state.wallpaperData) {
+      hue = await computeCustomWallpaperHue(state.wallpaperData);
+      if (hue != null) state.customWallpaperHue = hue;
+    }
+    if (hue == null) {
+      toast('Pick a wallpaper first');
+      return;
+    }
+    state.settings.accentSource = 'wallpaper';
+    state.settings.customAccentHue = hue;
+    saveSettings();
+    applySettings();
+    renderSettings();
+    toast('Matched wallpaper colors');
+  },
+
   onClickChooseWallpaper() {
     $('wallpaper-input').click();
   },
@@ -499,6 +534,7 @@ const Main = {
         return;
       }
       state.settings.wallpaper = 'custom';
+      state.customWallpaperHue = await computeCustomWallpaperHue(dataUrl);
       saveSettings();
       applySettings();
       renderSettings();
@@ -696,7 +732,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.14" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.15" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1149,17 +1185,26 @@ function getWallpaperCss() {
   const w = state.settings.wallpaper;
   if (!w || w === 'none') return '';
   if (w === 'custom') return state.wallpaperData ? `url("${state.wallpaperData}")` : '';
-  return WALLPAPERS[w] || '';
+  return (WALLPAPERS[w] && WALLPAPERS[w].css) || '';
 }
 
 function introStyleDetail(style) {
   return (INTRO_STYLES[style] || INTRO_STYLES['standard-glow']).detail;
 }
 
+function getActiveAccent() {
+  const sset = state.settings;
+  if (sset.accentSource === 'device' || sset.accentSource === 'wallpaper') {
+    const hue = Number(sset.customAccentHue);
+    return { id: 'custom', name: 'Custom', hue: Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, chroma: 1, swatch: [Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, 60, 45] };
+  }
+  return ACCENTS.find((a) => a.id === sset.accent) || ACCENTS[0];
+}
+
 function applySettings() {
   const sset = state.settings;
   if (sset.wallpaper === 'custom' && !state.wallpaperData) sset.wallpaper = 'none';
-  const accent = ACCENTS.find((a) => a.id === sset.accent) || ACCENTS[0];
+  const accent = getActiveAccent();
   const h = accent.hue;
   const c = accent.chroma == null ? 1 : accent.chroma;
   const sat = (v) => Math.round(v * c);
@@ -1213,8 +1258,15 @@ function renderSettings() {
   [...row.children].forEach((btn, i) => {
     const [h, sat, l] = ACCENTS[i].swatch || [ACCENTS[i].hue, 60, 45];
     btn.style.setProperty('--c', hsl(h, sat, l));
-    btn.classList.toggle('selected', ACCENTS[i].id === sset.accent);
+    btn.classList.toggle('selected', sset.accentSource === 'manual' && ACCENTS[i].id === sset.accent);
   });
+
+  const note = $('accent-source-note');
+  if (note) {
+    if (sset.accentSource === 'device') note.textContent = 'Using your device colors (when the browser exposes them).';
+    else if (sset.accentSource === 'wallpaper') note.textContent = 'Accent is matched to the selected site wallpaper.';
+    else note.textContent = 'Using a manual accent color.';
+  }
   const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow' };
   for (const seg of document.querySelectorAll('.segmented')) {
     const key = segKeys[seg.id];
@@ -1288,6 +1340,12 @@ function loadSettings() {
   }
   if (!['off', 'soft', 'deep', 'ultra'].includes(state.settings.glass)) state.settings.glass = 'soft';
   delete state.settings.mode; // 0.2.x mode selector removed
+  if (!['manual', 'device', 'wallpaper'].includes(state.settings.accentSource)) state.settings.accentSource = 'manual';
+  if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;
+  state.settings.customAccentHue = ((Number(state.settings.customAccentHue) % 360) + 360) % 360;
+  if (!['manual', 'device', 'wallpaper'].includes(state.settings.accentSource)) state.settings.accentSource = 'manual';
+  if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;
+  state.settings.customAccentHue = ((Number(state.settings.customAccentHue) % 360) + 360) % 360;
   if (!['slow', 'normal', 'fast'].includes(state.settings.flowSpeed)) state.settings.flowSpeed = 'normal';
   if (!['dim', 'normal', 'bright'].includes(state.settings.glow)) state.settings.glow = 'normal';
   if (!INTRO_STYLES[state.settings.introStyle]) {
@@ -1297,6 +1355,9 @@ function loadSettings() {
   state.settings.introDetail = introStyleDetail(state.settings.introStyle);
   if (!['none', 'aurora', 'sunset', 'ocean', 'forest', 'dusk', 'rose', 'slate', 'custom'].includes(state.settings.wallpaper)) state.settings.wallpaper = 'none';
   try { state.wallpaperData = localStorage.getItem(WALLPAPER_KEY) || ''; } catch (err) { state.wallpaperData = ''; }
+  if (state.settings.wallpaper === 'custom' && state.wallpaperData && !Number.isFinite(state.customWallpaperHue)) {
+    computeCustomWallpaperHue(state.wallpaperData).then((h) => { if (h != null) { state.customWallpaperHue = h; if (state.settings.accentSource === 'wallpaper') { state.settings.customAccentHue = h; applySettings(); renderSettings(); } } });
+  }
   if (state.settings.wallpaper === 'custom' && !state.wallpaperData) state.settings.wallpaper = 'none';
   if (typeof state.settings.bounce !== 'boolean') state.settings.bounce = true;
   if (typeof state.settings.rememberCode !== 'boolean') state.settings.rememberCode = false;
@@ -1503,6 +1564,73 @@ function readImageAsWallpaper(file) {
   });
 }
 
+function rgbToHue(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const d = max - min;
+  if (d === 0) return null;
+  let h;
+  switch (max) {
+    case r: h = ((g - b) / d) % 6; break;
+    case g: h = (b - r) / d + 2; break;
+    default: h = (r - g) / d + 4; break;
+  }
+  h = Math.round(h * 60);
+  return h < 0 ? h + 360 : h;
+}
+
+async function getDeviceAccentHue() {
+  // Best-effort: some browsers expose user colors via CSS/system color values.
+  // (Android 12+ dynamic color is not reliably exposed to plain web pages.)
+  const probe = document.createElement('div');
+  probe.style.display = 'none';
+  probe.style.color = 'AccentColor';
+  document.body.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  const m = color && color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+  if (!m) return null;
+  const hue = rgbToHue(+m[1], +m[2], +m[3]);
+  return hue == null ? null : hue;
+}
+
+function getWallpaperAccentHue() {
+  const w = state.settings.wallpaper;
+  if (!w || w === 'none') return null;
+  if (WALLPAPERS[w]) return WALLPAPERS[w].hue;
+  if (w === 'custom' && state.wallpaperData) {
+    // derive average hue from custom image (async caller not needed; do quick best-effort sync via cached sample)
+    // fall back to current accent hue if sampling not ready
+    return state.customWallpaperHue || getActiveAccent().hue;
+  }
+  return null;
+}
+
+async function computeCustomWallpaperHue(dataUrl) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onerror = () => resolve(null);
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 24; canvas.height = 24;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 24, 24);
+        const data = ctx.getImageData(0, 0, 24, 24).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 20) continue;
+          r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+        }
+        if (!n) return resolve(null);
+        resolve(rgbToHue(Math.round(r / n), Math.round(g / n), Math.round(b / n)));
+      } catch (err) { resolve(null); }
+    };
+    img.src = dataUrl;
+  });
+}
+
 function refreshInstallButton() {
   const btn = $('btn-install-app');
   if (!btn) return;
@@ -1550,7 +1678,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.14';
+    link.href = 'manifest.json?v=0.2.15';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);

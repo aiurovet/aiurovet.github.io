@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.14">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.15">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.14">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.14">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.15">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.15">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.14"></script>
+	<script src="ux/scripts/main.js?v=0.2.15"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.14" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.15" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -177,6 +177,12 @@
 				<div class="card settings-card">
 					<div class="settings-title">Accent color</div>
 					<div class="swatch-row" id="swatch-row"></div>
+					<div class="settings-desc">Use your device color (Android 12+) or match the selected site wallpaper.</div>
+					<div class="wallpaper-actions">
+						<button class="btn small tonal" id="btn-match-device" onclick="Main.onClickMatchDeviceColor();">Match device colors</button>
+						<button class="btn small outlined" id="btn-match-wallpaper" onclick="Main.onClickMatchWallpaper();">Match site's wallpaper</button>
+					</div>
+					<div class="settings-desc" id="accent-source-note"></div>
 				</div>
 
 				<div class="card settings-card">
@@ -384,7 +390,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.14</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.15</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -400,6 +406,13 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.15</summary>
+								<ul class="about-list">
+									<li>Fixed wallpaper background so it stays behind the whole page when scrolling</li>
+									<li>Added accent options to match device colors (when supported) or match the selected wallpaper</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.14</summary>
 								<ul class="about-list">
 									<li>Fixed wallpaper selection and custom wallpaper apply behavior</li>
@@ -543,7 +556,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.14" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.15" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

@@ -1410,14 +1410,29 @@ html[data-intro-detail="rich"][data-morph="play"] #screen-home .action-card:nth-
 
 /* WALLPAPER */
 html[data-wallpaper="on"] body {
-  background-color: var(--surface);
-  background-image: var(--wallpaper-image);
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
+  background: transparent !important;
+  min-height: 100dvh;
+  height: auto;
 }
-html[data-wallpaper="on"] body::before,
+html[data-wallpaper="on"] body::before {
+  animation: none !important;
+  background-color: var(--surface);
+  background-image: var(--wallpaper-image) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border-radius: 0 !important;
+  content: "";
+  filter: none !important;
+  height: auto !important;
+  inset: 0 !important;
+  opacity: 1 !important;
+  pointer-events: none;
+  position: fixed !important;
+  transform: none !important;
+  width: auto !important;
+  z-index: -2;
+}
 html[data-wallpaper="on"] body::after {
   display: none !important;
 }
