@@ -1431,12 +1431,23 @@ html[data-wallpaper="on"] body::before {
   pointer-events: none;
   position: fixed !important;
   transform: none !important;
+  transition: background-image 280ms ease, opacity 280ms ease;
   width: auto !important;
   z-index: -2;
 }
 html[data-wallpaper="on"] body::after {
   display: none !important;
 }
+/* Readability bubble for text over wallpapers (no blur) */
+html[data-wallpaper="on"] .screen > .screen-header,
+html[data-wallpaper="on"] .screen > .home-hero {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent);
+  border-radius: var(--shape-lg);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+  padding: 0.9em 1em;
+}
+html[data-wallpaper="on"] .screen > .screen-header { margin-bottom: 0.8em; }
 
 .wallpaper-row {
   display: flex;
@@ -1481,6 +1492,11 @@ html[data-wallpaper="on"] body::after {
 .wallpaper-swatch[data-wallpaper="dusk"] { background: radial-gradient(circle at 25% 20%, #ffd6a6 0%, transparent 24%), radial-gradient(circle at 75% 30%, #c79bff 0%, transparent 35%), linear-gradient(135deg, #25143f, #6f4aa6 45%, #d07aa8); }
 .wallpaper-swatch[data-wallpaper="rose"] { background: radial-gradient(circle at 20% 20%, #ffd9e8 0%, transparent 30%), radial-gradient(circle at 80% 25%, #ffb3c8 0%, transparent 32%), linear-gradient(135deg, #4b1f34, #b85f86 45%, #f0a6b8); }
 .wallpaper-swatch[data-wallpaper="slate"] { background: radial-gradient(circle at 20% 20%, #d7e3ef 0%, transparent 28%), radial-gradient(circle at 80% 25%, #9fb3c9 0%, transparent 34%), linear-gradient(135deg, #1d2733, #526273 45%, #8a9aa8); }
+.wallpaper-swatch[data-wallpaper="meadow"] { background: radial-gradient(circle at 20% 20%, #e7ffd0 0%, transparent 28%), radial-gradient(circle at 75% 25%, #9fe3a8 0%, transparent 34%), linear-gradient(135deg, #1f4a2d, #6db07a 45%, #d8efb0); }
+.wallpaper-swatch[data-wallpaper="peach"] { background: radial-gradient(circle at 18% 20%, #fff0d6 0%, transparent 28%), radial-gradient(circle at 78% 25%, #ffc2a3 0%, transparent 34%), linear-gradient(135deg, #c96d5a, #f3a97a 45%, #ffd7b8); }
+.wallpaper-swatch[data-wallpaper="night"] { background: radial-gradient(circle at 20% 20%, #8fb3ff 0%, transparent 24%), radial-gradient(circle at 78% 25%, #7a6bff 0%, transparent 30%), linear-gradient(135deg, #081225, #1a2f5a 45%, #4b4fa3); }
+.wallpaper-swatch[data-wallpaper="citrus"] { background: radial-gradient(circle at 18% 20%, #fff59a 0%, transparent 28%), radial-gradient(circle at 78% 25%, #ffd36f 0%, transparent 34%), linear-gradient(135deg, #c98a1e, #f2c94c 45%, #fff2a8); }
+.wallpaper-swatch[data-wallpaper="berry"] { background: radial-gradient(circle at 20% 20%, #ffc0dd 0%, transparent 28%), radial-gradient(circle at 78% 25%, #d59cff 0%, transparent 34%), linear-gradient(135deg, #4a1d4f, #a04b8f 45%, #e07fb1); }
 .wallpaper-swatch[data-wallpaper="custom"] { background: linear-gradient(135deg, var(--surface-container-high), var(--surface-container-highest)); background-size: cover; background-position: center; min-width: 4.8em; }
 .wallpaper-swatch[data-wallpaper="custom"].has-image span { background: rgba(0,0,0,0.45); }
 .wallpaper-actions { display:flex; gap:0.6em; flex-wrap:wrap; margin-top:0.9em; }

@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.16';
+const VERSION = '0.2.17';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -141,6 +141,11 @@ const WALLPAPERS = {
   dusk:   { css: 'radial-gradient(circle at 25% 20%, #ffd6a6 0%, transparent 24%), radial-gradient(circle at 75% 30%, #c79bff 0%, transparent 35%), linear-gradient(135deg, #25143f, #6f4aa6 45%, #d07aa8)', hue: 285 },
   rose:   { css: 'radial-gradient(circle at 20% 20%, #ffd9e8 0%, transparent 30%), radial-gradient(circle at 80% 25%, #ffb3c8 0%, transparent 32%), linear-gradient(135deg, #4b1f34, #b85f86 45%, #f0a6b8)', hue: 340 },
   slate:  { css: 'radial-gradient(circle at 20% 20%, #d7e3ef 0%, transparent 28%), radial-gradient(circle at 80% 25%, #9fb3c9 0%, transparent 34%), linear-gradient(135deg, #1d2733, #526273 45%, #8a9aa8)', hue: 210 },
+  meadow: { css: 'radial-gradient(circle at 20% 20%, #e7ffd0 0%, transparent 28%), radial-gradient(circle at 75% 25%, #9fe3a8 0%, transparent 34%), linear-gradient(135deg, #1f4a2d, #6db07a 45%, #d8efb0)', hue: 120 },
+  peach:  { css: 'radial-gradient(circle at 18% 20%, #fff0d6 0%, transparent 28%), radial-gradient(circle at 78% 25%, #ffc2a3 0%, transparent 34%), linear-gradient(135deg, #c96d5a, #f3a97a 45%, #ffd7b8)', hue: 22 },
+  night:  { css: 'radial-gradient(circle at 20% 20%, #8fb3ff 0%, transparent 24%), radial-gradient(circle at 78% 25%, #7a6bff 0%, transparent 30%), linear-gradient(135deg, #081225, #1a2f5a 45%, #4b4fa3)', hue: 228 },
+  citrus: { css: 'radial-gradient(circle at 18% 20%, #fff59a 0%, transparent 28%), radial-gradient(circle at 78% 25%, #ffd36f 0%, transparent 34%), linear-gradient(135deg, #c98a1e, #f2c94c 45%, #fff2a8)', hue: 45 },
+  berry:  { css: 'radial-gradient(circle at 20% 20%, #ffc0dd 0%, transparent 28%), radial-gradient(circle at 78% 25%, #d59cff 0%, transparent 34%), linear-gradient(135deg, #4a1d4f, #a04b8f 45%, #e07fb1)', hue: 315 },
 };
 const WALLPAPER_KEY = 'dropnet-wallpaper';
 
@@ -484,7 +489,7 @@ const Main = {
   async onClickMatchDeviceColor() {
     const hue = await getDeviceAccentHue();
     if (hue == null) {
-      toast('Device color match is not available on this device/browser');
+      toast('Device color match is not available on this browser/OS');
       return;
     }
     state.settings.accentSource = 'device';
@@ -732,7 +737,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.16" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.17" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1353,7 +1358,7 @@ function loadSettings() {
     state.settings.introStyle = d === 'simple' ? 'simple-pop' : d === 'rich' ? 'rich-spin' : 'standard-glow';
   }
   state.settings.introDetail = introStyleDetail(state.settings.introStyle);
-  if (!['none', 'aurora', 'sunset', 'ocean', 'forest', 'dusk', 'rose', 'slate', 'custom'].includes(state.settings.wallpaper)) state.settings.wallpaper = 'none';
+  if (!['none','aurora','sunset','ocean','forest','dusk','rose','slate','meadow','peach','night','citrus','berry','custom'].includes(state.settings.wallpaper)) state.settings.wallpaper = 'none';
   try { state.wallpaperData = localStorage.getItem(WALLPAPER_KEY) || ''; } catch (err) { state.wallpaperData = ''; }
   if (state.settings.wallpaper === 'custom' && state.wallpaperData && !Number.isFinite(state.customWallpaperHue)) {
     computeCustomWallpaperHue(state.wallpaperData).then((h) => { if (h != null) { state.customWallpaperHue = h; if (state.settings.accentSource === 'wallpaper') { state.settings.customAccentHue = h; applySettings(); renderSettings(); } } });
@@ -1580,18 +1585,28 @@ function rgbToHue(r, g, b) {
 }
 
 async function getDeviceAccentHue() {
-  // Best-effort: some browsers expose user colors via CSS/system color values.
-  // (Android 12+ dynamic color is not reliably exposed to plain web pages.)
-  const probe = document.createElement('div');
-  probe.style.display = 'none';
-  probe.style.color = 'AccentColor';
-  document.body.appendChild(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  const m = color && color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-  if (!m) return null;
-  const hue = rgbToHue(+m[1], +m[2], +m[3]);
-  return hue == null ? null : hue;
+  // Best-effort across OSes/browsers. Plain web pages cannot reliably read
+  // Android 12+ Material You wallpaper colors; we use supported system accent colors when exposed.
+  const candidates = ['AccentColor', 'Highlight', '-webkit-link', 'LinkText', 'ButtonText', 'SelectedItem'];
+  for (const c of candidates) {
+    const probe = document.createElement('div');
+    probe.style.display = 'none';
+    probe.style.color = c;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    const m = color && color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+    if (!m) continue;
+    const r = +m[1], g = +m[2], b = +m[3];
+    const aMatch = color.match(/rgba?\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)/i);
+    const a = aMatch ? +aMatch[1] : 1;
+    if (a === 0) continue;
+    // skip near-black/near-white defaults that are unlikely to be an accent
+    if ((r < 30 && g < 30 && b < 30) || (r > 245 && g > 245 && b > 245)) continue;
+    const hue = rgbToHue(r, g, b);
+    if (hue != null) return hue;
+  }
+  return null;
 }
 
 function getWallpaperAccentHue() {
@@ -1678,7 +1693,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.16';
+    link.href = 'manifest.json?v=0.2.17';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);

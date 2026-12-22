@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.16">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.17">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.16">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.16">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.17">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.17">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.16"></script>
+	<script src="ux/scripts/main.js?v=0.2.17"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.16" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.17" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -177,9 +177,9 @@
 				<div class="card settings-card">
 					<div class="settings-title">Accent color</div>
 					<div class="swatch-row" id="swatch-row"></div>
-					<div class="settings-desc">Use your device color (Android 12+) or match the selected site wallpaper.</div>
+					<div class="settings-desc">Use your device/system accent color (when supported) or match the selected site wallpaper.</div>
 					<div class="wallpaper-actions">
-						<button class="btn small tonal" id="btn-match-device" onclick="Main.onClickMatchDeviceColor();">Match device colors</button>
+						<button class="btn small tonal" id="btn-match-device" onclick="Main.onClickMatchDeviceColor();">Match device color</button>
 						<button class="btn small outlined" id="btn-match-wallpaper" onclick="Main.onClickMatchWallpaper();">Match site's wallpaper</button>
 					</div>
 					<div class="settings-desc" id="accent-source-note"></div>
@@ -206,6 +206,11 @@
 						<button class="wallpaper-swatch" data-wallpaper="dusk" onclick="Main.onClickWallpaper('dusk');" aria-label="Dusk"></button>
 						<button class="wallpaper-swatch" data-wallpaper="rose" onclick="Main.onClickWallpaper('rose');" aria-label="Rose"></button>
 						<button class="wallpaper-swatch" data-wallpaper="slate" onclick="Main.onClickWallpaper('slate');" aria-label="Slate"></button>
+						<button class="wallpaper-swatch" data-wallpaper="meadow" onclick="Main.onClickWallpaper('meadow');" aria-label="Meadow"></button>
+						<button class="wallpaper-swatch" data-wallpaper="peach" onclick="Main.onClickWallpaper('peach');" aria-label="Peach"></button>
+						<button class="wallpaper-swatch" data-wallpaper="night" onclick="Main.onClickWallpaper('night');" aria-label="Night"></button>
+						<button class="wallpaper-swatch" data-wallpaper="citrus" onclick="Main.onClickWallpaper('citrus');" aria-label="Citrus"></button>
+						<button class="wallpaper-swatch" data-wallpaper="berry" onclick="Main.onClickWallpaper('berry');" aria-label="Berry"></button>
 						<button class="wallpaper-swatch" data-wallpaper="custom" id="wallpaper-custom" onclick="Main.onClickWallpaper('custom');" aria-label="Custom image"><span>Image</span></button>
 					</div>
 					<div class="wallpaper-actions">
@@ -390,7 +395,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.16</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.17</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -406,6 +411,14 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.17</summary>
+								<ul class="about-list">
+									<li>More wallpapers with smoother transitions</li>
+									<li>Improved text readability over wallpapers and removed the blurry overlay look</li>
+									<li>Device/system color match is more flexible across supported browsers/OSes</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.16</summary>
 								<ul class="about-list">
 									<li>Fixed wallpaper not displaying after the scroll-background fix</li>
@@ -562,7 +575,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.16" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.17" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>
