@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.12">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.13">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.12">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.12">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.13">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.13">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.12"></script>
+	<script src="ux/scripts/main.js?v=0.2.13"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.12" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.13" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -149,6 +149,32 @@
 				</div>
 
 				<div class="card settings-card">
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Start-up animation</span>
+							<span class="settings-desc">Pick an intro. Each style follows Simple, Standard or Rich.</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-intro" onchange="Main.onChangeIntro(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row column">
+						<span class="settings-row-text">
+							<span class="settings-title">Animation style</span>
+							<span class="settings-desc" id="intro-detail-desc">Standard: glow and stagger.</span>
+						</span>
+						<div class="select-wrap">
+							<select id="set-intro-style" class="text-input select-input" onchange="Main.onChangeIntroStyle(this.value);">
+								<option value="simple-pop">Pop (Simple)</option>
+								<option value="simple-fade">Fade (Simple)</option>
+								<option value="standard-glow">Glow (Standard)</option>
+								<option value="standard-slide">Slide (Standard)</option>
+								<option value="rich-spin">Spin (Rich)</option>
+								<option value="rich-spark">Spark (Rich)</option>
+							</select>
+						</div>
+					</label>
+				</div>
+
+				<div class="card settings-card">
 					<div class="settings-title">Accent color</div>
 					<div class="swatch-row" id="swatch-row"></div>
 				</div>
@@ -163,99 +189,65 @@
 				</div>
 
 				<div class="card settings-card">
-					<div class="settings-title">Font family</div>
+					<div class="settings-title">Wallpaper</div>
+					<div class="settings-desc">A wallpaper replaces ambient flow.</div>
+					<div class="wallpaper-row" id="wallpaper-row">
+						<button class="wallpaper-swatch none selected" data-wallpaper="none" onclick="Main.onClickWallpaper('none');" aria-label="No wallpaper"><span>None</span></button>
+						<button class="wallpaper-swatch" data-wallpaper="aurora" onclick="Main.onClickWallpaper('aurora');" aria-label="Aurora"></button>
+						<button class="wallpaper-swatch" data-wallpaper="sunset" onclick="Main.onClickWallpaper('sunset');" aria-label="Sunset"></button>
+						<button class="wallpaper-swatch" data-wallpaper="ocean" onclick="Main.onClickWallpaper('ocean');" aria-label="Ocean"></button>
+						<button class="wallpaper-swatch" data-wallpaper="forest" onclick="Main.onClickWallpaper('forest');" aria-label="Forest"></button>
+						<button class="wallpaper-swatch" data-wallpaper="dusk" onclick="Main.onClickWallpaper('dusk');" aria-label="Dusk"></button>
+						<button class="wallpaper-swatch" data-wallpaper="rose" onclick="Main.onClickWallpaper('rose');" aria-label="Rose"></button>
+						<button class="wallpaper-swatch" data-wallpaper="slate" onclick="Main.onClickWallpaper('slate');" aria-label="Slate"></button>
+						<button class="wallpaper-swatch" data-wallpaper="custom" id="wallpaper-custom" onclick="Main.onClickWallpaper('custom');" aria-label="Custom image"><span>Image</span></button>
+					</div>
+					<div class="wallpaper-actions">
+						<button class="btn small tonal" onclick="Main.onClickChooseWallpaper();">Choose image</button>
+						<button class="btn small outlined" id="btn-clear-wallpaper" onclick="Main.onClickClearWallpaper();">Remove image</button>
+						<input type="file" id="wallpaper-input" accept="image/*" hidden onchange="Main.onWallpaperChosen(this.files);">
+					</div>
+				</div>
+
+				<div class="card settings-card">
+					<div class="settings-title">Look &amp; feel</div>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Font family</span>
+						</span>
+					</label>
 					<div class="segmented" id="font-seg">
 						<button data-value="system" onclick="Main.onClickSetting('font', 'system');">System</button>
 						<button data-value="rounded" onclick="Main.onClickSetting('font', 'rounded');">Rounded</button>
 						<button data-value="serif" onclick="Main.onClickSetting('font', 'serif');">Serif</button>
 						<button data-value="mono" onclick="Main.onClickSetting('font', 'mono');">Mono</button>
 					</div>
-				</div>
-
-				<div class="card settings-card">
-					<div class="settings-title">Text size</div>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Text size</span>
+						</span>
+					</label>
 					<div class="segmented" id="size-seg">
 						<button data-value="small" onclick="Main.onClickSetting('textSize', 'small');">Small</button>
 						<button data-value="medium" onclick="Main.onClickSetting('textSize', 'medium');">Medium</button>
 						<button data-value="large" onclick="Main.onClickSetting('textSize', 'large');">Large</button>
 					</div>
-				</div>
-
-				<div class="card settings-card">
-					<div class="settings-title">Corner style</div>
+					<label class="settings-row">
+						<span class="settings-row-text">
+							<span class="settings-title">Corner style</span>
+						</span>
+					</label>
 					<div class="segmented" id="corners-seg">
 						<button data-value="natural" onclick="Main.onClickSetting('corners', 'natural');">Natural</button>
 						<button data-value="full" onclick="Main.onClickSetting('corners', 'full');">Extra round</button>
 						<button data-value="sharp" onclick="Main.onClickSetting('corners', 'sharp');">Sharp</button>
 					</div>
-				</div>
-
-				<div class="card settings-card">
 					<label class="settings-row">
 						<span class="settings-row-text">
 							<span class="settings-title">Bounce effects</span>
 							<span class="settings-desc">Springy motion and squishy presses</span>
 						</span>
 						<span class="switch"><input type="checkbox" id="set-motion" onchange="Main.onChangeMotion(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
-					</label>
-				</div>
-
-				<div class="card settings-card">
-					<label class="settings-row">
-						<span class="settings-row-text">
-							<span class="settings-title">Start-up animation</span>
-							<span class="settings-desc">Intro plays on open and on the way to the main menu</span>
-						</span>
-						<span class="switch"><input type="checkbox" id="set-intro" onchange="Main.onChangeIntro(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
-					</label>
-					<label class="settings-row">
-						<span class="settings-row-text">
-							<span class="settings-title">Animation detail</span>
-							<span class="settings-desc">Simple: quick reveal · Standard: glow and stagger · Rich: spin, ripple and blur</span>
-						</span>
-					</label>
-					<div class="segmented" id="detail-seg">
-						<button data-value="simple" onclick="Main.onClickSetting('introDetail', 'simple');">Simple</button>
-						<button data-value="standard" onclick="Main.onClickSetting('introDetail', 'standard');">Standard</button>
-						<button data-value="rich" onclick="Main.onClickSetting('introDetail', 'rich');">Rich</button>
-					</div>
-				</div>
-
-				<div class="card settings-card">
-					<div class="settings-title">Liquid glass</div>
-					<div class="segmented" id="glass-seg">
-						<button data-value="off" onclick="Main.onClickSetting('glass', 'off');">Off</button>
-						<button data-value="soft" onclick="Main.onClickSetting('glass', 'soft');">Soft</button>
-						<button data-value="deep" onclick="Main.onClickSetting('glass', 'deep');">Deep</button>
-						<button data-value="ultra" onclick="Main.onClickSetting('glass', 'ultra');">Ultra</button>
-					</div>
-				</div>
-
-				<div class="card settings-card">
-					<div class="settings-title">Glow intensity</div>
-					<div class="segmented" id="glow-seg">
-						<button data-value="dim" onclick="Main.onClickSetting('glow', 'dim');">Dim</button>
-						<button data-value="normal" onclick="Main.onClickSetting('glow', 'normal');">Normal</button>
-						<button data-value="bright" onclick="Main.onClickSetting('glow', 'bright');">Bright</button>
-					</div>
-				</div>
-
-				<div class="card settings-card">
-					<div class="settings-title">Flow speed</div>
-					<div class="segmented" id="flow-seg">
-						<button data-value="slow" onclick="Main.onClickSetting('flowSpeed', 'slow');">Slow</button>
-						<button data-value="normal" onclick="Main.onClickSetting('flowSpeed', 'normal');">Normal</button>
-						<button data-value="fast" onclick="Main.onClickSetting('flowSpeed', 'fast');">Fast</button>
-					</div>
-				</div>
-
-				<div class="card settings-card">
-					<label class="settings-row">
-						<span class="settings-row-text">
-							<span class="settings-title">Ambient flow</span>
-							<span class="settings-desc">Drifting color behind the glass</span>
-						</span>
-						<span class="switch"><input type="checkbox" id="set-blobs" onchange="Main.onChangeBlobs(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
 					</label>
 					<label class="settings-row">
 						<span class="settings-row-text">
@@ -264,6 +256,36 @@
 						</span>
 						<span class="switch"><input type="checkbox" id="set-compact" onchange="Main.onChangeCompact(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
 					</label>
+				</div>
+
+				<div class="card settings-card" id="flow-card">
+					<div class="settings-title">Ambient flow</div>
+					<div class="settings-desc" id="flow-note">Drifting color behind the glass. Turn off wallpaper to use flow.</div>
+					<label class="settings-row flow-control">
+						<span class="settings-row-text">
+							<span class="settings-title">Enable ambient flow</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-blobs" onchange="Main.onChangeBlobs(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<div class="settings-title settings-subtitle">Flow speed</div>
+					<div class="segmented flow-control" id="flow-seg">
+						<button data-value="slow" onclick="Main.onClickFlowSpeed('slow');">Slow</button>
+						<button data-value="normal" onclick="Main.onClickFlowSpeed('normal');">Normal</button>
+						<button data-value="fast" onclick="Main.onClickFlowSpeed('fast');">Fast</button>
+					</div>
+					<div class="settings-title settings-subtitle">Glow intensity</div>
+					<div class="segmented flow-control" id="glow-seg">
+						<button data-value="dim" onclick="Main.onClickFlowSetting('glow', 'dim');">Dim</button>
+						<button data-value="normal" onclick="Main.onClickFlowSetting('glow', 'normal');">Normal</button>
+						<button data-value="bright" onclick="Main.onClickFlowSetting('glow', 'bright');">Bright</button>
+					</div>
+					<div class="settings-title settings-subtitle">Liquid glass</div>
+					<div class="segmented flow-control" id="glass-seg">
+						<button data-value="off" onclick="Main.onClickFlowSetting('glass', 'off');">Off</button>
+						<button data-value="soft" onclick="Main.onClickFlowSetting('glass', 'soft');">Soft</button>
+						<button data-value="deep" onclick="Main.onClickFlowSetting('glass', 'deep');">Deep</button>
+						<button data-value="ultra" onclick="Main.onClickFlowSetting('glass', 'ultra');">Ultra</button>
+					</div>
 				</div>
 				</div>
 
@@ -362,7 +384,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.12</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.13</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -378,6 +400,14 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.13</summary>
+								<ul class="about-list">
+									<li>Appearance settings reorganized with a start-up animation dropdown (Simple/Standard/Rich styles)</li>
+									<li>Wallpapers added, including built-in options and a custom image (ambient flow is disabled while a wallpaper is on)</li>
+									<li>More appearance controls grouped together for easier setup</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.12</summary>
 								<ul class="about-list">
 									<li>Start-up animation now has real Simple, Standard and Rich sequences</li>
@@ -506,7 +536,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.12" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.13" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

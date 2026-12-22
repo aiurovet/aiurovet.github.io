@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.12';
+const VERSION = '0.2.13';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -106,6 +106,7 @@ const DEFAULT_SETTINGS = {
   glow: 'normal',
   blobs: true,
   intro: true,
+  introStyle: 'standard-glow',
   introDetail: 'standard',
   startScreen: 'home',
   autoJoin: true,
@@ -117,8 +118,29 @@ const DEFAULT_SETTINGS = {
   autoDownload: false,
   autoCopyCode: false,
   compactList: false,
+  wallpaper: 'none',
   deviceName: '',
 };
+
+const INTRO_STYLES = {
+  'simple-pop':     { detail: 'simple',   label: 'Simple: quick pop.' },
+  'simple-fade':    { detail: 'simple',   label: 'Simple: clean fade.' },
+  'standard-glow':  { detail: 'standard', label: 'Standard: glow and stagger.' },
+  'standard-slide': { detail: 'standard', label: 'Standard: slide and settle.' },
+  'rich-spin':      { detail: 'rich',     label: 'Rich: spin, blur and ripple.' },
+  'rich-spark':     { detail: 'rich',     label: 'Rich: sparks and sweep.' },
+};
+
+const WALLPAPERS = {
+  aurora: 'radial-gradient(circle at 15% 20%, #7cf7d4 0%, transparent 28%), radial-gradient(circle at 80% 15%, #7aa7ff 0%, transparent 30%), linear-gradient(135deg, #10243a, #1d6a63 45%, #4d6edb)',
+  sunset: 'radial-gradient(circle at 20% 15%, #ffd28a 0%, transparent 30%), radial-gradient(circle at 80% 20%, #ff8f8f 0%, transparent 35%), linear-gradient(135deg, #5d2440, #d96b5a 45%, #ffbf7a)',
+  ocean:  'radial-gradient(circle at 20% 20%, #9be7ff 0%, transparent 30%), radial-gradient(circle at 80% 30%, #5ca9ff 0%, transparent 35%), linear-gradient(135deg, #08253d, #0d5f8a 45%, #2ea7a1)',
+  forest: 'radial-gradient(circle at 20% 20%, #d8f2a6 0%, transparent 28%), radial-gradient(circle at 75% 25%, #7fd89a 0%, transparent 32%), linear-gradient(135deg, #102418, #2d6a44 45%, #88a65a)',
+  dusk:   'radial-gradient(circle at 25% 20%, #ffd6a6 0%, transparent 24%), radial-gradient(circle at 75% 30%, #c79bff 0%, transparent 35%), linear-gradient(135deg, #25143f, #6f4aa6 45%, #d07aa8)',
+  rose:   'radial-gradient(circle at 20% 20%, #ffd9e8 0%, transparent 30%), radial-gradient(circle at 80% 25%, #ffb3c8 0%, transparent 32%), linear-gradient(135deg, #4b1f34, #b85f86 45%, #f0a6b8)',
+  slate:  'radial-gradient(circle at 20% 20%, #d7e3ef 0%, transparent 28%), radial-gradient(circle at 80% 25%, #9fb3c9 0%, transparent 34%), linear-gradient(135deg, #1d2733, #526273 45%, #8a9aa8)',
+};
+const WALLPAPER_KEY = 'dropnet-wallpaper';
 
 /* STATE */
 
@@ -153,6 +175,7 @@ const state = {
   morphTimer: null,
   firstShow: true,
   wakeLock: null,
+  wallpaperData: '',
 };
 
 /* SHORTCUTS */
@@ -435,7 +458,85 @@ const Main = {
     saveSettings();
   },
 
+  onChangeIntroStyle(value) {
+    if (!INTRO_STYLES[value]) return;
+    state.settings.introStyle = value;
+    state.settings.introDetail = introStyleDetail(value);
+    saveSettings();
+    renderSettings();
+  },
+
+  onClickWallpaper(id) {
+    if (id === 'custom' && !state.wallpaperData) {
+      Main.onClickChooseWallpaper();
+      return;
+    }
+    state.settings.wallpaper = id;
+    saveSettings();
+    applySettings();
+    renderSettings();
+    if (id !== 'none') toast('Wallpaper on - ambient flow is off');
+  },
+
+  onClickChooseWallpaper() {
+    $('wallpaper-input').click();
+  },
+
+  async onWallpaperChosen(fileList) {
+    const file = fileList && fileList[0];
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      toast('Pick an image file');
+      return;
+    }
+    try {
+      const dataUrl = await readImageAsWallpaper(file);
+      state.wallpaperData = dataUrl;
+      try { localStorage.setItem(WALLPAPER_KEY, dataUrl); }
+      catch (err) {
+        state.wallpaperData = '';
+        toast('That image is too large to save as wallpaper');
+        return;
+      }
+      state.settings.wallpaper = 'custom';
+      saveSettings();
+      applySettings();
+      renderSettings();
+      toast('Wallpaper applied');
+    } catch (err) {
+      toast('Could not load that image');
+    } finally {
+      const inp = $('wallpaper-input');
+      if (inp) inp.value = '';
+    }
+  },
+
+  onClickClearWallpaper() {
+    state.wallpaperData = '';
+    try { localStorage.removeItem(WALLPAPER_KEY); } catch (err) { /* ignore */ }
+    if (state.settings.wallpaper === 'custom') state.settings.wallpaper = 'none';
+    saveSettings();
+    applySettings();
+    renderSettings();
+    toast('Wallpaper image removed');
+  },
+
+  onClickFlowSpeed(value) {
+    if (wallpaperEnabled()) { toast('Turn off wallpaper to use ambient flow', true); return; }
+    Main.onClickSetting('flowSpeed', value);
+  },
+
+  onClickFlowSetting(prop, value) {
+    if (wallpaperEnabled()) { toast('Turn off wallpaper to use ambient flow', true); return; }
+    Main.onClickSetting(prop, value);
+  },
+
   onChangeBlobs(on) {
+    if (wallpaperEnabled()) {
+      toast('Turn off wallpaper to use ambient flow', true);
+      renderSettings();
+      return;
+    }
     state.settings.blobs = on;
     saveSettings();
     applySettings();
@@ -595,7 +696,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.12" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.13" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -609,8 +710,10 @@ function playIntro() {
   if (!state.settings.intro) return;
   const el = $('intro');
   if (!el) return;
-  const detail = state.settings.introDetail || 'standard';
+  const style = state.settings.introStyle || 'standard-glow';
+  const detail = introStyleDetail(style);
   document.documentElement.dataset.introDetail = detail;
+  document.documentElement.dataset.introStyle = style;
   el.hidden = false;
   el.classList.remove('fade');
   void el.offsetWidth; // restart animations
@@ -622,6 +725,7 @@ function playIntro() {
       el.hidden = true;
       el.classList.remove('fade');
       delete document.documentElement.dataset.introDetail;
+      delete document.documentElement.dataset.introStyle;
     }, 540);
   }, total);
 }
@@ -629,14 +733,17 @@ function playIntro() {
 function playMorph() {
   if (!state.settings.intro) return;
   const html = document.documentElement;
-  const detail = state.settings.introDetail || 'standard';
+  const style = state.settings.introStyle || 'standard-glow';
+  const detail = introStyleDetail(style);
   html.dataset.introDetail = detail;
+  html.dataset.introStyle = style;
   html.dataset.morph = 'play';
   clearTimeout(state.morphTimer);
   const duration = detail === 'rich' ? 950 : detail === 'simple' ? 380 : 650;
   state.morphTimer = setTimeout(() => {
     delete html.dataset.morph;
     delete html.dataset.introDetail;
+    delete html.dataset.introStyle;
   }, duration);
 }
 
@@ -1034,41 +1141,62 @@ function buildPalette(accent, dark) {
   };
 }
 
+function wallpaperEnabled() {
+  return state.settings.wallpaper && state.settings.wallpaper !== 'none';
+}
+
+function getWallpaperCss() {
+  const w = state.settings.wallpaper;
+  if (!w || w === 'none') return '';
+  if (w === 'custom') return state.wallpaperData ? `url("${state.wallpaperData}") center / cover no-repeat fixed` : '';
+  return WALLPAPERS[w] || '';
+}
+
+function introStyleDetail(style) {
+  return (INTRO_STYLES[style] || INTRO_STYLES['standard-glow']).detail;
+}
+
 function applySettings() {
-  const s = state.settings;
-  const accent = ACCENTS.find((a) => a.id === s.accent) || ACCENTS[0];
+  const sset = state.settings;
+  const accent = ACCENTS.find((a) => a.id === sset.accent) || ACCENTS[0];
   const h = accent.hue;
-  const dark = s.theme === 'dark' ||
-    (s.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const c = accent.chroma == null ? 1 : accent.chroma;
+  const sat = (v) => Math.round(v * c);
+  const dark = sset.theme === 'dark' ||
+    (sset.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const html = document.documentElement;
   html.dataset.scheme = dark ? 'dark' : 'light';
-  html.dataset.motion = s.bounce ? 'full' : 'reduced';
-  html.dataset.glass = s.glass === 'off' ? 'off' : 'on';
-  html.dataset.blobs = s.blobs ? 'on' : 'off';
-  html.dataset.compact = s.compactList ? 'on' : 'off';
+  html.dataset.motion = sset.bounce ? 'full' : 'reduced';
+  html.dataset.glass = sset.glass === 'off' ? 'off' : 'on';
+  const wallOn = wallpaperEnabled() && !!getWallpaperCss();
+  html.dataset.blobs = (!wallOn && sset.blobs) ? 'on' : 'off';
+  html.dataset.wallpaper = wallOn ? 'on' : 'off';
+  html.dataset.compact = sset.compactList ? 'on' : 'off';
   const rootStyle = html.style;
   const palette = buildPalette(accent, dark);
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
-  rootStyle.setProperty('--glass-blur', GLASS_BLURS[s.glass] || GLASS_BLURS.soft);
-  if (s.glass === 'ultra') {
+  rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
+  rootStyle.setProperty('--glass-blur', GLASS_BLURS[sset.glass] || GLASS_BLURS.soft);
+  if (sset.glass === 'ultra') {
     rootStyle.setProperty('--glass-surface', dark ? hsla(h, 18, 18, 0.32) : hsla(h, 22, 96, 0.42));
-    rootStyle.setProperty('--glass-bar', dark ? hsla(h, 14, 8, 0.3) : hsla(h, 22, 97, 0.38));
+    rootStyle.setProperty('--glass-bar', dark ? hsla(h, 14, 10, 0.28) : hsla(h, 18, 98, 0.36));
+    rootStyle.setProperty('--glass-tint', dark ? hsla(h, 38, 24, 0.28) : hsla(h, 45, 92, 0.36));
+  } else if (sset.glass === 'deep') {
+    rootStyle.setProperty('--glass-surface', dark ? hsla(h, 16, 16, 0.45) : hsla(h, 20, 96, 0.56));
+    rootStyle.setProperty('--glass-bar', dark ? hsla(h, 12, 9, 0.42) : hsla(h, 16, 98, 0.48));
+    rootStyle.setProperty('--glass-tint', dark ? hsla(h, 34, 22, 0.38) : hsla(h, 40, 90, 0.48));
   }
-  const flow = FLOW_SPEEDS[s.flowSpeed] || FLOW_SPEEDS.normal;
-  rootStyle.setProperty('--flow-dur', flow + 's');
-  rootStyle.setProperty('--flow-dur2', (flow + 8) + 's');
-  const glow = GLOW_LEVELS[s.glow] || GLOW_LEVELS.normal;
-  const [a1, a2] = dark ? glow.dark : glow.light;
-  rootStyle.setProperty('--blob-1', hsla(h, dark ? 55 : 70, dark ? 30 : 86, a1));
-  rootStyle.setProperty('--blob-2', hsla((h + 45) % 360, dark ? 40 : 55, dark ? 24 : 90, a2));
-  const shape = SHAPES[s.corners] || SHAPES.natural;
-  for (const [k, v] of Object.entries(shape)) rootStyle.setProperty('--shape-' + k, v + 'em');
-  rootStyle.setProperty('--font-scale', FONT_SIZES[s.textSize] || FONT_SIZES.medium);
-  rootStyle.setProperty('--font-body', FONT_FAMILIES[s.font] || FONT_FAMILIES.system);
+  const glow = GLOW_LEVELS[sset.glow] || GLOW_LEVELS.normal;
+  const [g1, g2] = dark ? glow.dark : glow.light;
+  rootStyle.setProperty('--blob-1', dark ? hsla(h, sat(55), 30, g1) : hsla(h, sat(70), 86, g1));
+  rootStyle.setProperty('--blob-2', dark ? hsla((h + 45) % 360, sat(40), 24, g2) : hsla((h + 45) % 360, sat(55), 90, g2));
+  rootStyle.setProperty('--flow-dur', (FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) + 's');
+  rootStyle.setProperty('--flow-dur2', Math.round((FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) * 1.25) + 's');
+  rootStyle.setProperty('--font-body', FONT_FAMILIES[sset.font] || FONT_FAMILIES.system);
 }
 
 function renderSettings() {
-  const s = state.settings;
+  const sset = state.settings;
   const row = $('swatch-row');
   if (row.childElementCount !== ACCENTS.length) {
     row.innerHTML = '';
@@ -1084,28 +1212,52 @@ function renderSettings() {
   [...row.children].forEach((btn, i) => {
     const [h, sat, l] = ACCENTS[i].swatch || [ACCENTS[i].hue, 60, 45];
     btn.style.setProperty('--c', hsl(h, sat, l));
-    btn.classList.toggle('selected', ACCENTS[i].id === s.accent);
+    btn.classList.toggle('selected', ACCENTS[i].id === sset.accent);
   });
-  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'detail-seg': 'introDetail', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow' };
+  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow' };
   for (const seg of document.querySelectorAll('.segmented')) {
     const key = segKeys[seg.id];
     if (!key) continue;
     for (const btn of seg.children) {
-      btn.classList.toggle('selected', btn.dataset.value === state.settings[key]);
+      btn.classList.toggle('selected', btn.dataset.value === sset[key]);
     }
   }
-  $('set-motion').checked = s.bounce;
-  $('set-intro').checked = s.intro;
-  $('set-blobs').checked = s.blobs;
-  $('set-autojoin').checked = s.autoJoin;
-  $('set-toasts').checked = s.toasts;
-  $('set-remcode').checked = s.rememberCode;
-  $('set-wake').checked = s.wakeLock;
-  $('set-notify').checked = s.notifyFiles;
-  $('set-autodl').checked = s.autoDownload;
-  $('set-autocopy').checked = s.autoCopyCode;
-  $('set-compact').checked = s.compactList;
-  if (document.activeElement !== $('set-name')) $('set-name').value = s.deviceName || guessDeviceName();
+  const introSel = $('set-intro-style');
+  if (introSel) introSel.value = sset.introStyle;
+  const introDesc = $('intro-detail-desc');
+  if (introDesc) introDesc.textContent = (INTRO_STYLES[sset.introStyle] || INTRO_STYLES['standard-glow']).label;
+  $('set-motion').checked = sset.bounce;
+  $('set-intro').checked = sset.intro;
+  $('set-blobs').checked = sset.blobs;
+  $('set-autojoin').checked = sset.autoJoin;
+  $('set-toasts').checked = sset.toasts;
+  $('set-remcode').checked = sset.rememberCode;
+  $('set-wake').checked = sset.wakeLock;
+  $('set-notify').checked = sset.notifyFiles;
+  $('set-autodl').checked = sset.autoDownload;
+  $('set-autocopy').checked = sset.autoCopyCode;
+  $('set-compact').checked = sset.compactList;
+  if (document.activeElement !== $('set-name')) $('set-name').value = sset.deviceName || guessDeviceName();
+
+  const wallOn = wallpaperEnabled();
+  for (const btn of document.querySelectorAll('.wallpaper-swatch')) {
+    btn.classList.toggle('selected', btn.dataset.wallpaper === sset.wallpaper);
+  }
+  const customBtn = $('wallpaper-custom');
+  if (customBtn) {
+    customBtn.classList.toggle('has-image', !!state.wallpaperData);
+    customBtn.style.backgroundImage = state.wallpaperData ? `url("${state.wallpaperData}")` : '';
+  }
+  const clearWall = $('btn-clear-wallpaper');
+  if (clearWall) clearWall.hidden = !state.wallpaperData;
+
+  const flowCard = $('flow-card');
+  if (flowCard) flowCard.classList.toggle('disabled', wallOn);
+  const flowNote = $('flow-note');
+  if (flowNote) flowNote.textContent = wallOn
+    ? 'Wallpaper is on, so ambient flow is off. Remove the wallpaper to use flow.'
+    : 'Drifting color behind the glass. Turn off wallpaper to use flow.';
+
   refreshInstallButton();
   const tab = state.settingsTab || 'general';
   for (const el of document.querySelectorAll('#settings-tabs .chip')) {
@@ -1137,7 +1289,16 @@ function loadSettings() {
   delete state.settings.mode; // 0.2.x mode selector removed
   if (!['slow', 'normal', 'fast'].includes(state.settings.flowSpeed)) state.settings.flowSpeed = 'normal';
   if (!['dim', 'normal', 'bright'].includes(state.settings.glow)) state.settings.glow = 'normal';
-  if (!['simple', 'standard', 'rich'].includes(state.settings.introDetail)) state.settings.introDetail = 'standard';
+  if (!INTRO_STYLES[state.settings.introStyle]) {
+    const d = state.settings.introDetail;
+    state.settings.introStyle = d === 'simple' ? 'simple-pop' : d === 'rich' ? 'rich-spin' : 'standard-glow';
+  }
+  state.settings.introDetail = introStyleDetail(state.settings.introStyle);
+  if (!['none', 'aurora', 'sunset', 'ocean', 'forest', 'dusk', 'rose', 'slate', 'custom'].includes(state.settings.wallpaper)) state.settings.wallpaper = 'none';
+  try { state.wallpaperData = localStorage.getItem(WALLPAPER_KEY) || ''; } catch (err) { state.wallpaperData = ''; }
+  if (state.settings.wallpaper === 'custom' && !state.wallpaperData) state.settings.wallpaper = 'none';
+  if (typeof state.settings.bounce !== 'boolean') state.settings.bounce = true;
+  if (typeof state.settings.rememberCode !== 'boolean') state.settings.rememberCode = false;
   if (!['home', 'drop', 'pick'].includes(state.settings.startScreen)) state.settings.startScreen = 'home';
 }
 
@@ -1312,6 +1473,35 @@ function isStandalone() {
     window.navigator.standalone === true;
 }
 
+function readImageAsWallpaper(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read failed'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('image failed'));
+      img.onload = () => {
+        try {
+          const max = 1600;
+          let w = img.width, h = img.height;
+          const scale = Math.min(1, max / Math.max(w, h));
+          w = Math.max(1, Math.round(w * scale));
+          h = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          if (dataUrl.length > 2500000) dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          resolve(dataUrl);
+        } catch (err) { reject(err); }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function refreshInstallButton() {
   const btn = $('btn-install-app');
   if (!btn) return;
@@ -1359,7 +1549,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.12';
+    link.href = 'manifest.json?v=0.2.13';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
