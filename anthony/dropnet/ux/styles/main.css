@@ -151,7 +151,7 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: transparent;
 }
 .app-bar-action {
   background: var(--surface-container);
@@ -1555,14 +1555,12 @@ html[data-blobs="off"] body::after {
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-edge);
 }
-[data-glass="on"] .app-bar {
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+[data-glass="on"] .app-bar,
+html[data-wallpaper="on"] .app-bar {
+  background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-}
-html[data-wallpaper="on"] .app-bar {
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
+  border-bottom: none;
 }
 [data-glass="on"] .dropzone {
   background: var(--glass-tint);
