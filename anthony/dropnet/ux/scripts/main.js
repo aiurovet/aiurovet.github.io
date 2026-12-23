@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.26';
+const VERSION = '0.2.27';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -62,9 +62,19 @@ const GLOW_LEVELS = {
   bright: { light: [0.9, 0.8],  dark: [0.68, 0.58] },
 };
 const GLASS_BLURS = {
-  soft: 'blur(10px) saturate(1.2)',
-  deep: 'blur(24px) saturate(1.6)',
-  ultra: 'blur(48px) saturate(2)',
+  soft: 'blur(10px) saturate(1.4) brightness(1.03)',
+  deep: 'blur(24px) saturate(1.75) brightness(1.05)',
+  ultra: 'blur(42px) saturate(2.1) brightness(1.07)',
+};
+const GLASS_OPTICS = {
+  soft: 'saturate(1.5) brightness(1.08) contrast(1.03)',
+  deep: 'saturate(1.75) brightness(1.12) contrast(1.05)',
+  ultra: 'saturate(2) brightness(1.16) contrast(1.07)',
+};
+const GLASS_SHEEN = {
+  soft: 'rgba(255, 255, 255, 0.30)',
+  deep: 'rgba(255, 255, 255, 0.24)',
+  ultra: 'rgba(255, 255, 255, 0.18)',
 };
 
 const CATEGORIES = [
@@ -752,7 +762,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.26" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.27" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1156,12 +1166,19 @@ function buildPalette(accent, dark) {
   const s = (v) => Math.round(v * c);
   const S = dark ? s(14) : s(22); // surface chroma
   const glass = {
-    '--glass-surface': dark ? hsla(h, S + 4, 16, 0.55) : hsla(h, S, 96, 0.66),
+    '--glass-surface': dark ? hsla(h, S + 4, 16, 0.4) : hsla(h, S, 96, 0.46),
     '--glass-bar': dark ? hsla(h, S, 8, 0.55) : hsla(h, S, 97, 0.6),
-    '--glass-tint': dark ? hsla(h, s(55), 30, 0.5) : hsla(h, s(65), 88, 0.6),
-    '--glass-border': dark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(255, 255, 255, 0.6)',
-    '--glass-edge': dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.85)',
-    '--glass-blur': 'blur(18px) saturate(1.4)',
+    '--glass-tint': dark ? hsla(h, s(55), 30, 0.46) : hsla(h, s(65), 88, 0.56),
+    '--glass-border': dark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.66)',
+    '--glass-edge': dark ? 'rgba(255, 255, 255, 0.24)' : 'rgba(255, 255, 255, 0.94)',
+    '--glass-rim-shadow': dark ? 'rgba(0, 0, 0, 0.44)' : 'rgba(0, 0, 0, 0.08)',
+    '--glass-rim-bright': dark ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.96)',
+    '--glass-rim-cool': dark ? 'rgba(140, 200, 255, 0.34)' : 'rgba(110, 185, 255, 0.56)',
+    '--glass-rim-warm': dark ? 'rgba(255, 175, 210, 0.3)' : 'rgba(255, 165, 200, 0.46)',
+    '--glass-depth': dark ? 'rgba(0, 0, 0, 0.38)' : 'rgba(0, 0, 0, 0.11)',
+    '--glass-sheen': 'rgba(255, 255, 255, 0.3)',
+    '--glass-blur': 'blur(10px) saturate(1.4) brightness(1.03)',
+    '--glass-optics': 'saturate(1.5) brightness(1.08) contrast(1.03)',
     '--blob-1': dark ? hsla(h, s(55), 30, 0.45) : hsla(h, s(70), 86, 0.9),
     '--blob-2': dark ? hsla((h + 45) % 360, s(40), 24, 0.4) : hsla((h + 45) % 360, s(55), 90, 0.8),
   };
@@ -1233,6 +1250,7 @@ function applySettings() {
   const html = document.documentElement;
   html.dataset.scheme = dark ? 'dark' : 'light';
   html.dataset.motion = sset.bounce ? 'full' : 'reduced';
+  html.dataset.bounce = sset.bounce ? 'on' : 'off';
   html.dataset.glass = sset.glass === 'off' ? 'off' : 'on';
   const wallOn = wallpaperEnabled() && !!getWallpaperCss();
   html.dataset.blobs = (!wallOn && sset.blobs) ? 'on' : 'off';
@@ -1243,14 +1261,16 @@ function applySettings() {
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
   rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
   rootStyle.setProperty('--glass-blur', GLASS_BLURS[sset.glass] || GLASS_BLURS.soft);
+  rootStyle.setProperty('--glass-optics', GLASS_OPTICS[sset.glass] || GLASS_OPTICS.soft);
+  rootStyle.setProperty('--glass-sheen', GLASS_SHEEN[sset.glass] || GLASS_SHEEN.soft);
   if (sset.glass === 'ultra') {
-    rootStyle.setProperty('--glass-surface', dark ? hsla(h, 18, 18, 0.32) : hsla(h, 22, 96, 0.42));
+    rootStyle.setProperty('--glass-surface', dark ? hsla(h, 18, 18, 0.6) : hsla(h, 22, 96, 0.66));
     rootStyle.setProperty('--glass-bar', dark ? hsla(h, 14, 10, 0.28) : hsla(h, 18, 98, 0.36));
-    rootStyle.setProperty('--glass-tint', dark ? hsla(h, 38, 24, 0.28) : hsla(h, 45, 92, 0.36));
+    rootStyle.setProperty('--glass-tint', dark ? hsla(h, 38, 24, 0.52) : hsla(h, 45, 92, 0.6));
   } else if (sset.glass === 'deep') {
-    rootStyle.setProperty('--glass-surface', dark ? hsla(h, 16, 16, 0.45) : hsla(h, 20, 96, 0.56));
+    rootStyle.setProperty('--glass-surface', dark ? hsla(h, 16, 16, 0.5) : hsla(h, 20, 96, 0.56));
     rootStyle.setProperty('--glass-bar', dark ? hsla(h, 12, 9, 0.42) : hsla(h, 16, 98, 0.48));
-    rootStyle.setProperty('--glass-tint', dark ? hsla(h, 34, 22, 0.38) : hsla(h, 40, 90, 0.48));
+    rootStyle.setProperty('--glass-tint', dark ? hsla(h, 34, 22, 0.46) : hsla(h, 40, 90, 0.54));
   }
   const glow = GLOW_LEVELS[sset.glow] || GLOW_LEVELS.normal;
   const [g1, g2] = dark ? glow.dark : glow.light;
@@ -1262,7 +1282,53 @@ function applySettings() {
 }
 
 
+/* LIQUID GLASS LIGHT RESPONSE */
+
+const GLASS_SURFACE_SELECTOR = '.card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented, .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined), .settings-tabs, .dropzone';
+let glassTrackRaf = 0;
+let glassTrackEl = null;
+let glassTrackX = 0;
+let glassTrackY = 0;
+
+function installGlassSheen() {
+  document.addEventListener('pointermove', (e) => {
+    if (document.documentElement.dataset.glass !== 'on') return;
+    const el = e.target.closest && e.target.closest(GLASS_SURFACE_SELECTOR);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    glassTrackEl = el;
+    glassTrackX = e.clientX - r.left;
+    glassTrackY = e.clientY - r.top;
+    if (!glassTrackRaf) {
+      glassTrackRaf = requestAnimationFrame(() => {
+        glassTrackRaf = 0;
+        if (!glassTrackEl) return;
+        glassTrackEl.style.setProperty('--glass-x', glassTrackX.toFixed(1) + 'px');
+        glassTrackEl.style.setProperty('--glass-y', glassTrackY.toFixed(1) + 'px');
+      });
+    }
+  }, { passive: true });
+}
+
 let settingsInfoTimer = null;
+let pressFeedbackCard = null;
+
+function startPressFeedback(card) {
+  clearPressFeedback();
+  const bar = document.createElement('span');
+  bar.className = 'setting-press-bar';
+  card.appendChild(bar);
+  card.classList.add('setting-pressing');
+  pressFeedbackCard = card;
+}
+
+function clearPressFeedback() {
+  if (!pressFeedbackCard) return;
+  pressFeedbackCard.classList.remove('setting-pressing');
+  const bar = pressFeedbackCard.querySelector(':scope > .setting-press-bar');
+  if (bar) bar.remove();
+  pressFeedbackCard = null;
+}
 
 function settingCardText(card) {
   return (card.innerText || card.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -1282,10 +1348,12 @@ function ensureSettingsMeta() {
 function closeSettingInfo() {
   const ov = document.getElementById('setting-info-overlay');
   if (!ov || (ov.hidden && !ov.classList.contains('open'))) return;
-  ov.classList.remove('open');
+  ov.classList.remove('open', 'opening');
   document.body.classList.remove('setting-info-open');
   clearTimeout(ov._hideTimer);
-  ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, 260);
+  clearTimeout(ov._openTimer);
+  const delay = document.documentElement.dataset.bounce === 'on' ? 460 : 300;
+  ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, delay);
 }
 
 function openSettingInfo(card, opts = {}) {
@@ -1297,6 +1365,7 @@ function openSettingInfo(card, opts = {}) {
   const body = document.getElementById('setting-info-body');
   if (!ov || !title || !desc || !body) return;
   clearTimeout(ov._hideTimer);
+  clearTimeout(ov._openTimer);
   ov.dataset.settingId = card.dataset.settingId || '';
   title.textContent = card.dataset.settingTitle || (card.querySelector('.settings-title')?.textContent.trim()) || 'Setting';
   desc.textContent = card.dataset.settingDesc || 'Press and hold (or right-click) a setting to see it here.';
@@ -1324,12 +1393,41 @@ function openSettingInfo(card, opts = {}) {
     el.removeAttribute('onchange');
     el.removeAttribute('oninput');
   });
+  if (!opts.refresh) clone.classList.add('setting-info-enter');
   body.appendChild(clone);
   ov.hidden = false;
   if (!opts.refresh) {
-    ov.classList.remove('open');
-    void ov.offsetWidth; // restart animation
-    requestAnimationFrame(() => { ov.classList.add('open'); });
+    // Container-transform: grow the dialog out of the exact setting that was pressed.
+    const infoCard = ov.querySelector('.setting-info-card');
+    const src = opts.originRect || card.getBoundingClientRect();
+    if (infoCard) {
+      infoCard.style.transition = 'none';
+      infoCard.style.transform = 'none';
+    }
+    const target = infoCard ? infoCard.getBoundingClientRect() : ov.getBoundingClientRect();
+    if (infoCard) infoCard.style.transform = '';
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const dx = (src.left + src.width / 2) - (target.left + target.width / 2);
+    const dy = (src.top + src.height / 2) - (target.top + target.height / 2);
+    const sx = clamp(src.width / Math.max(1, target.width), 0.28, 0.95);
+    const sy = clamp(src.height / Math.max(1, target.height), 0.18, 0.9);
+    ov.style.setProperty('--info-dx', dx.toFixed(1) + 'px');
+    ov.style.setProperty('--info-dy', dy.toFixed(1) + 'px');
+    ov.style.setProperty('--info-sx', sx.toFixed(3));
+    ov.style.setProperty('--info-sy', sy.toFixed(3));
+    const p = opts.pointer || { x: src.left + src.width / 2, y: src.top + src.height / 2 };
+    ov.style.setProperty('--info-flash-x', clamp(p.x - target.left, 0, target.width).toFixed(1) + 'px');
+    ov.style.setProperty('--info-flash-y', clamp(p.y - target.top, 0, target.height).toFixed(1) + 'px');
+    ov.classList.remove('open', 'opening');
+    if (infoCard) {
+      void infoCard.offsetWidth; // commit the origin transform with transitions off
+      infoCard.style.transition = '';
+    }
+    void ov.offsetWidth;
+    requestAnimationFrame(() => {
+      ov.classList.add('open', 'opening');
+      ov._openTimer = setTimeout(() => ov.classList.remove('opening'), 560);
+    });
   } else {
     ov.classList.add('open');
   }
@@ -1356,9 +1454,12 @@ function installSettingsInfoHandlers() {
   screen.addEventListener('contextmenu', (e) => {
     const card = e.target.closest('.settings-card');
     if (!card) return;
-    // allow normal browser menu for text inputs/selects when useful? no, requested feature.
     e.preventDefault();
-    openSettingInfo(card);
+    clearPressFeedback();
+    openSettingInfo(card, {
+      originRect: card.getBoundingClientRect(),
+      pointer: { x: e.clientX, y: e.clientY },
+    });
   });
 
   let pressStart = null;
@@ -1367,17 +1468,33 @@ function installSettingsInfoHandlers() {
     const card = e.target.closest('.settings-card');
     if (!card) return;
     pressStart = { x: e.clientX, y: e.clientY };
+    startPressFeedback(card);
     clearTimeout(settingsInfoTimer);
-    settingsInfoTimer = setTimeout(() => { settingsInfoTimer = null; openSettingInfo(card); }, 420);
+    settingsInfoTimer = setTimeout(() => {
+      settingsInfoTimer = null;
+      const rect = card.getBoundingClientRect();
+      const p = pressStart;
+      clearPressFeedback();
+      openSettingInfo(card, { originRect: rect, pointer: p });
+    }, 420);
   });
   screen.addEventListener('pointermove', (e) => {
     if (!pressStart || !settingsInfoTimer) return;
     const dx = e.clientX - pressStart.x;
     const dy = e.clientY - pressStart.y;
-    if (Math.hypot(dx, dy) > 10) { clearTimeout(settingsInfoTimer); settingsInfoTimer = null; }
+    if (Math.hypot(dx, dy) > 10) {
+      clearTimeout(settingsInfoTimer);
+      settingsInfoTimer = null;
+      clearPressFeedback();
+    }
   }, { passive: true });
   ['pointerup','pointercancel','pointerleave','scroll'].forEach((evt) => {
-    screen.addEventListener(evt, () => { clearTimeout(settingsInfoTimer); settingsInfoTimer = null; pressStart = null; }, { passive: true });
+    screen.addEventListener(evt, () => {
+      clearTimeout(settingsInfoTimer);
+      settingsInfoTimer = null;
+      pressStart = null;
+      clearPressFeedback();
+    }, { passive: true });
   });
 
   if (ov && ov.dataset.ready !== '1') {
@@ -1914,12 +2031,13 @@ function releaseWakeLock() {
 function init() {
   loadSettings();
   applySettings();
+  installGlassSheen();
 
   // PWA manifest only works over http(s); skip it on file:// to avoid CORS errors
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.26';
+    link.href = 'manifest.json?v=0.2.27';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
