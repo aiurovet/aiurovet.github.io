@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.23';
+const VERSION = '0.2.24';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -154,6 +154,8 @@ const WALLPAPER_KEY = 'dropnet-wallpaper';
 const state = {
   role: null,                 // 'drop' | 'pick'
   filter: 'all',
+  settingsTab: 'look',
+  settingsSearch: '',
   peer: null,
   code: '',
 
@@ -239,6 +241,15 @@ const Main = {
   onClickSettingsTab(tab) {
     state.settingsTab = tab;
     renderSettings();
+  },
+
+  onSettingsSearch(value) {
+    state.settingsSearch = String(value || '').trim().toLowerCase();
+    renderSettings();
+  },
+
+  onCloseSettingInfo() {
+    closeSettingInfo();
   },
 
   /* ---- HOST: FILES ---- */
@@ -737,7 +748,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.23" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.24" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1246,6 +1257,107 @@ function applySettings() {
   rootStyle.setProperty('--font-body', FONT_FAMILIES[sset.font] || FONT_FAMILIES.system);
 }
 
+
+let settingsInfoTimer = null;
+
+function settingCardText(card) {
+  return (card.innerText || card.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function ensureSettingsMeta() {
+  document.querySelectorAll('#screen-settings .settings-card').forEach((card, i) => {
+    if (!card.dataset.settingId) card.dataset.settingId = 'setting-' + (i + 1);
+    if (!card.hasAttribute('tabindex')) card.tabIndex = 0;
+    const t = card.querySelector('.settings-title');
+    const d = card.querySelector('.settings-desc');
+    if (t && !card.dataset.settingTitle) card.dataset.settingTitle = t.textContent.trim();
+    if (d && !card.dataset.settingDesc) card.dataset.settingDesc = d.textContent.trim();
+  });
+}
+
+function closeSettingInfo() {
+  const ov = document.getElementById('setting-info-overlay');
+  if (!ov) return;
+  ov.classList.remove('open');
+  ov.hidden = true;
+  document.body.classList.remove('setting-info-open');
+}
+
+function openSettingInfo(card) {
+  if (!card) return;
+  ensureSettingsMeta();
+  const ov = document.getElementById('setting-info-overlay');
+  const title = document.getElementById('setting-info-title');
+  const desc = document.getElementById('setting-info-desc');
+  const body = document.getElementById('setting-info-body');
+  if (!ov || !title || !desc || !body) return;
+  title.textContent = card.dataset.settingTitle || (card.querySelector('.settings-title')?.textContent.trim()) || 'Setting';
+  desc.textContent = card.dataset.settingDesc || 'Press and hold (or right-click) a setting to see it here.';
+  body.innerHTML = '';
+  const clone = card.cloneNode(true);
+  clone.classList.add('setting-info-clone');
+  clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  // sync live form state
+  const origControls = card.querySelectorAll('input, select, textarea');
+  const cloneControls = clone.querySelectorAll('input, select, textarea');
+  origControls.forEach((el, idx) => {
+    const c = cloneControls[idx];
+    if (!c) return;
+    if (el.type === 'checkbox' || el.type === 'radio') c.checked = el.checked;
+    else c.value = el.value;
+  });
+  // sync selected classes on buttons/swatches/segments
+  const origBtns = card.querySelectorAll('button, .swatch, .wallpaper-swatch, .chip');
+  const cloneBtns = clone.querySelectorAll('button, .swatch, .wallpaper-swatch, .chip');
+  origBtns.forEach((el, idx) => { const c = cloneBtns[idx]; if (c) c.className = el.className; });
+  clone.querySelectorAll('input, button, select, textarea').forEach((el) => {
+    el.disabled = true;
+    if (el.tagName !== 'INPUT') el.tabIndex = -1;
+  });
+  body.appendChild(clone);
+  ov.hidden = false;
+  requestAnimationFrame(() => ov.classList.add('open'));
+  document.body.classList.add('setting-info-open');
+}
+
+function installSettingsInfoHandlers() {
+  const screen = document.getElementById('screen-settings');
+  const ov = document.getElementById('setting-info-overlay');
+  if (!screen || screen.dataset.infoReady === '1') {
+    return;
+  }
+  screen.dataset.infoReady = '1';
+
+  screen.addEventListener('contextmenu', (e) => {
+    const card = e.target.closest('.settings-card');
+    if (!card) return;
+    e.preventDefault();
+    openSettingInfo(card);
+  });
+
+  screen.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    const card = e.target.closest('.settings-card');
+    if (!card) return;
+    clearTimeout(settingsInfoTimer);
+    settingsInfoTimer = setTimeout(() => openSettingInfo(card), 480);
+  });
+  ['pointerup','pointercancel','pointermove','scroll'].forEach((evt) => {
+    screen.addEventListener(evt, () => clearTimeout(settingsInfoTimer), { passive: true });
+  });
+
+  if (ov && ov.dataset.ready !== '1') {
+    ov.dataset.ready = '1';
+    ov.addEventListener('click', (e) => {
+      if (e.target.closest('[data-setting-info-close]') || e.target === ov) closeSettingInfo();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSettingInfo();
+    });
+  }
+}
+
 function renderSettings() {
   const sset = state.settings;
   const row = $('swatch-row');
@@ -1318,12 +1430,41 @@ function renderSettings() {
 
   refreshInstallButton();
   const tab = state.settingsTab || 'general';
+  const q = (state.settingsSearch || '').toLowerCase().trim();
+  const searching = q.length > 0;
+  const searchInput = $('settings-search');
+  if (searchInput && searchInput.value !== (state.settingsSearch || '')) searchInput.value = state.settingsSearch || '';
   for (const el of document.querySelectorAll('#settings-tabs .chip')) {
     el.classList.toggle('selected', el.dataset.tab === tab);
   }
-  for (const id of ['general', 'look', 'about']) {
-    $('settings-' + id).hidden = id !== tab;
+  const tabs = $('settings-tabs');
+  if (tabs) tabs.style.display = searching ? 'none' : '';
+
+  ensureSettingsMeta();
+  installSettingsInfoHandlers();
+
+  const sections = ['general', 'look', 'about'];
+  let visibleCount = 0;
+  for (const id of sections) {
+    const sec = $('settings-' + id);
+    if (!sec) continue;
+    let sectionHas = false;
+    sec.querySelectorAll('.settings-card').forEach((card) => {
+      const match = !q || settingCardText(card).includes(q);
+      card.hidden = searching ? !match : false;
+      if (match) { visibleCount++; sectionHas = true; }
+    });
+    // also include non-card about/help blocks in search
+    sec.querySelectorAll('.about-card, details.collapsible').forEach((el) => {
+      if (el.classList.contains('settings-card')) return;
+      const match = !q || settingCardText(el).includes(q);
+      el.hidden = searching ? !match : false;
+      if (match) { visibleCount++; sectionHas = true; }
+    });
+    sec.hidden = searching ? !sectionHas : id !== tab;
   }
+  const empty = $('settings-search-empty');
+  if (empty) empty.hidden = !(searching && visibleCount === 0);
 }
 
 function saveSettings() {
@@ -1693,7 +1834,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.23';
+    link.href = 'manifest.json?v=0.2.24';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);

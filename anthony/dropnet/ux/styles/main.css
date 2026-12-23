@@ -1451,13 +1451,58 @@ html[data-wallpaper="on"] .screen > .home-hero {
   padding: 0.9em 1em;
 }
 html[data-wallpaper="on"] .screen > .screen-header { margin-bottom: 0.8em; }
-html[data-wallpaper="on"] .settings-tabs {
+html[data-wallpaper="on"] .settings-search-wrap { margin: 0.2em 0 0.9em; }
+.settings-search { width: 100%; }
+.settings-search-empty {
+  color: var(--on-surface-variant);
+  margin: 0.2em 0 0.8em;
+  padding: 0.6em 0.2em;
+}
+.settings-tabs {
   background: color-mix(in srgb, var(--surface) 72%, transparent);
   border: 1px solid color-mix(in srgb, var(--outline-variant) 50%, transparent);
   border-radius: var(--shape-full);
   padding: 0.35em 0.5em;
   width: fit-content;
 }
+.settings-card.setting-focusable { -webkit-touch-callout: none; }
+.setting-info-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25em;
+  z-index: 120;
+}
+.setting-info-overlay.open { display: flex; }
+.setting-info-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--scrim, #000) 28%, transparent);
+  backdrop-filter: blur(8px) saturate(1.05);
+  -webkit-backdrop-filter: blur(8px) saturate(1.05);
+}
+.setting-info-card {
+  position: relative;
+  width: min(42rem, 100%);
+  max-height: min(80vh, 52rem);
+  overflow: auto;
+  padding: 1.1em 1.1em 1em;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.22);
+}
+.setting-info-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: 0.9em;
+}
+.setting-info-close { margin: -0.2em -0.2em 0 0; }
+.setting-info-body .settings-card { margin: 0; }
+.setting-info-clone { pointer-events: none; }
+body.setting-info-open { overflow: hidden; }
+
 html[data-wallpaper="on"] .section-label,
 html[data-wallpaper="on"] .home-foot p,
 html[data-wallpaper="on"] .footnote,

@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.23">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.24">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.23">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.23">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.24">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.24">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.23"></script>
+	<script src="ux/scripts/main.js?v=0.2.24"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.23" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.24" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -132,6 +132,10 @@
 
 			<!-- SETTINGS -->
 			<section id="screen-settings" class="screen narrow" hidden>
+				<div class="settings-search-wrap">
+					<input id="settings-search" class="text-input settings-search" type="search" placeholder="Search settings" aria-label="Search settings" oninput="Main.onSettingsSearch(this.value);" autocomplete="off" spellcheck="false">
+				</div>
+				<p id="settings-search-empty" class="settings-search-empty" hidden>No settings found.</p>
 				<div class="tabs" id="settings-tabs">
 					<button data-tab="general" class="chip" onclick="Main.onClickSettingsTab('general');">General</button>
 					<button data-tab="look" class="chip" onclick="Main.onClickSettingsTab('look');">Appearance</button>
@@ -395,7 +399,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.23</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.24</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -411,6 +415,13 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.24</summary>
+								<ul class="about-list">
+									<li>Added settings search</li>
+									<li>Right-click (or long-press on mobile) a setting to open a focused info card with the page blurred behind</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.23</summary>
 								<ul class="about-list">
 									<li>Made home footnote/version readability bubbles clearer over wallpapers</li>
@@ -608,11 +619,25 @@
 			</section>
 		</main>
 
+		<div id="setting-info-overlay" class="setting-info-overlay" hidden>
+			<div class="setting-info-scrim" data-setting-info-close="1"></div>
+			<div class="setting-info-card card" role="dialog" aria-modal="true" aria-labelledby="setting-info-title">
+				<div class="setting-info-head">
+					<div>
+						<div class="settings-title" id="setting-info-title">Setting</div>
+						<div class="settings-desc" id="setting-info-desc"></div>
+					</div>
+					<button class="app-bar-action setting-info-close" onclick="Main.onCloseSettingInfo();" aria-label="Close"><span class="icon">&#10005;</span></button>
+				</div>
+				<div id="setting-info-body" class="setting-info-body"></div>
+			</div>
+		</div>
+
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.23" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.24" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>
