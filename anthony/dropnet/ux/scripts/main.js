@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.25';
+const VERSION = '0.2.26';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -752,7 +752,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.25" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.26" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1288,7 +1288,7 @@ function closeSettingInfo() {
   ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, 260);
 }
 
-function openSettingInfo(card) {
+function openSettingInfo(card, opts = {}) {
   if (!card) return;
   ensureSettingsMeta();
   const ov = document.getElementById('setting-info-overlay');
@@ -1297,6 +1297,7 @@ function openSettingInfo(card) {
   const body = document.getElementById('setting-info-body');
   if (!ov || !title || !desc || !body) return;
   clearTimeout(ov._hideTimer);
+  ov.dataset.settingId = card.dataset.settingId || '';
   title.textContent = card.dataset.settingTitle || (card.querySelector('.settings-title')?.textContent.trim()) || 'Setting';
   desc.textContent = card.dataset.settingDesc || 'Press and hold (or right-click) a setting to see it here.';
   body.innerHTML = '';
@@ -1317,17 +1318,31 @@ function openSettingInfo(card) {
   const origBtns = card.querySelectorAll('button, .swatch, .wallpaper-swatch, .chip');
   const cloneBtns = clone.querySelectorAll('button, .swatch, .wallpaper-swatch, .chip');
   origBtns.forEach((el, idx) => { const c = cloneBtns[idx]; if (c) c.className = el.className; });
-  clone.querySelectorAll('input, button, select, textarea').forEach((el) => {
-    el.disabled = true;
-    if (el.tagName !== 'INPUT') el.tabIndex = -1;
+  // remove inline handlers; overlay forwards actions to the real card
+  clone.querySelectorAll('[onclick],[onchange],[oninput]').forEach((el) => {
+    el.removeAttribute('onclick');
+    el.removeAttribute('onchange');
+    el.removeAttribute('oninput');
   });
   body.appendChild(clone);
   ov.hidden = false;
-  ov.classList.remove('open');
-  // restart animation
-  void ov.offsetWidth;
-  requestAnimationFrame(() => { ov.classList.add('open'); });
+  if (!opts.refresh) {
+    ov.classList.remove('open');
+    void ov.offsetWidth; // restart animation
+    requestAnimationFrame(() => { ov.classList.add('open'); });
+  } else {
+    ov.classList.add('open');
+  }
   document.body.classList.add('setting-info-open');
+}
+
+function refreshSettingInfo() {
+  const ov = document.getElementById('setting-info-overlay');
+  if (!ov || !ov.classList.contains('open') || ov.hidden) return;
+  const id = ov.dataset.settingId;
+  if (!id) return;
+  const card = document.querySelector('#screen-settings .settings-card[data-setting-id="' + CSS.escape(id) + '"]');
+  if (card && !card.hidden) openSettingInfo(card, { refresh: true });
 }
 
 function installSettingsInfoHandlers() {
@@ -1341,6 +1356,7 @@ function installSettingsInfoHandlers() {
   screen.addEventListener('contextmenu', (e) => {
     const card = e.target.closest('.settings-card');
     if (!card) return;
+    // allow normal browser menu for text inputs/selects when useful? no, requested feature.
     e.preventDefault();
     openSettingInfo(card);
   });
@@ -1368,6 +1384,54 @@ function installSettingsInfoHandlers() {
     ov.dataset.ready = '1';
     ov.addEventListener('click', (e) => {
       if (e.target.closest('[data-setting-info-close]') || e.target === ov) closeSettingInfo();
+    });
+    // Make the focused card interactive by forwarding actions to the real card.
+    ov.addEventListener('click', (e) => {
+      const clone = e.target.closest('.setting-info-clone');
+      if (!clone) return;
+      const id = ov.dataset.settingId;
+      const real = id && document.querySelector('#screen-settings .settings-card[data-setting-id="' + CSS.escape(id) + '"]');
+      if (!real) return;
+      const target = e.target;
+      // find matching element index by selector path
+      const selector = target.closest('button, input, select, label, .swatch, .wallpaper-swatch, .chip');
+      if (!selector) return;
+      // map by occurrence index
+      const allClone = [...clone.querySelectorAll('button, input, select, label, .swatch, .wallpaper-swatch, .chip')];
+      const allReal = [...real.querySelectorAll('button, input, select, label, .swatch, .wallpaper-swatch, .chip')];
+      const idx = allClone.indexOf(selector);
+      const realEl = allReal[idx];
+      if (!realEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (realEl.tagName === 'INPUT') {
+        if (realEl.type === 'checkbox' || realEl.type === 'radio') { realEl.click(); }
+        else { realEl.focus(); }
+      } else if (realEl.tagName === 'SELECT') {
+        realEl.focus();
+      } else {
+        realEl.click();
+      }
+      // refresh the preview after the real handler runs
+      setTimeout(() => { renderSettings(); refreshSettingInfo(); }, 0);
+    });
+    ov.addEventListener('change', (e) => {
+      const clone = e.target.closest('.setting-info-clone');
+      if (!clone) return;
+      const id = ov.dataset.settingId;
+      const real = id && document.querySelector('#screen-settings .settings-card[data-setting-id="' + CSS.escape(id) + '"]');
+      if (!real) return;
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
+      const allClone = [...clone.querySelectorAll('input, select, textarea')];
+      const allReal = [...real.querySelectorAll('input, select, textarea')];
+      const idx = allClone.indexOf(target);
+      const realEl = allReal[idx];
+      if (!realEl) return;
+      if ((realEl.type === 'checkbox' || realEl.type === 'radio')) realEl.checked = target.checked;
+      else realEl.value = target.value;
+      realEl.dispatchEvent(new Event('change', { bubbles: true }));
+      setTimeout(() => { renderSettings(); refreshSettingInfo(); }, 0);
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeSettingInfo();
@@ -1460,6 +1524,7 @@ function renderSettings() {
 
   ensureSettingsMeta();
   installSettingsInfoHandlers();
+  refreshSettingInfo();
 
   const sections = ['general', 'look', 'about'];
   let visibleCount = 0;
@@ -1854,7 +1919,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.25';
+    link.href = 'manifest.json?v=0.2.26';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);

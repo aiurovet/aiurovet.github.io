@@ -1517,7 +1517,12 @@ html[data-bounce="on"] .setting-info-overlay.open .setting-info-clone {
 }
 .setting-info-close { margin: -0.2em -0.2em 0 0; }
 .setting-info-body .settings-card { margin: 0; }
-.setting-info-clone { pointer-events: none; }
+.setting-info-clone { pointer-events: auto; }
+.setting-info-clone .settings-row,
+.setting-info-clone button,
+.setting-info-clone input,
+.setting-info-clone select,
+.setting-info-clone textarea { cursor: pointer; }
 body.setting-info-open { overflow: hidden; }
 
 html[data-wallpaper="on"] .section-label,
