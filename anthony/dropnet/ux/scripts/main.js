@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.24';
+const VERSION = '0.2.25';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -244,7 +244,8 @@ const Main = {
   },
 
   onSettingsSearch(value) {
-    state.settingsSearch = String(value || '').trim().toLowerCase();
+    // keep spaces as typed for matching (e.g. "liquid glass")
+    state.settingsSearch = String(value || '');
     renderSettings();
   },
 
@@ -579,7 +580,10 @@ const Main = {
   },
 
   onClickFlowSetting(prop, value) {
-    if (wallpaperEnabled()) { toast('Turn off wallpaper to use ambient flow', true); return; }
+    if (wallpaperEnabled() && (prop === 'flowSpeed' || prop === 'glow')) {
+      toast('Turn off wallpaper to use ambient flow', true);
+      return;
+    }
     Main.onClickSetting(prop, value);
   },
 
@@ -748,7 +752,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.24" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.25" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1277,10 +1281,11 @@ function ensureSettingsMeta() {
 
 function closeSettingInfo() {
   const ov = document.getElementById('setting-info-overlay');
-  if (!ov) return;
+  if (!ov || (ov.hidden && !ov.classList.contains('open'))) return;
   ov.classList.remove('open');
-  ov.hidden = true;
   document.body.classList.remove('setting-info-open');
+  clearTimeout(ov._hideTimer);
+  ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, 260);
 }
 
 function openSettingInfo(card) {
@@ -1291,6 +1296,7 @@ function openSettingInfo(card) {
   const desc = document.getElementById('setting-info-desc');
   const body = document.getElementById('setting-info-body');
   if (!ov || !title || !desc || !body) return;
+  clearTimeout(ov._hideTimer);
   title.textContent = card.dataset.settingTitle || (card.querySelector('.settings-title')?.textContent.trim()) || 'Setting';
   desc.textContent = card.dataset.settingDesc || 'Press and hold (or right-click) a setting to see it here.';
   body.innerHTML = '';
@@ -1317,7 +1323,10 @@ function openSettingInfo(card) {
   });
   body.appendChild(clone);
   ov.hidden = false;
-  requestAnimationFrame(() => ov.classList.add('open'));
+  ov.classList.remove('open');
+  // restart animation
+  void ov.offsetWidth;
+  requestAnimationFrame(() => { ov.classList.add('open'); });
   document.body.classList.add('setting-info-open');
 }
 
@@ -1336,15 +1345,23 @@ function installSettingsInfoHandlers() {
     openSettingInfo(card);
   });
 
+  let pressStart = null;
   screen.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse') return;
     const card = e.target.closest('.settings-card');
     if (!card) return;
+    pressStart = { x: e.clientX, y: e.clientY };
     clearTimeout(settingsInfoTimer);
-    settingsInfoTimer = setTimeout(() => openSettingInfo(card), 480);
+    settingsInfoTimer = setTimeout(() => { settingsInfoTimer = null; openSettingInfo(card); }, 420);
   });
-  ['pointerup','pointercancel','pointermove','scroll'].forEach((evt) => {
-    screen.addEventListener(evt, () => clearTimeout(settingsInfoTimer), { passive: true });
+  screen.addEventListener('pointermove', (e) => {
+    if (!pressStart || !settingsInfoTimer) return;
+    const dx = e.clientX - pressStart.x;
+    const dy = e.clientY - pressStart.y;
+    if (Math.hypot(dx, dy) > 10) { clearTimeout(settingsInfoTimer); settingsInfoTimer = null; }
+  }, { passive: true });
+  ['pointerup','pointercancel','pointerleave','scroll'].forEach((evt) => {
+    screen.addEventListener(evt, () => { clearTimeout(settingsInfoTimer); settingsInfoTimer = null; pressStart = null; }, { passive: true });
   });
 
   if (ov && ov.dataset.ready !== '1') {
@@ -1430,7 +1447,8 @@ function renderSettings() {
 
   refreshInstallButton();
   const tab = state.settingsTab || 'general';
-  const q = (state.settingsSearch || '').toLowerCase().trim();
+  const qRaw = String(state.settingsSearch || '').toLowerCase();
+  const q = qRaw.trim().replace(/\s+/g, ' ');
   const searching = q.length > 0;
   const searchInput = $('settings-search');
   if (searchInput && searchInput.value !== (state.settingsSearch || '')) searchInput.value = state.settingsSearch || '';
@@ -1450,14 +1468,16 @@ function renderSettings() {
     if (!sec) continue;
     let sectionHas = false;
     sec.querySelectorAll('.settings-card').forEach((card) => {
-      const match = !q || settingCardText(card).includes(q);
+      const text = settingCardText(card).replace(/\s+/g, ' ');
+      const match = !q || text.includes(q);
       card.hidden = searching ? !match : false;
       if (match) { visibleCount++; sectionHas = true; }
     });
     // also include non-card about/help blocks in search
     sec.querySelectorAll('.about-card, details.collapsible').forEach((el) => {
       if (el.classList.contains('settings-card')) return;
-      const match = !q || settingCardText(el).includes(q);
+      const text = settingCardText(el).replace(/\s+/g, ' ');
+      const match = !q || text.includes(q);
       el.hidden = searching ? !match : false;
       if (match) { visibleCount++; sectionHas = true; }
     });
@@ -1834,7 +1854,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.24';
+    link.href = 'manifest.json?v=0.2.25';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
