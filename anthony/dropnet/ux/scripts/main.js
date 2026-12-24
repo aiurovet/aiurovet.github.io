@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.27';
+const VERSION = '0.2.28';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -762,7 +762,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.27" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.28" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1360,6 +1360,8 @@ function openSettingInfo(card, opts = {}) {
   if (!card) return;
   ensureSettingsMeta();
   const ov = document.getElementById('setting-info-overlay');
+  // Avoid restarting the centered entrance if both contextmenu and long-press fire.
+  if (!opts.refresh && ov && ov.classList.contains('open') && ov.dataset.settingId === card.dataset.settingId) return;
   const title = document.getElementById('setting-info-title');
   const desc = document.getElementById('setting-info-desc');
   const body = document.getElementById('setting-info-body');
@@ -1397,30 +1399,12 @@ function openSettingInfo(card, opts = {}) {
   body.appendChild(clone);
   ov.hidden = false;
   if (!opts.refresh) {
-    // Container-transform: grow the dialog out of the exact setting that was pressed.
+    // Appear in the center of the screen on both desktop and mobile.
     const infoCard = ov.querySelector('.setting-info-card');
-    const src = opts.originRect || card.getBoundingClientRect();
-    if (infoCard) {
-      infoCard.style.transition = 'none';
-      infoCard.style.transform = 'none';
-    }
-    const target = infoCard ? infoCard.getBoundingClientRect() : ov.getBoundingClientRect();
-    if (infoCard) infoCard.style.transform = '';
-    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-    const dx = (src.left + src.width / 2) - (target.left + target.width / 2);
-    const dy = (src.top + src.height / 2) - (target.top + target.height / 2);
-    const sx = clamp(src.width / Math.max(1, target.width), 0.28, 0.95);
-    const sy = clamp(src.height / Math.max(1, target.height), 0.18, 0.9);
-    ov.style.setProperty('--info-dx', dx.toFixed(1) + 'px');
-    ov.style.setProperty('--info-dy', dy.toFixed(1) + 'px');
-    ov.style.setProperty('--info-sx', sx.toFixed(3));
-    ov.style.setProperty('--info-sy', sy.toFixed(3));
-    const p = opts.pointer || { x: src.left + src.width / 2, y: src.top + src.height / 2 };
-    ov.style.setProperty('--info-flash-x', clamp(p.x - target.left, 0, target.width).toFixed(1) + 'px');
-    ov.style.setProperty('--info-flash-y', clamp(p.y - target.top, 0, target.height).toFixed(1) + 'px');
     ov.classList.remove('open', 'opening');
     if (infoCard) {
-      void infoCard.offsetWidth; // commit the origin transform with transitions off
+      infoCard.style.transition = 'none';
+      void infoCard.offsetWidth; // restart the centered entrance animation
       infoCard.style.transition = '';
     }
     void ov.offsetWidth;
@@ -1456,10 +1440,7 @@ function installSettingsInfoHandlers() {
     if (!card) return;
     e.preventDefault();
     clearPressFeedback();
-    openSettingInfo(card, {
-      originRect: card.getBoundingClientRect(),
-      pointer: { x: e.clientX, y: e.clientY },
-    });
+    openSettingInfo(card);
   });
 
   let pressStart = null;
@@ -1472,10 +1453,8 @@ function installSettingsInfoHandlers() {
     clearTimeout(settingsInfoTimer);
     settingsInfoTimer = setTimeout(() => {
       settingsInfoTimer = null;
-      const rect = card.getBoundingClientRect();
-      const p = pressStart;
       clearPressFeedback();
-      openSettingInfo(card, { originRect: rect, pointer: p });
+      openSettingInfo(card);
     }, 420);
   });
   screen.addEventListener('pointermove', (e) => {
@@ -2037,7 +2016,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.27';
+    link.href = 'manifest.json?v=0.2.28';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);

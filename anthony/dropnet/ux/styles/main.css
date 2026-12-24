@@ -1468,18 +1468,7 @@ html[data-wallpaper="on"] .settings-search-wrap { margin: 0.2em 0 0.9em; }
   width: fit-content;
 }
 .settings-card.setting-focusable { -webkit-touch-callout: none; }
-#app {
-  transition: transform 320ms var(--ease-standard);
-  transform-origin: center 12%;
-}
-body.setting-info-open #app { transform: scale(0.982); }
 .setting-info-overlay {
-  --info-dx: 0px;
-  --info-dy: 0px;
-  --info-sx: 0.94;
-  --info-sy: 0.94;
-  --info-flash-x: 50%;
-  --info-flash-y: 0%;
   position: fixed;
   inset: 0;
   display: flex;
@@ -1505,6 +1494,7 @@ body.setting-info-open #app { transform: scale(0.982); }
 .setting-info-overlay.open .setting-info-scrim { opacity: 1; }
 .setting-info-card {
   position: relative;
+  margin: 0;
   width: min(42rem, 100%);
   max-height: min(80vh, 52rem);
   overflow: auto;
@@ -1515,19 +1505,19 @@ body.setting-info-open #app { transform: scale(0.982); }
     inset 0 1px 0 var(--glass-edge, rgba(255, 255, 255, 0.6)),
     0 24px 64px rgba(0, 0, 0, 0.28);
   opacity: 0;
-  transform: translate3d(var(--info-dx), var(--info-dy), 0) scale(var(--info-sx), var(--info-sy));
+  transform: translateY(14px) scale(0.96);
   transition: transform 340ms var(--ease-standard), opacity 200ms var(--ease-standard);
   will-change: transform, opacity;
 }
 .setting-info-overlay.open .setting-info-card {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translateY(0) scale(1);
 }
 html[data-bounce="on"] .setting-info-overlay.open .setting-info-card {
   transition: transform 520ms var(--ease-spring), opacity 200ms var(--ease-standard);
 }
 .setting-info-flash {
-  background: radial-gradient(300px circle at var(--info-flash-x) var(--info-flash-y), var(--glass-sheen, rgba(255, 255, 255, 0.4)), transparent 65%);
+  background: radial-gradient(300px circle at 50% 50%, var(--glass-sheen, rgba(255, 255, 255, 0.4)), transparent 65%);
   inset: 0;
   opacity: 0;
   pointer-events: none;
