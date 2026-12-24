@@ -1602,6 +1602,16 @@ body.setting-info-open { overflow: hidden; }
 }
 .join-request-overlay[hidden] { display: none !important; }
 .join-request-overlay.open { opacity: 1; pointer-events: auto; }
+.join-request-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--scrim, #000) 28%, transparent);
+  backdrop-filter: blur(12px) saturate(1.08);
+  -webkit-backdrop-filter: blur(12px) saturate(1.08);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-standard);
+}
+.join-request-overlay.open .join-request-scrim { opacity: 1; }
 .join-request-card {
   position: relative;
   margin: 0;
