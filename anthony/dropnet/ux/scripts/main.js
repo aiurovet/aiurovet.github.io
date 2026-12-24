@@ -7,11 +7,19 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.28';
+const VERSION = '0.2.29';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
 const HIGH_WATER = 4 * 1024 * 1024;    // pause sending above this buffered amount
+const PEER_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' },
+  ],
+};
+const JOIN_TIMEOUT_MS = 28000;         // allow slower ICE negotiation
 const PEER_PREFIX = 'dropnet-v1-';     // PeerJS id namespace
 const CODE_LEN = 5;
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no look-alikes
@@ -173,6 +181,8 @@ const state = {
   live: false,
   conns: new Map(),           // host: peerId -> connection
   devices: new Map(),         // host: peerId -> device name
+  joinRequests: [],           // host: pending connection approvals
+  activeJoinRequest: null,
 
   rx: {
     conn: null,
@@ -261,6 +271,14 @@ const Main = {
 
   onCloseSettingInfo() {
     closeSettingInfo();
+  },
+
+  onAcceptJoin() {
+    acceptJoinRequest();
+  },
+
+  onDeclineJoin() {
+    declineJoinRequest();
   },
 
   /* ---- HOST: FILES ---- */
@@ -414,7 +432,7 @@ const Main = {
     setPickStatus('Connecting\u2026');
     $('btn-join').disabled = true;
     try {
-      await joinRoom(code, name);
+      await joinRoom(code, name, (msg) => setPickStatus(msg));
       state.code = code;
       showScreen('browse');
       $('browse-code').textContent = code;
@@ -762,7 +780,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.28" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.29" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -877,7 +895,7 @@ function onHostFilesChanged() {
 
 function openHostPeer(code) {
   return new Promise((resolve, reject) => {
-    const peer = new Peer(PEER_PREFIX + code, { debug: 0 });
+    const peer = new Peer(PEER_PREFIX + code, { debug: 0, config: PEER_CONFIG });
     state.peer = peer;
     const timer = setTimeout(() => {
       peer.destroy();
@@ -907,19 +925,125 @@ function openHostPeer(code) {
   });
 }
 
+function platformInfo(ua = navigator.userAgent) {
+  if (/iPhone/i.test(ua)) return { label: 'iPhone', icon: '\u{1F4F1}' };
+  if (/iPad|Tablet/i.test(ua)) return { label: 'Tablet', icon: '\u{1F4F1}' };
+  if (/Android/i.test(ua)) return { label: 'Android', icon: '\u{1F4F1}' };
+  if (/Windows/i.test(ua)) return { label: 'Windows PC', icon: '\u{1F4BB}' };
+  if (/Macintosh|Mac OS/i.test(ua)) return { label: 'Mac', icon: '\u{1F4BB}' };
+  if (/Linux/i.test(ua)) return { label: 'Linux PC', icon: '\u{1F4BB}' };
+  return { label: 'Device', icon: '\u{1F4BB}' };
+}
+
+function browserLabel(ua = navigator.userAgent) {
+  if (/Edg\//i.test(ua)) return 'Edge';
+  if (/OPR\//i.test(ua)) return 'Opera';
+  if (/Firefox\/|FxiOS\//i.test(ua)) return 'Firefox';
+  if (/Chrome\/|CriOS\//i.test(ua)) return 'Chrome';
+  if (/Safari\//i.test(ua)) return 'Safari';
+  return 'Browser';
+}
+
+function joinInfoFromConn(conn) {
+  const meta = (conn && conn.metadata) || {};
+  const plat = platformInfo();
+  return {
+    name: String(meta.name || 'A device').slice(0, 40),
+    platform: String(meta.platform || plat.label).slice(0, 40),
+    browser: String(meta.browser || browserLabel()).slice(0, 40),
+    icon: meta.icon || plat.icon,
+    at: new Date(),
+  };
+}
+
+function enqueueJoinRequest(conn) {
+  const req = { conn, info: joinInfoFromConn(conn) };
+  state.joinRequests.push(req);
+  if (conn.open) showNextJoinRequest();
+  else conn.on('open', showNextJoinRequest);
+}
+
+function removeJoinRequest(conn) {
+  state.joinRequests = state.joinRequests.filter((r) => r.conn !== conn);
+  if (state.activeJoinRequest && state.activeJoinRequest.conn === conn) {
+    state.activeJoinRequest = null;
+    hideJoinRequestOverlay();
+    if (state.live) showNextJoinRequest();
+  }
+}
+
+function hideJoinRequestOverlay() {
+  const ov = $('join-request-overlay');
+  if (!ov) return;
+  ov.classList.remove('open');
+  clearTimeout(ov._hideTimer);
+  ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, 260);
+}
+
+function showNextJoinRequest() {
+  if (!state.live || state.activeJoinRequest || !state.joinRequests.length) return;
+  const req = state.joinRequests.find((r) => r.conn.open);
+  if (!req) return;
+  const ov = $('join-request-overlay');
+  if (!ov) return;
+  state.activeJoinRequest = req;
+  clearTimeout(ov._hideTimer);
+  $('join-request-icon').textContent = req.info.icon;
+  $('join-request-name').textContent = req.info.name;
+  $('join-request-sub').textContent = 'Wants to join this room and see your files';
+  $('join-request-time').textContent = req.info.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  $('join-info-device').textContent = req.info.platform;
+  $('join-info-browser').textContent = req.info.browser;
+  const count = state.files.length;
+  const bytes = state.files.reduce((sum, f) => sum + (f.size || 0), 0);
+  $('join-info-files').textContent = count
+    ? `${count} ${count === 1 ? 'file' : 'files'} \u00b7 ${formatSize(bytes)}`
+    : 'No files';
+  ov.hidden = false;
+  ov.classList.remove('open');
+  void ov.offsetWidth;
+  requestAnimationFrame(() => ov.classList.add('open'));
+}
+
+function dismissJoinRequest() {
+  const req = state.activeJoinRequest;
+  state.activeJoinRequest = null;
+  state.joinRequests = state.joinRequests.filter((r) => r !== req);
+  hideJoinRequestOverlay();
+  if (state.live) showNextJoinRequest();
+}
+
+function acceptJoinRequest() {
+  const req = state.activeJoinRequest;
+  if (!req) return;
+  const { conn, info } = req;
+  dismissJoinRequest();
+  state.conns.set(conn.peer, conn);
+  state.devices.set(conn.peer, info.name);
+  renderDevices();
+  if (conn.open) conn.send({ t: 'manifest', files: manifest(), devices: state.devices.size });
+  toast(`${info.name} joined`);
+}
+
+function declineJoinRequest() {
+  const req = state.activeJoinRequest;
+  if (!req) return;
+  const { conn, info } = req;
+  dismissJoinRequest();
+  try { conn.send({ t: 'declined' }); } catch (err) { /* ignore */ }
+  setTimeout(() => { try { conn.close(); } catch (err) { /* ignore */ } }, 150);
+  toast(`Declined ${info.name}`);
+}
+
 function onHostConnection(conn) {
-  const name = (conn.metadata && conn.metadata.name) || 'A device';
-  conn.on('open', () => {
-    state.conns.set(conn.peer, conn);
-    state.devices.set(conn.peer, name);
-    renderDevices();
-    conn.send({ t: 'manifest', files: manifest(), devices: state.devices.size });
-    toast(`${name} joined`);
-  });
+  enqueueJoinRequest(conn);
   conn.on('data', (msg) => {
-    if (msg && msg.t === 'get' && state.live) serveFile(conn, msg.uid);
+    if (msg && msg.t === 'get' && state.live && state.conns.has(conn.peer)) {
+      serveFile(conn, msg.uid);
+    }
   });
   const bye = () => {
+    removeJoinRequest(conn);
     state.conns.delete(conn.peer);
     state.devices.delete(conn.peer);
     renderDevices();
@@ -975,28 +1099,74 @@ function drain(dc) {
 
 /* RECEIVER */
 
-function joinRoom(code, name) {
+function attemptJoin(code, name, onStatus) {
   return new Promise((resolve, reject) => {
-    const peer = new Peer({ debug: 0 });
+    const peer = new Peer({ debug: 0, config: PEER_CONFIG });
     state.peer = peer;
-    const fail = (err) => { try { peer.destroy(); } catch (e) { /* ignore */ } state.peer = null; reject(err); };
-    const timer = setTimeout(() => fail({ type: 'network', message: 'Timed out connecting' }), 15000);
+    let settled = false;
+    let timer = null;
+    let hintTimer = null;
+    const clearTimers = () => { clearTimeout(timer); clearTimeout(hintTimer); };
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimers();
+      try { peer.destroy(); } catch (e) { /* ignore */ }
+      if (state.peer === peer) state.peer = null;
+      state.rx.conn = null;
+      reject(err);
+    };
+    timer = setTimeout(() => fail({ type: 'network', message: 'Timed out connecting', retryable: true }), JOIN_TIMEOUT_MS);
+    hintTimer = setTimeout(() => {
+      if (!settled && onStatus) onStatus('Still connecting\u2026 keep both devices on the same Wi\u2011Fi');
+    }, 9000);
     peer.on('open', () => {
-      const conn = peer.connect(PEER_PREFIX + code, { metadata: { name }, reliable: true });
+      if (settled) return;
+      const plat = platformInfo();
+      const conn = peer.connect(PEER_PREFIX + code, {
+        metadata: {
+          name, platform: plat.label, icon: plat.icon,
+          browser: browserLabel(), version: VERSION,
+        },
+        reliable: true,
+      });
       state.rx.conn = conn;
       conn.on('open', () => {
-        clearTimeout(timer);
+        if (settled) return;
+        settled = true;
+        clearTimers();
         resolve();
       });
       conn.on('data', onRxData);
-      conn.on('close', () => onRxLost('The sender has left the room'));
-      conn.on('error', () => onRxLost('Connection problem'));
+      conn.on('close', () => {
+        if (conn._declined) return;
+        if (!settled) fail({ type: 'network', message: 'The sender closed the connection' });
+        else onRxLost('The sender has left the room');
+      });
+      conn.on('error', () => {
+        if (!settled) fail({ type: 'network', message: 'Connection failed - check both devices are on the same Wi-Fi', retryable: true });
+        else onRxLost('Connection problem');
+      });
     });
-    peer.on('error', (err) => {
-      clearTimeout(timer);
-      fail(err);
+    peer.on('error', (err) => fail(err));
+    peer.on('disconnected', () => {
+      if (!settled) { try { peer.reconnect(); } catch (e) { /* ignore */ } }
     });
   });
+}
+
+async function joinRoom(code, name, onStatus) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await attemptJoin(code, name, onStatus);
+    } catch (err) {
+      if (attempt === 0 && err && err.retryable) {
+        if (onStatus) onStatus('Retrying connection\u2026');
+        continue;
+      }
+      throw err;
+    }
+  }
 }
 
 function onRxData(msg) {
@@ -1047,6 +1217,14 @@ function onRxData(msg) {
       act.done = true;
       renderRxList();
       pumpQueue();
+      break;
+    }
+    case 'declined': {
+      if (state.rx.conn) state.rx.conn._declined = true;
+      Main.stopPeer();
+      resetReceiver();
+      showScreen('pick');
+      setPickStatus('Declined by the sender - ask them to accept your device', true);
       break;
     }
   }
@@ -1749,7 +1927,9 @@ function describePeerError(err) {
   const type = err && err.type;
   switch (type) {
     case 'peer-unavailable': return 'Room not found - check the code and make sure the sender is still sharing';
-    case 'network': return err.message || 'Network problem - try again';
+    case 'network': return err.message === 'Timed out connecting'
+      ? 'Connection timed out - make sure both devices are on the same Wi-Fi (not a guest network) and try again'
+      : (err.message || 'Network problem - try again');
     case 'browser-incompatible': return 'This browser does not support direct connections';
     case 'unavailable-id': return 'That room code is taken - try again';
     default: return (err && err.message) || 'Something went wrong - try again';
@@ -1981,6 +2161,17 @@ function refreshInstallButton() {
 
 function stopPeer() {
   releaseWakeLock();
+  for (const req of state.joinRequests) {
+    try { req.conn.close(); } catch (err) { /* ignore */ }
+  }
+  state.joinRequests = [];
+  state.activeJoinRequest = null;
+  const joinOv = $('join-request-overlay');
+  if (joinOv) {
+    joinOv.classList.remove('open');
+    joinOv.hidden = true;
+    clearTimeout(joinOv._hideTimer);
+  }
   if (state.peer) {
     try { state.peer.destroy(); } catch (err) { /* ignore */ }
     state.peer = null;
@@ -2016,7 +2207,7 @@ function init() {
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.28';
+    link.href = 'manifest.json?v=0.2.29';
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
@@ -2070,6 +2261,17 @@ function init() {
   });
   document.body.addEventListener('dragover', (e) => e.preventDefault());
   document.body.addEventListener('drop', (e) => e.preventDefault());
+
+  // Join approval overlay
+  const joinOv = $('join-request-overlay');
+  if (joinOv) {
+    joinOv.addEventListener('click', (e) => {
+      if (e.target === joinOv || e.target.closest('[data-join-close]')) declineJoinRequest();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.activeJoinRequest) declineJoinRequest();
+    });
+  }
 
   // Pick screen
   $('code-input').addEventListener('input', (e) => {

@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.28">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.29">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.28">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.28">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.29">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.29">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.28"></script>
+	<script src="ux/scripts/main.js?v=0.2.29"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.28" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.29" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -402,7 +402,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.28</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.29</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -418,6 +418,13 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.29</summary>
+								<ul class="about-list">
+									<li>Sender now gets an accept/decline card with device details when someone joins a room</li>
+									<li>Improved room joining with automatic retry, longer connection timeout and clearer status messages</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.28</summary>
 								<ul class="about-list">
 									<li>Right-click/long-press setting info now opens in the center of the screen on both desktop and mobile</li>
@@ -664,11 +671,36 @@
 			</div>
 		</div>
 
+		<div id="join-request-overlay" class="join-request-overlay" hidden>
+			<div class="setting-info-scrim" data-join-close="1"></div>
+			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="join-request-title">
+				<div class="join-request-top">
+					<div class="join-request-icon" id="join-request-icon" aria-hidden="true">&#128241;</div>
+					<div class="join-request-head">
+						<div class="settings-title" id="join-request-title">Device wants to join</div>
+						<div class="settings-desc" id="join-request-sub">Wants to join this room and see your files</div>
+					</div>
+					<div class="join-request-time" id="join-request-time"></div>
+				</div>
+				<div class="join-request-name" id="join-request-name"></div>
+				<div class="join-info-rows">
+					<div class="join-info-row"><span>Device</span><b id="join-info-device"></b></div>
+					<div class="join-info-row"><span>Browser</span><b id="join-info-browser"></b></div>
+					<div class="join-info-row"><span>Sharing</span><b id="join-info-files"></b></div>
+				</div>
+				<p class="footnote join-request-note">Accepting lets this device view and download the files in your room. Declining keeps your room private.</p>
+				<div class="join-request-actions">
+					<button class="btn outlined danger" onclick="Main.onDeclineJoin();">Decline</button>
+					<button class="btn filled" onclick="Main.onAcceptJoin();">Accept</button>
+				</div>
+			</div>
+		</div>
+
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.28" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.29" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>
