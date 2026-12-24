@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.33';
+const VERSION = '0.2.34';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -205,6 +205,8 @@ const state = {
   firstShow: true,
   wakeLock: null,
   wallpaperData: '',
+  bluetoothPromptOpen: false,
+  bluetoothPromptDismissed: false,
 };
 
 /* SHORTCUTS */
@@ -343,8 +345,8 @@ const Main = {
       $('live-panel').hidden = false;
       return;
     }
-    if (!window.Peer) {
-      toast('Network library failed to load - check the connection');
+    if (!window.Peer || !hasWifiConnection()) {
+      showBluetoothPrompt(true);
       return;
     }
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -370,6 +372,10 @@ const Main = {
         return;
       } catch (err) {
         if (err && err.type === 'unavailable-id') continue; // code taken, retry
+        if (err && err.type === 'network') {
+          showBluetoothPrompt(true);
+          return;
+        }
         toast(describePeerError(err));
         return;
       }
@@ -412,6 +418,24 @@ const Main = {
     state.live = false;
     $('live-panel').hidden = true;
     toast('Sharing stopped');
+  },
+
+  /* ---- BLUETOOTH ---- */
+
+  onClickBluetooth() {
+    shareOverBluetooth();
+  },
+
+  onAcceptBluetoothPrompt() {
+    hideBluetoothPrompt();
+    state.bluetoothPromptDismissed = true;
+    Main.onClickDrop();
+    shareOverBluetooth();
+  },
+
+  onDismissBluetoothPrompt() {
+    hideBluetoothPrompt();
+    state.bluetoothPromptDismissed = true;
   },
 
   /* ---- RECEIVER ---- */
@@ -780,7 +804,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.33" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.34" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -2196,18 +2220,90 @@ function releaseWakeLock() {
   }
 }
 
+/* OFFLINE & BLUETOOTH */
+
+function hasWifiConnection() {
+  if (navigator.onLine === false) return false;
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn && conn.type && conn.type !== 'unknown') {
+    return conn.type === 'wifi' || conn.type === 'ethernet';
+  }
+  return true; // connection type is not exposed by most browsers
+}
+
+function updateOfflineNote() {
+  const note = $('offline-note');
+  if (note) note.hidden = !isOfflineOrNoWifi();
+}
+
+function isOfflineOrNoWifi() {
+  return !hasWifiConnection();
+}
+
+function showBluetoothPrompt(fromGoLive) {
+  if (state.bluetoothPromptOpen || (!fromGoLive && state.bluetoothPromptDismissed)) return;
+  const ov = $('bluetooth-prompt-overlay');
+  if (!ov) return;
+  state.bluetoothPromptOpen = true;
+  $('bt-prompt-sub').textContent = fromGoLive
+    ? 'Wi-Fi rooms could not connect. Want to share your files over Bluetooth instead?'
+    : 'Want to share your files over Bluetooth instead?';
+  clearTimeout(ov._hideTimer);
+  ov.hidden = false;
+  void ov.offsetWidth; // restart entry animation
+  ov.classList.add('open');
+}
+
+function hideBluetoothPrompt() {
+  const ov = $('bluetooth-prompt-overlay');
+  if (!ov) return;
+  state.bluetoothPromptOpen = false;
+  ov.classList.remove('open');
+  clearTimeout(ov._hideTimer);
+  ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, 260);
+}
+
+function shareOverBluetooth() {
+  const files = state.files
+    .map((entry) => entry.file)
+    .filter((f) => f && typeof f.name === 'string');
+  if (!files.length) {
+    if (currentScreen() !== 'drop') Main.onClickDrop();
+    toast('Add some files first, then tap Bluetooth');
+    const dz = $('dropzone');
+    if (dz) dz.focus();
+    return;
+  }
+  if (!navigator.share) {
+    toast('Bluetooth sharing needs a browser with file sharing - try Chrome or Safari', true);
+    return;
+  }
+  let canShare = false;
+  try { canShare = !!navigator.canShare && navigator.canShare({ files }); }
+  catch (err) { canShare = false; }
+  if (!canShare) {
+    toast('This browser cannot share files here - try Chrome or Safari', true);
+    return;
+  }
+  navigator.share({ files, title: 'Files from DropNet' }).catch((err) => {
+    if (err && err.name === 'AbortError') return;
+    toast('Bluetooth sharing could not start - turn on Bluetooth and try again', true);
+  });
+}
+
 /* INIT */
 
 function init() {
   loadSettings();
   applySettings();
   installGlassSheen();
+  updateOfflineNote();
 
   // PWA manifest only works over http(s); skip it on file:// to avoid CORS errors
   if (/^https?:$/.test(location.protocol)) {
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = 'manifest.json?v=0.2.33';
+    link.href = 'manifest.json?v=' + VERSION;
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
@@ -2273,6 +2369,23 @@ function init() {
     });
   }
 
+  // Bluetooth prompt
+  const btOv = $('bluetooth-prompt-overlay');
+  if (btOv) {
+    btOv.addEventListener('click', (e) => {
+      if (e.target === btOv || e.target.closest('[data-bt-close]')) Main.onDismissBluetoothPrompt();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.bluetoothPromptOpen) Main.onDismissBluetoothPrompt();
+    });
+  }
+
+  window.addEventListener('online', updateOfflineNote);
+  window.addEventListener('offline', () => {
+    updateOfflineNote();
+    showBluetoothPrompt(false);
+  });
+
   // Pick screen
   $('code-input').addEventListener('input', (e) => {
     e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -2304,6 +2417,18 @@ function init() {
     showScreen('home');
   }
   playIntro();
+
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn && conn.addEventListener) {
+    conn.addEventListener('change', () => {
+      updateOfflineNote();
+      if (isOfflineOrNoWifi()) showBluetoothPrompt(false);
+    });
+  }
+
+  if (isOfflineOrNoWifi()) {
+    setTimeout(() => showBluetoothPrompt(false), 700);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);
