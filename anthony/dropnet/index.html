@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.29">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.30">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.29">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.29">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.30">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.30">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.29"></script>
+	<script src="ux/scripts/main.js?v=0.2.30"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.29" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.30" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -402,7 +402,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.29</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.30</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -418,6 +418,12 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.30</summary>
+								<ul class="about-list">
+									<li>Long file names now wrap and grow their file row to fit instead of getting cut off</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.29</summary>
 								<ul class="about-list">
 									<li>Sender now gets an accept/decline card with device details when someone joins a room</li>
@@ -700,7 +706,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.29" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.30" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

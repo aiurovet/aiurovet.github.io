@@ -464,9 +464,7 @@ a:hover {
 }
 .file-name {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .file-sub {
   color: var(--on-surface-variant);
