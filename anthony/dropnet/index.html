@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.31">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.32">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.31">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.31">
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.32">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.32">
 	<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.js"></script>
-	<script src="ux/scripts/main.js?v=0.2.31"></script>
+	<script src="ux/scripts/main.js?v=0.2.32"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.31" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.32" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -64,8 +64,7 @@
 			<section id="screen-drop" class="screen" hidden>
 				<div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Add files">
 					<div class="dropzone-icon">&#11015;&#65039;</div>
-					<div class="dropzone-text">Drop any files here</div>
-					<div class="dropzone-sub">or tap to choose &mdash; any file type, any size</div>
+					<div class="dropzone-sub">Tap to choose &mdash; any file type, any size</div>
 				</div>
 				<input type="file" id="file-input" multiple hidden>
 
@@ -106,7 +105,6 @@
 			<!-- PICK (join) -->
 			<section id="screen-pick" class="screen narrow" hidden>
 				<div class="card form-card">
-					<h2 class="card-title">Pick up files</h2>
 					<p class="footnote">Enter the room code shown on the other device</p>
 					<input id="code-input" class="code-input" maxlength="5" autocomplete="off"
 						autocapitalize="characters" spellcheck="false" inputmode="latin"
@@ -402,7 +400,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.31</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.32</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -418,6 +416,12 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.32</summary>
+								<ul class="about-list">
+									<li>Removed the repeated lower headings on the Drop files and Pick up screens</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.31</summary>
 								<ul class="about-list">
 									<li>The accept/decline dialog now blurs the page behind it</li>
@@ -712,7 +716,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.31" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.32" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>
