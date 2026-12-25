@@ -7,11 +7,12 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.41';
+const VERSION = '0.2.42';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
-const CHUNK_SIZE = 256 * 1024;         // larger chunks = fewer messages / faster transfer
-const HIGH_WATER = 16 * 1024 * 1024;   // keep DataChannel buffer fuller for throughput
+const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
+const HIGH_WATER = 16 * 1024 * 1024;   // pause when buffered this much
+const LOW_WATER  = 4 * 1024 * 1024;    // resume when buffer drains to this
 const PEER_CONFIG = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
@@ -815,7 +816,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.41" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.42" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1139,20 +1140,19 @@ function updateSendStatus(conn, uid, sent, total, startedAt, done) {
   if (!peer) return;
   state.sendStatus = state.sendStatus || new Map();
   const prev = state.sendStatus.get(peer) || {};
+  const now = Date.now();
+  if (!done && prev.uid === uid && prev._lastPaint && (now - prev._lastPaint) < 100) {
+    prev.sent = sent; prev.total = total; prev.startedAt = startedAt || prev.startedAt || Date.now();
+    state.sendStatus.set(peer, prev);
+    return;
+  }
   const name = (state.files.find((f) => f.uid === uid) || {}).name || prev.name || 'file';
-  state.sendStatus.set(peer, { uid, name, sent, total, startedAt: startedAt || prev.startedAt || Date.now(), done: !!done });
+  state.sendStatus.set(peer, { uid, name, sent, total, startedAt: startedAt || prev.startedAt || Date.now(), done: !!done, _lastPaint: now });
   renderDevices();
 }
 
 function updateSendProgress(conn, uid, sent, total, startedAt) {
-  // throttle DOM updates a bit
-  const now = Date.now();
   updateSendStatus(conn, uid, sent, total, startedAt, false);
-  const peer = conn && conn.peer;
-  if (!peer) return;
-  const st = state.sendStatus && state.sendStatus.get(peer);
-  if (!st) return;
-  st._last = now;
 }
 
 async function serveFile(conn, uid) {
@@ -1165,24 +1165,28 @@ async function serveFile(conn, uid) {
   let lastPaint = 0;
   const dc = conn.dataChannel;
   if (dc) {
-    dc.bufferedAmountLowThreshold = HIGH_WATER;
-    // Prefer binary for throughput.
+    try { dc.bufferedAmountLowThreshold = LOW_WATER; } catch (err) { /* ignore */ }
     try { dc.binaryType = 'arraybuffer'; } catch (err) { /* ignore */ }
   }
   while (offset < entry.size) {
-    const slice = entry.file.slice(offset, Math.min(offset + CHUNK_SIZE, entry.size));
-    const buf = await slice.arrayBuffer();
+    if (!conn.open) break;
+    if (dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
+    const end = Math.min(offset + CHUNK_SIZE, entry.size);
+    const buf = await entry.file.slice(offset, end).arrayBuffer();
+    if (!conn.open) break;
     conn.send(buf);
-    offset += buf.byteLength;
+    offset = end;
+
     const now = Date.now();
-    if (now - lastPaint > 100 || offset >= entry.size) {
+    if (now - lastPaint >= 100 || offset >= entry.size) {
       updateSendProgress(conn, uid, offset, entry.size, startedAt);
       lastPaint = now;
+      // Yield briefly so the progress bar can paint (important on mobile).
+      await new Promise((r) => setTimeout(r, 0));
     }
-    if (dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
   }
-  conn.send({ t: 'file-end', uid });
-  updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
+  if (conn.open) conn.send({ t: 'file-end', uid });
+  updateSendStatus(conn, uid, Math.min(offset, entry.size), entry.size, startedAt, true);
   setTimeout(() => {
     const st = state.sendStatus && state.sendStatus.get(conn.peer);
     if (st && st.uid === uid && st.done) { state.sendStatus.delete(conn.peer); renderDevices(); }
@@ -1191,16 +1195,21 @@ async function serveFile(conn, uid) {
 
 function drain(dc) {
   return new Promise((resolve) => {
-    const check = () => {
-      if (dc.bufferedAmount <= HIGH_WATER) { resolve(); return; }
-      dc.bufferedAmountLowThreshold = HIGH_WATER;
-      if (typeof dc.onbufferedamountlow === 'object') {
-        dc.onbufferedamountlow = () => { dc.onbufferedamountlow = null; resolve(); };
-      } else {
-        setTimeout(check, 10);
-      }
+    if (!dc || dc.bufferedAmount <= LOW_WATER) { resolve(); return; }
+    try { dc.bufferedAmountLowThreshold = LOW_WATER; } catch (err) { /* ignore */ }
+    const done = () => {
+      dc.removeEventListener?.('bufferedamountlow', done);
+      if (dc.onbufferedamountlow === done) dc.onbufferedamountlow = null;
+      resolve();
     };
-    check();
+    if (typeof dc.addEventListener === 'function') {
+      dc.addEventListener('bufferedamountlow', done, { once: true });
+      // Safety in case event is missed.
+      setTimeout(done, 500);
+    } else {
+      const check = () => (dc.bufferedAmount <= LOW_WATER ? resolve() : setTimeout(check, 10));
+      check();
+    }
   });
 }
 
@@ -1253,6 +1262,7 @@ function attemptJoin(code, name, onStatus) {
           browser: browserLabel(), version: VERSION,
         },
         reliable: true,
+        serialization: 'binary',
       });
       state.rx.conn = conn;
       conn.on('open', () => {
@@ -1304,7 +1314,11 @@ function onRxData(msg) {
     const buf = msg instanceof ArrayBuffer ? msg : msg.buffer.slice(msg.byteOffset, msg.byteOffset + msg.byteLength);
     act.parts.push(buf);
     act.received += buf.byteLength;
-    updateRxProgress(act);
+    const now = Date.now();
+    if (!act._lastPaint || now - act._lastPaint > 100 || act.received >= act.size) {
+      act._lastPaint = now;
+      updateRxProgress(act);
+    }
     return;
   }
 
