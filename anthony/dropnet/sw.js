@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.37';
+const VERSION = '0.2.38';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHELL = [
   './',

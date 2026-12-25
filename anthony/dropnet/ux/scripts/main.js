@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.37';
+const VERSION = '0.2.38';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -794,7 +794,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.37" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.38" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1099,12 +1099,12 @@ function renderDevices() {
   el.innerHTML = entries.map(([peerId, name]) => {
     const st = state.sendStatus && state.sendStatus.get(peerId);
     let status = '';
-    let bar = '';
     if (st) {
       const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt });
       const etaText = st.done ? 'done' : (eta ? formatEta(eta) : 'sending\u2026');
+      const width = Math.max(pct, received > 0 ? 2 : 0);
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
-        <div class="progress live-device-progress"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+        <div class="progress live-device-progress" aria-label="Sending progress"><div class="progress-fill" style="width:${width}%"></div></div>`;
     }
     return `<div class="live-device-card"><span class="live-device-pill"></span>${status}</div>`;
   }).join('');
@@ -1395,9 +1395,11 @@ function updateRxProgress(act) {
   const fill = row.querySelector('.progress-fill');
   const sub = row.querySelector('.file-sub');
   const { pct, eta, received, total } = transferStats(act);
-  if (fill && total > 0) fill.style.width = pct + '%';
+  if (fill) {
+    fill.style.width = (total > 0 ? Math.max(pct, received > 0 ? 2 : 0) : 0) + '%';
+  }
   if (sub) {
-    const etaText = eta ? ` · ${formatEta(eta)}` : '';
+    const etaText = eta ? ` \u00b7 ${formatEta(eta)}` : '';
     sub.textContent = `${formatSize(received)} / ${formatSize(total)}${etaText}`;
   }
 }
@@ -1416,19 +1418,20 @@ function renderRxList() {
     const saved = rx.saves.get(f.uid);
     const active = rx.active && rx.active.uid === f.uid ? rx.active : null;
     const queued = rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid);
-    const busy = !!active || queued;
+    const requested = !!(rx.pendingManual && rx.pendingManual.has(f.uid));
+    const busy = !!active || queued || requested;
     const row = document.createElement('div');
     row.className = 'file-row';
     row.dataset.uid = f.uid;
     const subText = active
       ? `${formatSize(active.received || 0)} / ${formatSize(active.size || f.size)}`
-      : formatSize(f.size);
+      : (requested ? 'Starting transfer\u2026' : formatSize(f.size));
     row.innerHTML = `
       <div class="file-icon">${byCat(f.category).icon}</div>
       <div class="file-main">
         <div class="file-name"></div>
         <div class="file-sub">${escapeHtml(subText)}</div>
-        <div class="progress" ${busy || saved ? '' : 'hidden'}><div class="progress-fill"></div></div>
+        <div class="progress${busy && !active ? ' is-indeterminate' : ''}" ${busy || saved ? '' : 'hidden'}><div class="progress-fill"></div></div>
       </div>
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;
@@ -1437,7 +1440,7 @@ function renderRxList() {
       btn.textContent = 'Save again';
       btn.onclick = () => Main.onSaveFile(f.uid);
     } else if (busy) {
-      btn.textContent = active ? 'Receiving\u2026' : 'Queued\u2026';
+      btn.textContent = active ? 'Receiving\u2026' : 'Starting\u2026';
       btn.disabled = true;
     } else {
       btn.textContent = 'Pick up';
@@ -2185,6 +2188,9 @@ function compareVersions(a, b) {
 
 function isStandalone() {
   return window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches ||
     window.navigator.standalone === true;
 }
 

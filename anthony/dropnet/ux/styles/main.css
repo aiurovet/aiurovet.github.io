@@ -521,28 +521,38 @@ a:hover {
   color: var(--on-surface-variant);
 }
 .progress {
-  background: var(--surface-container-high);
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface-container-high));
   border-radius: var(--shape-full);
-  height: 0.4em;
-  margin-top: 0.4em;
+  height: 0.75em;
+  margin-top: 0.45em;
   overflow: hidden;
+  position: relative;
 }
 .progress-fill {
   background: var(--primary);
-  background-image: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.4) 45%, transparent 65%);
-  background-size: 200% 100%;
   border-radius: var(--shape-full);
   height: 100%;
-  transition: width 120ms linear;
-  width: 0;
-  animation: sheen 1.2s linear infinite;
+  min-width: 0;
+  transition: width 180ms linear;
+  width: 0%;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 6 C 4 2, 8 2, 12 6 S 20 10, 24 6 S 32 2, 36 6 S 44 10, 48 6 S 56 2, 60 6' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-size: 48px 100%;
+  -webkit-mask-repeat: repeat-x;
+  -webkit-mask-position: 0 center;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 6 C 4 2, 8 2, 12 6 S 20 10, 24 6 S 32 2, 36 6 S 44 10, 48 6 S 56 2, 60 6' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-size: 48px 100%;
+  mask-repeat: repeat-x;
+  mask-position: 0 center;
+  animation: wave-slide 0.75s linear infinite;
 }
-@keyframes sheen {
+@keyframes wave-slide {
   from {
-    background-position: 200% 0;
+    -webkit-mask-position: 0 center;
+    mask-position: 0 center;
   }
   to {
-    background-position: -200% 0;
+    -webkit-mask-position: 48px center;
+    mask-position: 48px center;
   }
 }
 
