@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.38';
+const VERSION = '0.2.39';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHELL = [
   './',
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: 'no-store' });
         if (fresh.ok) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put('./', fresh.clone());
