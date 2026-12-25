@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.39';
+const VERSION = '0.2.40';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -358,8 +358,6 @@ const Main = {
         $('live-panel').hidden = false;
         $('live-code').textContent = code.split('').join(' ');
         $('live-link').textContent = shareUrl();
-        const shareBtn = $('btn-share');
-        if (shareBtn) shareBtn.hidden = !navigator.share;
         renderQr();
         try { localStorage.setItem('dropnet-last-code', state.code); } catch (err) { /* ignore */ }
         requestWakeLock();
@@ -479,8 +477,31 @@ const Main = {
       return;
     }
     if (state.rx.active && state.rx.active.uid === uid) return;
-    if (state.rx.queue.some((q) => q.uid === uid)) return;
+    if (state.rx.queue.some((q) => (q && q.uid ? q.uid : q) === uid)) return;
     state.rx.queue.push({ uid, manual: true });
+    pumpQueue();
+  },
+
+  onClickPickUpAll() {
+    if (!state.rx.conn || !state.rx.conn.open) {
+      toast('Not connected - the sender may have left');
+      return;
+    }
+    const visible = sortFiles(state.rx.files.filter((f) => state.rx.filter === 'all' || f.category === state.rx.filter));
+    let added = 0;
+    for (const f of visible) {
+      if (state.rx.saves.has(f.uid)) continue;
+      if (state.rx.active && state.rx.active.uid === f.uid) continue;
+      if (state.rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid)) continue;
+      if (state.rx.pendingManual && state.rx.pendingManual.has(f.uid)) continue;
+      state.rx.queue.push({ uid: f.uid, manual: true });
+      added++;
+    }
+    if (!added) {
+      toast(visible.length ? 'All files are already saved or queued' : 'No files to pick up');
+      return;
+    }
+    toast(`Picking up ${added} ${added === 1 ? 'file' : 'files'}…`);
     pumpQueue();
   },
 
@@ -794,7 +815,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.39" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.40" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1431,7 +1452,7 @@ function renderRxList() {
       <div class="file-main">
         <div class="file-name"></div>
         <div class="file-sub">${escapeHtml(subText)}</div>
-        <div class="progress${busy && !active ? ' is-indeterminate' : ''}" ${busy || saved ? '' : 'hidden'}><div class="progress-fill"></div></div>
+        <div class="progress${busy && !active ? ' is-indeterminate' : ''}" ${busy || saved ? '' : 'hidden'}><div class="progress-fill" style="width:${active ? '2%' : (busy ? '35%' : '0%')}"></div></div>
       </div>
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;
