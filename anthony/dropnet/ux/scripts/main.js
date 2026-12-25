@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.36';
+const VERSION = '0.2.37';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -181,6 +181,7 @@ const state = {
   live: false,
   conns: new Map(),           // host: peerId -> connection
   devices: new Map(),         // host: peerId -> device name
+  sendStatus: new Map(),      // host: peerId -> active send progress
   joinRequests: [],           // host: pending connection approvals
   activeJoinRequest: null,
 
@@ -192,6 +193,7 @@ const state = {
     queue: [],                // uids waiting to be fetched
     active: null,             // { uid, name, mime, size, parts, received }
     deviceCount: 0,
+    pendingManual: new Set(),
   },
 
   settings: { ...DEFAULT_SETTINGS },
@@ -476,8 +478,9 @@ const Main = {
       toast('Not connected - the sender may have left');
       return;
     }
-    if (state.rx.active || state.rx.queue.includes(uid)) return;
-    state.rx.queue.push(uid);
+    if (state.rx.active && state.rx.active.uid === uid) return;
+    if (state.rx.queue.some((q) => q.uid === uid)) return;
+    state.rx.queue.push({ uid, manual: true });
     pumpQueue();
   },
 
@@ -791,7 +794,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.36" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.37" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1067,6 +1070,7 @@ function onHostConnection(conn) {
     removeJoinRequest(conn);
     state.conns.delete(conn.peer);
     state.devices.delete(conn.peer);
+    if (state.sendStatus) state.sendStatus.delete(conn.peer);
     renderDevices();
   };
   conn.on('close', bye);
@@ -1087,28 +1091,75 @@ function broadcastManifest() {
 
 function renderDevices() {
   const el = $('live-devices');
-  const names = [...state.devices.values()];
-  el.innerHTML = names.length
-    ? names.map((n) => `<span class="live-device-pill"></span>`).join('')
-    : '<span class="footnote">Waiting\u2026</span>';
+  const entries = [...state.devices.entries()];
+  if (!entries.length) {
+    el.innerHTML = '<span class="footnote">Waiting\u2026</span>';
+    return;
+  }
+  el.innerHTML = entries.map(([peerId, name]) => {
+    const st = state.sendStatus && state.sendStatus.get(peerId);
+    let status = '';
+    let bar = '';
+    if (st) {
+      const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt });
+      const etaText = st.done ? 'done' : (eta ? formatEta(eta) : 'sending\u2026');
+      status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
+        <div class="progress live-device-progress"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+    }
+    return `<div class="live-device-card"><span class="live-device-pill"></span>${status}</div>`;
+  }).join('');
   const pills = el.querySelectorAll('.live-device-pill');
-  pills.forEach((pill, i) => { pill.textContent = names[i]; });
+  entries.forEach(([, name], i) => { if (pills[i]) pills[i].textContent = name; });
+}
+
+function updateSendStatus(conn, uid, sent, total, startedAt, done) {
+  const peer = conn && conn.peer;
+  if (!peer) return;
+  state.sendStatus = state.sendStatus || new Map();
+  const prev = state.sendStatus.get(peer) || {};
+  const name = (state.files.find((f) => f.uid === uid) || {}).name || prev.name || 'file';
+  state.sendStatus.set(peer, { uid, name, sent, total, startedAt: startedAt || prev.startedAt || Date.now(), done: !!done });
+  renderDevices();
+}
+
+function updateSendProgress(conn, uid, sent, total, startedAt) {
+  // throttle DOM updates a bit
+  const now = Date.now();
+  updateSendStatus(conn, uid, sent, total, startedAt, false);
+  const peer = conn && conn.peer;
+  if (!peer) return;
+  const st = state.sendStatus && state.sendStatus.get(peer);
+  if (!st) return;
+  st._last = now;
 }
 
 async function serveFile(conn, uid) {
   const entry = state.files.find((f) => f.uid === uid);
   if (!entry || !conn.open) return;
+  const startedAt = Date.now();
   conn.send({ t: 'file-start', uid, name: entry.name, mime: entry.mime, size: entry.size });
+  updateSendStatus(conn, uid, 0, entry.size, startedAt, false);
   let offset = 0;
+  let lastPaint = 0;
   while (offset < entry.size) {
     const slice = entry.file.slice(offset, Math.min(offset + CHUNK_SIZE, entry.size));
     const buf = await slice.arrayBuffer();
     conn.send(buf);
     offset += buf.byteLength;
+    const now = Date.now();
+    if (now - lastPaint > 120 || offset >= entry.size) {
+      updateSendProgress(conn, uid, offset, entry.size, startedAt);
+      lastPaint = now;
+    }
     const dc = conn.dataChannel;
     if (dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
   }
   conn.send({ t: 'file-end', uid });
+  updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
+  setTimeout(() => {
+    const st = state.sendStatus && state.sendStatus.get(conn.peer);
+    if (st && st.uid === uid && st.done) { state.sendStatus.delete(conn.peer); renderDevices(); }
+  }, 1800);
 }
 
 function drain(dc) {
@@ -1248,7 +1299,10 @@ function onRxData(msg) {
       break;
     }
     case 'file-start': {
-      rx.active = { uid: msg.uid, name: msg.name, mime: msg.mime, size: msg.size, parts: [], received: 0 };
+      const manual = !!(rx.pendingManual && rx.pendingManual.has(msg.uid));
+      if (rx.pendingManual) rx.pendingManual.delete(msg.uid);
+      rx.active = { uid: msg.uid, name: msg.name, mime: msg.mime, size: msg.size, parts: [], received: 0, startedAt: Date.now(), manual };
+      renderRxList();
       updateRxProgress(rx.active);
       break;
     }
@@ -1259,7 +1313,10 @@ function onRxData(msg) {
       const blob = new Blob(act.parts, { type: act.mime || 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       rx.saves.set(act.uid, { url });
-      if (state.settings.autoDownload) triggerDownload(url, act.name);
+      if (state.settings.autoDownload || act.manual) {
+        triggerDownload(url, act.name);
+        if (act.manual && !state.settings.autoDownload) toast('Download started');
+      }
       act.done = true;
       renderRxList();
       pumpQueue();
@@ -1293,20 +1350,55 @@ function setBrowseStatus(text, isError) {
 function pumpQueue() {
   const rx = state.rx;
   if (rx.active || rx.queue.length === 0) return;
-  const uid = rx.queue.shift();
+  const item = rx.queue.shift();
+  const uid = item && item.uid ? item.uid : item;
+  const manual = !!(item && item.manual);
   if (!rx.conn || !rx.conn.open) {
     toast('Not connected');
     return;
   }
   if (!rx.files.some((f) => f.uid === uid)) return;
+  rx.pendingManual = rx.pendingManual || new Set();
+  if (manual) rx.pendingManual.add(uid);
   rx.conn.send({ t: 'get', uid });
   renderRxList();
 }
 
+function escapeHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function formatEta(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '';
+  const s = Math.max(1, Math.round(seconds));
+  if (s < 60) return `${s}s left`;
+  const m = Math.floor(s / 60);
+  const rs = s % 60;
+  if (m < 60) return `${m}m ${rs}s left`;
+  const h = Math.floor(m / 60);
+  return `${h}h ${m % 60}m left`;
+}
+
+function transferStats(act) {
+  const total = act.size || 0;
+  const received = act.received || 0;
+  const pct = total > 0 ? Math.min(100, (received / total) * 100) : 0;
+  const elapsed = Math.max(0.001, (Date.now() - (act.startedAt || Date.now())) / 1000);
+  const speed = received / elapsed;
+  const eta = speed > 0 && total > received ? (total - received) / speed : 0;
+  return { pct, speed, eta, received, total };
+}
+
 function updateRxProgress(act) {
-  const row = document.querySelector(`#rx-file-list [data-uid="${act.uid}"] .progress-fill`);
-  if (row && act.size > 0) {
-    row.style.width = Math.min(100, (act.received / act.size) * 100) + '%';
+  const row = document.querySelector(`#rx-file-list [data-uid="${act.uid}"]`);
+  if (!row || !act) return;
+  const fill = row.querySelector('.progress-fill');
+  const sub = row.querySelector('.file-sub');
+  const { pct, eta, received, total } = transferStats(act);
+  if (fill && total > 0) fill.style.width = pct + '%';
+  if (sub) {
+    const etaText = eta ? ` · ${formatEta(eta)}` : '';
+    sub.textContent = `${formatSize(received)} / ${formatSize(total)}${etaText}`;
   }
 }
 
@@ -1322,31 +1414,37 @@ function renderRxList() {
   list.innerHTML = '';
   for (const f of visible) {
     const saved = rx.saves.get(f.uid);
-    const busy = (rx.active && rx.active.uid === f.uid) || rx.queue.includes(f.uid);
+    const active = rx.active && rx.active.uid === f.uid ? rx.active : null;
+    const queued = rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid);
+    const busy = !!active || queued;
     const row = document.createElement('div');
     row.className = 'file-row';
     row.dataset.uid = f.uid;
+    const subText = active
+      ? `${formatSize(active.received || 0)} / ${formatSize(active.size || f.size)}`
+      : formatSize(f.size);
     row.innerHTML = `
       <div class="file-icon">${byCat(f.category).icon}</div>
       <div class="file-main">
         <div class="file-name"></div>
-        <div class="file-sub">${formatSize(f.size)}</div>
+        <div class="file-sub">${escapeHtml(subText)}</div>
         <div class="progress" ${busy || saved ? '' : 'hidden'}><div class="progress-fill"></div></div>
       </div>
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;
     const btn = row.querySelector('.file-btn');
     if (saved) {
-      btn.textContent = 'Saved \u2713';
+      btn.textContent = 'Save again';
       btn.onclick = () => Main.onSaveFile(f.uid);
     } else if (busy) {
-      btn.textContent = '\u2026';
+      btn.textContent = active ? 'Receiving\u2026' : 'Queued\u2026';
       btn.disabled = true;
     } else {
       btn.textContent = 'Pick up';
       btn.onclick = () => Main.onSaveFile(f.uid);
     }
     list.appendChild(row);
+    if (active) updateRxProgress(active);
   }
   $('rx-empty').hidden = rx.files.length > 0;
 }
@@ -1362,6 +1460,7 @@ function resetReceiver() {
   rx.queue = [];
   rx.active = null;
   rx.deviceCount = 0;
+  rx.pendingManual = new Set();
 }
 
 /* TRANSFER HELPERS */
@@ -2225,6 +2324,7 @@ function stopPeer() {
   }
   state.conns = new Map();
   state.devices = new Map();
+  state.sendStatus = new Map();
 }
 
 /* WAKE LOCK */
