@@ -7,11 +7,11 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.40';
+const VERSION = '0.2.41';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
-const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
-const HIGH_WATER = 4 * 1024 * 1024;    // pause sending above this buffered amount
+const CHUNK_SIZE = 256 * 1024;         // larger chunks = fewer messages / faster transfer
+const HIGH_WATER = 16 * 1024 * 1024;   // keep DataChannel buffer fuller for throughput
 const PEER_CONFIG = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
@@ -815,7 +815,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.40" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.41" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1123,9 +1123,10 @@ function renderDevices() {
     if (st) {
       const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt });
       const etaText = st.done ? 'done' : (eta ? formatEta(eta) : 'sending\u2026');
-      const width = Math.max(pct, received > 0 ? 2 : 0);
+      const width = st.done ? 100 : Math.max(pct, 2);
+      const indeterminate = !st.done && pct < 2;
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
-        <div class="progress live-device-progress" aria-label="Sending progress"><div class="progress-fill" style="width:${width}%"></div></div>`;
+        <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="Sending progress"><div class="progress-fill" style="width:${width}%"></div></div>`;
     }
     return `<div class="live-device-card"><span class="live-device-pill"></span>${status}</div>`;
   }).join('');
@@ -1162,17 +1163,22 @@ async function serveFile(conn, uid) {
   updateSendStatus(conn, uid, 0, entry.size, startedAt, false);
   let offset = 0;
   let lastPaint = 0;
+  const dc = conn.dataChannel;
+  if (dc) {
+    dc.bufferedAmountLowThreshold = HIGH_WATER;
+    // Prefer binary for throughput.
+    try { dc.binaryType = 'arraybuffer'; } catch (err) { /* ignore */ }
+  }
   while (offset < entry.size) {
     const slice = entry.file.slice(offset, Math.min(offset + CHUNK_SIZE, entry.size));
     const buf = await slice.arrayBuffer();
     conn.send(buf);
     offset += buf.byteLength;
     const now = Date.now();
-    if (now - lastPaint > 120 || offset >= entry.size) {
+    if (now - lastPaint > 100 || offset >= entry.size) {
       updateSendProgress(conn, uid, offset, entry.size, startedAt);
       lastPaint = now;
     }
-    const dc = conn.dataChannel;
     if (dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
   }
   conn.send({ t: 'file-end', uid });
@@ -1185,7 +1191,15 @@ async function serveFile(conn, uid) {
 
 function drain(dc) {
   return new Promise((resolve) => {
-    const check = () => (dc.bufferedAmount <= HIGH_WATER ? resolve() : setTimeout(check, 15));
+    const check = () => {
+      if (dc.bufferedAmount <= HIGH_WATER) { resolve(); return; }
+      dc.bufferedAmountLowThreshold = HIGH_WATER;
+      if (typeof dc.onbufferedamountlow === 'object') {
+        dc.onbufferedamountlow = () => { dc.onbufferedamountlow = null; resolve(); };
+      } else {
+        setTimeout(check, 10);
+      }
+    };
     check();
   });
 }

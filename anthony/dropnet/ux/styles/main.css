@@ -529,34 +529,26 @@ a:hover {
   position: relative;
 }
 .progress-fill {
-  background: var(--primary);
+  background-color: var(--primary);
+  /* Wavy overlay (safe: solid color always visible even if SVG fails) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M0 7 Q6 2 12 7 T24 7 T36 7 T48 7' fill='none' stroke='rgba(255,255,255,0.45)' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M0 5 Q6 10 12 5 T24 5 T36 5 T48 5' fill='none' stroke='rgba(255,255,255,0.18)' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 48px 100%;
+  background-repeat: repeat-x;
+  background-position: 0 50%;
   border-radius: var(--shape-full);
   height: 100%;
   min-width: 0;
   transition: width 180ms linear;
   width: 0%;
   position: relative;
+  animation: wave-slide 0.7s linear infinite;
 }
 .progress.is-indeterminate .progress-fill {
   width: 35% !important;
 }
-@supports ((-webkit-mask-image: url("")) or (mask-image: url(""))) {
-  .progress-fill {
-    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M0 6 Q6 1 12 6 T24 6 T36 6 T48 6' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
-    -webkit-mask-image: var(--wave);
-    -webkit-mask-size: 48px 100%;
-    -webkit-mask-repeat: repeat-x;
-    -webkit-mask-position: 0 50%;
-    mask-image: var(--wave);
-    mask-size: 48px 100%;
-    mask-repeat: repeat-x;
-    mask-position: 0 50%;
-    animation: wave-slide 0.7s linear infinite;
-  }
-  @keyframes wave-slide {
-    from { -webkit-mask-position: 0 50%; mask-position: 0 50%; }
-    to { -webkit-mask-position: 48px 50%; mask-position: 48px 50%; }
-  }
+@keyframes wave-slide {
+  from { background-position: 0 50%; }
+  to { background-position: 48px 50%; }
 }
 
 .empty {
