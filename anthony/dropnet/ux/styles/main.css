@@ -557,41 +557,6 @@ a:hover {
   gap: 0.7em;
   margin: 1.2em 0;
 }
-.drop-share-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7em;
-}
-.drop-share-row .btn {
-  flex: 1 1 11em;
-}
-.drop-bluetooth-note {
-  margin: -0.15em 0 0;
-  text-align: center;
-}
-.bt-icon {
-  flex: none;
-  height: 1.15em;
-  vertical-align: -0.18em;
-  width: 1.15em;
-}
-.offline-note {
-  align-items: center;
-  background: color-mix(in srgb, var(--secondary-container) 70%, transparent);
-  border: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
-  border-radius: var(--shape-l);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8em;
-  justify-content: space-between;
-  margin: 0 0 1em;
-  padding: 0.9em 1.1em;
-}
-.offline-note[hidden] { display: none !important; }
-.offline-note p {
-  flex: 1 1 14em;
-  margin: 0;
-}
 
 /* LIVE PANEL */
 
@@ -1732,8 +1697,6 @@ html[data-bounce="on"] .join-request-overlay.open .join-request-card {
   justify-content: flex-end;
 }
 .join-request-actions .btn { flex: 1; }
-#bluetooth-prompt-overlay { z-index: 135; }
-
 html[data-wallpaper="on"] .section-label,
 html[data-wallpaper="on"] .home-foot p,
 html[data-wallpaper="on"] .footnote,

@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.34">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.35">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.34">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.34">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.34"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.34"></script>
-	<script src="ux/scripts/main.js?v=0.2.34"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.35">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.35">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.35"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.35"></script>
+	<script src="ux/scripts/main.js?v=0.2.35"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.34" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.35" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -55,10 +55,6 @@
 						<span class="action-card-chevron">&#8250;</span>
 					</button>
 				</div>
-				<div class="offline-note" id="offline-note" hidden>
-					<p><b>Offline or no Wi&#8209;Fi.</b> Wi&#8209;Fi rooms need a network connection, but you can still share files over Bluetooth.</p>
-					<button class="btn small filled" onclick="Main.onClickBluetooth();"><svg class="bt-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg> Share over Bluetooth</button>
-				</div>
 				<p class="footnote">Both devices work best on the same Wi&#8209;Fi. Files travel directly between
 					them &mdash; nothing is stored on any server.</p>
 				<p class="version-tag" id="home-version"></p>
@@ -78,11 +74,7 @@
 
 				<div class="drop-actions" id="drop-actions">
 					<button class="btn tonal" id="btn-add-files" onclick="Main.onClickAddFiles();">+ Add files</button>
-					<div class="drop-share-row">
-						<button class="btn filled large" id="btn-go-live" onclick="Main.onClickGoLive();">Drop on the network</button>
-						<button class="btn outlined large" id="btn-bluetooth" onclick="Main.onClickBluetooth();"><svg class="bt-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg> Bluetooth</button>
-					</div>
-					<p class="footnote drop-bluetooth-note">Bluetooth hands your files to the device share sheet (Nearby Share / Quick Share / AirDrop).</p>
+					<button class="btn filled large" id="btn-go-live" onclick="Main.onClickGoLive();">Drop on the network</button>
 				</div>
 
 				<div id="live-panel" class="card live-panel" hidden>
@@ -408,7 +400,7 @@
 							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
 								dark themes, text size, corner style, fonts and sorting</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.34</b></p>
+						<p class="about-version">Current version: <b id="about-version">v0.2.35</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -424,9 +416,9 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
-								<summary class="version-summary">0.2.34</summary>
+								<summary class="version-summary">0.2.35</summary>
 								<ul class="about-list">
-									<li>Added a Bluetooth sharing option next to Drop on the network, plus a prompt when there is no Wi&#8209;Fi</li>
+									<li>Removed the Bluetooth/share-sheet option to keep DropNet focused on dropping and picking up over the network</li>
 									<li>The app now works fully offline: libraries, fonts and the app shell are bundled and cached for offline use</li>
 								</ul>
 							</details>
@@ -733,29 +725,11 @@
 			</div>
 		</div>
 
-		<div id="bluetooth-prompt-overlay" class="join-request-overlay" hidden>
-			<div class="join-request-scrim" data-bt-close="1"></div>
-			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="bt-prompt-title">
-				<div class="join-request-top">
-					<div class="join-request-icon" aria-hidden="true"><svg class="bt-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></div>
-					<div class="join-request-head">
-						<div class="settings-title" id="bt-prompt-title">No Wi&#8209;Fi found</div>
-						<div class="settings-desc" id="bt-prompt-sub">Want to share your files over Bluetooth instead?</div>
-					</div>
-				</div>
-				<p class="footnote join-request-note" id="bt-prompt-note">Bluetooth sharing opens your device&rsquo;s share sheet so you can send files with Nearby Share, Quick Share or AirDrop. Wi&#8209;Fi rooms need a network connection.</p>
-				<div class="join-request-actions">
-					<button class="btn outlined" id="bt-prompt-later" onclick="Main.onDismissBluetoothPrompt();">Not now</button>
-					<button class="btn filled" onclick="Main.onAcceptBluetoothPrompt();">Use Bluetooth</button>
-				</div>
-			</div>
-		</div>
-
 		<div id="toast" class="toast" role="status" hidden></div>
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.34" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.35" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>
