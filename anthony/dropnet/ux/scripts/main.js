@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.35';
+const VERSION = '0.2.36';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 64 * 1024;          // bytes per data-channel message
@@ -438,19 +438,29 @@ const Main = {
       showScreen('browse');
       $('browse-code').textContent = code;
       $('browse-devices').textContent = '';
-      setBrowseStatus('');
+      setBrowseStatus('Waiting for the sender to accept\u2026');
       renderChips('rx-chips', state.rx.files, state.rx.filter);
       renderRxList();
     } catch (err) {
+      hideJoinWaitOverlay();
       setPickStatus(describePeerError(err), true);
     } finally {
       $('btn-join').disabled = false;
     }
   },
 
+  onCancelJoinWait() {
+    hideJoinWaitOverlay();
+    Main.stopPeer();
+    resetReceiver();
+    showScreen('pick');
+    setPickStatus('Join cancelled', false);
+  },
+
   stopPeer,
 
   onClickLeave() {
+    hideJoinWaitOverlay();
     Main.stopPeer();
     resetReceiver();
     showScreen('home');
@@ -781,7 +791,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.35" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.36" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -945,6 +955,10 @@ function browserLabel(ua = navigator.userAgent) {
   return 'Browser';
 }
 
+function makePin() {
+  return String(Math.floor(1000 + Math.random() * 9000));
+}
+
 function joinInfoFromConn(conn) {
   const meta = (conn && conn.metadata) || {};
   const plat = platformInfo();
@@ -958,10 +972,14 @@ function joinInfoFromConn(conn) {
 }
 
 function enqueueJoinRequest(conn) {
-  const req = { conn, info: joinInfoFromConn(conn) };
+  const req = { conn, info: joinInfoFromConn(conn), pin: makePin() };
   state.joinRequests.push(req);
-  if (conn.open) showNextJoinRequest();
-  else conn.on('open', showNextJoinRequest);
+  const sendPin = () => {
+    try { if (conn.open) conn.send({ t: 'join-pin', pin: req.pin }); } catch (err) { /* ignore */ }
+    showNextJoinRequest();
+  };
+  if (conn.open) sendPin();
+  else conn.on('open', sendPin);
 }
 
 function removeJoinRequest(conn) {
@@ -1000,6 +1018,8 @@ function showNextJoinRequest() {
   $('join-info-files').textContent = count
     ? `${count} ${count === 1 ? 'file' : 'files'} \u00b7 ${formatSize(bytes)}`
     : 'No files';
+  const pinEl = $('join-info-pin');
+  if (pinEl) pinEl.textContent = req.pin || '----';
   ov.hidden = false;
   ov.classList.remove('open');
   void ov.offsetWidth;
@@ -1100,6 +1120,22 @@ function drain(dc) {
 
 /* RECEIVER */
 
+function showJoinWaitOverlay(code, pin) {
+  const ov = $('join-wait-overlay');
+  if (!ov) return;
+  $('join-wait-pin').textContent = pin || '----';
+  $('join-wait-room').textContent = code || '';
+  ov.hidden = false;
+  ov.classList.add('open');
+}
+
+function hideJoinWaitOverlay() {
+  const ov = $('join-wait-overlay');
+  if (!ov) return;
+  ov.classList.remove('open');
+  ov.hidden = true;
+}
+
 function attemptJoin(code, name, onStatus) {
   return new Promise((resolve, reject) => {
     const peer = new Peer({ debug: 0, config: PEER_CONFIG });
@@ -1112,6 +1148,7 @@ function attemptJoin(code, name, onStatus) {
       if (settled) return;
       settled = true;
       clearTimers();
+      hideJoinWaitOverlay();
       try { peer.destroy(); } catch (e) { /* ignore */ }
       if (state.peer === peer) state.peer = null;
       state.rx.conn = null;
@@ -1136,6 +1173,8 @@ function attemptJoin(code, name, onStatus) {
         if (settled) return;
         settled = true;
         clearTimers();
+        if (onStatus) onStatus('Waiting for the sender to accept\u2026');
+        showJoinWaitOverlay(code, '----');
         resolve();
       });
       conn.on('data', onRxData);
@@ -1186,7 +1225,13 @@ function onRxData(msg) {
   if (!msg || typeof msg !== 'object') return;
 
   switch (msg.t) {
+    case 'join-pin': {
+      showJoinWaitOverlay(state.code, msg.pin);
+      break;
+    }
     case 'manifest': {
+      hideJoinWaitOverlay();
+      setBrowseStatus('');
       const prevCount = rx.files.length;
       rx.files = msg.files || [];
       if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
@@ -1307,6 +1352,7 @@ function renderRxList() {
 }
 
 function resetReceiver() {
+  hideJoinWaitOverlay();
   const rx = state.rx;
   for (const s of rx.saves.values()) URL.revokeObjectURL(s.url);
   rx.conn = null;

@@ -1690,6 +1690,13 @@ html[data-bounce="on"] .join-request-overlay.open .join-request-card {
   text-align: right;
   overflow-wrap: anywhere;
 }
+
+.join-pin {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+  font-size: 1.1em;
+}
+
 .join-request-note { margin: 0.9em 0 1.1em; }
 .join-request-actions {
   display: flex;
