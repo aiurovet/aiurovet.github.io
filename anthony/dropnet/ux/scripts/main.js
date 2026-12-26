@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.45';
+const VERSION = '0.2.46';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -822,7 +822,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.45" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.46" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1628,8 +1628,8 @@ function spawnRipple(origin) {
     const x = Math.round((i - 2.5) * 22);
     const drift = Math.round((i % 2 ? 1 : -1) * (12 + (i * 9) % 22));
     const size = 5 + (i % 3) * 2;
-    const delay = (i * 65) % 360;
-    const dur = 2250 + (i % 3) * 150;
+    const delay = (i * 85) % 480;
+    const dur = 3000 + (i % 3) * 200;
     return `<i style="--x:${x}px;--drift:${drift}px;--s:${size}px;--delay:${delay}ms;--dur:${dur}ms"></i>`;
   }).join('');
   layer.innerHTML = `
@@ -1649,7 +1649,7 @@ function spawnRipple(origin) {
     if (e.target.classList.contains('dropnet-pair-badge') ||
         (e.target.classList.contains('dropnet-ring') && e.target.classList.contains('r3'))) cleanup();
   });
-  setTimeout(cleanup, 3200);
+  setTimeout(cleanup, 4200);
 }
 
 function animateFilesDropIn() {
@@ -1665,7 +1665,7 @@ function animateFilesDropIn() {
   setTimeout(() => rows.forEach((row) => {
     row.classList.remove('drop-in');
     row.style.removeProperty('--i');
-  }), 2600);
+  }), 3200);
 }
 
 function highlightPairedDevice(peerId) {
@@ -1675,7 +1675,7 @@ function highlightPairedDevice(peerId) {
     const card = document.querySelector(`#live-devices .live-device-card[data-peer="${safeId}"]`);
     if (!card) return;
     card.classList.add('just-paired');
-    setTimeout(() => card.classList.remove('just-paired'), 1400);
+    setTimeout(() => card.classList.remove('just-paired'), 1800);
   });
 }
 

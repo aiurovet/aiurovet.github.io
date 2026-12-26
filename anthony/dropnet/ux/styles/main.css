@@ -1951,7 +1951,7 @@ html[data-wallpaper="on"] .app-bar {
   background: radial-gradient(ellipse 80% 60% at 50% 100%,
     color-mix(in srgb, var(--primary) 22%, transparent) 0%,
     transparent 72%);
-  animation: drop-flash 1500ms ease-out forwards;
+  animation: drop-flash 1900ms ease-out forwards;
 }
 .from-top .dropnet-flash {
   background: radial-gradient(ellipse 80% 60% at 50% 0%,
@@ -1975,7 +1975,7 @@ html[data-wallpaper="on"] .app-bar {
     color-mix(in srgb, var(--primary) 42%, transparent) 0%,
     transparent 70%);
   opacity: 0;
-  animation: drop-portal-up 2300ms var(--ease-standard) forwards;
+  animation: drop-portal-up 3000ms var(--ease-standard) forwards;
 }
 .from-top .dropnet-portal {
   bottom: auto;
@@ -2003,7 +2003,7 @@ html[data-wallpaper="on"] .app-bar {
     transparent 36%,
     color-mix(in srgb, var(--primary) 26%, transparent) 55%,
     transparent 85%);
-  animation: drop-arc-up 2800ms var(--ease-standard) forwards;
+  animation: drop-arc-up 3800ms var(--ease-standard) forwards;
 }
 .from-top .dropnet-arc {
   bottom: auto;
@@ -2034,15 +2034,15 @@ html[data-wallpaper="on"] .app-bar {
   width: 28vmin;
   margin-left: -14vmin;
   opacity: 0;
-  animation: drop-ring-up 2500ms var(--ease-standard) forwards;
+  animation: drop-ring-up 3400ms var(--ease-standard) forwards;
 }
 .from-top .dropnet-ring {
   bottom: auto;
   top: -14vmin;
   animation-name: drop-ring-down;
 }
-.dropnet-ring.r2 { animation-delay: 220ms; border-width: 1.5px; }
-.dropnet-ring.r3 { animation-delay: 440ms; border-width: 1px; }
+.dropnet-ring.r2 { animation-delay: 300ms; border-width: 1.5px; }
+.dropnet-ring.r3 { animation-delay: 600ms; border-width: 1px; }
 @keyframes drop-ring-up {
   0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.28); }
   16%  { opacity: 0.8; }
@@ -2067,7 +2067,7 @@ html[data-wallpaper="on"] .app-bar {
   opacity: 0;
   position: absolute;
   width: var(--s, 6px);
-  animation: drop-particle-up var(--dur, 2350ms) var(--ease-standard) var(--delay, 0ms) forwards;
+  animation: drop-particle-up var(--dur, 3100ms) var(--ease-standard) var(--delay, 0ms) forwards;
 }
 .from-top .dropnet-particles i { animation-name: drop-particle-down; }
 @keyframes drop-particle-up {
@@ -2096,7 +2096,7 @@ html[data-wallpaper="on"] .app-bar {
   padding: 0.5em 0.95em;
   white-space: nowrap;
   transform: translate3d(-50%, 0, 0) scale(0.7);
-  animation: drop-badge-up 2900ms var(--ease-standard) forwards;
+  animation: drop-badge-up 3900ms var(--ease-standard) forwards;
 }
 .from-top .dropnet-pair-badge {
   bottom: auto;
@@ -2129,8 +2129,8 @@ html[data-wallpaper="on"] .app-bar {
 }
 /* Exact files drop in with a gentle spring and brief landing highlight */
 .file-row.drop-in {
-  animation: file-drop-in 1050ms var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * 75ms);
+  animation: file-drop-in 1350ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 95ms);
 }
 @keyframes file-drop-in {
   0%   { opacity: 0; transform: translate3d(0, -26px, 0) scale(0.94) rotate(-0.8deg); }
@@ -2141,7 +2141,7 @@ html[data-wallpaper="on"] .app-bar {
 }
 /* Sender: newly accepted device card pops with a paired glow */
 .live-device-card.just-paired {
-  animation: device-paired 1400ms var(--ease-standard) both;
+  animation: device-paired 1800ms var(--ease-standard) both;
 }
 @keyframes device-paired {
   0%   { transform: scale(0.95); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }
