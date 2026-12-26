@@ -1917,3 +1917,140 @@ html[data-wallpaper="on"] .app-bar {
     inset 0 1px 0 var(--glass-edge, rgba(255, 255, 255, 0.6)),
     0 4px 14px rgba(0, 0, 0, 0.06);
 }
+
+/* ACCEPT / AIRDROP DROP ANIMATION */
+
+.join-request-overlay.accepting .join-request-card {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.9);
+  transition: transform 180ms var(--ease-standard), opacity 150ms linear;
+}
+.join-request-overlay.accepting .join-request-scrim {
+  opacity: 0;
+  transition: opacity 180ms linear;
+}
+
+.dropnet-ripple-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 145;
+}
+.dropnet-ripple-wave,
+.dropnet-ripple-ring,
+.dropnet-droplets {
+  position: absolute;
+  pointer-events: none;
+}
+/* Soft luminous wave curtain that travels across the screen */
+.dropnet-ripple-wave {
+  left: -10%;
+  width: 120%;
+  height: 46vh;
+  opacity: 0;
+  background: radial-gradient(ellipse 70% 100% at 50% 100%,
+    color-mix(in srgb, var(--primary) 42%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 18%, transparent) 40%,
+    transparent 75%);
+  filter: blur(2px);
+}
+.from-bottom .dropnet-ripple-wave {
+  bottom: -18vh;
+  animation: ripple-wave-up 780ms var(--ease-standard) forwards;
+}
+.from-top .dropnet-ripple-wave {
+  top: -18vh;
+  background: radial-gradient(ellipse 70% 100% at 50% 0%,
+    color-mix(in srgb, var(--primary) 42%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 18%, transparent) 40%,
+    transparent 75%);
+  animation: ripple-wave-down 820ms var(--ease-standard) forwards;
+}
+@keyframes ripple-wave-up {
+  0%   { transform: translateY(0) scaleY(0.4); opacity: 0; }
+  22%  { opacity: 0.95; }
+  100% { transform: translateY(-115vh) scaleY(1.25); opacity: 0; }
+}
+@keyframes ripple-wave-down {
+  0%   { transform: translateY(0) scaleY(0.4); opacity: 0; }
+  22%  { opacity: 0.95; }
+  100% { transform: translateY(115vh) scaleY(1.25); opacity: 0; }
+}
+/* Concentric AirDrop-style handshake rings from the edge/middle */
+.dropnet-ripple-ring {
+  width: 34vmin;
+  height: 34vmin;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--primary) 65%, transparent);
+  box-shadow: 0 0 32px color-mix(in srgb, var(--primary) 32%, transparent);
+  opacity: 0;
+}
+.from-bottom .dropnet-ripple-ring {
+  left: 50%;
+  bottom: -17vmin;
+  transform: translateX(-50%) scale(0.25);
+  animation: ripple-ring-up 900ms var(--ease-standard) forwards;
+}
+.from-top .dropnet-ripple-ring {
+  left: 50%;
+  top: -17vmin;
+  transform: translateX(-50%) scale(0.25);
+  animation: ripple-ring-down 900ms var(--ease-standard) forwards;
+}
+.dropnet-ripple-ring.d2 { animation-delay: 90ms; border-width: 1.5px; }
+.dropnet-ripple-ring.d3 { animation-delay: 180ms; border-width: 1px; }
+@keyframes ripple-ring-up {
+  0%   { opacity: 0; transform: translateX(-50%) scale(0.25); }
+  20%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-75vh) scale(2.4); }
+}
+@keyframes ripple-ring-down {
+  0%   { opacity: 0; transform: translateX(-50%) scale(0.25); }
+  20%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(75vh) scale(2.4); }
+}
+/* Tap-to-share droplets drifting along the ripple */
+.dropnet-droplets {
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.dropnet-droplets i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 60%, transparent);
+  opacity: 0;
+}
+.dropnet-droplets i:nth-child(1) { left: -52px; animation-delay: 40ms; }
+.dropnet-droplets i:nth-child(2) { left: -28px; animation-delay: 110ms; width: 5px; height: 5px; }
+.dropnet-droplets i:nth-child(3) { left: -8px;  animation-delay: 0ms; }
+.dropnet-droplets i:nth-child(4) { left: 14px;  animation-delay: 150ms; width: 5px; height: 5px; }
+.dropnet-droplets i:nth-child(5) { left: 34px;  animation-delay: 70ms; }
+.dropnet-droplets i:nth-child(6) { left: 56px;  animation-delay: 190ms; width: 4px; height: 4px; }
+.from-bottom .dropnet-droplets { top: auto; bottom: 0; }
+.from-bottom .dropnet-droplets i { animation: drop-particle-up 760ms var(--ease-standard) forwards; }
+.from-top .dropnet-droplets { top: 0; }
+.from-top .dropnet-droplets i { animation: drop-particle-down 820ms var(--ease-standard) forwards; }
+@keyframes drop-particle-up {
+  0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+  18%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-88vh) scale(1.15); }
+}
+@keyframes drop-particle-down {
+  0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+  18%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(88vh) scale(1.15); }
+}
+/* Files drop from the top ripple into the receiver list */
+.file-row.drop-in {
+  animation: file-drop-in 520ms var(--ease-spring) both;
+}
+@keyframes file-drop-in {
+  0%   { opacity: 0; transform: translateY(-22px) scale(0.96); }
+  65%  { opacity: 1; transform: translateY(3px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}

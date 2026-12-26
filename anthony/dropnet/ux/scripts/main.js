@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.42';
+const VERSION = '0.2.43';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -195,6 +195,7 @@ const state = {
     active: null,             // { uid, name, mime, size, parts, received }
     deviceCount: 0,
     pendingManual: new Set(),
+    dropAnimated: false,
   },
 
   settings: { ...DEFAULT_SETTINGS },
@@ -243,6 +244,7 @@ const Main = {
   },
 
   onClickPick() {
+    unlockAudio();
     state.role = 'pick';
     showScreen('pick');
     $('code-input').value = '';
@@ -338,6 +340,7 @@ const Main = {
   /* ---- HOST: NETWORK ---- */
 
   async onClickGoLive() {
+    unlockAudio();
     if (state.files.length === 0) {
       toast('Add some files first');
       return;
@@ -419,6 +422,7 @@ const Main = {
   /* ---- RECEIVER ---- */
 
   async onClickJoin() {
+    unlockAudio();
     const code = $('code-input').value.trim().toUpperCase();
     const name = $('name-input').value.trim() || guessDeviceName();
     state.settings.deviceName = name;
@@ -468,6 +472,7 @@ const Main = {
   },
 
   onSaveFile(uid) {
+    unlockAudio();
     const saved = state.rx.saves.get(uid);
     if (saved) {
       triggerDownload(saved.url, nameOf(uid));
@@ -484,6 +489,7 @@ const Main = {
   },
 
   onClickPickUpAll() {
+    unlockAudio();
     if (!state.rx.conn || !state.rx.conn.open) {
       toast('Not connected - the sender may have left');
       return;
@@ -816,7 +822,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.42" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.43" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1016,12 +1022,17 @@ function removeJoinRequest(conn) {
   }
 }
 
-function hideJoinRequestOverlay() {
+function hideJoinRequestOverlay(opts) {
   const ov = $('join-request-overlay');
   if (!ov) return;
+  const animate = !!(opts && opts.animate && motionOn());
   ov.classList.remove('open');
+  if (animate) ov.classList.add('accepting');
   clearTimeout(ov._hideTimer);
-  ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, 260);
+  ov._hideTimer = setTimeout(() => {
+    ov.classList.remove('accepting');
+    if (!ov.classList.contains('open')) ov.hidden = true;
+  }, animate ? 280 : 260);
 }
 
 function showNextJoinRequest() {
@@ -1032,6 +1043,7 @@ function showNextJoinRequest() {
   if (!ov) return;
   state.activeJoinRequest = req;
   clearTimeout(ov._hideTimer);
+  ov.classList.remove('accepting');
   $('join-request-icon').textContent = req.info.icon;
   $('join-request-name').textContent = req.info.name;
   $('join-request-sub').textContent = 'Wants to join this room and see your files';
@@ -1051,11 +1063,11 @@ function showNextJoinRequest() {
   requestAnimationFrame(() => ov.classList.add('open'));
 }
 
-function dismissJoinRequest() {
+function dismissJoinRequest(opts) {
   const req = state.activeJoinRequest;
   state.activeJoinRequest = null;
   state.joinRequests = state.joinRequests.filter((r) => r !== req);
-  hideJoinRequestOverlay();
+  hideJoinRequestOverlay(opts);
   if (state.live) showNextJoinRequest();
 }
 
@@ -1063,7 +1075,10 @@ function acceptJoinRequest() {
   const req = state.activeJoinRequest;
   if (!req) return;
   const { conn, info } = req;
-  dismissJoinRequest();
+  unlockAudio();
+  dismissJoinRequest({ animate: true });
+  spawnRipple('bottom');
+  playArrivalSound();
   state.conns.set(conn.peer, conn);
   state.devices.set(conn.peer, info.name);
   renderDevices();
@@ -1334,6 +1349,7 @@ function onRxData(msg) {
       setBrowseStatus('');
       const prevCount = rx.files.length;
       rx.files = msg.files || [];
+      const firstDrop = !rx.dropAnimated && prevCount === 0 && rx.files.length > 0;
       if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
         const added = rx.files.length - prevCount;
         const text = added === 1 ? '1 new file in the room' : `${added} new files in the room`;
@@ -1345,6 +1361,12 @@ function onRxData(msg) {
         rx.deviceCount === 1 ? '1 device in the room' : `${rx.deviceCount} devices in the room`;
       renderChips('rx-chips', rx.files, rx.filter);
       renderRxList();
+      if (firstDrop) {
+        rx.dropAnimated = true;
+        spawnRipple('top');
+        animateFilesDropIn();
+        playArrivalSound();
+      }
       break;
     }
     case 'file-start': {
@@ -1513,6 +1535,7 @@ function resetReceiver() {
   rx.active = null;
   rx.deviceCount = 0;
   rx.pendingManual = new Set();
+  rx.dropAnimated = false;
 }
 
 /* TRANSFER HELPERS */
@@ -1524,6 +1547,81 @@ function triggerDownload(url, name) {
   document.body.appendChild(a);
   a.click();
   a.remove();
+}
+
+function motionOn() {
+  if (state.settings && state.settings.bounce === false) return false;
+  if (document.documentElement.dataset.motion === 'reduced') return false;
+  return !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    // tiny silent tick to fully unlock on iOS
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0.0001;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.01);
+  } catch (err) { /* ignore */ }
+}
+
+function playArrivalSound() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    const t = audioCtx.currentTime + 0.01;
+    const notes = [523.25, 783.99, 1046.5]; // C5 E5 C6
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = i === 2 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, t + i * 0.08);
+      gain.gain.setValueAtTime(0.0001, t + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.08, t + i * 0.08 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.08 + 0.28);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t + i * 0.08);
+      osc.stop(t + i * 0.08 + 0.3);
+    });
+  } catch (err) { /* ignore */ }
+}
+
+function spawnRipple(origin) {
+  if (!motionOn()) return;
+  const layer = document.createElement('div');
+  layer.className = `dropnet-ripple-layer ${origin === 'top' ? 'from-top' : 'from-bottom'}`;
+  layer.innerHTML = `
+    <div class="dropnet-ripple-wave"></div>
+    <div class="dropnet-ripple-ring"></div>
+    <div class="dropnet-ripple-ring d2"></div>
+    <div class="dropnet-ripple-ring d3"></div>
+    <div class="dropnet-droplets">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  `;
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 1300);
+}
+
+function animateFilesDropIn() {
+  const list = $('rx-file-list');
+  if (!list) return;
+  const rows = [...list.querySelectorAll('.file-row')];
+  rows.forEach((row, i) => {
+    row.classList.add('drop-in');
+    row.style.animationDelay = `${Math.min(i * 45, 420)}ms`;
+  });
+  $('rx-empty').hidden = rows.length > 0;
 }
 
 /* THEMING (Material 3) */
