@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.42';
+const VERSION = '0.2.49';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -75,6 +75,17 @@ const GLASS_BLURS = {
   deep: 'blur(24px) saturate(1.75) brightness(1.05)',
   ultra: 'blur(42px) saturate(2.1) brightness(1.07)',
 };
+const GLASS_BLURS_MOBILE = {
+  soft: 'blur(12px) saturate(1.45)',
+  deep: 'blur(18px) saturate(1.65)',
+  ultra: 'blur(26px) saturate(1.9)',
+};
+const GLASS_NOTES = {
+  off: 'Off — solid cards with no blur',
+  soft: 'Soft — light frosted blur; background colors show through clearly',
+  deep: 'Deep — stronger frosted blur with a brighter edge',
+  ultra: 'Ultra — heaviest blur and most pronounced glass rim',
+};
 const GLASS_OPTICS = {
   soft: 'saturate(1.5) brightness(1.08) contrast(1.03)',
   deep: 'saturate(1.75) brightness(1.12) contrast(1.05)',
@@ -86,15 +97,74 @@ const GLASS_SHEEN = {
   ultra: 'rgba(255, 255, 255, 0.18)',
 };
 
+/* Consistent SVG icons: identical on mobile and desktop, every icon matches its label */
+const ICON_PATHS = {
+  all: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+  drop: '<path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M8.5 12.5a5 5 0 0 1 7 0"/>',
+  pick: '<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  download: '<path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/>',
+  upload: '<path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 19h16"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3.5 3-3L20 17"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5 15 12l-5 2.5z"/>',
+  audio: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  document: '<path d="M7 3h7l5 5v12a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V4.5A1.5 1.5 0 0 1 7.5 3z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/>',
+  archive: '<rect x="3" y="4" width="18" height="4" rx="1.2"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  software: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5"/><path d="M12 12v9"/>',
+  code: '<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m14 5-4 14"/>',
+  other: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-1.87 1.87-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V20h-2.64v-.08a1.7 1.7 0 0 0-1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06-1.87-1.87.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H4v-2.64h.08a1.7 1.7 0 0 0 1.56-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06L6.11 5.56l.06.06a1.7 1.7 0 0 0 1.87.34h.02A1.7 1.7 0 0 0 9 4.4V4h2.64v.08a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06 1.87 1.87-.06.06a1.7 1.7 0 0 0-.34 1.87v.02a1.7 1.7 0 0 0 1.56 1H20v2.64h-.08a1.7 1.7 0 0 0-1.56 1z"/>',
+  close: '<path d="M6 6 18 18M18 6 6 18"/>',
+  chevron: '<path d="m9 5 7 7-7 7"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+  monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  link: '<path d="M10 13.5a4 4 0 0 0 5.66 0l2.34-2.34a4 4 0 0 0-5.66-5.66L11.1 6.74"/><path d="M14 10.5a4 4 0 0 0-5.66 0L6 12.84a4 4 0 0 0 5.66 5.66l1.24-1.24"/>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/>',
+  spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m18.5 16 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  glass: '<path d="M6 4h12l-1 16H7z"/><path d="M7 9c2-1.6 3.5 1.6 5 0s3-1.6 5 0"/><path d="M7.5 4.5c1-1 2-1 3 0"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.3H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/><circle cx="8.5" cy="14.5" r="1"/>',
+  wallpaper: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 5.5-5.5L13 16l3-3 4 4"/>',
+  sliders: '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  flow: '<path d="M3 8c3-3 6-3 9 0s6 3 9 0"/><path d="M3 16c3-3 6-3 9 0s6 3 9 0"/>',
+  bell: '<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5z"/><path d="M10 20h4"/>',
+  eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  tag: '<path d="M3 11.5V5a2 2 0 0 1 2-2h6.5l9 9-8.5 8.5z"/><circle cx="7.5" cy="7.5" r="1"/>',
+};
+
+function icon(name) {
+  const body = ICON_PATHS[name] || ICON_PATHS.other;
+  return `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
+}
+
+function hydrateStaticIcons() {
+  document.querySelectorAll('[data-icon]').forEach((el) => {
+    const name = el.dataset.icon;
+    delete el.dataset.icon;
+    if (!name) return;
+    if (el.tagName === 'LI') {
+      let wrap = el.querySelector('.about-icon');
+      if (!wrap) {
+        wrap = document.createElement('span');
+        wrap.className = 'about-icon';
+        wrap.setAttribute('aria-hidden', 'true');
+        el.insertBefore(wrap, el.firstChild);
+      }
+      wrap.innerHTML = icon(name);
+    } else {
+      el.innerHTML = icon(name);
+    }
+  });
+}
+
 const CATEGORIES = [
-  { id: 'images',    icon: '\u{1F5BC}', name: 'Images'    },
-  { id: 'videos',    icon: '\u{1F3AC}', name: 'Videos'    },
-  { id: 'audio',     icon: '\u{1F3B5}', name: 'Audio'     },
-  { id: 'documents', icon: '\u{1F4C4}', name: 'Documents' },
-  { id: 'archives',  icon: '\u{1F5DC}', name: 'Archives'  },
-  { id: 'software',  icon: '\u{1F4E6}', name: 'Software'  },
-  { id: 'code',      icon: '\u2328\uFE0F', name: 'Code'   },
-  { id: 'other',     icon: '\u{1F4C1}', name: 'Other'     },
+  { id: 'images',    icon: 'image',     name: 'Images'    },
+  { id: 'videos',    icon: 'video',     name: 'Videos'    },
+  { id: 'audio',     icon: 'audio',     name: 'Audio'     },
+  { id: 'documents', icon: 'document',  name: 'Documents' },
+  { id: 'archives',  icon: 'archive',   name: 'Archives'  },
+  { id: 'software',  icon: 'software',  name: 'Software'  },
+  { id: 'code',      icon: 'code',      name: 'Code'      },
+  { id: 'other',     icon: 'other',     name: 'Other'     },
 ];
 
 const EXT_CATEGORY = {};
@@ -195,6 +265,7 @@ const state = {
     active: null,             // { uid, name, mime, size, parts, received }
     deviceCount: 0,
     pendingManual: new Set(),
+    dropAnimated: false,
   },
 
   settings: { ...DEFAULT_SETTINGS },
@@ -243,6 +314,7 @@ const Main = {
   },
 
   onClickPick() {
+    unlockAudio();
     state.role = 'pick';
     showScreen('pick');
     $('code-input').value = '';
@@ -338,6 +410,7 @@ const Main = {
   /* ---- HOST: NETWORK ---- */
 
   async onClickGoLive() {
+    unlockAudio();
     if (state.files.length === 0) {
       toast('Add some files first');
       return;
@@ -419,6 +492,7 @@ const Main = {
   /* ---- RECEIVER ---- */
 
   async onClickJoin() {
+    unlockAudio();
     const code = $('code-input').value.trim().toUpperCase();
     const name = $('name-input').value.trim() || guessDeviceName();
     state.settings.deviceName = name;
@@ -468,6 +542,7 @@ const Main = {
   },
 
   onSaveFile(uid) {
+    unlockAudio();
     const saved = state.rx.saves.get(uid);
     if (saved) {
       triggerDownload(saved.url, nameOf(uid));
@@ -484,6 +559,7 @@ const Main = {
   },
 
   onClickPickUpAll() {
+    unlockAudio();
     if (!state.rx.conn || !state.rx.conn.open) {
       toast('Not connected - the sender may have left');
       return;
@@ -816,7 +892,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.42" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.49" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -874,13 +950,13 @@ function renderChips(containerId, files, filter) {
   el.innerHTML = '';
   const counts = { all: files.length };
   for (const f of files) counts[f.category] = (counts[f.category] || 0) + 1;
-  const chips = [{ id: 'all', icon: '\u2728', name: 'All' }, ...CATEGORIES];
+  const chips = [{ id: 'all', icon: 'all', name: 'All' }, ...CATEGORIES];
   for (const cat of chips) {
     const count = counts[cat.id] || 0;
     const btn = document.createElement('button');
     btn.className = 'chip' + (filter === cat.id ? ' selected' : '');
     btn.onclick = () => Main.onClickFilter(cat.id);
-    btn.innerHTML = `<span class="icon">${cat.icon}</span>${cat.name}` + (count ? ` &middot; ${count}` : '');
+    btn.innerHTML = `<span class="icon">${icon(cat.icon)}</span>${cat.name}` + (count ? ` &middot; ${count}` : '');
     el.appendChild(btn);
   }
 }
@@ -903,7 +979,7 @@ function renderDropList() {
     const row = document.createElement('div');
     row.className = 'file-row';
     row.innerHTML = `
-      <div class="file-icon">${byCat(f.category).icon}</div>
+      <div class="file-icon">${icon(byCat(f.category).icon)}</div>
       <div class="file-main">
         <div class="file-name"></div>
         <div class="file-sub">${formatSize(f.size)}</div>
@@ -962,13 +1038,13 @@ function openHostPeer(code) {
 }
 
 function platformInfo(ua = navigator.userAgent) {
-  if (/iPhone/i.test(ua)) return { label: 'iPhone', icon: '\u{1F4F1}' };
-  if (/iPad|Tablet/i.test(ua)) return { label: 'Tablet', icon: '\u{1F4F1}' };
-  if (/Android/i.test(ua)) return { label: 'Android', icon: '\u{1F4F1}' };
-  if (/Windows/i.test(ua)) return { label: 'Windows PC', icon: '\u{1F4BB}' };
-  if (/Macintosh|Mac OS/i.test(ua)) return { label: 'Mac', icon: '\u{1F4BB}' };
-  if (/Linux/i.test(ua)) return { label: 'Linux PC', icon: '\u{1F4BB}' };
-  return { label: 'Device', icon: '\u{1F4BB}' };
+  if (/iPhone/i.test(ua)) return { label: 'iPhone', icon: 'phone' };
+  if (/iPad|Tablet/i.test(ua)) return { label: 'Tablet', icon: 'phone' };
+  if (/Android/i.test(ua)) return { label: 'Android', icon: 'phone' };
+  if (/Windows/i.test(ua)) return { label: 'Windows PC', icon: 'monitor' };
+  if (/Macintosh|Mac OS/i.test(ua)) return { label: 'Mac', icon: 'monitor' };
+  if (/Linux/i.test(ua)) return { label: 'Linux PC', icon: 'monitor' };
+  return { label: 'Device', icon: 'monitor' };
 }
 
 function browserLabel(ua = navigator.userAgent) {
@@ -1016,12 +1092,17 @@ function removeJoinRequest(conn) {
   }
 }
 
-function hideJoinRequestOverlay() {
+function hideJoinRequestOverlay(opts) {
   const ov = $('join-request-overlay');
   if (!ov) return;
+  const animate = !!(opts && opts.animate && motionOn());
   ov.classList.remove('open');
+  if (animate) ov.classList.add('accepting');
   clearTimeout(ov._hideTimer);
-  ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, 260);
+  ov._hideTimer = setTimeout(() => {
+    ov.classList.remove('accepting');
+    if (!ov.classList.contains('open')) ov.hidden = true;
+  }, animate ? 280 : 260);
 }
 
 function showNextJoinRequest() {
@@ -1032,7 +1113,8 @@ function showNextJoinRequest() {
   if (!ov) return;
   state.activeJoinRequest = req;
   clearTimeout(ov._hideTimer);
-  $('join-request-icon').textContent = req.info.icon;
+  ov.classList.remove('accepting');
+  $('join-request-icon').innerHTML = icon(req.info.icon);
   $('join-request-name').textContent = req.info.name;
   $('join-request-sub').textContent = 'Wants to join this room and see your files';
   $('join-request-time').textContent = req.info.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1051,11 +1133,11 @@ function showNextJoinRequest() {
   requestAnimationFrame(() => ov.classList.add('open'));
 }
 
-function dismissJoinRequest() {
+function dismissJoinRequest(opts) {
   const req = state.activeJoinRequest;
   state.activeJoinRequest = null;
   state.joinRequests = state.joinRequests.filter((r) => r !== req);
-  hideJoinRequestOverlay();
+  hideJoinRequestOverlay(opts);
   if (state.live) showNextJoinRequest();
 }
 
@@ -1063,10 +1145,15 @@ function acceptJoinRequest() {
   const req = state.activeJoinRequest;
   if (!req) return;
   const { conn, info } = req;
-  dismissJoinRequest();
+  unlockAudio();
+  dismissJoinRequest({ animate: true });
+  spawnRipple('bottom');
+  playChime('pair');
+  haptic([18, 40, 26]);
   state.conns.set(conn.peer, conn);
   state.devices.set(conn.peer, info.name);
   renderDevices();
+  highlightPairedDevice(conn.peer);
   if (conn.open) conn.send({ t: 'manifest', files: manifest(), devices: state.devices.size });
   toast(`${info.name} joined`);
 }
@@ -1129,7 +1216,7 @@ function renderDevices() {
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
         <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="Sending progress"><div class="progress-fill" style="width:${width}%"></div></div>`;
     }
-    return `<div class="live-device-card"><span class="live-device-pill"></span>${status}</div>`;
+    return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${status}</div>`;
   }).join('');
   const pills = el.querySelectorAll('.live-device-pill');
   entries.forEach(([, name], i) => { if (pills[i]) pills[i].textContent = name; });
@@ -1334,6 +1421,7 @@ function onRxData(msg) {
       setBrowseStatus('');
       const prevCount = rx.files.length;
       rx.files = msg.files || [];
+      const firstDrop = !rx.dropAnimated && prevCount === 0 && rx.files.length > 0;
       if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
         const added = rx.files.length - prevCount;
         const text = added === 1 ? '1 new file in the room' : `${added} new files in the room`;
@@ -1345,6 +1433,13 @@ function onRxData(msg) {
         rx.deviceCount === 1 ? '1 device in the room' : `${rx.deviceCount} devices in the room`;
       renderChips('rx-chips', rx.files, rx.filter);
       renderRxList();
+      if (firstDrop) {
+        rx.dropAnimated = true;
+        spawnRipple('top');
+        animateFilesDropIn();
+        playArrivalSound();
+        haptic([14, 35, 22]);
+      }
       break;
     }
     case 'file-start': {
@@ -1476,7 +1571,7 @@ function renderRxList() {
       ? `${formatSize(active.received || 0)} / ${formatSize(active.size || f.size)}`
       : (requested ? 'Starting transfer\u2026' : formatSize(f.size));
     row.innerHTML = `
-      <div class="file-icon">${byCat(f.category).icon}</div>
+      <div class="file-icon">${icon(byCat(f.category).icon)}</div>
       <div class="file-main">
         <div class="file-name"></div>
         <div class="file-sub">${escapeHtml(subText)}</div>
@@ -1513,6 +1608,7 @@ function resetReceiver() {
   rx.active = null;
   rx.deviceCount = 0;
   rx.pendingManual = new Set();
+  rx.dropAnimated = false;
 }
 
 /* TRANSFER HELPERS */
@@ -1524,6 +1620,133 @@ function triggerDownload(url, name) {
   document.body.appendChild(a);
   a.click();
   a.remove();
+}
+
+function motionOn() {
+  if (state.settings && state.settings.bounce === false) return false;
+  if (document.documentElement.dataset.motion === 'reduced') return false;
+  return !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+let audioCtx = null;
+
+function unlockAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0.0001;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.01);
+  } catch (err) { /* ignore */ }
+}
+
+function haptic(pattern) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) { /* ignore */ }
+}
+
+function playChime(kind) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const t = audioCtx.currentTime + 0.015;
+    // Soft bell tones: fundamental + quiet octave harmonic
+    const tones = kind === 'pair'
+      ? [
+          { f: 659.25, at: 0.00, dur: 0.22, vol: 0.055 }, // E5
+          { f: 987.77, at: 0.075, dur: 0.30, vol: 0.075 }, // B5
+        ]
+      : [
+          { f: 523.25, at: 0.00, dur: 0.36, vol: 0.055 }, // C5
+          { f: 659.25, at: 0.06, dur: 0.40, vol: 0.065 }, // E5
+          { f: 783.99, at: 0.12, dur: 0.44, vol: 0.070 }, // G5
+          { f: 1046.5, at: 0.20, dur: 0.55, vol: 0.060 }, // C6 shimmer
+        ];
+    for (const tone of tones) {
+      const start = t + tone.at;
+      for (const [mult, level] of [[1, 1], [2, 0.22]]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = mult === 1 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(tone.f * mult, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(tone.vol * level, start + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + tone.dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + tone.dur + 0.02);
+      }
+    }
+  } catch (err) { /* ignore */ }
+}
+
+function playArrivalSound() {
+  playChime('arrival');
+}
+
+function spawnRipple(origin) {
+  if (!motionOn()) return;
+  const fromTop = origin === 'top';
+  const layer = document.createElement('div');
+  layer.className = `dropnet-ripple-layer ${fromTop ? 'from-top' : 'from-bottom'}`;
+  const particles = Array.from({ length: 6 }, (_, i) => {
+    const x = Math.round((i - 2.5) * 22);
+    const drift = Math.round((i % 2 ? 1 : -1) * (12 + (i * 9) % 22));
+    const size = 5 + (i % 3) * 2;
+    const delay = (i * 85) % 480;
+    const dur = 3000 + (i % 3) * 200;
+    return `<i style="--x:${x}px;--drift:${drift}px;--s:${size}px;--delay:${delay}ms;--dur:${dur}ms"></i>`;
+  }).join('');
+  layer.innerHTML = `
+    <div class="dropnet-flash"></div>
+    <div class="dropnet-portal"></div>
+    <div class="dropnet-arc"></div>
+    <div class="dropnet-ring r1"></div>
+    <div class="dropnet-ring r2"></div>
+    <div class="dropnet-ring r3"></div>
+    <div class="dropnet-particles">${particles}</div>
+    <div class="dropnet-pair-badge"><span class="pair-check">&#10003;</span><span>${fromTop ? 'Files dropped in' : 'Paired'}</span></div>
+  `;
+  document.body.appendChild(layer);
+  let removed = false;
+  const cleanup = () => { if (!removed) { removed = true; layer.remove(); } };
+  layer.addEventListener('animationend', (e) => {
+    if (e.target.classList.contains('dropnet-pair-badge') ||
+        (e.target.classList.contains('dropnet-ring') && e.target.classList.contains('r3'))) cleanup();
+  });
+  setTimeout(cleanup, 4200);
+}
+
+function animateFilesDropIn() {
+  const list = $('rx-file-list');
+  if (!list) return;
+  const rows = [...list.querySelectorAll('.file-row')];
+  rows.forEach((row, i) => {
+    row.classList.add('drop-in');
+    row.style.setProperty('--i', String(Math.min(i, 10)));
+  });
+  const empty = $('rx-empty');
+  if (empty) empty.hidden = rows.length > 0;
+  setTimeout(() => rows.forEach((row) => {
+    row.classList.remove('drop-in');
+    row.style.removeProperty('--i');
+  }), 3200);
+}
+
+function highlightPairedDevice(peerId) {
+  if (!motionOn()) return;
+  requestAnimationFrame(() => {
+    const safeId = (window.CSS && CSS.escape) ? CSS.escape(peerId) : String(peerId).replace(/[^a-zA-Z0-9_-]/g, '');
+    const card = document.querySelector(`#live-devices .live-device-card[data-peer="${safeId}"]`);
+    if (!card) return;
+    card.classList.add('just-paired');
+    setTimeout(() => card.classList.remove('just-paired'), 1800);
+  });
 }
 
 /* THEMING (Material 3) */
@@ -1637,8 +1860,11 @@ function applySettings() {
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
   rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
   rootStyle.setProperty('--glass-blur', GLASS_BLURS[sset.glass] || GLASS_BLURS.soft);
+  rootStyle.setProperty('--glass-blur-mobile', GLASS_BLURS_MOBILE[sset.glass] || GLASS_BLURS_MOBILE.soft);
   rootStyle.setProperty('--glass-optics', GLASS_OPTICS[sset.glass] || GLASS_OPTICS.soft);
   rootStyle.setProperty('--glass-sheen', GLASS_SHEEN[sset.glass] || GLASS_SHEEN.soft);
+  const glassNote = $('glass-note');
+  if (glassNote) glassNote.textContent = GLASS_NOTES[sset.glass] || GLASS_NOTES.soft;
   if (sset.glass === 'ultra') {
     rootStyle.setProperty('--glass-surface', dark ? hsla(h, 18, 18, 0.6) : hsla(h, 22, 96, 0.66));
     rootStyle.setProperty('--glass-bar', dark ? hsla(h, 14, 10, 0.28) : hsla(h, 18, 98, 0.36));
@@ -2401,6 +2627,7 @@ function releaseWakeLock() {
 /* INIT */
 
 function init() {
+  hydrateStaticIcons();
   loadSettings();
   applySettings();
   installGlassSheen();
