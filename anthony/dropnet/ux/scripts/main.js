@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.44';
+const VERSION = '0.2.45';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -822,7 +822,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.44" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.45" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1624,23 +1624,21 @@ function spawnRipple(origin) {
   const fromTop = origin === 'top';
   const layer = document.createElement('div');
   layer.className = `dropnet-ripple-layer ${fromTop ? 'from-top' : 'from-bottom'}`;
-  const particles = Array.from({ length: 12 }, (_, i) => {
-    const x = Math.round((i - 5.5) * 14 + (i % 3 - 1) * 5);
-    const drift = Math.round((i % 2 ? 1 : -1) * (10 + (i * 7) % 26));
-    const size = 4 + (i % 4) * 2;
-    const delay = (i * 37) % 240;
-    const dur = 620 + (i % 5) * 55;
+  const particles = Array.from({ length: 6 }, (_, i) => {
+    const x = Math.round((i - 2.5) * 22);
+    const drift = Math.round((i % 2 ? 1 : -1) * (12 + (i * 9) % 22));
+    const size = 5 + (i % 3) * 2;
+    const delay = (i * 65) % 360;
+    const dur = 2250 + (i % 3) * 150;
     return `<i style="--x:${x}px;--drift:${drift}px;--s:${size}px;--delay:${delay}ms;--dur:${dur}ms"></i>`;
   }).join('');
   layer.innerHTML = `
     <div class="dropnet-flash"></div>
-    <div class="dropnet-beam"></div>
     <div class="dropnet-portal"></div>
     <div class="dropnet-arc"></div>
     <div class="dropnet-ring r1"></div>
     <div class="dropnet-ring r2"></div>
     <div class="dropnet-ring r3"></div>
-    <div class="dropnet-ring r4"></div>
     <div class="dropnet-particles">${particles}</div>
     <div class="dropnet-pair-badge"><span class="pair-check">&#10003;</span><span>${fromTop ? 'Files dropped in' : 'Paired'}</span></div>
   `;
@@ -1649,9 +1647,9 @@ function spawnRipple(origin) {
   const cleanup = () => { if (!removed) { removed = true; layer.remove(); } };
   layer.addEventListener('animationend', (e) => {
     if (e.target.classList.contains('dropnet-pair-badge') ||
-        (e.target.classList.contains('dropnet-ring') && e.target.classList.contains('r4'))) cleanup();
+        (e.target.classList.contains('dropnet-ring') && e.target.classList.contains('r3'))) cleanup();
   });
-  setTimeout(cleanup, 1500);
+  setTimeout(cleanup, 3200);
 }
 
 function animateFilesDropIn() {
@@ -1660,14 +1658,14 @@ function animateFilesDropIn() {
   const rows = [...list.querySelectorAll('.file-row')];
   rows.forEach((row, i) => {
     row.classList.add('drop-in');
-    row.style.setProperty('--i', String(Math.min(i, 12)));
+    row.style.setProperty('--i', String(Math.min(i, 10)));
   });
   const empty = $('rx-empty');
   if (empty) empty.hidden = rows.length > 0;
   setTimeout(() => rows.forEach((row) => {
     row.classList.remove('drop-in');
     row.style.removeProperty('--i');
-  }), 1400);
+  }), 2600);
 }
 
 function highlightPairedDevice(peerId) {
@@ -1677,7 +1675,7 @@ function highlightPairedDevice(peerId) {
     const card = document.querySelector(`#live-devices .live-device-card[data-peer="${safeId}"]`);
     if (!card) return;
     card.classList.add('just-paired');
-    setTimeout(() => card.classList.remove('just-paired'), 900);
+    setTimeout(() => card.classList.remove('just-paired'), 1400);
   });
 }
 

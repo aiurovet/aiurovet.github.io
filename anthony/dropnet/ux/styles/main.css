@@ -1918,11 +1918,11 @@ html[data-wallpaper="on"] .app-bar {
     0 4px 14px rgba(0, 0, 0, 0.06);
 }
 
-/* ACCEPT / AIRDROP DROP ANIMATION */
+/* ACCEPT / AIRDROP DROP ANIMATION (GPU-friendly: transform + opacity only) */
 
 .join-request-overlay.accepting .join-request-card {
   opacity: 0;
-  transform: translateY(-18px) scale(0.88);
+  transform: translate3d(0, -18px, 0) scale(0.88);
   transition: transform 190ms var(--ease-standard), opacity 150ms linear;
 }
 .join-request-overlay.accepting .join-request-scrim {
@@ -1931,201 +1931,178 @@ html[data-wallpaper="on"] .app-bar {
 }
 
 .dropnet-ripple-layer {
-  position: fixed;
   inset: 0;
   overflow: hidden;
+  position: fixed;
   pointer-events: none;
   z-index: 145;
+  contain: strict;
 }
 .dropnet-ripple-layer > * {
-  position: absolute;
+  backface-visibility: hidden;
   pointer-events: none;
+  position: absolute;
+  will-change: transform, opacity;
 }
-/* Brief luminous wash so the accept/drop moment reads on any wallpaper */
+/* Gentle wash, opacity only */
 .dropnet-flash {
   inset: 0;
   opacity: 0;
-  background: radial-gradient(ellipse 85% 65% at 50% 100%,
-    color-mix(in srgb, var(--primary) 26%, transparent) 0%,
-    color-mix(in srgb, var(--primary-container) 12%, transparent) 45%,
-    transparent 78%);
-  animation: drop-flash 720ms ease-out forwards;
+  background: radial-gradient(ellipse 80% 60% at 50% 100%,
+    color-mix(in srgb, var(--primary) 22%, transparent) 0%,
+    transparent 72%);
+  animation: drop-flash 1500ms ease-out forwards;
 }
 .from-top .dropnet-flash {
-  background: radial-gradient(ellipse 85% 65% at 50% 0%,
-    color-mix(in srgb, var(--primary) 26%, transparent) 0%,
-    color-mix(in srgb, var(--primary-container) 12%, transparent) 45%,
-    transparent 78%);
+  background: radial-gradient(ellipse 80% 60% at 50% 0%,
+    color-mix(in srgb, var(--primary) 22%, transparent) 0%,
+    transparent 72%);
 }
 @keyframes drop-flash {
   0%   { opacity: 0; }
-  16%  { opacity: 0.9; }
+  12%  { opacity: 0.8; }
   100% { opacity: 0; }
 }
-/* Tap-to-share light column rising/falling from the origin */
-.dropnet-beam {
-  left: 50%;
-  width: 22vmin;
-  height: 78vh;
-  margin-left: -11vmin;
-  opacity: 0;
-  background: linear-gradient(to top,
-    color-mix(in srgb, var(--primary) 32%, transparent),
-    color-mix(in srgb, var(--primary) 10%, transparent) 55%,
-    transparent);
-  animation: drop-beam-up 820ms var(--ease-standard) forwards;
-}
-.from-top .dropnet-beam {
-  background: linear-gradient(to bottom,
-    color-mix(in srgb, var(--primary) 32%, transparent),
-    color-mix(in srgb, var(--primary) 10%, transparent) 55%,
-    transparent);
-  animation: drop-beam-down 860ms var(--ease-standard) forwards;
-}
-@keyframes drop-beam-up {
-  0%   { opacity: 0; transform: translateY(16vh) scaleX(0.45); }
-  20%  { opacity: 0.8; transform: translateY(0) scaleX(1); }
-  100% { opacity: 0; transform: translateY(-72vh) scaleX(1.35); }
-}
-@keyframes drop-beam-down {
-  0%   { opacity: 0; transform: translateY(-16vh) scaleX(0.45); }
-  20%  { opacity: 0.8; transform: translateY(0) scaleX(1); }
-  100% { opacity: 0; transform: translateY(72vh) scaleX(1.35); }
-}
-/* Bright elliptical portal at bottom-center / top-center */
+/* Bright elliptical portal at the origin */
 .dropnet-portal {
+  bottom: -8vmin;
+  height: 14vmin;
   left: 50%;
-  width: 58vmin;
-  height: 16vmin;
-  margin-left: -29vmin;
+  width: 52vmin;
+  margin-left: -26vmin;
   border-radius: 50%;
   background: radial-gradient(ellipse at center,
-    color-mix(in srgb, var(--primary) 48%, transparent) 0%,
-    color-mix(in srgb, var(--primary) 16%, transparent) 42%,
-    transparent 72%);
-  box-shadow: 0 0 36px color-mix(in srgb, var(--primary) 30%, transparent);
+    color-mix(in srgb, var(--primary) 42%, transparent) 0%,
+    transparent 70%);
   opacity: 0;
-  animation: drop-portal-up 760ms var(--ease-standard) forwards;
+  animation: drop-portal-up 2300ms var(--ease-standard) forwards;
 }
 .from-top .dropnet-portal {
-  animation: drop-portal-down 800ms var(--ease-standard) forwards;
+  bottom: auto;
+  top: -8vmin;
+  animation-name: drop-portal-down;
 }
 @keyframes drop-portal-up {
-  0%   { opacity: 0; bottom: -9vmin; transform: scale(0.45, 0.6); }
-  18%  { opacity: 1; }
-  100% { opacity: 0; bottom: 34vh; transform: scale(1.9, 0.75); }
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.45, 0.6); }
+  15%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(0, -38vh, 0) scale(1.7, 0.72); }
 }
 @keyframes drop-portal-down {
-  0%   { opacity: 0; top: -9vmin; transform: scale(0.45, 0.6); }
-  18%  { opacity: 1; }
-  100% { opacity: 0; top: 34vh; transform: scale(1.9, 0.75); }
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.45, 0.6); }
+  15%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(0, 38vh, 0) scale(1.7, 0.72); }
 }
-/* Wide curved wave band sweeping across the viewport */
+/* Wide curved wave sweeping across the viewport */
 .dropnet-arc {
-  left: -12%;
-  width: 124%;
-  height: 42vh;
+  bottom: -26vh;
+  height: 34vh;
+  left: -10%;
+  width: 120%;
   opacity: 0;
   background: radial-gradient(ellipse 65% 100% at 50% 100%,
-    transparent 34%,
-    color-mix(in srgb, var(--primary) 30%, transparent) 52%,
-    color-mix(in srgb, var(--primary) 12%, transparent) 72%,
-    transparent 88%);
-  animation: drop-arc-up 880ms var(--ease-standard) forwards;
+    transparent 36%,
+    color-mix(in srgb, var(--primary) 26%, transparent) 55%,
+    transparent 85%);
+  animation: drop-arc-up 2800ms var(--ease-standard) forwards;
 }
 .from-top .dropnet-arc {
+  bottom: auto;
+  top: -26vh;
   background: radial-gradient(ellipse 65% 100% at 50% 0%,
-    transparent 34%,
-    color-mix(in srgb, var(--primary) 30%, transparent) 52%,
-    color-mix(in srgb, var(--primary) 12%, transparent) 72%,
-    transparent 88%);
-  animation: drop-arc-down 900ms var(--ease-standard) forwards;
+    transparent 36%,
+    color-mix(in srgb, var(--primary) 26%, transparent) 55%,
+    transparent 85%);
+  animation-name: drop-arc-down;
 }
 @keyframes drop-arc-up {
-  0%   { opacity: 0; bottom: -26vh; transform: scaleY(0.5); }
-  22%  { opacity: 1; }
-  100% { opacity: 0; bottom: 96vh; transform: scaleY(1.25); }
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scaleY(0.5); }
+  18%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(0, -118vh, 0) scaleY(1.2); }
 }
 @keyframes drop-arc-down {
-  0%   { opacity: 0; top: -26vh; transform: scaleY(0.5); }
-  22%  { opacity: 1; }
-  100% { opacity: 0; top: 96vh; transform: scaleY(1.25); }
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scaleY(0.5); }
+  18%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(0, 118vh, 0) scaleY(1.2); }
 }
-/* Concentric AirDrop-style radar rings */
+/* 3 staggered AirDrop-style radar rings (border only, no glow repaint) */
 .dropnet-ring {
-  left: 50%;
-  width: 30vmin;
-  height: 30vmin;
-  margin-left: -15vmin;
+  bottom: -14vmin;
+  border: 2px solid color-mix(in srgb, var(--primary) 58%, transparent);
   border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--primary) 62%, transparent);
-  box-shadow:
-    inset 0 0 18px color-mix(in srgb, var(--primary) 18%, transparent),
-    0 0 24px color-mix(in srgb, var(--primary) 24%, transparent);
+  height: 28vmin;
+  left: 50%;
+  width: 28vmin;
+  margin-left: -14vmin;
   opacity: 0;
-  animation: drop-ring-up 920ms var(--ease-standard) forwards;
+  animation: drop-ring-up 2500ms var(--ease-standard) forwards;
 }
-.from-top .dropnet-ring { animation-name: drop-ring-down; }
-.dropnet-ring.r2 { animation-delay: 75ms; border-width: 1.5px; }
-.dropnet-ring.r3 { animation-delay: 150ms; border-width: 1.25px; }
-.dropnet-ring.r4 { animation-delay: 225ms; border-width: 1px; }
+.from-top .dropnet-ring {
+  bottom: auto;
+  top: -14vmin;
+  animation-name: drop-ring-down;
+}
+.dropnet-ring.r2 { animation-delay: 220ms; border-width: 1.5px; }
+.dropnet-ring.r3 { animation-delay: 440ms; border-width: 1px; }
 @keyframes drop-ring-up {
-  0%   { opacity: 0; bottom: -15vmin; transform: scale(0.28); }
-  18%  { opacity: 0.85; }
-  100% { opacity: 0; bottom: 44vh; transform: scale(2.7); }
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.28); }
+  16%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate3d(0, -44vh, 0) scale(2.6); }
 }
 @keyframes drop-ring-down {
-  0%   { opacity: 0; top: -15vmin; transform: scale(0.28); }
-  18%  { opacity: 0.85; }
-  100% { opacity: 0; top: 44vh; transform: scale(2.7); }
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.28); }
+  16%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate3d(0, 44vh, 0) scale(2.6); }
 }
-/* Tap-to-share droplets with individual spread and drift */
+/* Tap-to-share droplets: 6 solid dots, no box-shadow */
 .dropnet-particles {
   left: 50%;
-  width: 0;
   height: 0;
+  width: 0;
 }
 .dropnet-particles i {
-  position: absolute;
-  width: var(--s, 6px);
+  background: var(--primary);
+  border-radius: 50%;
   height: var(--s, 6px);
   left: var(--x, 0px);
-  border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 65%, transparent);
   opacity: 0;
-  animation: drop-particle-up var(--dur, 720ms) var(--ease-standard) var(--delay, 0ms) forwards;
+  position: absolute;
+  width: var(--s, 6px);
+  animation: drop-particle-up var(--dur, 2350ms) var(--ease-standard) var(--delay, 0ms) forwards;
 }
 .from-top .dropnet-particles i { animation-name: drop-particle-down; }
 @keyframes drop-particle-up {
-  0%   { opacity: 0; bottom: 0; transform: translate(0, 0) scale(0.4); }
-  18%  { opacity: 0.9; }
-  100% { opacity: 0; bottom: 92vh; transform: translate(var(--drift, 0px), 0) scale(1.1); }
+  0%   { opacity: 0; bottom: 0; transform: translate3d(0, 0, 0) scale(0.5); }
+  14%  { opacity: 0.85; }
+  100% { opacity: 0; bottom: 92vh; transform: translate3d(var(--drift, 0px), 0, 0) scale(1); }
 }
 @keyframes drop-particle-down {
-  0%   { opacity: 0; top: 0; transform: translate(0, 0) scale(0.4); }
-  18%  { opacity: 0.9; }
-  100% { opacity: 0; top: 92vh; transform: translate(var(--drift, 0px), 0) scale(1.1); }
+  0%   { opacity: 0; top: 0; transform: translate3d(0, 0, 0) scale(0.5); }
+  14%  { opacity: 0.85; }
+  100% { opacity: 0; top: 92vh; transform: translate3d(var(--drift, 0px), 0, 0) scale(1); }
 }
 /* Small "Paired" / "Files dropped in" completion pill */
 .dropnet-pair-badge {
-  left: 50%;
-  display: flex;
   align-items: center;
-  gap: 0.45em;
-  padding: 0.5em 0.95em;
-  border-radius: var(--shape-full);
   background: var(--primary);
+  border-radius: var(--shape-full);
+  bottom: 16vh;
   color: var(--on-primary);
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary) 42%, transparent);
+  display: flex;
   font-size: 0.85em;
   font-weight: 600;
-  white-space: nowrap;
+  gap: 0.45em;
+  left: 50%;
   opacity: 0;
-  transform: translateX(-50%) scale(0.7);
-  animation: drop-badge-up 1150ms var(--ease-standard) forwards;
+  padding: 0.5em 0.95em;
+  white-space: nowrap;
+  transform: translate3d(-50%, 0, 0) scale(0.7);
+  animation: drop-badge-up 2900ms var(--ease-standard) forwards;
 }
-.from-top .dropnet-pair-badge { animation-name: drop-badge-down; }
+.from-top .dropnet-pair-badge {
+  bottom: auto;
+  top: 14vh;
+  animation-name: drop-badge-down;
+}
 .dropnet-pair-badge .pair-check {
   align-items: center;
   background: color-mix(in srgb, var(--on-primary) 18%, transparent);
@@ -2137,39 +2114,37 @@ html[data-wallpaper="on"] .app-bar {
   width: 1.5em;
 }
 @keyframes drop-badge-up {
-  0%   { opacity: 0; bottom: 16vh; transform: translateX(-50%) scale(0.6); }
-  18%  { opacity: 1; bottom: 34vh; transform: translateX(-50%) scale(1.06); }
-  28%  { transform: translateX(-50%) scale(1); }
-  72%  { opacity: 1; bottom: 40vh; }
-  100% { opacity: 0; bottom: 48vh; transform: translateX(-50%) scale(0.96); }
+  0%   { opacity: 0; transform: translate3d(-50%, 0, 0) scale(0.6); }
+  14%  { opacity: 1; transform: translate3d(-50%, -16vh, 0) scale(1.05); }
+  22%  { transform: translate3d(-50%, -18vh, 0) scale(1); }
+  75%  { opacity: 1; transform: translate3d(-50%, -22vh, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-50%, -30vh, 0) scale(0.96); }
 }
 @keyframes drop-badge-down {
-  0%   { opacity: 0; top: 14vh; transform: translateX(-50%) scale(0.6); }
-  18%  { opacity: 1; top: 22vh; transform: translateX(-50%) scale(1.06); }
-  28%  { transform: translateX(-50%) scale(1); }
-  72%  { opacity: 1; top: 18vh; }
-  100% { opacity: 0; top: 12vh; transform: translateX(-50%) scale(0.96); }
+  0%   { opacity: 0; transform: translate3d(-50%, 0, 0) scale(0.6); }
+  14%  { opacity: 1; transform: translate3d(-50%, 8vh, 0) scale(1.05); }
+  22%  { transform: translate3d(-50%, 6vh, 0) scale(1); }
+  75%  { opacity: 1; transform: translate3d(-50%, 2vh, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-50%, -4vh, 0) scale(0.96); }
 }
-/* Exact files drop in with spring overshoot and a landing glow */
+/* Exact files drop in with a gentle spring and brief landing highlight */
 .file-row.drop-in {
-  animation: file-drop-in 620ms var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * 38ms);
+  animation: file-drop-in 1050ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 75ms);
 }
 @keyframes file-drop-in {
-  0%   { opacity: 0; transform: translateY(-28px) scale(0.92) rotate(-1deg); }
-  58%  { opacity: 1; transform: translateY(5px) scale(1.015) rotate(0.35deg);
-         box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 42%, transparent),
-                     0 8px 24px color-mix(in srgb, var(--primary) 24%, transparent); }
-  80%  { transform: translateY(-2px) scale(0.995) rotate(0deg); }
-  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  0%   { opacity: 0; transform: translate3d(0, -26px, 0) scale(0.94) rotate(-0.8deg); }
+  55%  { opacity: 1; transform: translate3d(0, 4px, 0) scale(1.01) rotate(0.25deg);
+         box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 32%, transparent); }
+  78%  { transform: translate3d(0, -2px, 0) scale(0.995) rotate(0deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
 }
 /* Sender: newly accepted device card pops with a paired glow */
 .live-device-card.just-paired {
-  animation: device-paired 880ms var(--ease-standard) both;
+  animation: device-paired 1400ms var(--ease-standard) both;
 }
 @keyframes device-paired {
-  0%   { transform: scale(0.94); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent); }
-  30%  { transform: scale(1.03); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 28%, transparent),
-                                  0 0 22px color-mix(in srgb, var(--primary) 30%, transparent); }
+  0%   { transform: scale(0.95); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }
+  28%  { transform: scale(1.02); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent); }
   100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
 }
