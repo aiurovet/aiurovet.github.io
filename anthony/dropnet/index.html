@@ -8,20 +8,20 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.46">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.47">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.46">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.46">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.46"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.46"></script>
-	<script src="ux/scripts/main.js?v=0.2.46"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.47">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.47">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.47"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.47"></script>
+	<script src="ux/scripts/main.js?v=0.2.47"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.46" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.47" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -390,19 +390,40 @@
 					<div class="card settings-card">
 						<div class="settings-title">About DropNet</div>
 						<p>DropNet lets two devices on the same Wi&#8209;Fi trade files as easily as passing a
-							note across the room &mdash; drop files on one device, pick them up on another.</p>
+							note across the room &mdash; drop files on one device, pick them up on another.
+							Everything runs right between your devices; no file is ever uploaded to a server.</p>
 						<ul class="about-list">
-							<li>&#128279; <b>Rooms</b> &mdash; the sender opens a room and gets a five-letter code
-								and a QR code; receivers join with one tap or scan</li>
-							<li>&#127991; <b>Categories</b> &mdash; every file lands in one of eight categories
-								(Images, Videos, Audio, Documents, Archives, Software, Code, Other) automatically,
-								and can be re-filed before sharing</li>
-							<li>&#128230; <b>Direct transfer</b> &mdash; files move device-to-device over an
-								encrypted WebRTC channel; nothing is stored on any server</li>
-							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors, light and
-								dark themes, text size, corner style, fonts and sorting</li>
+							<li>&#128279; <b>Rooms &amp; QR codes</b> &mdash; the sender opens a room with a five-character
+								code and QR code (plus Copy code, Copy link and ?room= links for auto-join)</li>
+							<li>&#128274; <b>PIN approval</b> &mdash; each join shows a matching 4-digit PIN on both devices,
+								with an accept/decline card (device, browser, file count and blurred background) so you
+								can confirm the right device before sharing</li>
+							<li>&#127991; <b>Categories</b> &mdash; every file is sorted automatically into one of eight
+								categories (Images, Videos, Audio, Documents, Archives, Software, Code, Other) and can be
+								re-filed before sharing; filter by category on both sides</li>
+							<li>&#128230; <b>Direct, fast transfer</b> &mdash; encrypted device-to-device WebRTC DataChannels
+								with 256&nbsp;KB chunks and a 16&nbsp;MB send buffer, progress and estimated time left on
+								both sender and receiver, and a wavy Google-style progress bar</li>
+							<li>&#128229; <b>Pick up your way</b> &mdash; tap <b>Pick up</b> to download on the first click,
+								<b>Pick up all</b> for the whole room, <b>Save again</b> anytime, or auto-save files as
+								they arrive</li>
+							<li>&#10024; <b>AirDrop &amp; tap-to-share animations</b> &mdash; accepting clears the card and
+								sends a ~4-second bottom-to-top ripple with radar rings, droplets and a paired badge;
+								the receiver gets a top-middle drop that bounces the exact files into place with a
+								completion chime and haptic tap (respects Reduced motion)</li>
+							<li>&#129521; <b>Liquid glass</b> &mdash; refractive glass surfaces with edge optics, a specular
+								prismatic rim, depth and pointer-tracked highlights; choose Off, Soft, Deep or Ultra,
+								and it works over wallpapers too</li>
+							<li>&#127912; <b>Material 3 styling</b> &mdash; twelve accent colors plus Match device color
+								and Match wallpaper, light/dark/system themes, four fonts, three text sizes, three corner
+								styles, compact file list, bounce effects and Simple/Standard/Rich start-up animations</li>
+							<li>&#127749; <b>Wallpapers &amp; ambient flow</b> &mdash; twelve built-in wallpapers and custom
+								images, or drifting ambient color with adjustable flow speed and glow intensity</li>
+							<li>&#9881; <b>Thoughtful details</b> &mdash; settings search, right-click/long-press info cards,
+								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
+								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-						<p class="about-version">Current version: <b id="about-version">v0.2.46</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.47</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -418,6 +439,12 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.47</summary>
+								<ul class="about-list">
+									<li>Expanded the About page to cover every feature, including liquid glass, PIN approval, fast direct transfer, animations and appearance options</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.46</summary>
 								<ul class="about-list">
 									<li>Accept and drop animation stretched to ~4 seconds</li>
@@ -819,7 +846,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.46" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.47" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

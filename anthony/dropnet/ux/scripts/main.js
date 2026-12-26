@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.46';
+const VERSION = '0.2.47';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -822,7 +822,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.46" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.47" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
