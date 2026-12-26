@@ -1922,12 +1922,12 @@ html[data-wallpaper="on"] .app-bar {
 
 .join-request-overlay.accepting .join-request-card {
   opacity: 0;
-  transform: translateY(-14px) scale(0.9);
-  transition: transform 180ms var(--ease-standard), opacity 150ms linear;
+  transform: translateY(-18px) scale(0.88);
+  transition: transform 190ms var(--ease-standard), opacity 150ms linear;
 }
 .join-request-overlay.accepting .join-request-scrim {
   opacity: 0;
-  transition: opacity 180ms linear;
+  transition: opacity 190ms linear;
 }
 
 .dropnet-ripple-layer {
@@ -1937,120 +1937,239 @@ html[data-wallpaper="on"] .app-bar {
   pointer-events: none;
   z-index: 145;
 }
-.dropnet-ripple-wave,
-.dropnet-ripple-ring,
-.dropnet-droplets {
+.dropnet-ripple-layer > * {
   position: absolute;
   pointer-events: none;
 }
-/* Soft luminous wave curtain that travels across the screen */
-.dropnet-ripple-wave {
-  left: -10%;
-  width: 120%;
-  height: 46vh;
+/* Brief luminous wash so the accept/drop moment reads on any wallpaper */
+.dropnet-flash {
+  inset: 0;
   opacity: 0;
-  background: radial-gradient(ellipse 70% 100% at 50% 100%,
-    color-mix(in srgb, var(--primary) 42%, transparent) 0%,
-    color-mix(in srgb, var(--primary) 18%, transparent) 40%,
-    transparent 75%);
-  filter: blur(2px);
+  background: radial-gradient(ellipse 85% 65% at 50% 100%,
+    color-mix(in srgb, var(--primary) 26%, transparent) 0%,
+    color-mix(in srgb, var(--primary-container) 12%, transparent) 45%,
+    transparent 78%);
+  animation: drop-flash 720ms ease-out forwards;
 }
-.from-bottom .dropnet-ripple-wave {
-  bottom: -18vh;
-  animation: ripple-wave-up 780ms var(--ease-standard) forwards;
+.from-top .dropnet-flash {
+  background: radial-gradient(ellipse 85% 65% at 50% 0%,
+    color-mix(in srgb, var(--primary) 26%, transparent) 0%,
+    color-mix(in srgb, var(--primary-container) 12%, transparent) 45%,
+    transparent 78%);
 }
-.from-top .dropnet-ripple-wave {
-  top: -18vh;
-  background: radial-gradient(ellipse 70% 100% at 50% 0%,
-    color-mix(in srgb, var(--primary) 42%, transparent) 0%,
-    color-mix(in srgb, var(--primary) 18%, transparent) 40%,
-    transparent 75%);
-  animation: ripple-wave-down 820ms var(--ease-standard) forwards;
+@keyframes drop-flash {
+  0%   { opacity: 0; }
+  16%  { opacity: 0.9; }
+  100% { opacity: 0; }
 }
-@keyframes ripple-wave-up {
-  0%   { transform: translateY(0) scaleY(0.4); opacity: 0; }
-  22%  { opacity: 0.95; }
-  100% { transform: translateY(-115vh) scaleY(1.25); opacity: 0; }
+/* Tap-to-share light column rising/falling from the origin */
+.dropnet-beam {
+  left: 50%;
+  width: 22vmin;
+  height: 78vh;
+  margin-left: -11vmin;
+  opacity: 0;
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--primary) 32%, transparent),
+    color-mix(in srgb, var(--primary) 10%, transparent) 55%,
+    transparent);
+  animation: drop-beam-up 820ms var(--ease-standard) forwards;
 }
-@keyframes ripple-wave-down {
-  0%   { transform: translateY(0) scaleY(0.4); opacity: 0; }
-  22%  { opacity: 0.95; }
-  100% { transform: translateY(115vh) scaleY(1.25); opacity: 0; }
+.from-top .dropnet-beam {
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--primary) 32%, transparent),
+    color-mix(in srgb, var(--primary) 10%, transparent) 55%,
+    transparent);
+  animation: drop-beam-down 860ms var(--ease-standard) forwards;
 }
-/* Concentric AirDrop-style handshake rings from the edge/middle */
-.dropnet-ripple-ring {
-  width: 34vmin;
-  height: 34vmin;
+@keyframes drop-beam-up {
+  0%   { opacity: 0; transform: translateY(16vh) scaleX(0.45); }
+  20%  { opacity: 0.8; transform: translateY(0) scaleX(1); }
+  100% { opacity: 0; transform: translateY(-72vh) scaleX(1.35); }
+}
+@keyframes drop-beam-down {
+  0%   { opacity: 0; transform: translateY(-16vh) scaleX(0.45); }
+  20%  { opacity: 0.8; transform: translateY(0) scaleX(1); }
+  100% { opacity: 0; transform: translateY(72vh) scaleX(1.35); }
+}
+/* Bright elliptical portal at bottom-center / top-center */
+.dropnet-portal {
+  left: 50%;
+  width: 58vmin;
+  height: 16vmin;
+  margin-left: -29vmin;
   border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--primary) 65%, transparent);
-  box-shadow: 0 0 32px color-mix(in srgb, var(--primary) 32%, transparent);
+  background: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--primary) 48%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 16%, transparent) 42%,
+    transparent 72%);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--primary) 30%, transparent);
   opacity: 0;
+  animation: drop-portal-up 760ms var(--ease-standard) forwards;
 }
-.from-bottom .dropnet-ripple-ring {
+.from-top .dropnet-portal {
+  animation: drop-portal-down 800ms var(--ease-standard) forwards;
+}
+@keyframes drop-portal-up {
+  0%   { opacity: 0; bottom: -9vmin; transform: scale(0.45, 0.6); }
+  18%  { opacity: 1; }
+  100% { opacity: 0; bottom: 34vh; transform: scale(1.9, 0.75); }
+}
+@keyframes drop-portal-down {
+  0%   { opacity: 0; top: -9vmin; transform: scale(0.45, 0.6); }
+  18%  { opacity: 1; }
+  100% { opacity: 0; top: 34vh; transform: scale(1.9, 0.75); }
+}
+/* Wide curved wave band sweeping across the viewport */
+.dropnet-arc {
+  left: -12%;
+  width: 124%;
+  height: 42vh;
+  opacity: 0;
+  background: radial-gradient(ellipse 65% 100% at 50% 100%,
+    transparent 34%,
+    color-mix(in srgb, var(--primary) 30%, transparent) 52%,
+    color-mix(in srgb, var(--primary) 12%, transparent) 72%,
+    transparent 88%);
+  animation: drop-arc-up 880ms var(--ease-standard) forwards;
+}
+.from-top .dropnet-arc {
+  background: radial-gradient(ellipse 65% 100% at 50% 0%,
+    transparent 34%,
+    color-mix(in srgb, var(--primary) 30%, transparent) 52%,
+    color-mix(in srgb, var(--primary) 12%, transparent) 72%,
+    transparent 88%);
+  animation: drop-arc-down 900ms var(--ease-standard) forwards;
+}
+@keyframes drop-arc-up {
+  0%   { opacity: 0; bottom: -26vh; transform: scaleY(0.5); }
+  22%  { opacity: 1; }
+  100% { opacity: 0; bottom: 96vh; transform: scaleY(1.25); }
+}
+@keyframes drop-arc-down {
+  0%   { opacity: 0; top: -26vh; transform: scaleY(0.5); }
+  22%  { opacity: 1; }
+  100% { opacity: 0; top: 96vh; transform: scaleY(1.25); }
+}
+/* Concentric AirDrop-style radar rings */
+.dropnet-ring {
   left: 50%;
-  bottom: -17vmin;
-  transform: translateX(-50%) scale(0.25);
-  animation: ripple-ring-up 900ms var(--ease-standard) forwards;
+  width: 30vmin;
+  height: 30vmin;
+  margin-left: -15vmin;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--primary) 62%, transparent);
+  box-shadow:
+    inset 0 0 18px color-mix(in srgb, var(--primary) 18%, transparent),
+    0 0 24px color-mix(in srgb, var(--primary) 24%, transparent);
+  opacity: 0;
+  animation: drop-ring-up 920ms var(--ease-standard) forwards;
 }
-.from-top .dropnet-ripple-ring {
-  left: 50%;
-  top: -17vmin;
-  transform: translateX(-50%) scale(0.25);
-  animation: ripple-ring-down 900ms var(--ease-standard) forwards;
+.from-top .dropnet-ring { animation-name: drop-ring-down; }
+.dropnet-ring.r2 { animation-delay: 75ms; border-width: 1.5px; }
+.dropnet-ring.r3 { animation-delay: 150ms; border-width: 1.25px; }
+.dropnet-ring.r4 { animation-delay: 225ms; border-width: 1px; }
+@keyframes drop-ring-up {
+  0%   { opacity: 0; bottom: -15vmin; transform: scale(0.28); }
+  18%  { opacity: 0.85; }
+  100% { opacity: 0; bottom: 44vh; transform: scale(2.7); }
 }
-.dropnet-ripple-ring.d2 { animation-delay: 90ms; border-width: 1.5px; }
-.dropnet-ripple-ring.d3 { animation-delay: 180ms; border-width: 1px; }
-@keyframes ripple-ring-up {
-  0%   { opacity: 0; transform: translateX(-50%) scale(0.25); }
-  20%  { opacity: 0.8; }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-75vh) scale(2.4); }
+@keyframes drop-ring-down {
+  0%   { opacity: 0; top: -15vmin; transform: scale(0.28); }
+  18%  { opacity: 0.85; }
+  100% { opacity: 0; top: 44vh; transform: scale(2.7); }
 }
-@keyframes ripple-ring-down {
-  0%   { opacity: 0; transform: translateX(-50%) scale(0.25); }
-  20%  { opacity: 0.8; }
-  100% { opacity: 0; transform: translateX(-50%) translateY(75vh) scale(2.4); }
-}
-/* Tap-to-share droplets drifting along the ripple */
-.dropnet-droplets {
+/* Tap-to-share droplets with individual spread and drift */
+.dropnet-particles {
   left: 50%;
   width: 0;
   height: 0;
 }
-.dropnet-droplets i {
+.dropnet-particles i {
   position: absolute;
-  width: 7px;
-  height: 7px;
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  left: var(--x, 0px);
   border-radius: 50%;
   background: var(--primary);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 60%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 65%, transparent);
   opacity: 0;
+  animation: drop-particle-up var(--dur, 720ms) var(--ease-standard) var(--delay, 0ms) forwards;
 }
-.dropnet-droplets i:nth-child(1) { left: -52px; animation-delay: 40ms; }
-.dropnet-droplets i:nth-child(2) { left: -28px; animation-delay: 110ms; width: 5px; height: 5px; }
-.dropnet-droplets i:nth-child(3) { left: -8px;  animation-delay: 0ms; }
-.dropnet-droplets i:nth-child(4) { left: 14px;  animation-delay: 150ms; width: 5px; height: 5px; }
-.dropnet-droplets i:nth-child(5) { left: 34px;  animation-delay: 70ms; }
-.dropnet-droplets i:nth-child(6) { left: 56px;  animation-delay: 190ms; width: 4px; height: 4px; }
-.from-bottom .dropnet-droplets { top: auto; bottom: 0; }
-.from-bottom .dropnet-droplets i { animation: drop-particle-up 760ms var(--ease-standard) forwards; }
-.from-top .dropnet-droplets { top: 0; }
-.from-top .dropnet-droplets i { animation: drop-particle-down 820ms var(--ease-standard) forwards; }
+.from-top .dropnet-particles i { animation-name: drop-particle-down; }
 @keyframes drop-particle-up {
-  0%   { opacity: 0; transform: translateY(0) scale(0.5); }
-  18%  { opacity: 0.85; }
-  100% { opacity: 0; transform: translateY(-88vh) scale(1.15); }
+  0%   { opacity: 0; bottom: 0; transform: translate(0, 0) scale(0.4); }
+  18%  { opacity: 0.9; }
+  100% { opacity: 0; bottom: 92vh; transform: translate(var(--drift, 0px), 0) scale(1.1); }
 }
 @keyframes drop-particle-down {
-  0%   { opacity: 0; transform: translateY(0) scale(0.5); }
-  18%  { opacity: 0.85; }
-  100% { opacity: 0; transform: translateY(88vh) scale(1.15); }
+  0%   { opacity: 0; top: 0; transform: translate(0, 0) scale(0.4); }
+  18%  { opacity: 0.9; }
+  100% { opacity: 0; top: 92vh; transform: translate(var(--drift, 0px), 0) scale(1.1); }
 }
-/* Files drop from the top ripple into the receiver list */
+/* Small "Paired" / "Files dropped in" completion pill */
+.dropnet-pair-badge {
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.5em 0.95em;
+  border-radius: var(--shape-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary) 42%, transparent);
+  font-size: 0.85em;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.7);
+  animation: drop-badge-up 1150ms var(--ease-standard) forwards;
+}
+.from-top .dropnet-pair-badge { animation-name: drop-badge-down; }
+.dropnet-pair-badge .pair-check {
+  align-items: center;
+  background: color-mix(in srgb, var(--on-primary) 18%, transparent);
+  border-radius: 50%;
+  display: inline-flex;
+  font-size: 0.9em;
+  height: 1.5em;
+  justify-content: center;
+  width: 1.5em;
+}
+@keyframes drop-badge-up {
+  0%   { opacity: 0; bottom: 16vh; transform: translateX(-50%) scale(0.6); }
+  18%  { opacity: 1; bottom: 34vh; transform: translateX(-50%) scale(1.06); }
+  28%  { transform: translateX(-50%) scale(1); }
+  72%  { opacity: 1; bottom: 40vh; }
+  100% { opacity: 0; bottom: 48vh; transform: translateX(-50%) scale(0.96); }
+}
+@keyframes drop-badge-down {
+  0%   { opacity: 0; top: 14vh; transform: translateX(-50%) scale(0.6); }
+  18%  { opacity: 1; top: 22vh; transform: translateX(-50%) scale(1.06); }
+  28%  { transform: translateX(-50%) scale(1); }
+  72%  { opacity: 1; top: 18vh; }
+  100% { opacity: 0; top: 12vh; transform: translateX(-50%) scale(0.96); }
+}
+/* Exact files drop in with spring overshoot and a landing glow */
 .file-row.drop-in {
-  animation: file-drop-in 520ms var(--ease-spring) both;
+  animation: file-drop-in 620ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 38ms);
 }
 @keyframes file-drop-in {
-  0%   { opacity: 0; transform: translateY(-22px) scale(0.96); }
-  65%  { opacity: 1; transform: translateY(3px) scale(1.01); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0%   { opacity: 0; transform: translateY(-28px) scale(0.92) rotate(-1deg); }
+  58%  { opacity: 1; transform: translateY(5px) scale(1.015) rotate(0.35deg);
+         box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 42%, transparent),
+                     0 8px 24px color-mix(in srgb, var(--primary) 24%, transparent); }
+  80%  { transform: translateY(-2px) scale(0.995) rotate(0deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+/* Sender: newly accepted device card pops with a paired glow */
+.live-device-card.just-paired {
+  animation: device-paired 880ms var(--ease-standard) both;
+}
+@keyframes device-paired {
+  0%   { transform: scale(0.94); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent); }
+  30%  { transform: scale(1.03); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 28%, transparent),
+                                  0 0 22px color-mix(in srgb, var(--primary) 30%, transparent); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
 }

@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.43';
+const VERSION = '0.2.44';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -822,7 +822,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name];
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.43" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.44" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1078,10 +1078,12 @@ function acceptJoinRequest() {
   unlockAudio();
   dismissJoinRequest({ animate: true });
   spawnRipple('bottom');
-  playArrivalSound();
+  playChime('pair');
+  haptic([18, 40, 26]);
   state.conns.set(conn.peer, conn);
   state.devices.set(conn.peer, info.name);
   renderDevices();
+  highlightPairedDevice(conn.peer);
   if (conn.open) conn.send({ t: 'manifest', files: manifest(), devices: state.devices.size });
   toast(`${info.name} joined`);
 }
@@ -1144,7 +1146,7 @@ function renderDevices() {
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
         <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="Sending progress"><div class="progress-fill" style="width:${width}%"></div></div>`;
     }
-    return `<div class="live-device-card"><span class="live-device-pill"></span>${status}</div>`;
+    return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${status}</div>`;
   }).join('');
   const pills = el.querySelectorAll('.live-device-pill');
   entries.forEach(([, name], i) => { if (pills[i]) pills[i].textContent = name; });
@@ -1366,6 +1368,7 @@ function onRxData(msg) {
         spawnRipple('top');
         animateFilesDropIn();
         playArrivalSound();
+        haptic([14, 35, 22]);
       }
       break;
     }
@@ -1556,13 +1559,13 @@ function motionOn() {
 }
 
 let audioCtx = null;
+
 function unlockAudio() {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     audioCtx = audioCtx || new Ctx();
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    // tiny silent tick to fully unlock on iOS
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     gain.gain.value = 0.0001;
@@ -1571,46 +1574,84 @@ function unlockAudio() {
   } catch (err) { /* ignore */ }
 }
 
-function playArrivalSound() {
+function haptic(pattern) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) { /* ignore */ }
+}
+
+function playChime(kind) {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     audioCtx = audioCtx || new Ctx();
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const t = audioCtx.currentTime + 0.015;
+    // Soft bell tones: fundamental + quiet octave harmonic
+    const tones = kind === 'pair'
+      ? [
+          { f: 659.25, at: 0.00, dur: 0.22, vol: 0.055 }, // E5
+          { f: 987.77, at: 0.075, dur: 0.30, vol: 0.075 }, // B5
+        ]
+      : [
+          { f: 523.25, at: 0.00, dur: 0.36, vol: 0.055 }, // C5
+          { f: 659.25, at: 0.06, dur: 0.40, vol: 0.065 }, // E5
+          { f: 783.99, at: 0.12, dur: 0.44, vol: 0.070 }, // G5
+          { f: 1046.5, at: 0.20, dur: 0.55, vol: 0.060 }, // C6 shimmer
+        ];
+    for (const tone of tones) {
+      const start = t + tone.at;
+      for (const [mult, level] of [[1, 1], [2, 0.22]]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = mult === 1 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(tone.f * mult, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(tone.vol * level, start + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + tone.dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + tone.dur + 0.02);
+      }
     }
-    const t = audioCtx.currentTime + 0.01;
-    const notes = [523.25, 783.99, 1046.5]; // C5 E5 C6
-    notes.forEach((freq, i) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = i === 2 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, t + i * 0.08);
-      gain.gain.setValueAtTime(0.0001, t + i * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.08, t + i * 0.08 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.08 + 0.28);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(t + i * 0.08);
-      osc.stop(t + i * 0.08 + 0.3);
-    });
   } catch (err) { /* ignore */ }
+}
+
+function playArrivalSound() {
+  playChime('arrival');
 }
 
 function spawnRipple(origin) {
   if (!motionOn()) return;
+  const fromTop = origin === 'top';
   const layer = document.createElement('div');
-  layer.className = `dropnet-ripple-layer ${origin === 'top' ? 'from-top' : 'from-bottom'}`;
+  layer.className = `dropnet-ripple-layer ${fromTop ? 'from-top' : 'from-bottom'}`;
+  const particles = Array.from({ length: 12 }, (_, i) => {
+    const x = Math.round((i - 5.5) * 14 + (i % 3 - 1) * 5);
+    const drift = Math.round((i % 2 ? 1 : -1) * (10 + (i * 7) % 26));
+    const size = 4 + (i % 4) * 2;
+    const delay = (i * 37) % 240;
+    const dur = 620 + (i % 5) * 55;
+    return `<i style="--x:${x}px;--drift:${drift}px;--s:${size}px;--delay:${delay}ms;--dur:${dur}ms"></i>`;
+  }).join('');
   layer.innerHTML = `
-    <div class="dropnet-ripple-wave"></div>
-    <div class="dropnet-ripple-ring"></div>
-    <div class="dropnet-ripple-ring d2"></div>
-    <div class="dropnet-ripple-ring d3"></div>
-    <div class="dropnet-droplets">
-      <i></i><i></i><i></i><i></i><i></i><i></i>
-    </div>
+    <div class="dropnet-flash"></div>
+    <div class="dropnet-beam"></div>
+    <div class="dropnet-portal"></div>
+    <div class="dropnet-arc"></div>
+    <div class="dropnet-ring r1"></div>
+    <div class="dropnet-ring r2"></div>
+    <div class="dropnet-ring r3"></div>
+    <div class="dropnet-ring r4"></div>
+    <div class="dropnet-particles">${particles}</div>
+    <div class="dropnet-pair-badge"><span class="pair-check">&#10003;</span><span>${fromTop ? 'Files dropped in' : 'Paired'}</span></div>
   `;
   document.body.appendChild(layer);
-  setTimeout(() => layer.remove(), 1300);
+  let removed = false;
+  const cleanup = () => { if (!removed) { removed = true; layer.remove(); } };
+  layer.addEventListener('animationend', (e) => {
+    if (e.target.classList.contains('dropnet-pair-badge') ||
+        (e.target.classList.contains('dropnet-ring') && e.target.classList.contains('r4'))) cleanup();
+  });
+  setTimeout(cleanup, 1500);
 }
 
 function animateFilesDropIn() {
@@ -1619,9 +1660,25 @@ function animateFilesDropIn() {
   const rows = [...list.querySelectorAll('.file-row')];
   rows.forEach((row, i) => {
     row.classList.add('drop-in');
-    row.style.animationDelay = `${Math.min(i * 45, 420)}ms`;
+    row.style.setProperty('--i', String(Math.min(i, 12)));
   });
-  $('rx-empty').hidden = rows.length > 0;
+  const empty = $('rx-empty');
+  if (empty) empty.hidden = rows.length > 0;
+  setTimeout(() => rows.forEach((row) => {
+    row.classList.remove('drop-in');
+    row.style.removeProperty('--i');
+  }), 1400);
+}
+
+function highlightPairedDevice(peerId) {
+  if (!motionOn()) return;
+  requestAnimationFrame(() => {
+    const safeId = (window.CSS && CSS.escape) ? CSS.escape(peerId) : String(peerId).replace(/[^a-zA-Z0-9_-]/g, '');
+    const card = document.querySelector(`#live-devices .live-device-card[data-peer="${safeId}"]`);
+    if (!card) return;
+    card.classList.add('just-paired');
+    setTimeout(() => card.classList.remove('just-paired'), 900);
+  });
 }
 
 /* THEMING (Material 3) */
