@@ -8,27 +8,27 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.48">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.49">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.48">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.48">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.48"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.48"></script>
-	<script src="ux/scripts/main.js?v=0.2.48"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.49">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.49">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.49"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.49"></script>
+	<script src="ux/scripts/main.js?v=0.2.49"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.48" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.49" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
-				<span class="icon">&#9881;&#65039;</span>
+				<span class="icon" data-icon="settings"></span>
 			</button>
 			<button class="app-bar-action" id="btn-close" onclick="Main.onClickBack();" hidden aria-label="Close">
-				<span class="icon">&#10005;</span>
+				<span class="icon" data-icon="close"></span>
 			</button>
 		</header>
 
@@ -39,20 +39,20 @@
 				<h1 class="display">Drop it on the network.<br>Pick it up nearby.</h1>
 				<div class="home-cards">
 					<button class="card action-card" onclick="Main.onClickDrop();">
-						<div class="action-card-icon">&#128228;</div>
+						<div class="action-card-icon" data-icon="drop"></div>
 						<div class="action-card-text">
 							<div class="action-card-title">Drop files</div>
 							<div class="action-card-desc">Any files, sorted into categories, on the network</div>
 						</div>
-						<span class="action-card-chevron">&#8250;</span>
+						<span class="action-card-chevron" data-icon="chevron"></span>
 					</button>
 					<button class="card action-card" onclick="Main.onClickPick();">
-						<div class="action-card-icon">&#128230;</div>
+						<div class="action-card-icon" data-icon="pick"></div>
 						<div class="action-card-text">
 							<div class="action-card-title">Pick up</div>
 							<div class="action-card-desc">Join with a code and grab what you need</div>
 						</div>
-						<span class="action-card-chevron">&#8250;</span>
+						<span class="action-card-chevron" data-icon="chevron"></span>
 					</button>
 				</div>
 				<p class="footnote">Both devices work best on the same Wi&#8209;Fi. Files travel directly between
@@ -63,7 +63,7 @@
 			<!-- DROP (host) -->
 			<section id="screen-drop" class="screen" hidden>
 				<div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Add files">
-					<div class="dropzone-icon">&#11015;&#65039;</div>
+					<div class="dropzone-icon" data-icon="upload"></div>
 					<div class="dropzone-sub">Tap to choose &mdash; any file type, any size</div>
 				</div>
 				<input type="file" id="file-input" multiple hidden>
@@ -297,13 +297,14 @@
 				</div>
 				<div class="card settings-card" id="glass-card">
 					<div class="settings-title">Liquid glass</div>
-					<div class="settings-desc">Refractive liquid glass with a specular rim and light response for cards and surfaces.</div>
+					<div class="settings-desc">Frosted glass over the background: cards blur and tint what&rsquo;s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.</div>
 					<div class="segmented" id="glass-seg">
 						<button data-value="off" onclick="Main.onClickSetting('glass', 'off');">Off</button>
 						<button data-value="soft" onclick="Main.onClickSetting('glass', 'soft');">Soft</button>
 						<button data-value="deep" onclick="Main.onClickSetting('glass', 'deep');">Deep</button>
 						<button data-value="ultra" onclick="Main.onClickSetting('glass', 'ultra');">Ultra</button>
 					</div>
+					<div class="settings-desc" id="glass-note"></div>
 				</div>
 				</div>
 
@@ -393,37 +394,37 @@
 							note across the room &mdash; drop files on one device, pick them up on another.
 							Everything runs right between your devices; no file is ever uploaded to a server.</p>
 						<ul class="about-list">
-							<li>&#128279; <b>Rooms &amp; QR codes</b> &mdash; the sender opens a room with a five-character
+							<li data-icon="link"><b>Rooms &amp; QR codes</b> &mdash; the sender opens a room with a five-character
 								code and QR code (plus Copy code, Copy link and ?room= links for auto-join)</li>
-							<li>&#128274; <b>PIN approval</b> &mdash; each join shows a matching 4-digit PIN on both devices,
+							<li data-icon="lock"><b>PIN approval</b> &mdash; each join shows a matching 4-digit PIN on both devices,
 								with an accept/decline card (device, browser, file count and blurred background) so you
 								can confirm the right device before sharing</li>
-							<li>&#127991; <b>Categories</b> &mdash; every file is sorted automatically into one of eight
+							<li data-icon="tag"><b>Categories</b> &mdash; every file is sorted automatically into one of eight
 								categories (Images, Videos, Audio, Documents, Archives, Software, Code, Other) and can be
 								re-filed before sharing; filter by category on both sides</li>
-							<li>&#128230; <b>Direct, fast transfer</b> &mdash; encrypted device-to-device WebRTC DataChannels
+							<li data-icon="drop"><b>Direct, fast transfer</b> &mdash; encrypted device-to-device WebRTC DataChannels
 								with 256&nbsp;KB chunks and a 16&nbsp;MB send buffer, progress and estimated time left on
 								both sender and receiver, and a wavy Google-style progress bar</li>
-							<li>&#128229; <b>Pick up your way</b> &mdash; tap <b>Pick up</b> to download on the first click,
+							<li data-icon="pick"><b>Pick up your way</b> &mdash; tap <b>Pick up</b> to download on the first click,
 								<b>Pick up all</b> for the whole room, <b>Save again</b> anytime, or auto-save files as
 								they arrive</li>
-							<li>&#10024; <b>AirDrop &amp; tap-to-share animations</b> &mdash; accepting clears the card and
+							<li data-icon="spark"><b>AirDrop &amp; tap-to-share animations</b> &mdash; accepting clears the card and
 								sends a ~4-second bottom-to-top ripple with radar rings, droplets and a paired badge;
 								the receiver gets a top-middle drop that bounces the exact files into place with a
 								completion chime and haptic tap (respects Reduced motion)</li>
-							<li>&#129521; <b>Liquid glass</b> &mdash; refractive glass surfaces with edge optics, a specular
+							<li data-icon="glass"><b>Liquid glass</b> &mdash; refractive glass surfaces with edge optics, a specular
 								prismatic rim, depth and pointer-tracked highlights; choose Off, Soft, Deep or Ultra,
-								and it works over wallpapers too</li>
-							<li>&#127912; <b>Material 3 styling</b> &mdash; twenty accent colors plus Match device color
+								and it works over wallpapers too (kept light and see-through on phones)</li>
+							<li data-icon="palette"><b>Material 3 styling</b> &mdash; twenty accent colors plus Match device color
 								and Match wallpaper, light/dark/system themes, four fonts, three text sizes, three corner
 								styles, compact file list, bounce effects and Simple/Standard/Rich start-up animations</li>
-							<li>&#127749; <b>Wallpapers &amp; ambient flow</b> &mdash; twelve built-in wallpapers and custom
+							<li data-icon="wallpaper"><b>Wallpapers &amp; ambient flow</b> &mdash; twelve built-in wallpapers and custom
 								images, or drifting ambient color with adjustable flow speed and glow intensity</li>
-							<li>&#9881; <b>Thoughtful details</b> &mdash; settings search, right-click/long-press info cards,
+							<li data-icon="settings"><b>Thoughtful details</b> &mdash; settings search, right-click/long-press info cards,
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.48</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.49</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -439,6 +440,13 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.49</summary>
+								<ul class="about-list">
+									<li>Replaced OS emoji with one consistent SVG icon set so icons match on mobile and desktop and clearly represent their labels</li>
+									<li>Made liquid glass genuinely translucent on phones (lighter tint, single backdrop blur, visible color behind it) and explained each blur level</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.48</summary>
 								<ul class="about-list">
 									<li>Corrected the accent color count on the About page to all 20 accents</li>
@@ -794,7 +802,7 @@
 						<div class="settings-title" id="setting-info-title">Setting</div>
 						<div class="settings-desc" id="setting-info-desc"></div>
 					</div>
-					<button class="app-bar-action setting-info-close" onclick="Main.onCloseSettingInfo();" aria-label="Close"><span class="icon">&#10005;</span></button>
+					<button class="app-bar-action setting-info-close" onclick="Main.onCloseSettingInfo();" aria-label="Close"><span class="icon" data-icon="close"></span></button>
 				</div>
 				<div id="setting-info-body" class="setting-info-body"></div>
 			</div>
@@ -804,7 +812,7 @@
 			<div class="join-request-scrim" data-join-close="1"></div>
 			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="join-request-title">
 				<div class="join-request-top">
-					<div class="join-request-icon" id="join-request-icon" aria-hidden="true">&#128241;</div>
+					<div class="join-request-icon" id="join-request-icon" aria-hidden="true" data-icon="phone"></div>
 					<div class="join-request-head">
 						<div class="settings-title" id="join-request-title">Device wants to join</div>
 						<div class="settings-desc" id="join-request-sub">Wants to join this room and see your files</div>
@@ -830,7 +838,7 @@
 			<div class="join-request-scrim"></div>
 			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="join-wait-title">
 				<div class="join-request-top">
-					<div class="join-request-icon" aria-hidden="true">&#128241;</div>
+					<div class="join-request-icon" aria-hidden="true" data-icon="phone"></div>
 					<div class="join-request-head">
 						<div class="settings-title" id="join-wait-title">Waiting for sender</div>
 						<div class="settings-desc" id="join-wait-sub">The sender needs to accept this device</div>
@@ -852,7 +860,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.48" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.49" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

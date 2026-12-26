@@ -2148,3 +2148,74 @@ html[data-wallpaper="on"] .app-bar {
   28%  { transform: scale(1.02); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent); }
   100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
 }
+
+/* CONSISTENT SVG ICONS (same glyphs on mobile and desktop) */
+
+.ui-icon {
+  display: block;
+  fill: none;
+  height: 1.2em;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+  width: 1.2em;
+}
+.action-card-icon .ui-icon,
+.dropzone-icon .ui-icon,
+.join-request-icon .ui-icon {
+  height: 1.4em;
+  width: 1.4em;
+}
+.action-card-chevron .ui-icon { height: 1em; width: 1em; }
+.about-icon {
+  color: var(--primary);
+  display: inline-flex;
+  margin-right: 0.3em;
+  vertical-align: -0.16em;
+}
+.about-icon .ui-icon { height: 1.05em; width: 1.05em; }
+
+/* MOBILE LIQUID GLASS: light, translucent, real refraction instead of an opaque slab */
+
+@media (max-width: 720px), (hover: none) {
+  html[data-glass="on"]:not([data-wallpaper="on"]) {
+    background:
+      radial-gradient(ellipse 75% 45% at 15% 10%, var(--blob-1), transparent 72%),
+      radial-gradient(ellipse 75% 45% at 85% 88%, var(--blob-2), transparent 72%),
+      var(--surface);
+  }
+  html[data-glass="on"] :is(
+    .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
+    .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
+    .settings-tabs, .dropzone
+  ) {
+    background:
+      radial-gradient(220px circle at var(--glass-x, 25%) var(--glass-y, 12%),
+        color-mix(in srgb, #fff 12%, transparent), transparent 65%),
+      color-mix(in srgb, var(--glass-surface) 58%, transparent);
+    backdrop-filter: var(--glass-blur-mobile, blur(14px) saturate(1.5));
+    -webkit-backdrop-filter: var(--glass-blur-mobile, blur(14px) saturate(1.5));
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 6px 22px var(--glass-depth);
+  }
+  /* A second masked backdrop-filter turns opaque on mobile browsers; use the rim only */
+  html[data-glass="on"] :is(
+    .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
+    .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
+    .settings-tabs, .dropzone
+  )::after {
+    display: none;
+  }
+  html[data-glass="on"] :is(
+    .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
+    .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
+    .settings-tabs, .dropzone
+  )::before {
+    opacity: 0.85;
+  }
+  html[data-glass="on"] .dropzone {
+    background: color-mix(in srgb, var(--glass-tint) 55%, transparent);
+  }
+}
