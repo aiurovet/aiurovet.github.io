@@ -269,9 +269,9 @@ a:hover {
   display: flex;
   flex: none;
   font-size: 1.6em;
-  height: 2.4em;
+  height: 2.7em;
   justify-content: center;
-  width: 2.4em;
+  width: 2.7em;
 }
 .action-card-text {
   flex: 1;
@@ -2180,8 +2180,8 @@ html[data-wallpaper="on"] .app-bar {
   width: 1.4em;
 }
 .action-card-icon .ui-icon-file {
-  height: 1.55em;
-  width: 1.07em;
+  height: 2.1em;
+  width: 1.45em;
 }
 .action-card-chevron .ui-icon { height: 1em; width: 1em; }
 
