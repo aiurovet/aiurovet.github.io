@@ -100,10 +100,10 @@ const GLASS_SHEEN = {
 /* Consistent SVG icons: identical on mobile and desktop, every icon matches its label */
 const ICON_PATHS = {
   all: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
-  drop: '<path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M8.5 12.5a5 5 0 0 1 7 0"/>',
+  drop: '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
   pick: '<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   download: '<path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/>',
-  upload: '<path d="M12 20V5"/><path d="M7 10l5-5 5 5"/>',
+  upload: '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3.5 3-3L20 17"/>',
   video: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5 15 12l-5 2.5z"/>',
   audio: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
@@ -112,7 +112,7 @@ const ICON_PATHS = {
   software: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5"/><path d="M12 12v9"/>',
   code: '<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m14 5-4 14"/>',
   other: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M17.01 17.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M17.01 6.99l1.77-1.77"/>',
+  settings: '<circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7.2 7.2 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6c-.6.2-1.2.6-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.5-2.6L18.9 13c.1-.3.1-.7.1-1Z"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
@@ -917,12 +917,20 @@ function editableTarget(target) {
 }
 
 function onGlobalKeydown(e) {
-  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.defaultPrevented) return;
   if (editableTarget(e.target)) return;
   const ov = $('setting-info-overlay');
   if (ov && !ov.hidden) return;
   if (state.activeJoinRequest) return;
   const screen = currentScreen();
+
+  // Ctrl/Cmd+Enter: start sharing on Drop screen
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.altKey) {
+    if (screen === 'drop' && !state.live) { Main.onClickGoLive(); e.preventDefault(); }
+    return;
+  }
+
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === 'escape') {
     if (screen === 'settings' || screen === 'pick' || screen === 'browse') { Main.onGoBack(); e.preventDefault(); }
@@ -2689,6 +2697,7 @@ function init() {
   loadSettings();
   applySettings();
   installGlassSheen();
+  installSettingInfo();
 
   // PWA manifest only works over http(s); skip it on file:// to avoid CORS errors
   if (/^https?:$/.test(location.protocol)) {
@@ -2769,13 +2778,7 @@ function init() {
   $('code-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') Main.onClickJoin();
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.altKey) return;
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !editableTarget(e.target) && currentScreen() === 'drop' && !state.live) {
-      Main.onClickGoLive();
-      e.preventDefault();
-    }
-  });
+
 
   // About versions
   // (removed - version info lives in the What's new tab)

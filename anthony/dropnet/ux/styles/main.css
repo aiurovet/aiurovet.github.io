@@ -175,6 +175,7 @@ a:hover {
   transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast);
   width: 2.75em;
 }
+.app-bar-action[hidden] { display: none !important; }
 .app-bar-action:active {
   background: var(--surface-container-high);
   transform: scale(0.88);
