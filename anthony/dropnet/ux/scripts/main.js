@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.53';
+const VERSION = '0.2.54';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -100,8 +100,6 @@ const GLASS_SHEEN = {
 /* Consistent SVG icons: identical on mobile and desktop, every icon matches its label */
 const ICON_PATHS = {
   all: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
-  drop: '<path d="M12 2v6.5"/><path d="M9 5.5l3 3 3-3"/><circle cx="12" cy="12.4" r="1.3"/><circle cx="7.5" cy="15.2" r="1.3"/><circle cx="16.5" cy="15.2" r="1.3"/><path d="M10.9 13.3 8.5 14.5M13.1 13.3l2.4 1.2"/><path d="M4 16.5v2.8A1.7 1.7 0 0 0 5.7 21h12.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/>',
-  pick: '<rect x="8.5" y="2" width="7" height="6" rx="1.3"/><path d="M10.8 6.4h2.4"/><path d="M12 16.5v-6.5"/><path d="M9 13l3-3 3 3"/><path d="M4 16.5v2.8A1.7 1.7 0 0 0 5.7 21h12.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/>',
   download: '<path d="M12 5v14"/><path d="M7 14l5 5 5-5"/>',
   upload: '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3.5 3-3L20 17"/>',
@@ -131,7 +129,17 @@ const ICON_PATHS = {
   tag: '<path d="M3 11.5V5a2 2 0 0 1 2-2h6.5l9 9-8.5 8.5z"/><circle cx="7.5" cy="7.5" r="1"/>',
 };
 
+// Mask URLs resolve relative to ux/styles/main.css, where .ui-icon-file is defined.
+const ICON_FILES = {
+  drop: '../images/drop.svg',
+  pick: '../images/pick.svg',
+};
+
 function icon(name) {
+  const file = ICON_FILES[name];
+  if (file) {
+    return `<span class="ui-icon ui-icon-file" style="--icon-file: url('${file}?v=${VERSION}')" aria-hidden="true" focusable="false"></span>`;
+  }
   const body = ICON_PATHS[name] || ICON_PATHS.other;
   return `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
 }
@@ -1121,7 +1129,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.53" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.54" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();

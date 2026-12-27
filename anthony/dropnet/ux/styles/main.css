@@ -2168,11 +2168,20 @@ html[data-wallpaper="on"] .app-bar {
   stroke-width: 1.9;
   width: 1.2em;
 }
+.ui-icon-file {
+  background: currentColor;
+  -webkit-mask: var(--icon-file) center / contain no-repeat;
+  mask: var(--icon-file) center / contain no-repeat;
+}
 .action-card-icon .ui-icon,
 .dropzone-icon .ui-icon,
 .join-request-icon .ui-icon {
   height: 1.4em;
   width: 1.4em;
+}
+.action-card-icon .ui-icon-file {
+  height: 1.55em;
+  width: 1.07em;
 }
 .action-card-chevron .ui-icon { height: 1em; width: 1em; }
 
