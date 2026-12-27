@@ -2248,3 +2248,9 @@ html[data-wallpaper="on"] .app-bar {
 @media (max-width: 680px), (pointer: coarse) {
   .kbd-hint { display: none !important; }
 }
+
+/* Solid Material-style gear for the settings action */
+#btn-settings .ui-icon {
+  fill: currentColor;
+  stroke: none;
+}
