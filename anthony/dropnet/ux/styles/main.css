@@ -2246,11 +2246,47 @@ html[data-wallpaper="on"] .app-bar {
 }
 [dir="rtl"] .kbd-hint { margin-left: 0; margin-right: 0.55em; }
 @media (max-width: 680px), (pointer: coarse) {
-  .kbd-hint { display: none !important; }
+  .kbd-hint, .shortcut-keys { display: none !important; }
 }
 
 /* Solid Material-style gear for the settings action */
 #btn-settings .ui-icon {
   fill: currentColor;
   stroke: none;
+}
+
+/* Shortcuts page */
+.shortcut-list {
+  display: grid;
+  gap: 0.5em;
+  margin-top: 1em;
+}
+.shortcut-row {
+  align-items: center;
+  background: var(--surface-container);
+  border-radius: var(--shape-s);
+  display: flex;
+  gap: 0.75em;
+  justify-content: space-between;
+  padding: 0.65em 0.9em;
+}
+.shortcut-keys {
+  align-items: center;
+  display: inline-flex;
+  flex: none;
+  gap: 0.3em;
+}
+.shortcut-key {
+  background: var(--surface-container-high);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent);
+  border-bottom-width: 2px;
+  border-radius: 0.5em;
+  color: var(--on-surface);
+  font-family: var(--font-ui);
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 1.8em;
+  padding: 0.35em 0.5em;
+  text-align: center;
 }

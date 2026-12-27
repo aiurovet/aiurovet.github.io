@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.51';
+const VERSION = '0.2.52';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -101,8 +101,8 @@ const GLASS_SHEEN = {
 const ICON_PATHS = {
   all: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
   drop: '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
-  pick: '<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
-  download: '<path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/>',
+  pick: '<path d="M12 5v14"/><path d="M7 14l5 5 5-5"/>',
+  download: '<path d="M12 5v14"/><path d="M7 14l5 5 5-5"/>',
   upload: '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3.5 3-3L20 17"/>',
   video: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5 15 12l-5 2.5z"/>',
@@ -324,6 +324,16 @@ const Main = {
 
   onClickSettingsTab(tab) {
     state.settingsTab = tab;
+    renderSettings();
+  },
+
+  onClickShortcuts() {
+    state.settingsTab = 'shortcuts';
+    renderSettings();
+  },
+
+  onClickAppearance() {
+    state.settingsTab = 'look';
     renderSettings();
   },
 
@@ -933,13 +943,14 @@ function onGlobalKeydown(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === 'escape') {
-    if (screen !== 'home') { Main.onClickBack(); e.preventDefault(); }
+    if (screen === 'settings' && state.settingsTab === 'shortcuts') { Main.onClickAppearance(); e.preventDefault(); }
+    else if (screen !== 'home') { Main.onClickBack(); e.preventDefault(); }
     return;
   }
   if (k === 's' && screen !== 'settings') { Main.onClickSettings(); e.preventDefault(); return; }
   if (k === 'd' && screen === 'home') { Main.onClickDrop(); e.preventDefault(); return; }
   if (k === 'p' && screen === 'home') { Main.onClickPick(); e.preventDefault(); return; }
-  if (k === '?' && screen !== 'settings') { Main.onClickSettings(); Main.onClickSettingsTab('about'); e.preventDefault(); }
+  if (k === '?') { Main.onClickSettings(); Main.onClickShortcuts(); e.preventDefault(); }
 }
 
 function showScreen(name) {
@@ -950,7 +961,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.51" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.52" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -2278,7 +2289,8 @@ function renderSettings() {
   const searchInput = $('settings-search');
   if (searchInput && searchInput.value !== (state.settingsSearch || '')) searchInput.value = state.settingsSearch || '';
   for (const el of document.querySelectorAll('#settings-tabs .chip')) {
-    el.classList.toggle('selected', el.dataset.tab === tab);
+    const active = el.dataset.tab === tab || (tab === 'shortcuts' && el.dataset.tab === 'look');
+    el.classList.toggle('selected', active);
   }
   const tabs = $('settings-tabs');
   if (tabs) tabs.style.display = searching ? 'none' : '';
@@ -2287,7 +2299,7 @@ function renderSettings() {
   installSettingsInfoHandlers();
   refreshSettingInfo();
 
-  const sections = ['general', 'look', 'about'];
+  const sections = ['general', 'look', 'shortcuts', 'about'];
   let visibleCount = 0;
   for (const id of sections) {
     const sec = $('settings-' + id);
