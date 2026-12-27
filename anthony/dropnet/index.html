@@ -8,21 +8,21 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.52">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.53">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.52">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.52">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.52"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.52"></script>
-	<script src="ux/scripts/i18n.js?v=0.2.52"></script>
-	<script src="ux/scripts/main.js?v=0.2.52"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.53">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.53">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.53"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.53"></script>
+	<script src="ux/scripts/i18n.js?v=0.2.53"></script>
+	<script src="ux/scripts/main.js?v=0.2.53"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.52" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.53" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -150,7 +150,7 @@
 							<span class="settings-title">Keyboard shortcuts</span>
 							<span class="settings-desc">Desktop keys for Drop, Pick up, Settings and more</span>
 						</span>
-						<button class="btn small tonal" onclick="Main.onClickShortcuts();">View</button><span class="kbd-hint" aria-hidden="true">?</span>
+						<button class="btn small tonal" onclick="Main.onClickShortcuts();">View</button>
 					</div>
 				</div>
 
@@ -323,14 +323,10 @@
 					<div class="card settings-card">
 						<button class="btn small tonal" onclick="Main.onClickAppearance();">Back to Appearance</button>
 						<div class="settings-title">Keyboard shortcuts</div>
-						<p>Desktop shortcuts for moving around DropNet. Shortcut hints are hidden on mobile.</p>
-						<div class="shortcut-list">
-							<div class="shortcut-row"><span>Drop files</span><span class="shortcut-keys"><kbd class="shortcut-key">D</kbd></span></div>
-							<div class="shortcut-row"><span>Pick up</span><span class="shortcut-keys"><kbd class="shortcut-key">P</kbd></span></div>
-							<div class="shortcut-row"><span>Settings</span><span class="shortcut-keys"><kbd class="shortcut-key">S</kbd></span></div>
-							<div class="shortcut-row"><span>Back / Close</span><span class="shortcut-keys"><kbd class="shortcut-key">Esc</kbd></span></div>
-							<div class="shortcut-row"><span>About DropNet</span><span class="shortcut-keys"><kbd class="shortcut-key">?</kbd></span></div>
-							<div class="shortcut-row"><span>Drop on the network</span><span class="shortcut-keys"><kbd class="shortcut-key">Ctrl</kbd> + <kbd class="shortcut-key">Enter</kbd></span></div>
+						<p>Desktop shortcuts for moving around DropNet. Click a key to change it; press Escape to cancel or Backspace to reset that key. Shortcut hints are hidden on mobile.</p>
+						<div id="shortcut-list" class="shortcut-list" data-i18n-skip></div>
+						<div class="wallpaper-actions">
+							<button class="btn small outlined" onclick="Main.onClickResetShortcuts();">Reset to defaults</button>
 						</div>
 					</div>
 				</div>
@@ -480,7 +476,7 @@
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.52</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.53</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -496,6 +492,14 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.53</summary>
+								<ul class="about-list">
+									<li>Keyboard shortcuts are now editable on the Shortcuts page, with conflict swapping and reset to defaults</li>
+									<li>Right-click / long-press info cards now use the live setting directly, so selects, text fields, switches, swatches and buttons all work reliably</li>
+									<li>Home icons: Drop files shows a down arrow to a network with a tray, Pick up shows an up arrow to a device with a matching tray</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.52</summary>
 								<ul class="about-list">
 									<li>Added a Keyboard shortcuts page under Appearance (also opened with ?), and made the Drop files and Pick up home icons matched up/down arrows</li>
@@ -869,14 +873,14 @@
 			</section>
 		</main>
 
-		<div id="setting-info-overlay" class="setting-info-overlay" hidden data-i18n-skip>
+		<div id="setting-info-overlay" class="setting-info-overlay" hidden>
 			<div class="setting-info-scrim" data-setting-info-close="1"></div>
 			<div class="setting-info-card card" role="dialog" aria-modal="true" aria-labelledby="setting-info-title">
 				<div class="setting-info-flash" aria-hidden="true"></div>
 				<div class="setting-info-head">
 					<div>
-						<div class="settings-title" id="setting-info-title">Setting</div>
-						<div class="settings-desc" id="setting-info-desc"></div>
+						<div class="settings-title" id="setting-info-title" data-i18n-skip>Setting</div>
+						<div class="settings-desc" id="setting-info-desc" data-i18n-skip></div>
 					</div>
 					<button class="app-bar-action setting-info-close" onclick="Main.onCloseSettingInfo();" aria-label="Close"><span class="icon" data-icon="close"></span></button>
 				</div>
@@ -936,7 +940,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.52" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.53" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.52';
+const VERSION = '0.2.53';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -100,8 +100,8 @@ const GLASS_SHEEN = {
 /* Consistent SVG icons: identical on mobile and desktop, every icon matches its label */
 const ICON_PATHS = {
   all: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
-  drop: '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
-  pick: '<path d="M12 5v14"/><path d="M7 14l5 5 5-5"/>',
+  drop: '<path d="M12 2v6.5"/><path d="M9 5.5l3 3 3-3"/><circle cx="12" cy="12.4" r="1.3"/><circle cx="7.5" cy="15.2" r="1.3"/><circle cx="16.5" cy="15.2" r="1.3"/><path d="M10.9 13.3 8.5 14.5M13.1 13.3l2.4 1.2"/><path d="M4 16.5v2.8A1.7 1.7 0 0 0 5.7 21h12.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/>',
+  pick: '<rect x="8.5" y="2" width="7" height="6" rx="1.3"/><path d="M10.8 6.4h2.4"/><path d="M12 16.5v-6.5"/><path d="M9 13l3-3 3 3"/><path d="M4 16.5v2.8A1.7 1.7 0 0 0 5.7 21h12.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/>',
   download: '<path d="M12 5v14"/><path d="M7 14l5 5 5-5"/>',
   upload: '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3.5 3-3L20 17"/>',
@@ -200,7 +200,18 @@ const DEFAULT_SETTINGS = {
   compactList: false,
   wallpaper: 'none',
   deviceName: '',
+  shortcuts: { drop: 'D', pick: 'P', settings: 'S', back: 'Escape', shortcuts: '?', share: 'Ctrl+Enter' },
 };
+
+const DEFAULT_SHORTCUTS = { ...DEFAULT_SETTINGS.shortcuts };
+const SHORTCUT_ACTIONS = [
+  { id: 'drop',      label: 'Drop files' },
+  { id: 'pick',      label: 'Pick up' },
+  { id: 'settings',  label: 'Settings' },
+  { id: 'back',      label: 'Back / Close' },
+  { id: 'shortcuts', label: 'Keyboard shortcuts' },
+  { id: 'share',     label: 'Drop on the network' },
+];
 
 const INTRO_STYLES = {
   'simple-pop':     { detail: 'simple',   label: t('Simple: quick pop.') },
@@ -333,8 +344,26 @@ const Main = {
   },
 
   onClickAppearance() {
+    stopShortcutCapture();
     state.settingsTab = 'look';
     renderSettings();
+  },
+
+  onClickEditShortcut(actionId) {
+    startShortcutCapture(actionId);
+  },
+
+  onChangeShortcut(actionId, key) {
+    applyShortcut(actionId, key);
+  },
+
+  onClickResetShortcuts() {
+    stopShortcutCapture();
+    state.settings.shortcuts = { ...DEFAULT_SHORTCUTS };
+    saveSettings();
+    renderSettings();
+    refreshShortcutHints();
+    toast(t('Shortcuts reset to defaults'), true);
   },
 
   onSettingsSearch(value) {
@@ -899,24 +928,155 @@ function currentScreen() {
   return 'home';
 }
 
+function getShortcuts() {
+  return { ...DEFAULT_SHORTCUTS, ...(state.settings.shortcuts || {}) };
+}
+
+function normalizeShortcutKey(value) {
+  if (typeof value !== 'string') return null;
+  const v = value.trim();
+  if (!v || v.length > 12) return null;
+  const low = v.toLowerCase();
+  if (['ctrl+enter', 'cmd+enter', 'escape', 'space'].includes(low)) return low === 'ctrl+enter' ? 'Ctrl+Enter' : low === 'cmd+enter' ? 'Cmd+Enter' : low === 'escape' ? 'Escape' : 'Space';
+  if (/^f\d{1,2}$/.test(low)) return 'F' + low.slice(1);
+  if (v.length === 1 && v !== ' ') return v.toUpperCase();
+  return null;
+}
+
+function shortcutFromEvent(e) {
+  if (['Shift', 'Control', 'Alt', 'Meta', 'Dead', 'Process'].includes(e.key)) return null;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey) return e.metaKey ? 'Cmd+Enter' : 'Ctrl+Enter';
+  if (e.ctrlKey || e.metaKey || e.altKey) return null;
+  return normalizeShortcutKey(e.key === ' ' ? 'Space' : e.key);
+}
+
+function shortcutMatches(e, value) {
+  const key = normalizeShortcutKey(value);
+  if (!key) return false;
+  const low = key.toLowerCase();
+  if (low === 'ctrl+enter') return (e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.altKey;
+  if (low === 'cmd+enter') return e.metaKey && e.key === 'Enter' && !e.altKey;
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (low === 'escape') return e.key === 'Escape';
+  if (low === 'space') return e.key === ' ';
+  return e.key.toLowerCase() === low;
+}
+
+function formatShortcut(value) {
+  const key = normalizeShortcutKey(value) || '';
+  if (key === 'Space') return 'Space';
+  if (key === 'Escape') return 'Esc';
+  return key;
+}
+
 function addShortcutHints() {
   const hints = [
-    { sel: '#screen-home .action-card[onclick*="Drop"] .action-card-title', key: 'D' },
-    { sel: '#screen-home .action-card[onclick*="Pick"] .action-card-title', key: 'P' },
-    { sel: '#btn-settings', key: 'S', pos: 'after' },
-    { sel: '#btn-go-live', key: 'Ctrl+Enter' },
-    { sel: '#btn-pick-up', key: 'Enter' },
+    { sel: '#screen-home .action-card[onclick*="Drop"] .action-card-title', id: 'drop' },
+    { sel: '#screen-home .action-card[onclick*="Pick"] .action-card-title', id: 'pick' },
+    { sel: '#btn-settings', id: 'settings', pos: 'after' },
+    { sel: '#btn-go-live', id: 'share' },
+    { sel: '#settings-look [onclick*="Shortcuts"]', id: 'shortcuts', pos: 'after' },
   ];
   for (const h of hints) {
     const el = document.querySelector(h.sel);
     if (!el || el.querySelector('.kbd-hint') || el.nextElementSibling?.classList?.contains('kbd-hint')) continue;
     const k = document.createElement('span');
     k.className = 'kbd-hint';
-    k.textContent = h.key;
+    k.dataset.hint = h.id;
+    k.textContent = formatShortcut(getShortcuts()[h.id]);
     k.setAttribute('aria-hidden', 'true');
     if (h.pos === 'after') el.insertAdjacentElement('afterend', k);
     else el.appendChild(k);
   }
+  refreshShortcutHints();
+}
+
+function refreshShortcutHints() {
+  const sc = getShortcuts();
+  document.querySelectorAll('.kbd-hint[data-hint]').forEach((el) => {
+    el.textContent = formatShortcut(sc[el.dataset.hint]);
+  });
+}
+
+function renderShortcuts() {
+  const list = $('shortcut-list');
+  if (!list) return;
+  const sc = getShortcuts();
+  list.innerHTML = '';
+  for (const action of SHORTCUT_ACTIONS) {
+    const row = document.createElement('div');
+    row.className = 'shortcut-row';
+    const name = document.createElement('span');
+    name.textContent = t(action.label);
+    const keys = document.createElement('span');
+    keys.className = 'shortcut-keys';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'shortcut-key shortcut-edit' + (list.dataset.listening === action.id ? ' listening' : '');
+    btn.dataset.action = action.id;
+    btn.onclick = () => Main.onClickEditShortcut(action.id);
+    btn.textContent = list.dataset.listening === action.id ? t('Press a key…') : formatShortcut(sc[action.id]);
+    btn.setAttribute('aria-label', t('Press a key') + ' — ' + t(action.label));
+    keys.appendChild(btn);
+    row.append(name, keys);
+    list.appendChild(row);
+  }
+}
+
+let shortcutCaptureHandler = null;
+
+function stopShortcutCapture() {
+  if (shortcutCaptureHandler) {
+    document.removeEventListener('keydown', shortcutCaptureHandler, true);
+    shortcutCaptureHandler = null;
+  }
+  const list = $('shortcut-list');
+  if (list) delete list.dataset.listening;
+  renderShortcuts();
+}
+
+function applyShortcut(actionId, key) {
+  const normalized = normalizeShortcutKey(key);
+  if (!normalized) return;
+  const sc = getShortcuts();
+  const conflict = SHORTCUT_ACTIONS.find((a) => a.id !== actionId && sc[a.id].toLowerCase() === normalized.toLowerCase());
+  if (conflict) sc[conflict.id] = sc[actionId]; // swap so neither action is left blank
+  sc[actionId] = normalized;
+  state.settings.shortcuts = sc;
+  saveSettings();
+  renderSettings();
+  refreshShortcutHints();
+  toast(conflict ? t('Shortcut swapped with') + ' ' + t(conflict.label) : t('Shortcut saved') + ': ' + formatShortcut(normalized), true);
+}
+
+function startShortcutCapture(actionId) {
+  stopShortcutCapture();
+  if (!SHORTCUT_ACTIONS.some((a) => a.id === actionId)) return;
+  const list = $('shortcut-list');
+  if (list) list.dataset.listening = actionId;
+  renderShortcuts();
+  shortcutCaptureHandler = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      stopShortcutCapture();
+      return;
+    }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      stopShortcutCapture();
+      applyShortcut(actionId, DEFAULT_SHORTCUTS[actionId]);
+      return;
+    }
+    const key = shortcutFromEvent(e);
+    if (!key) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    stopShortcutCapture();
+    applyShortcut(actionId, key);
+  };
+  document.addEventListener('keydown', shortcutCaptureHandler, true);
 }
 
 function editableTarget(target) {
@@ -930,30 +1090,30 @@ function onGlobalKeydown(e) {
   if (e.defaultPrevented) return;
   if (editableTarget(e.target)) return;
   const ov = $('setting-info-overlay');
-  if (ov && !ov.hidden) return;
+  if (ov && ov.classList.contains('open')) return;
   if (state.activeJoinRequest) return;
   const screen = currentScreen();
+  const sc = getShortcuts();
 
-  // Ctrl/Cmd+Enter: start sharing on Drop screen
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.altKey) {
+  if (shortcutMatches(e, sc.share)) {
     if (screen === 'drop' && !state.live) { Main.onClickGoLive(); e.preventDefault(); }
     return;
   }
-
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key.toLowerCase();
-  if (k === 'escape') {
+  if (shortcutMatches(e, sc.back)) {
     if (screen === 'settings' && state.settingsTab === 'shortcuts') { Main.onClickAppearance(); e.preventDefault(); }
     else if (screen !== 'home') { Main.onClickBack(); e.preventDefault(); }
     return;
   }
-  if (k === 's' && screen !== 'settings') { Main.onClickSettings(); e.preventDefault(); return; }
-  if (k === 'd' && screen === 'home') { Main.onClickDrop(); e.preventDefault(); return; }
-  if (k === 'p' && screen === 'home') { Main.onClickPick(); e.preventDefault(); return; }
-  if (k === '?') { Main.onClickSettings(); Main.onClickShortcuts(); e.preventDefault(); }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (shortcutMatches(e, sc.settings) && screen !== 'settings') { Main.onClickSettings(); e.preventDefault(); return; }
+  if (shortcutMatches(e, sc.drop) && screen === 'home') { Main.onClickDrop(); e.preventDefault(); return; }
+  if (shortcutMatches(e, sc.pick) && screen === 'home') { Main.onClickPick(); e.preventDefault(); return; }
+  if (shortcutMatches(e, sc.shortcuts)) { Main.onClickSettings(); Main.onClickShortcuts(); e.preventDefault(); }
 }
 
 function showScreen(name) {
+  closeSettingInfo();
+  if (name !== 'settings') stopShortcutCapture();
   const prev = state.firstShow ? null : currentScreen();
   for (const el of document.querySelectorAll('.screen')) {
     el.hidden = el.id !== 'screen-' + name;
@@ -961,7 +1121,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.52" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.53" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -2007,7 +2167,7 @@ function settingCardText(card) {
 }
 
 function ensureSettingsMeta() {
-  document.querySelectorAll('#screen-settings .settings-card').forEach((card, i) => {
+  document.querySelectorAll('.settings-card').forEach((card, i) => {
     if (!card.dataset.settingId) card.dataset.settingId = 'setting-' + (i + 1);
     if (!card.hasAttribute('tabindex')) card.tabIndex = 0;
     const t = card.querySelector('.settings-title');
@@ -2017,13 +2177,32 @@ function ensureSettingsMeta() {
   });
 }
 
+let activeInfoCard = null;
+let activeInfoReturn = null;
+let suppressInfoClick = false;
+
+function restoreInfoCard() {
+  if (!activeInfoCard) return;
+  const card = activeInfoCard;
+  activeInfoCard = null;
+  card.classList.remove('setting-info-clone', 'setting-info-enter', 'setting-pressing');
+  const spot = activeInfoReturn;
+  activeInfoReturn = null;
+  if (spot && spot.parent && spot.parent.isConnected) {
+    const anchor = spot.nextSibling && spot.nextSibling.parentNode === spot.parent ? spot.nextSibling : null;
+    spot.parent.insertBefore(card, anchor);
+  }
+}
+
 function closeSettingInfo() {
   const ov = document.getElementById('setting-info-overlay');
   if (!ov || (ov.hidden && !ov.classList.contains('open'))) return;
+  ov._infoToken = (ov._infoToken || 0) + 1;
   ov.classList.remove('open', 'opening');
   document.body.classList.remove('setting-info-open');
   clearTimeout(ov._hideTimer);
   clearTimeout(ov._openTimer);
+  restoreInfoCard();
   const delay = document.documentElement.dataset.bounce === 'on' ? 460 : 300;
   ov._hideTimer = setTimeout(() => { if (!ov.classList.contains('open')) ov.hidden = true; }, delay);
 }
@@ -2033,43 +2212,31 @@ function openSettingInfo(card, opts = {}) {
   ensureSettingsMeta();
   const ov = document.getElementById('setting-info-overlay');
   // Avoid restarting the centered entrance if both contextmenu and long-press fire.
-  if (!opts.refresh && ov && ov.classList.contains('open') && ov.dataset.settingId === card.dataset.settingId) return;
+  if (!opts.refresh && ov && ov.classList.contains('open') && activeInfoCard === card) return;
   const title = document.getElementById('setting-info-title');
   const desc = document.getElementById('setting-info-desc');
   const body = document.getElementById('setting-info-body');
   if (!ov || !title || !desc || !body) return;
   clearTimeout(ov._hideTimer);
   clearTimeout(ov._openTimer);
+  if (activeInfoCard && activeInfoCard !== card) restoreInfoCard();
   ov.dataset.settingId = card.dataset.settingId || '';
-  title.textContent = card.dataset.settingTitle || (card.querySelector('.settings-title')?.textContent.trim()) || t('Setting');
-  desc.textContent = card.dataset.settingDesc || 'Press and hold (or right-click) a setting to see it here.';
-  body.innerHTML = '';
-  const clone = card.cloneNode(true);
-  clone.classList.add('setting-info-clone');
-  clone.removeAttribute('id');
-  clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-  // sync live form state
-  const origControls = card.querySelectorAll('input, select, textarea');
-  const cloneControls = clone.querySelectorAll('input, select, textarea');
-  origControls.forEach((el, idx) => {
-    const c = cloneControls[idx];
-    if (!c) return;
-    if (el.type === 'checkbox' || el.type === 'radio') c.checked = el.checked;
-    else c.value = el.value;
-  });
-  // sync selected classes on buttons/swatches/segments
-  const origBtns = card.querySelectorAll('button, .swatch, .wallpaper-swatch, .chip');
-  const cloneBtns = clone.querySelectorAll('button, .swatch, .wallpaper-swatch, .chip');
-  origBtns.forEach((el, idx) => { const c = cloneBtns[idx]; if (c) c.className = el.className; });
-  // remove inline handlers; overlay forwards actions to the real card
-  clone.querySelectorAll('[onclick],[onchange],[oninput]').forEach((el) => {
-    el.removeAttribute('onclick');
-    el.removeAttribute('onchange');
-    el.removeAttribute('oninput');
-  });
-  if (!opts.refresh) clone.classList.add('setting-info-enter');
-  body.appendChild(clone);
+  const infoTitle = card.dataset.settingTitle || card.querySelector('.settings-title')?.textContent.trim() || 'Setting';
+  const infoDesc = card.dataset.settingDesc || 'Press and hold (or right-click) a setting to see it here.';
+  title.textContent = t(infoTitle);
+  desc.textContent = t(infoDesc);
+  // Move the real card into the overlay so every control keeps its own handlers,
+  // native selects, text inputs, swatches and file pickers work without forwarding.
+  if (activeInfoCard !== card) {
+    activeInfoReturn = { parent: card.parentNode, nextSibling: card.nextSibling };
+    activeInfoCard = card;
+    card.classList.add('setting-info-clone');
+    if (!opts.refresh) card.classList.add('setting-info-enter');
+    body.appendChild(card);
+  }
   ov.hidden = false;
+  const token = (ov._infoToken || 0) + 1;
+  ov._infoToken = token;
   if (!opts.refresh) {
     // Appear in the center of the screen on both desktop and mobile.
     const infoCard = ov.querySelector('.setting-info-card');
@@ -2081,6 +2248,7 @@ function openSettingInfo(card, opts = {}) {
     }
     void ov.offsetWidth;
     requestAnimationFrame(() => {
+      if (ov._infoToken !== token) return;
       ov.classList.add('open', 'opening');
       ov._openTimer = setTimeout(() => ov.classList.remove('opening'), 560);
     });
@@ -2092,11 +2260,12 @@ function openSettingInfo(card, opts = {}) {
 
 function refreshSettingInfo() {
   const ov = document.getElementById('setting-info-overlay');
-  if (!ov || !ov.classList.contains('open') || ov.hidden) return;
-  const id = ov.dataset.settingId;
-  if (!id) return;
-  const card = document.querySelector('#screen-settings .settings-card[data-setting-id="' + CSS.escape(id) + '"]');
-  if (card && !card.hidden) openSettingInfo(card, { refresh: true });
+  if (!ov || !ov.classList.contains('open') || ov.hidden || !activeInfoCard) return;
+  const card = activeInfoCard;
+  const title = document.getElementById('setting-info-title');
+  const desc = document.getElementById('setting-info-desc');
+  if (title) title.textContent = t(card.dataset.settingTitle || card.querySelector('.settings-title')?.textContent.trim() || 'Setting');
+  if (desc) desc.textContent = t(card.dataset.settingDesc || 'Press and hold (or right-click) a setting to see it here.');
 }
 
 function installSettingsInfoHandlers() {
@@ -2107,16 +2276,22 @@ function installSettingsInfoHandlers() {
   }
   screen.dataset.infoReady = '1';
 
+  const openFromGesture = (card, suppressClick) => {
+    if (suppressClick) suppressInfoClick = true;
+    clearPressFeedback();
+    openSettingInfo(card);
+  };
+
   screen.addEventListener('contextmenu', (e) => {
     const card = e.target.closest('.settings-card');
     if (!card) return;
     e.preventDefault();
-    clearPressFeedback();
-    openSettingInfo(card);
+    openFromGesture(card, false);
   });
 
   let pressStart = null;
   screen.addEventListener('pointerdown', (e) => {
+    suppressInfoClick = false;
     if (e.pointerType === 'mouse') return;
     const card = e.target.closest('.settings-card');
     if (!card) return;
@@ -2125,8 +2300,7 @@ function installSettingsInfoHandlers() {
     clearTimeout(settingsInfoTimer);
     settingsInfoTimer = setTimeout(() => {
       settingsInfoTimer = null;
-      clearPressFeedback();
-      openSettingInfo(card);
+      openFromGesture(card, true);
     }, 420);
   });
   screen.addEventListener('pointermove', (e) => {
@@ -2147,60 +2321,30 @@ function installSettingsInfoHandlers() {
       clearPressFeedback();
     }, { passive: true });
   });
+  screen.addEventListener('keydown', (e) => {
+    if (e.key !== 'ContextMenu') return;
+    const card = e.target.closest('.settings-card');
+    if (!card) return;
+    e.preventDefault();
+    openFromGesture(card);
+  });
+
+  // Long-press / right-click can be followed by a synthetic click on the same
+  // control (even after it was moved into the overlay). Swallow only that click.
+  document.addEventListener('pointerdown', () => { suppressInfoClick = false; }, true);
+  document.addEventListener('click', (e) => {
+    if (!suppressInfoClick) return;
+    suppressInfoClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 
   if (ov && ov.dataset.ready !== '1') {
     ov.dataset.ready = '1';
     ov.addEventListener('click', (e) => {
       if (e.target.closest('[data-setting-info-close]') || e.target === ov) closeSettingInfo();
     });
-    // Make the focused card interactive by forwarding actions to the real card.
-    ov.addEventListener('click', (e) => {
-      const clone = e.target.closest('.setting-info-clone');
-      if (!clone) return;
-      const id = ov.dataset.settingId;
-      const real = id && document.querySelector('#screen-settings .settings-card[data-setting-id="' + CSS.escape(id) + '"]');
-      if (!real) return;
-      const target = e.target;
-      // find matching element index by selector path
-      const selector = target.closest('button, input, select, label, .swatch, .wallpaper-swatch, .chip');
-      if (!selector) return;
-      // map by occurrence index
-      const allClone = [...clone.querySelectorAll('button, input, select, label, .swatch, .wallpaper-swatch, .chip')];
-      const allReal = [...real.querySelectorAll('button, input, select, label, .swatch, .wallpaper-swatch, .chip')];
-      const idx = allClone.indexOf(selector);
-      const realEl = allReal[idx];
-      if (!realEl) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (realEl.tagName === 'INPUT') {
-        if (realEl.type === 'checkbox' || realEl.type === 'radio') { realEl.click(); }
-        else { realEl.focus(); }
-      } else if (realEl.tagName === 'SELECT') {
-        realEl.focus();
-      } else {
-        realEl.click();
-      }
-      // refresh the preview after the real handler runs
-      setTimeout(() => { renderSettings(); refreshSettingInfo(); }, 0);
-    });
-    ov.addEventListener('change', (e) => {
-      const clone = e.target.closest('.setting-info-clone');
-      if (!clone) return;
-      const id = ov.dataset.settingId;
-      const real = id && document.querySelector('#screen-settings .settings-card[data-setting-id="' + CSS.escape(id) + '"]');
-      if (!real) return;
-      const target = e.target;
-      if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
-      const allClone = [...clone.querySelectorAll('input, select, textarea')];
-      const allReal = [...real.querySelectorAll('input, select, textarea')];
-      const idx = allClone.indexOf(target);
-      const realEl = allReal[idx];
-      if (!realEl) return;
-      if ((realEl.type === 'checkbox' || realEl.type === 'radio')) realEl.checked = target.checked;
-      else realEl.value = target.value;
-      realEl.dispatchEvent(new Event('change', { bubbles: true }));
-      setTimeout(() => { renderSettings(); refreshSettingInfo(); }, 0);
-    });
+    ov.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeSettingInfo();
     });
@@ -2298,6 +2442,7 @@ function renderSettings() {
   ensureSettingsMeta();
   installSettingsInfoHandlers();
   refreshSettingInfo();
+  renderShortcuts();
 
   const sections = ['general', 'look', 'shortcuts', 'about'];
   let visibleCount = 0;
@@ -2320,6 +2465,10 @@ function renderSettings() {
       if (match) { visibleCount++; sectionHas = true; }
     });
     sec.hidden = searching ? !sectionHas : id !== tab;
+  }
+  if (activeInfoCard) {
+    const match = !q || settingCardText(activeInfoCard).replace(/\s+/g, ' ').includes(q);
+    activeInfoCard.hidden = searching ? !match : false;
   }
   const empty = $('settings-search-empty');
   if (empty) empty.hidden = !(searching && visibleCount === 0);
@@ -2367,6 +2516,9 @@ function loadSettings() {
   if (typeof state.settings.bounce !== 'boolean') state.settings.bounce = true;
   if (typeof state.settings.rememberCode !== 'boolean') state.settings.rememberCode = false;
   if (!['home', 'drop', 'pick'].includes(state.settings.startScreen)) state.settings.startScreen = 'home';
+  const sc = { ...DEFAULT_SHORTCUTS, ...(state.settings.shortcuts || {}) };
+  for (const a of SHORTCUT_ACTIONS) sc[a.id] = normalizeShortcutKey(sc[a.id]) || DEFAULT_SHORTCUTS[a.id];
+  state.settings.shortcuts = sc;
 }
 
 /* MISC */

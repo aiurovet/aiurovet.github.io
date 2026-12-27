@@ -1494,7 +1494,8 @@ html[data-wallpaper="on"] .settings-search-wrap { margin: 0.2em 0 0.9em; }
   padding: 0.35em 0.5em;
   width: fit-content;
 }
-.settings-card.setting-focusable { -webkit-touch-callout: none; }
+.settings-card { -webkit-touch-callout: none; touch-action: manipulation; user-select: none; }
+.settings-card input, .settings-card textarea, .settings-card select { -webkit-user-select: text; user-select: text; }
 .setting-info-overlay {
   position: fixed;
   inset: 0;
@@ -2246,7 +2247,7 @@ html[data-wallpaper="on"] .app-bar {
 }
 [dir="rtl"] .kbd-hint { margin-left: 0; margin-right: 0.55em; }
 @media (max-width: 680px), (pointer: coarse) {
-  .kbd-hint, .shortcut-keys { display: none !important; }
+  .kbd-hint { display: none !important; }
 }
 
 /* Solid Material-style gear for the settings action */
@@ -2289,4 +2290,17 @@ html[data-wallpaper="on"] .app-bar {
   min-width: 1.8em;
   padding: 0.35em 0.5em;
   text-align: center;
+}
+.shortcut-edit {
+  cursor: pointer;
+  transition: background 160ms var(--ease-standard), border-color 160ms var(--ease-standard), color 160ms var(--ease-standard);
+}
+.shortcut-edit:hover { border-color: var(--primary); color: var(--primary); }
+.shortcut-edit:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.shortcut-edit.listening {
+  background: var(--primary-container);
+  border-color: var(--primary);
+  color: var(--on-primary-container);
+  min-width: 7em;
+  white-space: nowrap;
 }
