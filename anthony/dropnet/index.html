@@ -8,20 +8,21 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.49">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.50">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.49">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.49">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.49"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.49"></script>
-	<script src="ux/scripts/main.js?v=0.2.49"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.50">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.50">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.50"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.50"></script>
+	<script src="ux/scripts/i18n.js?v=0.2.50"></script>
+	<script src="ux/scripts/main.js?v=0.2.50"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.49" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.50" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -68,8 +69,8 @@
 				</div>
 				<input type="file" id="file-input" multiple hidden>
 
-				<div class="chips" id="drop-chips"></div>
-				<div id="drop-file-list" class="file-list"></div>
+				<div class="chips" id="drop-chips" data-i18n-skip></div>
+				<div id="drop-file-list" class="file-list" data-i18n-skip></div>
 				<p id="drop-empty" class="empty">No files yet</p>
 
 				<div class="drop-actions" id="drop-actions">
@@ -94,7 +95,7 @@
 					<p class="share-link mono" id="live-link"></p>
 					<div class="live-devices">
 						<div class="live-label">Devices in the room</div>
-						<div id="live-devices" class="live-device-list">Waiting&hellip;</div>
+						<div id="live-devices" class="live-device-list" data-i18n-skip>Waiting&hellip;</div>
 					</div>
 					<p class="footnote subtle">Keep this tab open while sharing. Files go directly between devices.</p>
 					<button class="btn outlined danger" onclick="Main.onClickStop();">Stop sharing</button>
@@ -111,7 +112,7 @@
 					<label class="field-label" for="name-input">Your device shows up as</label>
 					<input id="name-input" class="text-input" maxlength="32" autocomplete="off" spellcheck="false">
 					<button class="btn filled large" id="btn-join" onclick="Main.onClickJoin();">Join room</button>
-					<p id="pick-status" class="status" hidden></p>
+					<p id="pick-status" class="status" hidden data-i18n-skip></p>
 				</div>
 			</section>
 
@@ -119,14 +120,14 @@
 			<section id="screen-browse" class="screen" hidden>
 				<div class="browse-bar">
 					<div class="browse-room">Room <b id="browse-code"></b></div>
-					<div class="browse-devices" id="browse-devices"></div>
+					<div class="browse-devices" id="browse-devices" data-i18n-skip></div>
 				</div>
 				<div class="browse-actions">
 					<button class="btn small tonal" id="btn-pick-all" onclick="Main.onClickPickUpAll();">Pick up all</button>
 				</div>
-				<p id="browse-status" class="status" hidden></p>
-				<div class="chips" id="rx-chips"></div>
-				<div id="rx-file-list" class="file-list"></div>
+				<p id="browse-status" class="status" hidden data-i18n-skip></p>
+				<div class="chips" id="rx-chips" data-i18n-skip></div>
+				<div id="rx-file-list" class="file-list" data-i18n-skip></div>
 				<p id="rx-empty" class="empty">Nothing in the room yet</p>
 			</section>
 
@@ -180,7 +181,7 @@
 
 				<div class="card settings-card">
 					<div class="settings-title">Accent color</div>
-					<div class="swatch-row" id="swatch-row"></div>
+					<div class="swatch-row" id="swatch-row" data-i18n-skip></div>
 					<div class="settings-desc">Use your device/system accent color (when supported) or match the selected site wallpaper.</div>
 					<div class="wallpaper-actions">
 						<button class="btn small tonal" id="btn-match-device" onclick="Main.onClickMatchDeviceColor();">Match device color</button>
@@ -310,6 +311,35 @@
 
 				<div id="settings-general" hidden>
 				<div class="card settings-card">
+					<label class="settings-row column">
+						<span class="settings-row-text">
+							<span class="settings-title">Language</span>
+							<span class="settings-desc">Choose your language, or follow your device language</span>
+						</span>
+						<div class="select-wrap">
+							<select id="set-lang" class="text-input select-input" data-i18n-skip onchange="Main.onChangeLang(this.value);">
+								<option value="auto">System default / Auto</option>
+								<option value="en">English</option>
+								<option value="es">Español</option>
+								<option value="fr">Français</option>
+								<option value="de">Deutsch</option>
+								<option value="pt">Português</option>
+								<option value="it">Italiano</option>
+								<option value="nl">Nederlands</option>
+								<option value="ru">Русский</option>
+								<option value="uk">Українська</option>
+								<option value="pl">Polski</option>
+								<option value="zh-CN">中文</option>
+								<option value="ja">日本語</option>
+								<option value="ko">한국어</option>
+								<option value="ar">العربية</option>
+								<option value="hi">हिन्दी</option>
+								<option value="tr">Türkçe</option>
+							</select>
+						</div>
+					</label>
+				</div>
+				<div class="card settings-card">
 					<div class="settings-title">File sorting</div>
 					<div class="segmented" id="sort-seg">
 						<button data-value="added" onclick="Main.onClickSetting('sort', 'added');">Added</button>
@@ -394,43 +424,43 @@
 							note across the room &mdash; drop files on one device, pick them up on another.
 							Everything runs right between your devices; no file is ever uploaded to a server.</p>
 						<ul class="about-list">
-							<li data-icon="link"><b>Rooms &amp; QR codes</b> &mdash; the sender opens a room with a five-character
+							<li><b>Rooms &amp; QR codes</b> &mdash; the sender opens a room with a five-character
 								code and QR code (plus Copy code, Copy link and ?room= links for auto-join)</li>
-							<li data-icon="lock"><b>PIN approval</b> &mdash; each join shows a matching 4-digit PIN on both devices,
+							<li><b>PIN approval</b> &mdash; each join shows a matching 4-digit PIN on both devices,
 								with an accept/decline card (device, browser, file count and blurred background) so you
 								can confirm the right device before sharing</li>
-							<li data-icon="tag"><b>Categories</b> &mdash; every file is sorted automatically into one of eight
+							<li><b>Categories</b> &mdash; every file is sorted automatically into one of eight
 								categories (Images, Videos, Audio, Documents, Archives, Software, Code, Other) and can be
 								re-filed before sharing; filter by category on both sides</li>
-							<li data-icon="drop"><b>Direct, fast transfer</b> &mdash; encrypted device-to-device WebRTC DataChannels
+							<li><b>Direct, fast transfer</b> &mdash; encrypted device-to-device WebRTC DataChannels
 								with 256&nbsp;KB chunks and a 16&nbsp;MB send buffer, progress and estimated time left on
 								both sender and receiver, and a wavy Google-style progress bar</li>
-							<li data-icon="pick"><b>Pick up your way</b> &mdash; tap <b>Pick up</b> to download on the first click,
+							<li><b>Pick up your way</b> &mdash; tap <b>Pick up</b> to download on the first click,
 								<b>Pick up all</b> for the whole room, <b>Save again</b> anytime, or auto-save files as
 								they arrive</li>
-							<li data-icon="spark"><b>AirDrop &amp; tap-to-share animations</b> &mdash; accepting clears the card and
+							<li><b>AirDrop &amp; tap-to-share animations</b> &mdash; accepting clears the card and
 								sends a ~4-second bottom-to-top ripple with radar rings, droplets and a paired badge;
 								the receiver gets a top-middle drop that bounces the exact files into place with a
 								completion chime and haptic tap (respects Reduced motion)</li>
-							<li data-icon="glass"><b>Liquid glass</b> &mdash; refractive glass surfaces with edge optics, a specular
+							<li><b>Liquid glass</b> &mdash; refractive glass surfaces with edge optics, a specular
 								prismatic rim, depth and pointer-tracked highlights; choose Off, Soft, Deep or Ultra,
 								and it works over wallpapers too (kept light and see-through on phones)</li>
-							<li data-icon="palette"><b>Material 3 styling</b> &mdash; twenty accent colors plus Match device color
+							<li><b>Material 3 styling</b> &mdash; twenty accent colors plus Match device color
 								and Match wallpaper, light/dark/system themes, four fonts, three text sizes, three corner
 								styles, compact file list, bounce effects and Simple/Standard/Rich start-up animations</li>
-							<li data-icon="wallpaper"><b>Wallpapers &amp; ambient flow</b> &mdash; twelve built-in wallpapers and custom
+							<li><b>Wallpapers &amp; ambient flow</b> &mdash; twelve built-in wallpapers and custom
 								images, or drifting ambient color with adjustable flow speed and glow intensity</li>
-							<li data-icon="settings"><b>Thoughtful details</b> &mdash; settings search, right-click/long-press info cards,
+							<li><b>Thoughtful details</b> &mdash; settings search, right-click/long-press info cards,
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.49</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.50</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
 						</div>
-						<p class="about-status" id="update-status" hidden></p>
-						<p class="about-status" id="install-status" hidden></p>
+						<p class="about-status" id="update-status" hidden data-i18n-skip></p>
+						<p class="about-status" id="install-status" hidden data-i18n-skip></p>
 					</div>
 
 					<details class="card settings-card collapsible">
@@ -440,6 +470,14 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.50</summary>
+								<ul class="about-list">
+									<li>Added 16 languages with a Language setting under General, following your device language by default (including right-to-left Arabic)</li>
+									<li>Removed the decorative icons from the About page feature list</li>
+									<li>Added keyboard shortcuts on desktop (D drop, P pick up, S settings, Esc back/close) and refined the settings/upload/close icons</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.49</summary>
 								<ul class="about-list">
 									<li>Replaced OS emoji with one consistent SVG icon set so icons match on mobile and desktop and clearly represent their labels</li>
@@ -793,7 +831,7 @@
 			</section>
 		</main>
 
-		<div id="setting-info-overlay" class="setting-info-overlay" hidden>
+		<div id="setting-info-overlay" class="setting-info-overlay" hidden data-i18n-skip>
 			<div class="setting-info-scrim" data-setting-info-close="1"></div>
 			<div class="setting-info-card card" role="dialog" aria-modal="true" aria-labelledby="setting-info-title">
 				<div class="setting-info-flash" aria-hidden="true"></div>
@@ -808,7 +846,7 @@
 			</div>
 		</div>
 
-		<div id="join-request-overlay" class="join-request-overlay" hidden>
+		<div id="join-request-overlay" class="join-request-overlay" hidden data-i18n-skip>
 			<div class="join-request-scrim" data-join-close="1"></div>
 			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="join-request-title">
 				<div class="join-request-top">
@@ -834,7 +872,7 @@
 			</div>
 		</div>
 
-		<div id="join-wait-overlay" class="join-request-overlay" hidden>
+		<div id="join-wait-overlay" class="join-request-overlay" hidden data-i18n-skip>
 			<div class="join-request-scrim"></div>
 			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="join-wait-title">
 				<div class="join-request-top">
@@ -856,11 +894,11 @@
 			</div>
 		</div>
 
-		<div id="toast" class="toast" role="status" hidden></div>
+		<div id="toast" class="toast" role="status" hidden data-i18n-skip></div>
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.49" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.50" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.49';
+const VERSION = '0.2.50';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -103,7 +103,7 @@ const ICON_PATHS = {
   drop: '<path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M8.5 12.5a5 5 0 0 1 7 0"/>',
   pick: '<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   download: '<path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/>',
-  upload: '<path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 19h16"/>',
+  upload: '<path d="M12 20V5"/><path d="M7 10l5-5 5 5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3.5 3-3L20 17"/>',
   video: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5 15 12l-5 2.5z"/>',
   audio: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
@@ -112,8 +112,8 @@ const ICON_PATHS = {
   software: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5"/><path d="M12 12v9"/>',
   code: '<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m14 5-4 14"/>',
   other: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-1.87 1.87-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V20h-2.64v-.08a1.7 1.7 0 0 0-1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06-1.87-1.87.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H4v-2.64h.08a1.7 1.7 0 0 0 1.56-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06L6.11 5.56l.06.06a1.7 1.7 0 0 0 1.87.34h.02A1.7 1.7 0 0 0 9 4.4V4h2.64v.08a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06 1.87 1.87-.06.06a1.7 1.7 0 0 0-.34 1.87v.02a1.7 1.7 0 0 0 1.56 1H20v2.64h-.08a1.7 1.7 0 0 0-1.56 1z"/>',
-  close: '<path d="M6 6 18 18M18 6 6 18"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M17.01 17.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M17.01 6.99l1.77-1.77"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
   monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
@@ -140,19 +140,7 @@ function hydrateStaticIcons() {
   document.querySelectorAll('[data-icon]').forEach((el) => {
     const name = el.dataset.icon;
     delete el.dataset.icon;
-    if (!name) return;
-    if (el.tagName === 'LI') {
-      let wrap = el.querySelector('.about-icon');
-      if (!wrap) {
-        wrap = document.createElement('span');
-        wrap.className = 'about-icon';
-        wrap.setAttribute('aria-hidden', 'true');
-        el.insertBefore(wrap, el.firstChild);
-      }
-      wrap.innerHTML = icon(name);
-    } else {
-      el.innerHTML = icon(name);
-    }
+    if (name) el.innerHTML = icon(name);
   });
 }
 
@@ -184,6 +172,7 @@ const EXT_CATEGORY = {};
 })();
 
 const DEFAULT_SETTINGS = {
+  lang: 'auto',
   accent: 'green',
   accentSource: 'manual', // manual | device | wallpaper
   customAccentHue: 120,
@@ -214,12 +203,12 @@ const DEFAULT_SETTINGS = {
 };
 
 const INTRO_STYLES = {
-  'simple-pop':     { detail: 'simple',   label: 'Simple: quick pop.' },
-  'simple-fade':    { detail: 'simple',   label: 'Simple: clean fade.' },
-  'standard-glow':  { detail: 'standard', label: 'Standard: glow and stagger.' },
-  'standard-slide': { detail: 'standard', label: 'Standard: slide and settle.' },
-  'rich-spin':      { detail: 'rich',     label: 'Rich: spin, blur and ripple.' },
-  'rich-spark':     { detail: 'rich',     label: 'Rich: sparks and sweep.' },
+  'simple-pop':     { detail: 'simple',   label: t('Simple: quick pop.') },
+  'simple-fade':    { detail: 'simple',   label: t('Simple: clean fade.') },
+  'standard-glow':  { detail: 'standard', label: t('Standard: glow and stagger.') },
+  'standard-slide': { detail: 'standard', label: t('Standard: slide and settle.') },
+  'rich-spin':      { detail: 'rich',     label: t('Rich: spin, blur and ripple.') },
+  'rich-spark':     { detail: 'rich',     label: t('Rich: sparks and sweep.') },
 };
 
 const WALLPAPERS = {
@@ -376,7 +365,7 @@ const Main = {
       added++;
     }
     if (added > 0) {
-      toast(added === 1 ? 'Added 1 file' : `Added ${added} files`);
+      toast(added === 1 ? t('Added 1 file') : t('Added {n} files', { n: added }));
       state.filter = 'all';
       onHostFilesChanged();
     }
@@ -412,7 +401,7 @@ const Main = {
   async onClickGoLive() {
     unlockAudio();
     if (state.files.length === 0) {
-      toast('Add some files first');
+      toast(t('Add some files first'));
       return;
     }
     if (state.live) {
@@ -420,7 +409,7 @@ const Main = {
       return;
     }
     if (!window.Peer) {
-      toast('Network library failed to load - check the connection');
+      toast(t('Network library failed to load - check the connection'));
       return;
     }
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -436,10 +425,10 @@ const Main = {
         try { localStorage.setItem('dropnet-last-code', state.code); } catch (err) { /* ignore */ }
         requestWakeLock();
         if (state.settings.autoCopyCode) {
-          try { await navigator.clipboard.writeText(state.code); toast('Room is open - code copied'); }
-          catch (err) { toast('Room is open - share the code or link'); }
+          try { await navigator.clipboard.writeText(state.code); toast(t('Room is open - code copied')); }
+          catch (err) { toast(t('Room is open - share the code or link')); }
         } else {
-          toast('Room is open - share the code or link');
+          toast(t('Room is open - share the code or link'));
         }
         return;
       } catch (err) {
@@ -448,18 +437,18 @@ const Main = {
         return;
       }
     }
-    toast('Could not find a free room code - try again');
+    toast(t('Could not find a free room code - try again'));
   },
 
   onClickCopyCode() {
     const code = state.code;
     if (!code) return;
-    copyText(code, 'Code copied', 'Code: ' + code);
+    copyText(code, t('Code copied'), t('Code: ') + code);
   },
 
   onClickCopyLink() {
     if (!state.code) return;
-    copyText(shareUrl(), 'Link copied');
+    copyText(shareUrl(), t('Link copied'));
   },
 
   async onClickShare() {
@@ -468,8 +457,8 @@ const Main = {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'DropNet room',
-          text: `Join my DropNet room with code ${state.code}`,
+          title: t('DropNet room'),
+          text: t('Join my DropNet room with code {code}', { code: state.code }),
           url,
         });
         return;
@@ -478,14 +467,14 @@ const Main = {
         // fall through to copy
       }
     }
-    copyText(url, 'Link copied');
+    copyText(url, t('Link copied'));
   },
 
   onClickStop() {
     Main.stopPeer();
     state.live = false;
     $('live-panel').hidden = true;
-    toast('Sharing stopped');
+    toast(t('Sharing stopped'));
   },
 
 
@@ -498,14 +487,14 @@ const Main = {
     state.settings.deviceName = name;
     saveSettings();
     if (!/^[A-Z0-9]{5}$/.test(code)) {
-      setPickStatus('Enter the 5-character room code', true);
+      setPickStatus(t('Enter the 5-character room code'), true);
       return;
     }
     if (!window.Peer) {
-      setPickStatus('Network library failed to load - check the connection', true);
+      setPickStatus(t('Network library failed to load - check the connection'), true);
       return;
     }
-    setPickStatus('Connecting\u2026');
+    setPickStatus(t('Connecting…'));
     $('btn-join').disabled = true;
     try {
       await joinRoom(code, name, (msg) => setPickStatus(msg));
@@ -513,7 +502,7 @@ const Main = {
       showScreen('browse');
       $('browse-code').textContent = code;
       $('browse-devices').textContent = '';
-      setBrowseStatus('Waiting for the sender to accept\u2026');
+      setBrowseStatus(t('Waiting for the sender to accept\u2026'));
       renderChips('rx-chips', state.rx.files, state.rx.filter);
       renderRxList();
     } catch (err) {
@@ -529,7 +518,7 @@ const Main = {
     Main.stopPeer();
     resetReceiver();
     showScreen('pick');
-    setPickStatus('Join cancelled', false);
+    setPickStatus(t('Join cancelled'), false);
   },
 
   stopPeer,
@@ -549,7 +538,7 @@ const Main = {
       return;
     }
     if (!state.rx.conn || !state.rx.conn.open) {
-      toast('Not connected - the sender may have left');
+      toast(t('Not connected - the sender may have left'));
       return;
     }
     if (state.rx.active && state.rx.active.uid === uid) return;
@@ -561,7 +550,7 @@ const Main = {
   onClickPickUpAll() {
     unlockAudio();
     if (!state.rx.conn || !state.rx.conn.open) {
-      toast('Not connected - the sender may have left');
+      toast(t('Not connected - the sender may have left'));
       return;
     }
     const visible = sortFiles(state.rx.files.filter((f) => state.rx.filter === 'all' || f.category === state.rx.filter));
@@ -575,10 +564,10 @@ const Main = {
       added++;
     }
     if (!added) {
-      toast(visible.length ? 'All files are already saved or queued' : 'No files to pick up');
+      toast(visible.length ? t('All files are already saved or queued') : t('No files to pick up'));
       return;
     }
-    toast(`Picking up ${added} ${added === 1 ? 'file' : 'files'}…`);
+    toast(t('Picking up {n} {files}…', { n: added, files: t(added === 1 ? 'file' : 'files') }));
     pumpQueue();
   },
 
@@ -635,13 +624,13 @@ const Main = {
     saveSettings();
     applySettings();
     renderSettings();
-    if (id !== 'none') toast('Wallpaper on - ambient flow is off');
+    if (id !== 'none') toast(t('Wallpaper on - ambient flow is off'));
   },
 
   async onClickMatchDeviceColor() {
     const hue = await getDeviceAccentHue();
     if (hue == null) {
-      toast('Device color match is not available on this browser/OS');
+      toast(t('Device color match is not available on this browser/OS'));
       return;
     }
     state.settings.accentSource = 'device';
@@ -649,7 +638,7 @@ const Main = {
     saveSettings();
     applySettings();
     renderSettings();
-    toast('Matched device colors');
+    toast(t('Matched device colors'));
   },
 
   async onClickMatchWallpaper() {
@@ -659,7 +648,7 @@ const Main = {
       if (hue != null) state.customWallpaperHue = hue;
     }
     if (hue == null) {
-      toast('Pick a wallpaper first');
+      toast(t('Pick a wallpaper first'));
       return;
     }
     state.settings.accentSource = 'wallpaper';
@@ -667,7 +656,7 @@ const Main = {
     saveSettings();
     applySettings();
     renderSettings();
-    toast('Matched wallpaper colors');
+    toast(t('Matched wallpaper colors'));
   },
 
   onClickChooseWallpaper() {
@@ -678,7 +667,7 @@ const Main = {
     const file = fileList && fileList[0];
     if (!file) return;
     if (!file.type || !file.type.startsWith('image/')) {
-      toast('Pick an image file');
+      toast(t('Pick an image file'));
       return;
     }
     try {
@@ -687,7 +676,7 @@ const Main = {
       try { localStorage.setItem(WALLPAPER_KEY, dataUrl); }
       catch (err) {
         state.wallpaperData = '';
-        toast('That image is too large to save as wallpaper');
+        toast(t('That image is too large to save as wallpaper'));
         return;
       }
       state.settings.wallpaper = 'custom';
@@ -695,9 +684,9 @@ const Main = {
       saveSettings();
       applySettings();
       renderSettings();
-      toast('Wallpaper applied');
+      toast(t('Wallpaper applied'));
     } catch (err) {
-      toast('Could not load that image');
+      toast(t('Could not load that image'));
     } finally {
       const inp = $('wallpaper-input');
       if (inp) inp.value = '';
@@ -711,17 +700,17 @@ const Main = {
     saveSettings();
     applySettings();
     renderSettings();
-    toast('Wallpaper image removed');
+    toast(t('Wallpaper image removed'));
   },
 
   onClickFlowSpeed(value) {
-    if (wallpaperEnabled()) { toast('Turn off wallpaper to use ambient flow', true); return; }
+    if (wallpaperEnabled()) { toast(t('Turn off wallpaper to use ambient flow'), true); return; }
     Main.onClickSetting('flowSpeed', value);
   },
 
   onClickFlowSetting(prop, value) {
     if (wallpaperEnabled() && (prop === 'flowSpeed' || prop === 'glow')) {
-      toast('Turn off wallpaper to use ambient flow', true);
+      toast(t('Turn off wallpaper to use ambient flow'), true);
       return;
     }
     Main.onClickSetting(prop, value);
@@ -729,7 +718,7 @@ const Main = {
 
   onChangeBlobs(on) {
     if (wallpaperEnabled()) {
-      toast('Turn off wallpaper to use ambient flow', true);
+      toast(t('Turn off wallpaper to use ambient flow'), true);
       renderSettings();
       return;
     }
@@ -765,11 +754,11 @@ const Main = {
   },
 
   async onClickTestNotification() {
-    const sent = await showSystemNotification('DropNet test', {
+    const sent = await showSystemNotification(t('DropNet test'), {
       body: '\u{1F4E5} "photo.png" arrived from the network',
       tag: 'dropnet-test',
     }, true);
-    toast(sent ? 'Test notification sent' : 'Notifications are blocked - check this site\'s browser settings', true);
+    toast(sent ? t('Test notification sent') : t('Notifications are blocked - check this site\'s browser settings'), true);
   },
 
   onChangeAutoDownload(on) {
@@ -800,7 +789,7 @@ const Main = {
       return;
     }
     btn.disabled = true;
-    btn.textContent = 'Checking\u2026';
+    btn.textContent = t('Checking…');
     setAboutStatus('update-status', '');
     try {
       if (!/^https?:$/.test(location.protocol)) throw new Error('local file');
@@ -811,54 +800,70 @@ const Main = {
       if (!/^\d+(\.\d+)*$/.test(latest)) throw new Error('bad version');
       if (compareVersions(latest, VERSION) > 0) {
         state.updateVersion = latest;
-        btn.textContent = 'Update now';
-        setAboutStatus('update-status', `Version ${latest} is available. Tap Update now to reload DropNet.`);
-        toast(`Update available: v${latest}`, true);
+        btn.textContent = t('Update now');
+        setAboutStatus('update-status', t('Version {latest} is available. Tap Update now to reload DropNet.', { latest }));
+        toast(t('Version {latest} is available. Tap Update now to reload DropNet.', { latest }), true);
       } else {
-        setAboutStatus('update-status', `You're up to date - v${VERSION}.`);
-        toast(`You're up to date - v${VERSION}`, true);
+        setAboutStatus('update-status', t("You're up to date - v{version}.", { version: VERSION }));
+        toast(t("You're up to date - v{version}.", { version: VERSION }), true);
       }
     } catch (err) {
       const msg = location.protocol === 'file:'
-        ? 'Updates can only be checked from the hosted app.'
-        : 'Could not check for updates. Check your connection and try again.';
+        ? t('Updates can only be checked from the hosted app.')
+        : t('Could not check for updates. Check your connection and try again.');
       setAboutStatus('update-status', msg);
       toast(msg, true);
     } finally {
       btn.disabled = false;
-      if (!state.updateVersion) btn.textContent = 'Check for updates';
+      if (!state.updateVersion) btn.textContent = t('Check for updates');
     }
   },
 
   onClickInstallApp() {
     if (isStandalone()) {
-      setAboutStatus('install-status', 'DropNet is already installed on this device.');
-      toast('DropNet is already installed', true);
+      setAboutStatus('install-status', t('DropNet is already installed on this device.'));
+      toast(t('DropNet is already installed'), true);
       return;
     }
     if (state.installPrompt) {
       state.installPrompt.prompt();
       state.installPrompt.userChoice.then((choice) => {
         if (choice.outcome === 'accepted') {
-          setAboutStatus('install-status', 'Installing DropNet\u2026');
-          toast('Installing DropNet\u2026', true);
+          setAboutStatus('install-status', t('Installing DropNet\u2026'));
+          toast(t('Installing DropNet\u2026'), true);
         } else {
-          setAboutStatus('install-status', 'Install cancelled. You can try again any time.');
+          setAboutStatus('install-status', t('Install cancelled. You can try again any time.'));
         }
         state.installPrompt = null;
         refreshInstallButton();
       }).catch(() => {
-        setAboutStatus('install-status', 'Install did not start. You can try again any time.');
+        setAboutStatus('install-status', t('Install did not start. You can try again any time.'));
         state.installPrompt = null;
         refreshInstallButton();
       });
       return;
     }
     const msg = location.protocol === 'file:'
-      ? 'Open DropNet from airovet.com to install it.'
-      : 'Open your browser menu, then choose Install app or Add to Home screen.';
+      ? t('Open DropNet from airovet.com to install it.')
+      : t('Open your browser menu, then choose Install app or Add to Home screen.');
     setAboutStatus('install-status', msg);
     toast(msg, true);
+  },
+
+  onChangeLang(value) {
+    state.settings.lang = I18N_LANGS.some((l) => l.id === value) ? value : 'auto';
+    saveSettings();
+    applySettings();
+    renderSettings();
+    renderChips('drop-chips', state.files, state.filter);
+    renderDropList();
+    if (state.rx) {
+      renderChips('rx-chips', state.rx.files, state.rx.filter);
+      renderRxList();
+    }
+    $('btn-go-live').textContent = state.live ? t('Room is open ↓') : t('Drop on the network');
+    showScreen(currentScreen());
+    if (state.activeJoinRequest) showJoinRequest(state.activeJoinRequest);
   },
 
   onClickResetSettings() {
@@ -866,7 +871,7 @@ const Main = {
     saveSettings();
     applySettings();
     renderSettings();
-    toast('Settings reset');
+    toast(t('Settings reset'));
   },
 };
 
@@ -884,15 +889,60 @@ function currentScreen() {
   return 'home';
 }
 
+function addShortcutHints() {
+  const hints = [
+    { sel: '#screen-home .action-card[onclick*="Drop"] .action-card-title', key: 'D' },
+    { sel: '#screen-home .action-card[onclick*="Pick"] .action-card-title', key: 'P' },
+    { sel: '#btn-settings', key: 'S', pos: 'after' },
+    { sel: '#btn-go-live', key: 'Ctrl+Enter' },
+    { sel: '#btn-pick-up', key: 'Enter' },
+  ];
+  for (const h of hints) {
+    const el = document.querySelector(h.sel);
+    if (!el || el.querySelector('.kbd-hint') || el.nextElementSibling?.classList?.contains('kbd-hint')) continue;
+    const k = document.createElement('span');
+    k.className = 'kbd-hint';
+    k.textContent = h.key;
+    k.setAttribute('aria-hidden', 'true');
+    if (h.pos === 'after') el.insertAdjacentElement('afterend', k);
+    else el.appendChild(k);
+  }
+}
+
+function editableTarget(target) {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+function onGlobalKeydown(e) {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (editableTarget(e.target)) return;
+  const ov = $('setting-info-overlay');
+  if (ov && !ov.hidden) return;
+  if (state.activeJoinRequest) return;
+  const screen = currentScreen();
+  const k = e.key.toLowerCase();
+  if (k === 'escape') {
+    if (screen === 'settings' || screen === 'pick' || screen === 'browse') { Main.onGoBack(); e.preventDefault(); }
+    return;
+  }
+  if (k === 's' && screen !== 'settings') { Main.onClickSettings(); e.preventDefault(); return; }
+  if (k === 'd' && screen === 'home') { Main.onClickDrop(); e.preventDefault(); return; }
+  if (k === 'p' && screen === 'home') { Main.onClickPick(); e.preventDefault(); return; }
+  if (k === '?' && screen !== 'settings') { Main.onClickSettings(); Main.onClickSettingsTab('about'); e.preventDefault(); }
+}
+
 function showScreen(name) {
   const prev = state.firstShow ? null : currentScreen();
   for (const el of document.querySelectorAll('.screen')) {
     el.hidden = el.id !== 'screen-' + name;
   }
-  const title = SCREEN_TITLES[name];
+  const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.49" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.50" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -950,13 +1000,13 @@ function renderChips(containerId, files, filter) {
   el.innerHTML = '';
   const counts = { all: files.length };
   for (const f of files) counts[f.category] = (counts[f.category] || 0) + 1;
-  const chips = [{ id: 'all', icon: 'all', name: 'All' }, ...CATEGORIES];
+  const chips = [{ id: 'all', icon: 'all', name: t('All') }, ...CATEGORIES];
   for (const cat of chips) {
     const count = counts[cat.id] || 0;
     const btn = document.createElement('button');
     btn.className = 'chip' + (filter === cat.id ? ' selected' : '');
     btn.onclick = () => Main.onClickFilter(cat.id);
-    btn.innerHTML = `<span class="icon">${icon(cat.icon)}</span>${cat.name}` + (count ? ` &middot; ${count}` : '');
+    btn.innerHTML = `<span class="icon">${icon(cat.icon)}</span>${t(cat.name)}` + (count ? ` &middot; ${count}` : '');
     el.appendChild(btn);
   }
 }
@@ -985,16 +1035,16 @@ function renderDropList() {
         <div class="file-sub">${formatSize(f.size)}</div>
       </div>
       <select class="file-cat" onchange="Main.onFileCategoryChange(${f.uid}, this.value);"
-        aria-label="Category">
-        ${CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === f.category ? 'selected' : ''}>${c.name}</option>`).join('')}
+        aria-label="${t('Categories')}">
+        ${CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === f.category ? 'selected' : ''}>${t(c.name)}</option>`).join('')}
       </select>
-      <button class="file-x" onclick="Main.onRemoveFile(${f.uid});" aria-label="Remove">&#10005;</button>`;
+      <button class="file-x" onclick="Main.onRemoveFile(${f.uid});" aria-label="${t('Remove')}">&#10005;</button>`;
     row.querySelector('.file-name').textContent = f.name;
     list.appendChild(row);
   }
   $('drop-empty').hidden = state.files.length > 0;
   $('btn-go-live').disabled = state.files.length === 0;
-  $('btn-go-live').textContent = state.live ? 'Room is open \u2193' : 'Drop on the network';
+  $('btn-go-live').textContent = state.live ? t('Room is open \u2193') : t('Drop on the network');
 }
 
 function onHostFilesChanged() {
@@ -1011,7 +1061,7 @@ function openHostPeer(code) {
     state.peer = peer;
     const timer = setTimeout(() => {
       peer.destroy();
-      reject({ type: 'network', message: 'Timed out reaching the room service' });
+      reject({ type: 'network', message: t('Timed out reaching the room service') });
     }, 12000);
     peer.on('open', () => {
       clearTimeout(timer);
@@ -1041,10 +1091,10 @@ function platformInfo(ua = navigator.userAgent) {
   if (/iPhone/i.test(ua)) return { label: 'iPhone', icon: 'phone' };
   if (/iPad|Tablet/i.test(ua)) return { label: 'Tablet', icon: 'phone' };
   if (/Android/i.test(ua)) return { label: 'Android', icon: 'phone' };
-  if (/Windows/i.test(ua)) return { label: 'Windows PC', icon: 'monitor' };
+  if (/Windows/i.test(ua)) return { label: t('Windows PC'), icon: 'monitor' };
   if (/Macintosh|Mac OS/i.test(ua)) return { label: 'Mac', icon: 'monitor' };
-  if (/Linux/i.test(ua)) return { label: 'Linux PC', icon: 'monitor' };
-  return { label: 'Device', icon: 'monitor' };
+  if (/Linux/i.test(ua)) return { label: t('Linux PC'), icon: 'monitor' };
+  return { label: t('Device'), icon: 'monitor' };
 }
 
 function browserLabel(ua = navigator.userAgent) {
@@ -1053,7 +1103,7 @@ function browserLabel(ua = navigator.userAgent) {
   if (/Firefox\/|FxiOS\//i.test(ua)) return 'Firefox';
   if (/Chrome\/|CriOS\//i.test(ua)) return 'Chrome';
   if (/Safari\//i.test(ua)) return 'Safari';
-  return 'Browser';
+  return t('Browser');
 }
 
 function makePin() {
@@ -1064,7 +1114,7 @@ function joinInfoFromConn(conn) {
   const meta = (conn && conn.metadata) || {};
   const plat = platformInfo();
   return {
-    name: String(meta.name || 'A device').slice(0, 40),
+    name: String(meta.name || t('A device')).slice(0, 40),
     platform: String(meta.platform || plat.label).slice(0, 40),
     browser: String(meta.browser || browserLabel()).slice(0, 40),
     icon: meta.icon || plat.icon,
@@ -1116,15 +1166,15 @@ function showNextJoinRequest() {
   ov.classList.remove('accepting');
   $('join-request-icon').innerHTML = icon(req.info.icon);
   $('join-request-name').textContent = req.info.name;
-  $('join-request-sub').textContent = 'Wants to join this room and see your files';
+  $('join-request-sub').textContent = t('Wants to join this room and see your files');
   $('join-request-time').textContent = req.info.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   $('join-info-device').textContent = req.info.platform;
   $('join-info-browser').textContent = req.info.browser;
   const count = state.files.length;
   const bytes = state.files.reduce((sum, f) => sum + (f.size || 0), 0);
   $('join-info-files').textContent = count
-    ? `${count} ${count === 1 ? 'file' : 'files'} \u00b7 ${formatSize(bytes)}`
-    : 'No files';
+    ? `${count} ${t(count === 1 ? 'file' : 'files')} \u00b7 ${formatSize(bytes)}`
+    : t('No files');
   const pinEl = $('join-info-pin');
   if (pinEl) pinEl.textContent = req.pin || '----';
   ov.hidden = false;
@@ -1155,7 +1205,7 @@ function acceptJoinRequest() {
   renderDevices();
   highlightPairedDevice(conn.peer);
   if (conn.open) conn.send({ t: 'manifest', files: manifest(), devices: state.devices.size });
-  toast(`${info.name} joined`);
+  toast(t('{name} joined', { name: info.name }));
 }
 
 function declineJoinRequest() {
@@ -1165,7 +1215,7 @@ function declineJoinRequest() {
   dismissJoinRequest();
   try { conn.send({ t: 'declined' }); } catch (err) { /* ignore */ }
   setTimeout(() => { try { conn.close(); } catch (err) { /* ignore */ } }, 150);
-  toast(`Declined ${info.name}`);
+  toast(t('Declined {name}', { name: info.name }));
 }
 
 function onHostConnection(conn) {
@@ -1210,11 +1260,11 @@ function renderDevices() {
     let status = '';
     if (st) {
       const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt });
-      const etaText = st.done ? 'done' : (eta ? formatEta(eta) : 'sending\u2026');
+      const etaText = st.done ? t('done') : (eta ? formatEta(eta) : t('sending\u2026'));
       const width = st.done ? 100 : Math.max(pct, 2);
       const indeterminate = !st.done && pct < 2;
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
-        <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="Sending progress"><div class="progress-fill" style="width:${width}%"></div></div>`;
+        <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="${t('sending…')}"><div class="progress-fill" style="width:${width}%"></div></div>`;
     }
     return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${status}</div>`;
   }).join('');
@@ -1336,9 +1386,9 @@ function attemptJoin(code, name, onStatus) {
       state.rx.conn = null;
       reject(err);
     };
-    timer = setTimeout(() => fail({ type: 'network', message: 'Timed out connecting', retryable: true }), JOIN_TIMEOUT_MS);
+    timer = setTimeout(() => fail({ type: 'network', message: t('Timed out connecting'), retryable: true }), JOIN_TIMEOUT_MS);
     hintTimer = setTimeout(() => {
-      if (!settled && onStatus) onStatus('Still connecting\u2026 keep both devices on the same Wi\u2011Fi');
+      if (!settled && onStatus) onStatus(t('Still connecting\u2026 keep both devices on the same Wi\u2011Fi'));
     }, 9000);
     peer.on('open', () => {
       if (settled) return;
@@ -1356,19 +1406,19 @@ function attemptJoin(code, name, onStatus) {
         if (settled) return;
         settled = true;
         clearTimers();
-        if (onStatus) onStatus('Waiting for the sender to accept\u2026');
+        if (onStatus) onStatus(t('Waiting for the sender to accept\u2026'));
         showJoinWaitOverlay(code, '----');
         resolve();
       });
       conn.on('data', onRxData);
       conn.on('close', () => {
         if (conn._declined) return;
-        if (!settled) fail({ type: 'network', message: 'The sender closed the connection' });
-        else onRxLost('The sender has left the room');
+        if (!settled) fail({ type: 'network', message: t('The sender closed the connection') });
+        else onRxLost(t('The sender has left the room'));
       });
       conn.on('error', () => {
-        if (!settled) fail({ type: 'network', message: 'Connection failed - check both devices are on the same Wi-Fi', retryable: true });
-        else onRxLost('Connection problem');
+        if (!settled) fail({ type: 'network', message: t('Connection failed - check both devices are on the same Wi-Fi'), retryable: true });
+        else onRxLost(t('Connection problem'));
       });
     });
     peer.on('error', (err) => fail(err));
@@ -1384,7 +1434,7 @@ async function joinRoom(code, name, onStatus) {
       return await attemptJoin(code, name, onStatus);
     } catch (err) {
       if (attempt === 0 && err && err.retryable) {
-        if (onStatus) onStatus('Retrying connection\u2026');
+        if (onStatus) onStatus(t('Retrying connection\u2026'));
         continue;
       }
       throw err;
@@ -1424,13 +1474,13 @@ function onRxData(msg) {
       const firstDrop = !rx.dropAnimated && prevCount === 0 && rx.files.length > 0;
       if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
         const added = rx.files.length - prevCount;
-        const text = added === 1 ? '1 new file in the room' : `${added} new files in the room`;
+        const text = added === 1 ? t('1 new file in the room') : t('{n} new files in the room', { n: added });
         toast(text);
-        showSystemNotification('New files in DropNet', { body: text, tag: 'dropnet-new-files' });
+        showSystemNotification(t('New files in DropNet'), { body: text, tag: 'dropnet-new-files' });
       }
       rx.deviceCount = msg.devices || rx.deviceCount;
       $('browse-devices').textContent =
-        rx.deviceCount === 1 ? '1 device in the room' : `${rx.deviceCount} devices in the room`;
+        rx.deviceCount === 1 ? t('1 device in the room') : t('{n} devices in the room', { n: rx.deviceCount });
       renderChips('rx-chips', rx.files, rx.filter);
       renderRxList();
       if (firstDrop) {
@@ -1459,7 +1509,7 @@ function onRxData(msg) {
       rx.saves.set(act.uid, { url });
       if (state.settings.autoDownload || act.manual) {
         triggerDownload(url, act.name);
-        if (act.manual && !state.settings.autoDownload) toast('Download started');
+        if (act.manual && !state.settings.autoDownload) toast(t('Download started'));
       }
       act.done = true;
       renderRxList();
@@ -1471,7 +1521,7 @@ function onRxData(msg) {
       Main.stopPeer();
       resetReceiver();
       showScreen('pick');
-      setPickStatus('Declined by the sender - ask them to accept your device', true);
+      setPickStatus(t('Declined by the sender - ask them to accept your device'), true);
       break;
     }
   }
@@ -1498,7 +1548,7 @@ function pumpQueue() {
   const uid = item && item.uid ? item.uid : item;
   const manual = !!(item && item.manual);
   if (!rx.conn || !rx.conn.open) {
-    toast('Not connected');
+    toast(t('Not connected'));
     return;
   }
   if (!rx.files.some((f) => f.uid === uid)) return;
@@ -1515,12 +1565,12 @@ function escapeHtml(s) {
 function formatEta(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return '';
   const s = Math.max(1, Math.round(seconds));
-  if (s < 60) return `${s}s left`;
+  if (s < 60) return t('{s}s left', { s });
   const m = Math.floor(s / 60);
   const rs = s % 60;
-  if (m < 60) return `${m}m ${rs}s left`;
+  if (m < 60) return t('{m}m {rs}s left', { m, rs });
   const h = Math.floor(m / 60);
-  return `${h}h ${m % 60}m left`;
+  return t('{h}h {m}m left', { h, m: m % 60 });
 }
 
 function transferStats(act) {
@@ -1569,7 +1619,7 @@ function renderRxList() {
     row.dataset.uid = f.uid;
     const subText = active
       ? `${formatSize(active.received || 0)} / ${formatSize(active.size || f.size)}`
-      : (requested ? 'Starting transfer\u2026' : formatSize(f.size));
+      : (requested ? t('Starting transfer\u2026') : formatSize(f.size));
     row.innerHTML = `
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
       <div class="file-main">
@@ -1581,13 +1631,13 @@ function renderRxList() {
     row.querySelector('.file-name').textContent = f.name;
     const btn = row.querySelector('.file-btn');
     if (saved) {
-      btn.textContent = 'Save again';
+      btn.textContent = t('Save again');
       btn.onclick = () => Main.onSaveFile(f.uid);
     } else if (busy) {
-      btn.textContent = active ? 'Receiving\u2026' : 'Starting\u2026';
+      btn.textContent = t(active ? 'Receiving…' : 'Starting…');
       btn.disabled = true;
     } else {
-      btn.textContent = 'Pick up';
+      btn.textContent = t('Pick up');
       btn.onclick = () => Main.onSaveFile(f.uid);
     }
     list.appendChild(row);
@@ -1710,7 +1760,7 @@ function spawnRipple(origin) {
     <div class="dropnet-ring r2"></div>
     <div class="dropnet-ring r3"></div>
     <div class="dropnet-particles">${particles}</div>
-    <div class="dropnet-pair-badge"><span class="pair-check">&#10003;</span><span>${fromTop ? 'Files dropped in' : 'Paired'}</span></div>
+    <div class="dropnet-pair-badge"><span class="pair-check">&#10003;</span><span>${fromTop ? t('Files dropped in') : t('Paired')}</span></div>
   `;
   document.body.appendChild(layer);
   let removed = false;
@@ -1832,13 +1882,14 @@ function getActiveAccent() {
   const sset = state.settings;
   if (sset.accentSource === 'device' || sset.accentSource === 'wallpaper') {
     const hue = Number(sset.customAccentHue);
-    return { id: 'custom', name: 'Custom', hue: Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, chroma: 1, swatch: [Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, 60, 45] };
+    return { id: 'custom', name: t('Custom'), hue: Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, chroma: 1, swatch: [Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, 60, 45] };
   }
   return ACCENTS.find((a) => a.id === sset.accent) || ACCENTS[0];
 }
 
 function applySettings() {
   const sset = state.settings;
+  I18N.apply(sset.lang);
   if (sset.wallpaper === 'custom' && !state.wallpaperData) sset.wallpaper = 'none';
   const accent = getActiveAccent();
   const h = accent.hue;
@@ -1971,7 +2022,7 @@ function openSettingInfo(card, opts = {}) {
   clearTimeout(ov._hideTimer);
   clearTimeout(ov._openTimer);
   ov.dataset.settingId = card.dataset.settingId || '';
-  title.textContent = card.dataset.settingTitle || (card.querySelector('.settings-title')?.textContent.trim()) || 'Setting';
+  title.textContent = card.dataset.settingTitle || (card.querySelector('.settings-title')?.textContent.trim()) || t('Setting');
   desc.textContent = card.dataset.settingDesc || 'Press and hold (or right-click) a setting to see it here.';
   body.innerHTML = '';
   const clone = card.cloneNode(true);
@@ -2134,6 +2185,7 @@ function installSettingsInfoHandlers() {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeSettingInfo();
     });
+    document.addEventListener('keydown', onGlobalKeydown);
   }
 }
 
@@ -2145,8 +2197,8 @@ function renderSettings() {
     for (const a of ACCENTS) {
       const btn = document.createElement('button');
       btn.className = 'swatch';
-      btn.title = a.name;
-      btn.setAttribute('aria-label', a.name);
+      btn.title = t(a.name);
+      btn.setAttribute('aria-label', t(a.name));
       btn.onclick = () => Main.onClickAccent(a.id);
       row.appendChild(btn);
     }
@@ -2159,9 +2211,9 @@ function renderSettings() {
 
   const note = $('accent-source-note');
   if (note) {
-    if (sset.accentSource === 'device') note.textContent = 'Using your device colors (when the browser exposes them).';
-    else if (sset.accentSource === 'wallpaper') note.textContent = 'Accent is matched to the selected site wallpaper.';
-    else note.textContent = 'Using a manual accent color.';
+    if (sset.accentSource === 'device') note.textContent = t('Using your device colors (when the browser exposes them).');
+    else if (sset.accentSource === 'wallpaper') note.textContent = t('Accent is matched to the selected site wallpaper.');
+    else note.textContent = t('Using a manual accent color.');
   }
   const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow' };
   for (const seg of document.querySelectorAll('.segmented')) {
@@ -2187,6 +2239,10 @@ function renderSettings() {
   $('set-autocopy').checked = sset.autoCopyCode;
   $('set-compact').checked = sset.compactList;
   if (document.activeElement !== $('set-name')) $('set-name').value = sset.deviceName || guessDeviceName();
+  const langSel = $('set-lang');
+  if (langSel) langSel.value = sset.lang || 'auto';
+  const liveDevs = $('live-devices');
+  if (liveDevs && !liveDevs.querySelector('.live-device-card')) liveDevs.textContent = t('Waiting…');
 
   const wallOn = wallpaperEnabled();
   for (const btn of document.querySelectorAll('.wallpaper-swatch')) {
@@ -2204,8 +2260,8 @@ function renderSettings() {
   if (flowCard) flowCard.classList.toggle('disabled', wallOn);
   const flowNote = $('flow-note');
   if (flowNote) flowNote.textContent = wallOn
-    ? 'Wallpaper is on, so ambient flow is off. Remove the wallpaper to use flow.'
-    : 'Drifting color behind the glass. Turn off wallpaper to use flow.';
+    ? t('Wallpaper is on, so ambient flow is off. Remove the wallpaper to use flow.')
+    : t('Drifting color behind the glass. Turn off wallpaper to use flow.');
 
   refreshInstallButton();
   const tab = state.settingsTab || 'general';
@@ -2268,6 +2324,7 @@ function loadSettings() {
     state.settings.glass = state.settings.glass ? 'soft' : 'off';
   }
   if (!['off', 'soft', 'deep', 'ultra'].includes(state.settings.glass)) state.settings.glass = 'soft';
+  if (!I18N_LANGS.some((l) => l.id === state.settings.lang)) state.settings.lang = 'auto';
   delete state.settings.mode; // 0.2.x mode selector removed
   if (!['manual', 'device', 'wallpaper'].includes(state.settings.accentSource)) state.settings.accentSource = 'manual';
   if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;
@@ -2350,13 +2407,13 @@ function guessDeviceName() {
 function describePeerError(err) {
   const type = err && err.type;
   switch (type) {
-    case 'peer-unavailable': return 'Room not found - check the code and make sure the sender is still sharing';
-    case 'network': return err.message === 'Timed out connecting'
+    case 'peer-unavailable': return t('Room not found - check the code and make sure the sender is still sharing');
+    case 'network': return err.message === t('Timed out connecting')
       ? 'Connection timed out - make sure both devices are on the same Wi-Fi (not a guest network) and try again'
-      : (err.message || 'Network problem - try again');
-    case 'browser-incompatible': return 'This browser does not support direct connections';
-    case 'unavailable-id': return 'That room code is taken - try again';
-    default: return (err && err.message) || 'Something went wrong - try again';
+      : (err.message || t('Network problem - try again'));
+    case 'browser-incompatible': return t('This browser does not support direct connections');
+    case 'unavailable-id': return t('That room code is taken - try again');
+    default: return (err && err.message) || t('Something went wrong - try again');
   }
 }
 
@@ -2581,8 +2638,8 @@ function refreshInstallButton() {
   const installed = isStandalone();
   btn.hidden = installed;
   btn.title = state.installPrompt
-    ? 'Install DropNet on this device'
-    : 'How to install DropNet';
+    ? t('Install DropNet on this device')
+    : t('How to install DropNet');
   if (installed) setAboutStatus('install-status', '');
 }
 
@@ -2628,6 +2685,7 @@ function releaseWakeLock() {
 
 function init() {
   hydrateStaticIcons();
+  addShortcutHints();
   loadSettings();
   applySettings();
   installGlassSheen();
@@ -2639,7 +2697,7 @@ function init() {
     link.href = 'manifest.json?v=' + VERSION;
     document.head.appendChild(link);
   } else if (location.protocol === 'file:') {
-    setTimeout(() => toast('Opened as a local file - for pairing, serve the app over http or host it online'), 600);
+    setTimeout(() => toast(t('Opened as a local file - for pairing, serve the app over http or host it online')), 600);
   }
 
   // Service worker is only used to send real notifications; it does not cache files.
@@ -2655,7 +2713,7 @@ function init() {
   window.addEventListener('appinstalled', () => {
     state.installPrompt = null;
     refreshInstallButton();
-    toast('DropNet installed', true);
+    toast(t('DropNet installed'), true);
   });
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -2710,6 +2768,13 @@ function init() {
   });
   $('code-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') Main.onClickJoin();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey) return;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !editableTarget(e.target) && currentScreen() === 'drop' && !state.live) {
+      Main.onClickGoLive();
+      e.preventDefault();
+    }
   });
 
   // About versions

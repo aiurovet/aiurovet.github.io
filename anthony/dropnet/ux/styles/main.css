@@ -159,14 +159,19 @@ a:hover {
   z-index: 10;
 }
 .app-bar-action {
+  align-items: center;
   background: var(--surface-container);
   border: none;
   border-radius: var(--shape-full);
   color: var(--on-surface);
   cursor: pointer;
+  display: inline-flex;
   flex: none;
   font: inherit;
   height: 2.75em;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
   transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast);
   width: 2.75em;
 }
@@ -2168,13 +2173,6 @@ html[data-wallpaper="on"] .app-bar {
   width: 1.4em;
 }
 .action-card-chevron .ui-icon { height: 1em; width: 1em; }
-.about-icon {
-  color: var(--primary);
-  display: inline-flex;
-  margin-right: 0.3em;
-  vertical-align: -0.16em;
-}
-.about-icon .ui-icon { height: 1.05em; width: 1.05em; }
 
 /* MOBILE LIQUID GLASS: light, translucent, real refraction instead of an opaque slab */
 
@@ -2218,4 +2216,34 @@ html[data-wallpaper="on"] .app-bar {
   html[data-glass="on"] .dropzone {
     background: color-mix(in srgb, var(--glass-tint) 55%, transparent);
   }
+}
+
+/* Right-to-left languages (Arabic) */
+[dir="rtl"] .card,
+[dir="rtl"] .as-button { text-align: right; }
+[dir="rtl"] .join-info-row b { text-align: left; }
+[dir="rtl"] .join-pin {
+  background-position: calc(0% + 1.1em) calc(50% - 0.15em), calc(0% + 0.75em) calc(50% - 0.15em);
+  padding-right: 0;
+  padding-left: 2.2em;
+}
+
+/* Keyboard shortcut hints (desktop only) */
+.kbd-hint {
+  background: var(--surface-container-high);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent);
+  border-radius: 0.45em;
+  color: var(--on-surface-variant);
+  display: inline-flex;
+  font-family: var(--font-ui);
+  font-size: 0.72em;
+  font-weight: 600;
+  line-height: 1;
+  margin-left: 0.55em;
+  padding: 0.28em 0.45em;
+  vertical-align: middle;
+}
+[dir="rtl"] .kbd-hint { margin-left: 0; margin-right: 0.55em; }
+@media (max-width: 680px), (pointer: coarse) {
+  .kbd-hint { display: none !important; }
 }
