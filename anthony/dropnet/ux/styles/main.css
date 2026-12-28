@@ -595,6 +595,29 @@ html .file-icon.has-thumb {
   font-weight: 700;
   padding: 1.5em 2em;
 }
+.speed-list { display: grid; gap: 1em; margin: 0.9em 0; }
+.speed-row { overflow-wrap: anywhere; }
+.speed-row p { margin: 0.25em 0 0; }
+.speed-numbers { font-variant-numeric: tabular-nums; font-weight: 600; white-space: pre-wrap; }
+.speed-row .progress { margin-top: 0.5em; }
+.tour-card { text-align: center; }
+.tour-top { align-items: center; display: flex; justify-content: space-between; min-height: 2.4em; }
+.tour-top .footnote { margin: 0; }
+.tour-icon {
+  align-items: center;
+  background: var(--primary-container);
+  border-radius: 50%;
+  color: var(--on-primary-container);
+  display: flex;
+  height: 5.5em;
+  justify-content: center;
+  margin: 0.8em auto 1em;
+  width: 5.5em;
+}
+.tour-icon svg { height: 2.6em; width: 2.6em; }
+#tour-text { margin: 0.5em 0 1.2em; min-height: 4.6em; }
+.tour-actions { display: flex; gap: 0.6em; }
+.tour-actions .btn { flex: 1; padding-inline: 0.6em; }
 .camera-card { max-width: min(94vw, 36em); }
 .camera-view {
   background: #000;

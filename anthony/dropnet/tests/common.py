@@ -82,8 +82,10 @@ class Lab:
         ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin='http://127.0.0.1:8123')
         return ctx
 
-    def page(self, name='', ctx=None, query='', settle=2000, **kw):
+    def page(self, name='', ctx=None, query='', settle=2000, newcomer=False, **kw):
         g = (ctx or self.context(**kw)).new_page()
+        if not newcomer: # or the tour would cover the page
+            g.add_init_script("localStorage.getItem('dropnet-tour') || localStorage.setItem('dropnet-tour', 'seen')")
         g.on('pageerror', lambda e: (self.errors.append(str(e)), print('ERROR', name, e, flush=True)))
         g.add_init_script(LOCAL_PEER + NOTES)
         g.dl = []

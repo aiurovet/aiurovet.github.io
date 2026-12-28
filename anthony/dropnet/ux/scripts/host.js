@@ -328,6 +328,7 @@ function onHostConnection(conn) {
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
     if (msg.t === 'got') onGot(conn, msg.uid);
+    if (msg.t === 'speed' || msg.t === 'speed-back') onSpeed(conn, msg);
     if (msg.t === 'voice-get') sendVoiceTo(conn, msg.id);
     if (msg.t === 'inbox' && conn._pair) rememberInbox(conn._pair, msg.inbox);
     if (msg.t === 'verify') answerVerify(conn, msg).catch(() => {});

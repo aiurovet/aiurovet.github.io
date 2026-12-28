@@ -51,6 +51,26 @@ const Main = {
     renderChatQuote();
   },
 
+  onClickTour() {
+    startTour();
+  },
+
+  onStepTour(how) {
+    stepTour(how);
+  },
+
+  onExitTour() {
+    endTour();
+  },
+
+  onClickSpeed() {
+    runSpeedTest();
+  },
+
+  onCloseSpeed() {
+    closeSpeedTest();
+  },
+
   onSendVoice() {
     endVoice(true);
   },

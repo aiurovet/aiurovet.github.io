@@ -190,6 +190,8 @@ function onGlobalKeydown(e) {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (stepPhoto(e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault(); }
     return;
   }
+  if (!$('tour-overlay').hidden) { onTourKey(e); return; }
+  if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }
   if (!$('camera-overlay').hidden) { if (e.key === 'Escape') { closeCamera(); e.preventDefault(); } return; }
   if (!$('scan-overlay').hidden) { if (e.key === 'Escape') { stopScan(); e.preventDefault(); } return; }
   const screen = currentScreen();

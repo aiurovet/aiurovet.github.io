@@ -140,6 +140,8 @@ function onRxData(msg) {
       rx.hostCanTake = /^\d+(\.\d+)*$/.test(msg.version) && compareVersions(msg.version, '0.2.66') >= 0;
       rx.hostHasPreviews = rx.hostCanTake && compareVersions(msg.version, '0.2.68') >= 0;
       rx.hostHasVoice = rx.hostCanTake && compareVersions(msg.version, '0.2.78') >= 0;
+      rx.hostHasSpeed = rx.hostCanTake && compareVersions(msg.version, '0.2.79') >= 0;
+      $('btn-speed-rx').hidden = !rx.hostHasSpeed;
       $('btn-offer').hidden = !rx.hostCanTake;
       $('btn-camera-rx').hidden = !rx.hostCanTake || !canUseCamera();
       $('btn-paste-rx').hidden = !rx.hostCanTake || !canPasteButton();
@@ -156,6 +158,11 @@ function onRxData(msg) {
     case 'pull-ack':
     case 'pull-cancel': {
       onPull(rx.conn, msg);
+      break;
+    }
+    case 'speed':
+    case 'speed-back': {
+      onSpeed(rx.conn, msg);
       break;
     }
     case 'got': {

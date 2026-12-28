@@ -59,6 +59,7 @@ function installDropAnywhere() {
 /* INIT */
 
 function init() {
+  noteNewcomer();
   hydrateStaticIcons();
   addShortcutHints();
   loadSettings();
@@ -197,6 +198,7 @@ function init() {
     returnToRoom();
   }
   playIntro();
+  offerTour();
   startNearby();
   document.addEventListener('visibilitychange', onNearbyReturn);
   window.addEventListener('online', onNearbyReturn);

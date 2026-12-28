@@ -236,6 +236,9 @@ function resetReceiver() {
   rx.hostCanTake = false;
   rx.hostHasPreviews = false;
   rx.hostHasVoice = false;
+  rx.hostHasSpeed = false;
+  $('btn-speed-rx').hidden = true;
+  closeSpeedTest();
   rx.thumbs = new Map();
   closePreview();
   rx.selecting = false;
