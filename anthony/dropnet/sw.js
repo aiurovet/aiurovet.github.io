@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.61';
+const VERSION = '0.2.62';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const SHELL = [
@@ -123,11 +123,16 @@ self.addEventListener('fetch', (event) => {
 // Tapping a notification brings DropNet forward on the right screen.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const screen = (event.notification.data || {}).screen;
+  const { screen, request } = event.notification.data || {};
   event.waitUntil((async () => {
     const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const page = pages.find((p) => p.url.startsWith(self.registration.scope));
     if (!page) { await self.clients.openWindow('./'); return; }
+    if (event.action) {
+      // Every open DropNet page gets the answer; only the one that asked knows the request.
+      for (const p of pages) p.postMessage({ t: 'dropnet-answer', request, action: event.action });
+      return;
+    }
     page.postMessage({ t: 'dropnet-open', screen });
     try { await page.focus(); } catch (err) { /* not allowed */ }
   })());

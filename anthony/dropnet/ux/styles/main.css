@@ -385,6 +385,10 @@ textarea.text-input {
   flex-direction: column;
   gap: 0.4em;
 }
+.live-device-card.away { border-style: dashed; }
+.live-device-card.away .live-device-pill { opacity: 0.65; }
+.join-info-row[hidden] { display: none; }
+.join-request-note[hidden] + .join-request-actions { margin-top: 1.1em; }
 .live-device-cancel {
   margin-top: 0.6em;
 }
