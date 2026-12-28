@@ -47,8 +47,10 @@ function sendOffers() {
 // The room asks for one of our files, for itself or for another guest.
 function onPull(conn, msg) {
   if (msg.t === 'pull') {
-    if (state.offers.some((f) => f.uid === msg.uid)) queueFile(conn, msg.uid, msg.offset, true);
-    else conn.send({ t: 'file-cancel', uid: msg.uid, reason: 'gone' });
+    if (state.offers.some((f) => f.uid === msg.uid)) {
+      queueFile(conn, msg.uid, msg.offset, true);
+      conn._jobs[conn._jobs.length - 1].who = String(msg.who || '').slice(0, 40);
+    } else conn.send({ t: 'file-cancel', uid: msg.uid, reason: 'gone' });
     return;
   }
   for (const job of conn._jobs || []) {
@@ -88,6 +90,7 @@ function takeOffers(conn, list) {
       name: raw.name.slice(0, 255) || 'unnamed', mime: String(raw.mime || '').slice(0, 100),
       category: byCat(raw.category).id, to: typeof raw.to === 'string' ? raw.to.slice(0, 40) : '',
       trusted: !!(conn._pair && conn._pair.admit),
+      thumb: member.thumbs && member.thumbs.get(raw.uid),
     });
   }
   state.guestFiles = [...state.guestFiles.filter((f) => f.ownerId !== member.id), ...now];
@@ -145,7 +148,7 @@ function relayFile(conn, job, file) {
       }
     }, 200);
     src._relay = relay;
-    src.send({ t: 'pull', uid: file.ref, offset: job.offset });
+    src.send({ t: 'pull', uid: file.ref, offset: job.offset, who: conn === hostPort ? state.hostName : sendName(conn) });
   }));
   src._pulling = run;
   return run;

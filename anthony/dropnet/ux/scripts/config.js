@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.67';
+const VERSION = '0.2.68';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -27,7 +27,7 @@ const PEER_CONFIG = {
     { urls: 'stun:stun.cloudflare.com:3478' },
   ],
 };
-const JOIN_TIMEOUT_MS = 28000;         // allow slower ICE negotiation
+const JOIN_TIMEOUTS_MS = [8000, 14000, 28000]; // a stalled attempt retries soon; the last one allows slow networks
 const PEER_PREFIX = 'dropnet-v1-';     // PeerJS id namespace
 const DISK_MIN_SIZE = 64 * 1024 * 1024;       // stream files this big to disk instead of memory
 const DISK_BATCH = 4 * 1024 * 1024;           // write to disk in batches
@@ -234,6 +234,7 @@ const DEFAULT_SETTINGS = {
   autoDownload: false,
   autoTrusted: false,
   findable: true,
+  keepHistory: true,
   autoCopyCode: false,
   compactList: false,
   wallpaper: 'none',

@@ -136,7 +136,7 @@ function showNextJoinRequest() {
   $('join-request-title').textContent = back ? t('Keep sharing with {name}?', { name: req.info.name }) : t('Device wants to join');
   $('join-request-note').hidden = back;
   $('join-info-pin').parentElement.hidden = back && supports(req.conn, '0.2.62');
-  $('join-trust').hidden = back || !!req.conn._pair || !trustAvailable() || !supports(req.conn, '0.2.65');
+  $('join-trust').hidden = back || !!(req.conn._pair && req.conn._pair.admit) || !trustAvailable() || !supports(req.conn, '0.2.65');
   $('join-trust-check').checked = false;
   $('btn-join-accept').textContent = t(back ? 'Keep sharing' : 'Accept');
   $('btn-join-decline').textContent = t(back ? 'Stop sharing' : 'Decline');
@@ -233,6 +233,7 @@ function admit(conn, name, oldToken) {
   if (supports(conn, '0.2.61')) {
     conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...wireChat(x), own: x.by === token })) });
   }
+  shareThumbs();
 }
 
 // The device dropped out without leaving. Short hiccups pass silently; after that the sender is told.
@@ -329,6 +330,7 @@ function onHostConnection(conn) {
     if (msg.t === 'inbox' && conn._pair) rememberInbox(conn._pair, msg.inbox);
     if (msg.t === 'verify') answerVerify(conn, msg).catch(() => {});
     if (msg.t === 'offer') takeOffers(conn, msg.files);
+    if (msg.t === 'thumb') takeGuestThumb(conn, msg);
     if (msg.t === 'leave') state.members.delete(conn._token);
     if (msg.t === 'chat') hostChat(conn, msg.msg);
     if (msg.t === 'cancel') cancelJobs(conn, msg.uid);
@@ -360,6 +362,7 @@ function broadcastManifest(except) {
   for (const conn of state.conns.values()) {
     if (conn.open && conn !== except) conn.send(manifestMessage(conn));
   }
+  shareThumbs();
   refreshHostReceiver();
   renderDropList();
 }
@@ -481,7 +484,8 @@ function sendName(conn) {
   return state.devices.get(conn.peer) || '';
 }
 
-function finishSendStatus(conn, uid, entry, startedAt) {
+function finishSendStatus(conn, uid, entry, startedAt, who) {
+  if (entry.file) addHistory('out', entry.name, entry.size, who || sendName(conn)); // not files we only pass on
   updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
   notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: sendName(conn) }), `sent-${conn.peer}-${uid}`, 'drop');
   setTimeout(() => {
@@ -536,7 +540,7 @@ async function serveFile(conn, job) {
   }
   if (!conn.open) return; // the device left, and its status went with it
   conn.send({ t: 'file-end', uid });
-  finishSendStatus(conn, uid, entry, startedAt);
+  finishSendStatus(conn, uid, entry, startedAt, job.who);
 }
 
 function drain(dc) {

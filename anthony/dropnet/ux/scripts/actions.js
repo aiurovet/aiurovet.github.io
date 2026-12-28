@@ -66,7 +66,7 @@ const Main = {
 
   onClickDrop() {
     state.role = 'drop';
-    startNearby();
+    onNearbyReturn();
     renderNearby();
     showScreen('drop');
     state.filter = 'all';
@@ -188,9 +188,10 @@ const Main = {
   onFilesChosen(fileList) {
     if (isGuest() && !guestCanShare()) { toast(t('Not connected')); return; }
     const target = myShares();
+    const entries = [];
     let added = 0;
     for (const file of fileList) {
-      target.push({
+      const entry = {
         uid: ++state.uidSeq,
         to: '',
         name: file.name || 'unnamed',
@@ -198,13 +199,16 @@ const Main = {
         mime: file.type || '',
         category: categorize(file),
         file,
-      });
+      };
+      target.push(entry);
+      entries.push(entry);
       added++;
     }
     if (added > 0) {
       toast(added === 1 ? t('Added 1 file') : t('Added {n} files', { n: added }));
       if (!isGuest()) state.filter = 'all';
       onSharesChanged();
+      makeThumbs(entries);
     }
   },
 
@@ -647,6 +651,19 @@ const Main = {
       tag: 'dropnet-test',
     }, true);
     toast(sent ? t('Test notification sent') : t('Notifications are blocked - check this site\'s browser settings'), true);
+  },
+
+  onChangeKeepHistory(on) {
+    state.settings.keepHistory = on;
+    saveSettings();
+  },
+
+  onClickClearHistory() {
+    clearHistory();
+  },
+
+  onClosePreview() {
+    closePreview();
   },
 
   onChangeFindable(on) {

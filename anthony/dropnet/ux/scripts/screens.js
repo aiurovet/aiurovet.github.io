@@ -185,6 +185,7 @@ function onGlobalKeydown(e) {
   const ov = $('setting-info-overlay');
   if (ov && ov.classList.contains('open')) return;
   if (state.activeJoinRequest) return;
+  if (!$('preview-overlay').hidden) { if (e.key === 'Escape') { closePreview(); e.preventDefault(); } return; }
   if (!$('scan-overlay').hidden) { if (e.key === 'Escape') { stopScan(); e.preventDefault(); } return; }
   const screen = currentScreen();
   const sc = getShortcuts();

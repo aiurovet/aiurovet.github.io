@@ -25,7 +25,7 @@ function hideJoinWaitOverlay() {
   ov.hidden = true;
 }
 
-function attemptJoin(code, name, onStatus, rejoin) {
+function attemptJoin(code, name, onStatus, rejoin, timeout = JOIN_TIMEOUTS_MS[1]) {
   return new Promise((resolve, reject) => {
     const peer = new Peer({ debug: 0, config: PEER_CONFIG });
     state.peer = peer;
@@ -45,10 +45,10 @@ function attemptJoin(code, name, onStatus, rejoin) {
       }
       reject(err);
     };
-    timer = setTimeout(() => fail({ type: 'network', message: t('Timed out connecting'), retryable: true }), JOIN_TIMEOUT_MS);
+    timer = setTimeout(() => fail({ type: 'network', message: t('Timed out connecting'), retryable: true }), timeout);
     hintTimer = setTimeout(() => {
       if (!settled && onStatus) onStatus(t('Still connecting\u2026 keep both devices on the same Wi\u2011Fi'));
-    }, 9000);
+    }, 6000);
     peer.on('open', () => {
       if (settled || state.peer !== peer) return;
       const plat = platformInfo();
@@ -93,11 +93,12 @@ function attemptJoin(code, name, onStatus, rejoin) {
 }
 
 async function joinRoom(code, name, onStatus) {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const run = state.rx.run; // changes when the user leaves, so no retry pulls them back in
+  for (let attempt = 0; attempt < JOIN_TIMEOUTS_MS.length; attempt++) {
     try {
-      return await attemptJoin(code, name, onStatus);
+      return await attemptJoin(code, name, onStatus, false, JOIN_TIMEOUTS_MS[attempt]);
     } catch (err) {
-      if (attempt === 0 && err && err.retryable) {
+      if (attempt < JOIN_TIMEOUTS_MS.length - 1 && err && err.retryable && state.rx.run === run) {
         if (onStatus) onStatus(t('Retrying connection\u2026'));
         continue;
       }
@@ -137,8 +138,10 @@ function onRxData(msg) {
       rx.fresh = false;
       rx.pair = null;
       rx.hostCanTake = /^\d+(\.\d+)*$/.test(msg.version) && compareVersions(msg.version, '0.2.66') >= 0;
+      rx.hostHasPreviews = rx.hostCanTake && compareVersions(msg.version, '0.2.68') >= 0;
       $('btn-offer').hidden = !rx.hostCanTake;
       sendOffers();
+      shareThumbs();
       claimRoom();
       startHeartbeat();
       requestWakeLock();
@@ -150,6 +153,10 @@ function onRxData(msg) {
     case 'pull-ack':
     case 'pull-cancel': {
       onPull(rx.conn, msg);
+      break;
+    }
+    case 'thumb': {
+      takeRoomThumb(msg);
       break;
     }
     case 'challenge': {

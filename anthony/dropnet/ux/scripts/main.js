@@ -193,8 +193,9 @@ function init() {
   }
   playIntro();
   startNearby();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) startNearby(); });
-  window.addEventListener('online', startNearby);
+  document.addEventListener('visibilitychange', onNearbyReturn);
+  window.addEventListener('online', onNearbyReturn);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) onNearbyReturn(); });
 }
 
 document.addEventListener('DOMContentLoaded', init);

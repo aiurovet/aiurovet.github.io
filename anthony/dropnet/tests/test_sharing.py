@@ -53,6 +53,7 @@ def main():
         h.wait_for_function('state.rx.files.length === 2')
         ok('guest shares with one guest', r.evaluate('state.rx.files.filter((f) => f.forYou).length') == 2)
         # several at once
+        ok('no selection buttons until asked', r.is_hidden('#select-bar'))
         r.click('#btn-select')
         r.locator('.file-check').first.click()
         r.locator('.file-row', has=r.locator('.file-check')).nth(1).locator('.file-name').click()

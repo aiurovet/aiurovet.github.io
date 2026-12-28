@@ -295,6 +295,8 @@ function renderSettings() {
   $('set-autodl').checked = sset.autoDownload;
   $('set-autotrusted').checked = sset.autoTrusted;
   $('set-findable').checked = sset.findable;
+  $('set-history').checked = sset.keepHistory;
+  renderHistory();
   renderTrusted();
   $('set-autocopy').checked = sset.autoCopyCode;
   $('set-compact').checked = sset.compactList;
@@ -342,7 +344,7 @@ function renderSettings() {
   refreshSettingInfo();
   renderShortcuts();
 
-  const sections = ['general', 'look', 'shortcuts', 'about'];
+  const sections = ['general', 'look', 'history', 'shortcuts', 'about'];
   let visibleCount = 0;
   for (const id of sections) {
     const sec = $('settings-' + id);

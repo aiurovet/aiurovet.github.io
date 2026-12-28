@@ -41,6 +41,8 @@ const state = {
     seen: new Set(),          // files already saved automatically
     people: [],               // others in the room: { id, name }
     hostCanTake: false,       // the room is new enough to accept our files
+    hostHasPreviews: false,
+    thumbs: new Map(),        // uid -> small preview picture
     selecting: false,
     selected: new Set(),
     zip: null,                // files being collected into one ZIP: { left, uids }

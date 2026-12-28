@@ -42,6 +42,8 @@ function renderDropList() {
   for (const f of visible) {
     const row = document.createElement('div');
     row.className = 'file-row';
+    row.dataset.uid = f.uid;
+    row.dataset.share = '1';
     row.innerHTML = `
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
       <div class="file-main">
@@ -54,6 +56,7 @@ function renderDropList() {
       </select>
       <button class="file-x" onclick="Main.onRemoveFile(${f.uid});" aria-label="${t('Remove')}">&#10005;</button>`;
     row.querySelector('.file-name').textContent = f.name;
+    fillIcon(row, f);
     const to = state.live ? recipientPicker(f) : null;
     if (to) row.querySelector('.file-main').appendChild(to);
     list.appendChild(row);

@@ -142,6 +142,7 @@ function renderRxList() {
       </div>
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;
+    fillIcon(row, f);
     const btn = row.querySelector('.file-btn');
     if (f.own) {
       const mine = state.offers.find((x) => x.uid === f.ref);
@@ -232,6 +233,9 @@ function resetReceiver() {
   rx.seen = new Set();
   rx.people = [];
   rx.hostCanTake = false;
+  rx.hostHasPreviews = false;
+  rx.thumbs = new Map();
+  closePreview();
   rx.selecting = false;
   rx.selected = new Set();
   rx.zip = null;

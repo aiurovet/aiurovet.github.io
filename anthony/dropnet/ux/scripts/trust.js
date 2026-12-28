@@ -34,8 +34,8 @@ function savePairs(list) {
 
 function removePair(id) {
   savePairs(trustedPairs().filter((p) => p.id !== id));
-  const link = nearby.links.get(id);
-  if (link) { link.conn.close(); dropLink(id, link); }
+  for (const link of linksOf(id)) closeLink(link);
+  stopMeeting(id);
 }
 
 // Ties every proof to this one connection and room, so it is useless anywhere else.
@@ -47,11 +47,15 @@ function connectionId(conn) {
   return both.every(Boolean) ? both.map((x) => x.toLowerCase()).sort().join('|') : '';
 }
 
-async function proofFor(key, side, nonce, conn, room = state.code) {
+async function keyedHash(key, text) {
   const bytes = new TextEncoder();
   const secret = await crypto.subtle.importKey('raw', bytes.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const mac = await crypto.subtle.sign('HMAC', secret, bytes.encode([side, nonce, room, connectionId(conn)].join('\n')));
+  const mac = await crypto.subtle.sign('HMAC', secret, bytes.encode(text));
   return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function proofFor(key, side, nonce, conn, room = state.code) {
+  return keyedHash(key, [side, nonce, room, connectionId(conn)].join('\n'));
 }
 
 // Which of our pairs made this proof? The other side never has to say who it claims to be.
@@ -113,11 +117,24 @@ async function answerVerify(conn, msg) {
 }
 
 function offerTrust(conn, name) {
+  if (conn._pair) { trustPair(conn._pair.id); return; } // it already trusts us, so the secret exists
   const pair = { id: secureToken(), key: secureToken(), name, at: Date.now(), admit: true };
   conn._pair = pair;
   savePairs([...trustedPairs(), pair]);
   conn.send({ t: 'trust', key: pair.key, name: state.hostName, inbox: myInbox() });
   toast(t('{name} is now trusted', { name }));
+}
+
+// Trust back a device that already trusts this one.
+function trustPair(id) {
+  const pair = trustedPairs().find((p) => p.id === id);
+  if (!pair) return;
+  savePairs(trustedPairs().map((p) => (p.id === id ? { ...p, admit: true } : p)));
+  if (state.rx.pair && state.rx.pair.id === id) state.rx.pair = { ...state.rx.pair, admit: true };
+  for (const conn of state.conns.values()) if (conn._pair && conn._pair.id === id) conn._pair = { ...conn._pair, admit: true };
+  toast(t('{name} is now trusted', { name: pair.name }));
+  startNearby();
+  autoSaveTrusted();
 }
 
 /* Receiver side */
@@ -144,6 +161,7 @@ async function onSenderProof(conn, msg) {
   state.rx.pair = pair;
   conn.send({ t: 'inbox', inbox: myInbox() });
   rememberInbox(pair, msg.inbox);
+  if (!pair.admit && !pair.asked) showTrustOffer(pair);
   autoSaveTrusted();
 }
 
@@ -154,6 +172,10 @@ function onTrustOffer(msg) {
   state.rx.pair = pair;
   state.rx.conn.send({ t: 'inbox', inbox: myInbox() });
   rememberInbox(pair, msg.inbox);
+  showTrustOffer(pair);
+}
+
+function showTrustOffer(pair) {
   $('trust-offer-text').textContent = t('{name} trusts this device. Trust it too?', { name: pair.name });
   $('trust-offer').hidden = false;
 }
@@ -161,11 +183,9 @@ function onTrustOffer(msg) {
 function answerTrustOffer(yes) {
   $('trust-offer').hidden = true;
   const pair = state.rx.pair;
-  if (!yes || !pair) return;
-  savePairs(trustedPairs().map((p) => (p.id === pair.id ? { ...p, admit: true } : p)));
-  state.rx.pair = { ...pair, admit: true };
-  toast(t('{name} is now trusted', { name: pair.name }));
-  autoSaveTrusted();
+  if (!pair) return;
+  if (!yes) { savePairs(trustedPairs().map((p) => (p.id === pair.id ? { ...p, asked: true } : p))); return; }
+  trustPair(pair.id);
 }
 
 function autoSaveTrusted() {
@@ -196,10 +216,12 @@ function renderTrusted() {
     const row = document.createElement('div');
     row.className = 'trusted-row';
     row.innerHTML = `<span class="settings-row-text"><span class="settings-title"></span><span class="settings-desc"></span></span>
-      <button class="btn small outlined danger">${t('Remove')}</button>`;
+      <span class="trusted-buttons">${pair.admit ? '' : `<button class="btn small filled trust-back">${t('Trust')}</button>`}
+      <button class="btn small outlined danger">${t('Remove')}</button></span>`;
     row.querySelector('.settings-title').textContent = pair.name;
     row.querySelector('.settings-desc').textContent = new Date(pair.at).toLocaleDateString() + (pair.admit ? '' : ` \u00b7 ${t('Trusts this device')}`);
-    row.querySelector('button').onclick = () => removePair(pair.id);
+    row.querySelector('.danger').onclick = () => removePair(pair.id);
+    if (!pair.admit) row.querySelector('.trust-back').onclick = () => trustPair(pair.id);
     list.appendChild(row);
   }
   $('trusted-empty').hidden = list.childElementCount > 0;
