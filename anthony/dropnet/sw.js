@@ -5,17 +5,20 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.59';
+const VERSION = '0.2.60';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
+const SHARE_CACHE = 'dropnet-share';
 const SHELL = [
   './',
   'index.html',
   'manifest.json?v=' + VERSION,
   'ux/styles/main.css?v=' + VERSION,
   'ux/scripts/i18n.js?v=' + VERSION,
+  'ux/scripts/i18n.js?v=' + VERSION,
   'ux/scripts/main.js?v=' + VERSION,
   'ux/scripts/vendor/peerjs.min.js?v=' + VERSION,
   'ux/scripts/vendor/qrcode.js?v=' + VERSION,
+  'ux/scripts/vendor/jsqr.min.js?v=' + VERSION,
   'ux/images/dropnet.svg?v=' + VERSION,
   'ux/images/drop.svg?v=' + VERSION,
   'ux/images/pick.svg?v=' + VERSION,
@@ -46,11 +49,38 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// Parks shared items in a cache, then opens the Drop files screen, which collects them.
+async function receiveShare(req) {
+  try {
+    const form = await req.formData();
+    await caches.delete(SHARE_CACHE);
+    const cache = await caches.open(SHARE_CACHE);
+    let n = 0;
+    for (const file of form.getAll('files')) {
+      if (!file || typeof file === 'string') continue;
+      await cache.put('shared-file-' + (n++), new Response(file, { headers: {
+        'Content-Type': file.type || 'application/octet-stream',
+        'X-File-Name': encodeURIComponent(file.name || 'file'),
+      } }));
+    }
+    const parts = [form.get('text'), form.get('url')].filter((x) => typeof x === 'string' && x.trim());
+    const text = [...new Set(parts)].join('\n') || (n ? '' : String(form.get('title') || ''));
+    if (text) await cache.put('shared-text', new Response(text));
+  } catch (err) { /* open the app anyway */ }
+  return Response.redirect('index.html?shared=1', 303);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Android Share menu (share_target in manifest.json).
+  if (req.method === 'POST' && url.pathname.endsWith('/share-target')) {
+    event.respondWith(receiveShare(req));
+    return;
+  }
+  if (req.method !== 'GET') return;
 
   // Update checks must always reach the network.
   if (url.pathname.endsWith('/version.json')) return;

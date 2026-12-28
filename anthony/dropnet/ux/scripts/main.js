@@ -7,14 +7,19 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.59';
+const VERSION = '0.2.60';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
-const HIGH_WATER = 16 * 1024 * 1024;   // pause when buffered this much
-const LOW_WATER  = 4 * 1024 * 1024;    // resume when buffer drains to this
+const HIGH_WATER = 6 * 1024 * 1024;    // pause when buffered this much (below PeerJS's own 8 MB limit)
+const LOW_WATER  = 2 * 1024 * 1024;    // resume when buffer drains to this
+// Optional TURN relay for networks that block direct connections (guest, school, office Wi-Fi).
+// Example: { urls: 'turn:relay.example.com:3478', username: '...', credential: '...' }
+// Anything put here is public, so use a provider that issues short-lived or capped credentials.
+const RELAY_SERVERS = [];
 const PEER_CONFIG = {
   iceServers: [
+    ...RELAY_SERVERS,
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
     { urls: 'stun:stun.cloudflare.com:3478' },
@@ -22,6 +27,15 @@ const PEER_CONFIG = {
 };
 const JOIN_TIMEOUT_MS = 28000;         // allow slower ICE negotiation
 const PEER_PREFIX = 'dropnet-v1-';     // PeerJS id namespace
+const DISK_MIN_SIZE = 64 * 1024 * 1024;       // stream files this big to disk instead of memory
+const DISK_BATCH = 4 * 1024 * 1024;           // write to disk in batches
+const MEMORY_WARN_SIZE = 500 * 1024 * 1024;   // warn when a file this big has to stay in memory
+const DISK_PREFIX = 'dropnet-rx-';
+const DISK_MAX_AGE_MS = 6 * 60 * 60 * 1000;   // sweep leftover temporary files after this
+const MAX_TEXT_LEN = 100000;
+const ZIP_MAX_SIZE = 0xF0000000;              // stay clear of the 4 GB ZIP limit
+const ZIP_MAX_FILES = 65000;
+const SHARE_CACHE = 'dropnet-share';          // filled by sw.js for the Android Share menu
 const CODE_LEN = 5;
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no look-alikes
 const SETTINGS_KEY = 'dropnet-settings';
@@ -257,6 +271,7 @@ const state = {
   code: '',
 
   files: [],                  // host: { uid, name, size, mime, category, file }
+  texts: [],                  // host: { uid, text }
   live: false,
   conns: new Map(),           // host: peerId -> connection
   devices: new Map(),         // host: peerId -> device name
@@ -267,6 +282,9 @@ const state = {
   rx: {
     conn: null,
     files: [],                // received manifest entries
+    texts: [],                // received text snippets
+    waiting: null,            // uid requested but not started yet
+    cancelling: null,         // uid being cancelled
     filter: 'all',
     saves: new Map(),         // uid -> { url }
     queue: [],                // uids waiting to be fetched
@@ -398,6 +416,40 @@ const Main = {
     $('file-input').click();
   },
 
+  onClickAddFolder() {
+    $('folder-input').click();
+  },
+
+  async onFolderChosen(fileList) {
+    const items = [...fileList].map((file) => ({ path: file.webkitRelativePath || file.name, file }));
+    const groups = new Map();
+    for (const it of items) {
+      const root = it.path.split('/')[0];
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(it);
+    }
+    if (!groups.size) { toast(t('That folder is empty')); return; }
+    for (const [root, list] of groups) await addFolder(root, list);
+  },
+
+  onClickAddText() {
+    const box = $('text-composer');
+    box.hidden = !box.hidden;
+    if (!box.hidden) $('text-draft').focus();
+  },
+
+  onClickSaveText() {
+    if (addText($('text-draft').value)) {
+      $('text-draft').value = '';
+      $('text-composer').hidden = true;
+    }
+  },
+
+  onRemoveText(uid) {
+    state.texts = state.texts.filter((x) => x.uid !== uid);
+    onHostFilesChanged();
+  },
+
   onFilesChosen(fileList) {
     let added = 0;
     for (const file of fileList) {
@@ -443,11 +495,17 @@ const Main = {
     }
   },
 
+  onCancelSend(peerId) {
+    const conn = state.conns.get(peerId);
+    const job = conn && conn._jobs && conn._jobs.find((j) => !j.cancelled);
+    if (job) job.cancelled = 'sender';
+  },
+
   /* ---- HOST: NETWORK ---- */
 
   async onClickGoLive() {
     unlockAudio();
-    if (state.files.length === 0) {
+    if (state.files.length === 0 && state.texts.length === 0) {
       toast(t('Add some files first'));
       return;
     }
@@ -589,9 +647,22 @@ const Main = {
       return;
     }
     if (state.rx.active && state.rx.active.uid === uid) return;
+    if (state.rx.waiting === uid) return;
     if (state.rx.queue.some((q) => (q && q.uid ? q.uid : q) === uid)) return;
     state.rx.queue.push({ uid, manual: true });
     pumpQueue();
+  },
+
+  onCancelFile(uid) {
+    cancelRxFile(uid);
+  },
+
+  onClickScan() {
+    startScan();
+  },
+
+  onCancelScan() {
+    stopScan();
   },
 
   onClickPickUpAll() {
@@ -606,7 +677,7 @@ const Main = {
       if (state.rx.saves.has(f.uid)) continue;
       if (state.rx.active && state.rx.active.uid === f.uid) continue;
       if (state.rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid)) continue;
-      if (state.rx.pendingManual && state.rx.pendingManual.has(f.uid)) continue;
+      if (state.rx.waiting === f.uid) continue;
       state.rx.queue.push({ uid: f.uid, manual: true });
       added++;
     }
@@ -1100,6 +1171,7 @@ function onGlobalKeydown(e) {
   const ov = $('setting-info-overlay');
   if (ov && ov.classList.contains('open')) return;
   if (state.activeJoinRequest) return;
+  if (!$('scan-overlay').hidden) { if (e.key === 'Escape') { stopScan(); e.preventDefault(); } return; }
   const screen = currentScreen();
   const sc = getShortcuts();
 
@@ -1121,6 +1193,7 @@ function onGlobalKeydown(e) {
 
 function showScreen(name) {
   closeSettingInfo();
+  if (scan.stream || !$('scan-overlay').hidden) stopScan();
   if (name !== 'settings') stopShortcutCapture();
   const prev = state.firstShow ? null : currentScreen();
   for (const el of document.querySelectorAll('.screen')) {
@@ -1129,7 +1202,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.59" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.60" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1229,8 +1302,10 @@ function renderDropList() {
     row.querySelector('.file-name').textContent = f.name;
     list.appendChild(row);
   }
-  $('drop-empty').hidden = state.files.length > 0;
-  $('btn-go-live').disabled = state.files.length === 0;
+  renderDropTexts();
+  const hasItems = state.files.length > 0 || state.texts.length > 0;
+  $('drop-empty').hidden = hasItems;
+  $('btn-go-live').disabled = !hasItems;
   $('btn-go-live').textContent = state.live ? t('Room is open \u2193') : t('Drop on the network');
 }
 
@@ -1238,6 +1313,192 @@ function onHostFilesChanged() {
   renderChips('drop-chips', state.files, state.filter);
   renderDropList();
   if (state.live) broadcastManifest();
+}
+
+function renderDropTexts() {
+  const list = $('drop-text-list');
+  list.innerHTML = '';
+  for (const x of state.texts) {
+    const row = document.createElement('div');
+    row.className = 'file-row text-row';
+    row.innerHTML = `
+      <div class="file-icon">${icon(linkOf(x.text) ? 'link' : 'document')}</div>
+      <div class="file-main"><div class="text-body"></div></div>
+      <button class="file-x" aria-label="${t('Remove')}">&#10005;</button>`;
+    row.querySelector('.text-body').textContent = x.text;
+    row.querySelector('.file-x').onclick = () => Main.onRemoveText(x.uid);
+    list.appendChild(row);
+  }
+}
+
+/* HOST: TEXT, PASTE AND FOLDERS */
+
+function addText(value) {
+  const text = String(value || '').trim();
+  if (!text) return false;
+  if (text.length > MAX_TEXT_LEN) { toast(t('That text is too long')); return false; }
+  state.texts.push({ uid: ++state.uidSeq, text });
+  onHostFilesChanged();
+  return true;
+}
+
+// Returns a safe web address when the whole text is a link, otherwise ''.
+function linkOf(text) {
+  const s = String(text || '').trim();
+  if (!/^https?:\/\/\S+$/i.test(s)) return '';
+  try { return new URL(s).href; } catch (err) { return ''; }
+}
+
+function onGlobalPaste(e) {
+  if (editableTarget(e.target) || !e.clipboardData) return;
+  const screen = currentScreen();
+  if (screen !== 'drop' && screen !== 'home') return;
+  const files = [...e.clipboardData.files].map((f) => {
+    // Browsers call every pasted screenshot "image.png".
+    if (!/^image\.\w+$/i.test(f.name)) return f;
+    const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '-');
+    return new File([f], `Pasted image ${stamp}.${f.name.split('.').pop()}`, { type: f.type });
+  });
+  const text = files.length ? '' : e.clipboardData.getData('text/plain').trim();
+  if (!files.length && !text) return;
+  e.preventDefault();
+  if (screen === 'home') Main.onClickDrop();
+  if (files.length) Main.onFilesChosen(files);
+  else addText(text);
+}
+
+async function onDropItems(dt) {
+  // Entries must be collected before the first await, or the browser clears them.
+  const entries = [...(dt.items || [])].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  const files = [...dt.files];
+  const dirs = entries.filter((en) => en.isDirectory);
+  if (!dirs.length) {
+    if (files.length) Main.onFilesChosen(files);
+    return;
+  }
+  const loose = [];
+  for (const en of entries) {
+    if (en.isFile) loose.push(await new Promise((res, rej) => en.file(res, rej)).catch(() => null));
+  }
+  if (loose.some(Boolean)) Main.onFilesChosen(loose.filter(Boolean));
+  for (const dir of dirs) {
+    const list = [];
+    try { await walkEntry(dir, dir.name, list); } catch (err) { /* keep what was readable */ }
+    if (list.length) await addFolder(dir.name, list);
+    else toast(t('That folder is empty'));
+  }
+}
+
+async function walkEntry(dir, path, out) {
+  const reader = dir.createReader();
+  for (;;) {
+    const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+    if (!batch.length) return;
+    for (const en of batch) {
+      const p = path + '/' + en.name;
+      if (en.isDirectory) await walkEntry(en, p, out);
+      else out.push({ path: p, file: await new Promise((res, rej) => en.file(res, rej)) });
+    }
+  }
+}
+
+async function addFolder(name, items) {
+  const total = items.reduce((sum, it) => sum + it.file.size, 0);
+  if (total > ZIP_MAX_SIZE || items.length > ZIP_MAX_FILES) {
+    Main.onFilesChosen(items.map((it) => it.file));
+    toast(t('That folder is too big for one ZIP, so its files were added separately'));
+    return;
+  }
+  toast(t('Preparing folder…'));
+  try {
+    const blob = await makeZip(items);
+    Main.onFilesChosen([new File([blob], name + '.zip', { type: 'application/zip' })]);
+  } catch (err) {
+    toast(t('Something went wrong - try again'));
+  }
+}
+
+let crcTable = null;
+
+function crc32(crc, bytes) {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c >>> 0;
+    }
+  }
+  let c = crc;
+  for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return c;
+}
+
+// Uncompressed ZIP. File contents are referenced, not copied, so big folders stay on disk.
+async function makeZip(items) {
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (const { path, file } of items) {
+    let crc = 0xFFFFFFFF;
+    for (let pos = 0; pos < file.size; pos += DISK_BATCH) {
+      crc = crc32(crc, new Uint8Array(await file.slice(pos, pos + DISK_BATCH).arrayBuffer()));
+    }
+    crc = (crc ^ 0xFFFFFFFF) >>> 0;
+    const nameBytes = new TextEncoder().encode(path);
+    const d = new Date(file.lastModified || Date.now());
+    const year = Math.min(Math.max(d.getFullYear(), 1980), 2107);
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const date = ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const header = (isCentral) => {
+      const v = new DataView(new ArrayBuffer(isCentral ? 46 : 30));
+      let p = 0;
+      const u16 = (x) => { v.setUint16(p, x, true); p += 2; };
+      const u32 = (x) => { v.setUint32(p, x, true); p += 4; };
+      u32(isCentral ? 0x02014b50 : 0x04034b50);
+      if (isCentral) u16(20);
+      u16(20); u16(0x0800); u16(0); u16(time); u16(date);
+      u32(crc); u32(file.size); u32(file.size);
+      u16(nameBytes.length); u16(0);
+      if (isCentral) { u16(0); u16(0); u16(0); u32(0); u32(offset); }
+      return v.buffer;
+    };
+    central.push(header(true), nameBytes);
+    parts.push(header(false), nameBytes, file);
+    offset += 30 + nameBytes.length + file.size;
+  }
+  const dir = new Blob(central);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, items.length, true);
+  end.setUint16(10, items.length, true);
+  end.setUint32(12, dir.size, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...parts, dir, end.buffer], { type: 'application/zip' });
+}
+
+// Items sent from the Android Share menu are parked in a cache by sw.js.
+async function takeSharedItems() {
+  if (!('caches' in window)) return;
+  try {
+    const cache = await caches.open(SHARE_CACHE);
+    const files = [];
+    let text = '';
+    for (const req of await cache.keys()) {
+      const res = await cache.match(req);
+      if (new URL(req.url).pathname.endsWith('/shared-text')) {
+        text = await res.text();
+      } else {
+        const blob = await res.blob();
+        const name = decodeURIComponent(res.headers.get('X-File-Name') || 'file');
+        files.push(new File([blob], name, { type: blob.type }));
+      }
+    }
+    if (files.length) Main.onFilesChosen(files);
+    if (text) addText(text);
+    // The files above still read from the cache, so only drop its entries once the page closes.
+    window.addEventListener('pagehide', () => { caches.delete(SHARE_CACHE); });
+  } catch (err) { /* nothing was shared */ }
 }
 
 /* HOST: NETWORK */
@@ -1270,7 +1531,7 @@ function openHostPeer(code) {
         toast(describePeerError(err));
       }
     });
-    peer.on('disconnected', () => peer.reconnect());
+    peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
   });
 }
 
@@ -1294,7 +1555,7 @@ function browserLabel(ua = navigator.userAgent) {
 }
 
 function makePin() {
-  return String(Math.floor(1000 + Math.random() * 9000));
+  return String(1000 + randomInt(9000));
 }
 
 function joinInfoFromConn(conn) {
@@ -1361,7 +1622,7 @@ function showNextJoinRequest() {
   const bytes = state.files.reduce((sum, f) => sum + (f.size || 0), 0);
   $('join-info-files').textContent = count
     ? `${count} ${t(count === 1 ? 'file' : 'files')} \u00b7 ${formatSize(bytes)}`
-    : t('No files');
+    : t(state.texts.length ? 'Text and links' : 'No files');
   const pinEl = $('join-info-pin');
   if (pinEl) pinEl.textContent = req.pin || '----';
   ov.hidden = false;
@@ -1391,7 +1652,7 @@ function acceptJoinRequest() {
   state.devices.set(conn.peer, info.name);
   renderDevices();
   highlightPairedDevice(conn.peer);
-  if (conn.open) conn.send({ t: 'manifest', files: manifest(), devices: state.devices.size });
+  if (conn.open) conn.send(manifestMessage());
   toast(t('{name} joined', { name: info.name }));
 }
 
@@ -1408,8 +1669,10 @@ function declineJoinRequest() {
 function onHostConnection(conn) {
   enqueueJoinRequest(conn);
   conn.on('data', (msg) => {
-    if (msg && msg.t === 'get' && state.live && state.conns.has(conn.peer)) {
-      serveFile(conn, msg.uid);
+    if (!msg || !state.live || !state.conns.has(conn.peer)) return;
+    if (msg.t === 'get') queueFile(conn, msg.uid);
+    if (msg.t === 'cancel') {
+      for (const job of conn._jobs || []) if (job.uid === msg.uid) job.cancelled = job.cancelled || 'receiver';
     }
   });
   const bye = () => {
@@ -1429,9 +1692,13 @@ function manifest() {
   }));
 }
 
+function manifestMessage() {
+  return { t: 'manifest', files: manifest(), texts: state.texts, devices: state.devices.size };
+}
+
 function broadcastManifest() {
   for (const conn of state.conns.values()) {
-    if (conn.open) conn.send({ t: 'manifest', files: manifest(), devices: state.devices.size });
+    if (conn.open) conn.send(manifestMessage());
   }
 }
 
@@ -1449,14 +1716,38 @@ function renderDevices() {
       const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt });
       const etaText = st.done ? t('done') : (eta ? formatEta(eta) : t('sending\u2026'));
       const width = st.done ? 100 : Math.max(pct, 2);
+      const canCancel = !st.done && supportsCancel(state.conns.get(peerId));
       const indeterminate = !st.done && pct < 2;
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
-        <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="${t('sending…')}"><div class="progress-fill" style="width:${width}%"></div></div>`;
+        <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="${t('sending…')}"><div class="progress-fill" style="width:${width}%"></div></div>
+        ${canCancel ? `<button class="file-btn live-device-cancel">${t('Cancel')}</button>` : ''}`;
     }
     return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${status}</div>`;
   }).join('');
   const pills = el.querySelectorAll('.live-device-pill');
   entries.forEach(([, name], i) => { if (pills[i]) pills[i].textContent = name; });
+  el.querySelectorAll('.live-device-card').forEach((card, i) => {
+    const btn = card.querySelector('.live-device-cancel');
+    if (btn) btn.onclick = () => { btn.disabled = true; Main.onCancelSend(entries[i][0]); };
+  });
+}
+
+// Updates a running transfer without rebuilding the card, so its Cancel button stays clickable.
+function paintSendProgress(peerId) {
+  const st = state.sendStatus.get(peerId);
+  const card = [...document.querySelectorAll('.live-device-card')].find((c) => c.dataset.peer === peerId);
+  const text = card && card.querySelector('.live-device-status');
+  if (!st || !text || card._uid !== st.uid) return false;
+  const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt });
+  text.textContent = `${st.name} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${eta ? formatEta(eta) : t('sending\u2026')}`;
+  card.querySelector('.progress').classList.toggle('is-indeterminate', pct < 2);
+  card.querySelector('.progress-fill').style.width = Math.max(pct, 2) + '%';
+  return true;
+}
+
+function supportsCancel(conn) {
+  const version = String((conn && conn.metadata && conn.metadata.version) || '0');
+  return /^\d+(\.\d+)*$/.test(version) && compareVersions(version, '0.2.60') >= 0;
 }
 
 function updateSendStatus(conn, uid, sent, total, startedAt, done) {
@@ -1472,16 +1763,38 @@ function updateSendStatus(conn, uid, sent, total, startedAt, done) {
   }
   const name = (state.files.find((f) => f.uid === uid) || {}).name || prev.name || 'file';
   state.sendStatus.set(peer, { uid, name, sent, total, startedAt: startedAt || prev.startedAt || Date.now(), done: !!done, _lastPaint: now });
+  if (!done && paintSendProgress(peer)) return;
   renderDevices();
+  const card = [...document.querySelectorAll('.live-device-card')].find((c) => c.dataset.peer === peer);
+  if (card && !done) card._uid = uid;
 }
 
 function updateSendProgress(conn, uid, sent, total, startedAt) {
   updateSendStatus(conn, uid, sent, total, startedAt, false);
 }
 
-async function serveFile(conn, uid) {
+// One file at a time per device: chunks carry no file id, so they must never interleave.
+function queueFile(conn, uid) {
+  conn._jobs = conn._jobs || [];
+  const job = { uid, cancelled: false };
+  conn._jobs.push(job);
+  conn._serving = (conn._serving || Promise.resolve())
+    .then(() => serveFile(conn, job))
+    .catch(() => { stopFile(conn, uid, 'error'); })
+    .then(() => { conn._jobs = conn._jobs.filter((j) => j !== job); });
+}
+
+function stopFile(conn, uid, reason) {
+  try { if (conn.open) conn.send({ t: 'file-cancel', uid, reason }); } catch (err) { /* ignore */ }
+  state.sendStatus.delete(conn.peer);
+  renderDevices();
+}
+
+async function serveFile(conn, job) {
+  const uid = job.uid;
   const entry = state.files.find((f) => f.uid === uid);
-  if (!entry || !conn.open) return;
+  if (!conn.open) return;
+  if (!entry || job.cancelled) { stopFile(conn, uid, job.cancelled || 'gone'); return; }
   const startedAt = Date.now();
   conn.send({ t: 'file-start', uid, name: entry.name, mime: entry.mime, size: entry.size });
   updateSendStatus(conn, uid, 0, entry.size, startedAt, false);
@@ -1495,9 +1808,15 @@ async function serveFile(conn, uid) {
   while (offset < entry.size) {
     if (!conn.open) break;
     if (dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
+    while (conn.open && conn.bufferSize > 0) await new Promise((r) => setTimeout(r, 20));
     const end = Math.min(offset + CHUNK_SIZE, entry.size);
     const buf = await entry.file.slice(offset, end).arrayBuffer();
     if (!conn.open) break;
+    if (job.cancelled) {
+      stopFile(conn, uid, job.cancelled);
+      if (job.cancelled === 'sender') toast(t('Transfer cancelled'));
+      return;
+    }
     conn.send(buf);
     offset = end;
 
@@ -1509,8 +1828,9 @@ async function serveFile(conn, uid) {
       await new Promise((r) => setTimeout(r, 0));
     }
   }
-  if (conn.open) conn.send({ t: 'file-end', uid });
-  updateSendStatus(conn, uid, Math.min(offset, entry.size), entry.size, startedAt, true);
+  if (!conn.open) return; // the device left, and its status went with it
+  conn.send({ t: 'file-end', uid });
+  updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
   setTimeout(() => {
     const st = state.sendStatus && state.sendStatus.get(conn.peer);
     if (st && st.uid === uid && st.done) { state.sendStatus.delete(conn.peer); renderDevices(); }
@@ -1636,8 +1956,9 @@ function onRxData(msg) {
     const act = rx.active;
     if (!act) return;
     const buf = msg instanceof ArrayBuffer ? msg : msg.buffer.slice(msg.byteOffset, msg.byteOffset + msg.byteLength);
-    act.parts.push(buf);
     act.received += buf.byteLength;
+    if (act.cancelled) return;
+    storeChunk(act, buf);
     const now = Date.now();
     if (!act._lastPaint || now - act._lastPaint > 100 || act.received >= act.size) {
       act._lastPaint = now;
@@ -1658,6 +1979,9 @@ function onRxData(msg) {
       setBrowseStatus('');
       const prevCount = rx.files.length;
       rx.files = msg.files || [];
+      rx.texts = (Array.isArray(msg.texts) ? msg.texts : []).filter((x) => x && typeof x.text === 'string');
+      rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));
+      if (rx.waiting !== null && !rx.files.some((f) => f.uid === rx.waiting)) rx.waiting = null;
       const firstDrop = !rx.dropAnimated && prevCount === 0 && rx.files.length > 0;
       if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
         const added = rx.files.length - prevCount;
@@ -1682,25 +2006,25 @@ function onRxData(msg) {
     case 'file-start': {
       const manual = !!(rx.pendingManual && rx.pendingManual.has(msg.uid));
       if (rx.pendingManual) rx.pendingManual.delete(msg.uid);
-      rx.active = { uid: msg.uid, name: msg.name, mime: msg.mime, size: msg.size, parts: [], received: 0, startedAt: Date.now(), manual };
+      rx.waiting = null;
+      rx.active = { uid: msg.uid, name: msg.name, mime: msg.mime, size: msg.size, parts: [], received: 0, startedAt: Date.now(), manual,
+        cancelled: rx.cancelling === msg.uid };
+      if (!rx.active.cancelled) openDiskFile(rx.active);
       renderRxList();
       updateRxProgress(rx.active);
       break;
     }
     case 'file-end': {
-      const act = rx.active;
-      rx.active = null;
-      if (!act) break;
-      const blob = new Blob(act.parts, { type: act.mime || 'application/octet-stream' });
-      const url = URL.createObjectURL(blob);
-      rx.saves.set(act.uid, { url });
-      if (state.settings.autoDownload || act.manual) {
-        triggerDownload(url, act.name);
-        if (act.manual && !state.settings.autoDownload) toast(t('Download started'));
-      }
-      act.done = true;
-      renderRxList();
-      pumpQueue();
+      if (rx.active) finishRxFile(rx.active);
+      break;
+    }
+    case 'file-cancel': {
+      const act = rx.active && rx.active.uid === msg.uid ? rx.active : null;
+      if (!act && rx.waiting !== msg.uid) break;
+      const mine = rx.cancelling === msg.uid;
+      if (act) discardDiskFile(act);
+      endRxFile(msg.uid);
+      if (!mine) toast(t(msg.reason === 'sender' ? 'The sender cancelled the transfer' : 'Transfer failed - try again'));
       break;
     }
     case 'declined': {
@@ -1714,7 +2038,140 @@ function onRxData(msg) {
   }
 }
 
+/* RECEIVER: CANCEL AND STORAGE */
+
+function cancelRxFile(uid) {
+  const rx = state.rx;
+  if (rx.queue.some((q) => q.uid === uid)) {
+    rx.queue = rx.queue.filter((q) => q.uid !== uid);
+    renderRxList();
+    return;
+  }
+  const act = rx.active && rx.active.uid === uid ? rx.active : null;
+  if ((!act && rx.waiting !== uid) || (act && act.finishing) || rx.cancelling === uid) return;
+  rx.cancelling = uid;
+  if (act) { act.cancelled = true; act.parts = []; discardDiskFile(act); }
+  // The sender confirms with file-cancel; an older sender just finishes and the data is ignored.
+  if (rx.conn && rx.conn.open) rx.conn.send({ t: 'cancel', uid });
+  toast(t('Transfer cancelled'));
+  renderRxList();
+}
+
+function endRxFile(uid) {
+  const rx = state.rx;
+  rx.active = null;
+  if (rx.waiting === uid) rx.waiting = null;
+  if (rx.cancelling === uid) rx.cancelling = null;
+  if (rx.pendingManual) rx.pendingManual.delete(uid);
+  renderRxList();
+  pumpQueue();
+}
+
+// Big files are written to the browser's private storage as they arrive, so they never fill memory.
+function openDiskFile(act) {
+  if (act.size < DISK_MIN_SIZE || !canStream()) return;
+  act.batch = [];
+  act.batchSize = 0;
+  act.diskName = `${DISK_PREFIX}${Date.now()}-${randomInt(1e9)}`;
+  act.disk = (async () => {
+    const root = await navigator.storage.getDirectory();
+    act.handle = await root.getFileHandle(act.diskName, { create: true });
+    act.writer = await act.handle.createWritable();
+  })();
+  act.disk.catch((err) => failDisk(act, err));
+}
+
+function canStream() {
+  return !!(navigator.storage && navigator.storage.getDirectory
+    && window.FileSystemFileHandle && FileSystemFileHandle.prototype.createWritable);
+}
+
+function storeChunk(act, buf) {
+  if (!act.disk) { act.parts.push(buf); return; }
+  act.batch.push(buf);
+  act.batchSize += buf.byteLength;
+  if (act.batchSize >= DISK_BATCH) flushDisk(act);
+}
+
+function flushDisk(act) {
+  const blob = new Blob(act.batch);
+  act.batch = [];
+  act.batchSize = 0;
+  act.disk = act.disk.then(() => (act.cancelled ? null : act.writer.write(blob)));
+  act.disk.catch((err) => failDisk(act, err));
+}
+
+function failDisk(act, err) {
+  if (act.cancelled || state.rx.active !== act) return;
+  cancelRxFile(act.uid);
+  toast(t(err && err.name === 'QuotaExceededError' ? 'Not enough storage on this device' : 'Transfer failed - try again'));
+}
+
+function discardDiskFile(act) {
+  if (!act.disk) return;
+  act.cancelled = true;
+  act.disk.catch(() => {})
+    .then(() => act.writer && act.writer.abort())
+    .catch(() => {})
+    .then(() => removeDiskFile(act.diskName));
+}
+
+async function removeDiskFile(name) {
+  try { await (await navigator.storage.getDirectory()).removeEntry(name); } catch (err) { /* already gone */ }
+}
+
+async function sweepDiskFiles() {
+  if (!canStream()) return;
+  try {
+    const root = await navigator.storage.getDirectory();
+    for await (const name of root.keys()) {
+      const made = name.startsWith(DISK_PREFIX) ? parseInt(name.slice(DISK_PREFIX.length), 10) : NaN;
+      if (Date.now() - made > DISK_MAX_AGE_MS) await removeDiskFile(name);
+    }
+  } catch (err) { /* storage not available */ }
+}
+
+async function finishRxFile(act) {
+  const rx = state.rx;
+  if (act.cancelled) { endRxFile(act.uid); return; }
+  act.finishing = true;
+  let blob = null;
+  try {
+    if (act.received !== act.size) throw new Error('incomplete');
+    const type = act.mime || 'application/octet-stream';
+    if (act.disk) {
+      flushDisk(act);
+      await act.disk;
+      await act.writer.close();
+      const file = await act.handle.getFile();
+      blob = file.slice(0, file.size, type);
+    } else {
+      blob = new Blob(act.parts, { type });
+    }
+  } catch (err) {
+    discardDiskFile(act);
+    if (rx.active !== act) return;
+    endRxFile(act.uid);
+    toast(t('Transfer failed - try again'));
+    return;
+  }
+  if (rx.active !== act) { if (act.diskName) removeDiskFile(act.diskName); return; } // left the room meanwhile
+  const url = URL.createObjectURL(blob);
+  rx.saves.set(act.uid, { url, diskName: act.diskName });
+  if (state.settings.autoDownload || act.manual) {
+    triggerDownload(url, act.name);
+    if (act.manual && !state.settings.autoDownload) toast(t('Download started'));
+  }
+  endRxFile(act.uid);
+}
+
 function onRxLost(message) {
+  const rx = state.rx;
+  if (rx.active && !rx.active.finishing) { discardDiskFile(rx.active); rx.active = null; }
+  rx.waiting = null;
+  rx.cancelling = null;
+  rx.queue = [];
+  rx.pendingManual = new Set();
   setBrowseStatus(message, true);
   toast(message);
   state.rx.conn = null;
@@ -1730,7 +2187,7 @@ function setBrowseStatus(text, isError) {
 
 function pumpQueue() {
   const rx = state.rx;
-  if (rx.active || rx.queue.length === 0) return;
+  if (rx.active || rx.waiting !== null || rx.queue.length === 0) return;
   const item = rx.queue.shift();
   const uid = item && item.uid ? item.uid : item;
   const manual = !!(item && item.manual);
@@ -1738,7 +2195,15 @@ function pumpQueue() {
     toast(t('Not connected'));
     return;
   }
-  if (!rx.files.some((f) => f.uid === uid)) return;
+  const file = rx.files.find((f) => f.uid === uid);
+  if (!file) { pumpQueue(); return; }
+  if (file.size >= MEMORY_WARN_SIZE && !canStream() && !window.confirm(
+    t('{name} is {size}. This browser has to hold the whole file in memory, so it may fail. Continue?', { name: file.name, size: formatSize(file.size) }))) {
+    renderRxList();
+    pumpQueue();
+    return;
+  }
+  rx.waiting = uid;
   rx.pendingManual = rx.pendingManual || new Set();
   if (manual) rx.pendingManual.add(uid);
   rx.conn.send({ t: 'get', uid });
@@ -1799,7 +2264,8 @@ function renderRxList() {
     const saved = rx.saves.get(f.uid);
     const active = rx.active && rx.active.uid === f.uid ? rx.active : null;
     const queued = rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid);
-    const requested = !!(rx.pendingManual && rx.pendingManual.has(f.uid));
+    const requested = rx.waiting === f.uid;
+    const cancelling = rx.cancelling === f.uid;
     const busy = !!active || queued || requested;
     const row = document.createElement('div');
     row.className = 'file-row';
@@ -1807,6 +2273,7 @@ function renderRxList() {
     const subText = active
       ? `${formatSize(active.received || 0)} / ${formatSize(active.size || f.size)}`
       : (requested ? t('Starting transfer\u2026') : formatSize(f.size));
+    const isLast = cancelling || (active && active.finishing);
     row.innerHTML = `
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
       <div class="file-main">
@@ -1821,8 +2288,9 @@ function renderRxList() {
       btn.textContent = t('Save again');
       btn.onclick = () => Main.onSaveFile(f.uid);
     } else if (busy) {
-      btn.textContent = t(active ? 'Receiving…' : 'Starting…');
-      btn.disabled = true;
+      btn.textContent = t(cancelling ? 'Cancelling…' : 'Cancel');
+      btn.disabled = !!isLast;
+      btn.onclick = () => Main.onCancelFile(f.uid);
     } else {
       btn.textContent = t('Pick up file');
       btn.onclick = () => Main.onSaveFile(f.uid);
@@ -1830,13 +2298,143 @@ function renderRxList() {
     list.appendChild(row);
     if (active) updateRxProgress(active);
   }
-  $('rx-empty').hidden = rx.files.length > 0;
+  renderRxTexts();
+  $('rx-empty').hidden = rx.files.length > 0 || rx.texts.length > 0;
+}
+
+function renderRxTexts() {
+  const list = $('rx-text-list');
+  list.innerHTML = '';
+  for (const x of state.rx.texts) {
+    const link = linkOf(x.text);
+    const row = document.createElement('div');
+    row.className = 'file-row text-row';
+    row.innerHTML = `
+      <div class="file-icon">${icon(link ? 'link' : 'document')}</div>
+      <div class="file-main"><div class="text-body"></div></div>
+      <div class="text-actions"><button class="file-btn">${t('Copy')}</button></div>`;
+    row.querySelector('.text-body').textContent = x.text;
+    row.querySelector('.file-btn').onclick = () => copyText(x.text, t('Text copied'));
+    if (link) {
+      const a = document.createElement('a');
+      a.className = 'file-btn';
+      a.href = link;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = t('Open link');
+      row.querySelector('.text-actions').appendChild(a);
+    }
+    list.appendChild(row);
+  }
+}
+
+/* RECEIVER: QR SCANNER */
+
+const scan = { stream: null, timer: null, run: 0 };
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = resolve;
+    el.onerror = reject;
+    document.head.appendChild(el);
+  });
+}
+
+// Accepts a DropNet link or a bare room code. Only the code is used, never the address.
+function codeFromQr(text) {
+  let code = String(text || '').trim();
+  try { code = new URL(code).searchParams.get('room') || ''; } catch (err) { /* not a link */ }
+  code = code.toUpperCase();
+  return code.length === CODE_LEN && [...code].every((c) => CODE_ALPHABET.includes(c)) ? code : '';
+}
+
+async function makeQrReader() {
+  if ('BarcodeDetector' in window) {
+    try {
+      if ((await BarcodeDetector.getSupportedFormats()).includes('qr_code')) {
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        return async (video) => ((await detector.detect(video))[0] || {}).rawValue || '';
+      }
+    } catch (err) { /* use the bundled reader */ }
+  }
+  if (!window.jsQR) await loadScript('ux/scripts/vendor/jsqr.min.js?v=' + VERSION);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  return async (video) => {
+    const k = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.round(video.videoWidth * k);
+    canvas.height = Math.round(video.videoHeight * k);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const hit = window.jsQR(img.data, img.width, img.height);
+    return hit ? hit.data : '';
+  };
+}
+
+async function startScan() {
+  stopScan();
+  const run = scan.run;
+  const ov = $('scan-overlay');
+  const video = $('scan-video');
+  $('scan-status').textContent = '';
+  ov.hidden = false;
+  ov.classList.add('open');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    if (run !== scan.run) { stream.getTracks().forEach((x) => x.stop()); return; }
+    scan.stream = stream;
+    video.srcObject = stream;
+    await video.play();
+    const read = await makeQrReader();
+    const tick = async () => {
+      if (run !== scan.run) return;
+      let text = '';
+      try { if (video.videoWidth) text = await read(video); } catch (err) { /* try the next frame */ }
+      if (run !== scan.run) return;
+      const code = codeFromQr(text);
+      if (code) {
+        stopScan();
+        haptic([18]);
+        $('code-input').value = code;
+        Main.onClickJoin();
+        return;
+      }
+      if (text) $('scan-status').textContent = t('That is not a DropNet QR code');
+      scan.timer = setTimeout(tick, 150);
+    };
+    tick();
+  } catch (err) {
+    if (run !== scan.run) return;
+    stopScan();
+    setPickStatus(t('Could not open the camera - check its permission in your browser'), true);
+  }
+}
+
+function stopScan() {
+  scan.run++;
+  clearTimeout(scan.timer);
+  if (scan.stream) scan.stream.getTracks().forEach((x) => x.stop());
+  scan.stream = null;
+  $('scan-video').srcObject = null;
+  const ov = $('scan-overlay');
+  ov.classList.remove('open');
+  ov.hidden = true;
 }
 
 function resetReceiver() {
   hideJoinWaitOverlay();
   const rx = state.rx;
-  for (const s of rx.saves.values()) URL.revokeObjectURL(s.url);
+  for (const s of rx.saves.values()) {
+    URL.revokeObjectURL(s.url);
+    // A download may still be copying from it, so clear it a little later.
+    if (s.diskName) setTimeout(() => removeDiskFile(s.diskName), 10 * 60 * 1000);
+  }
+  if (rx.active) discardDiskFile(rx.active);
+  rx.texts = [];
+  rx.waiting = null;
+  rx.cancelling = null;
   rx.conn = null;
   rx.files = [];
   rx.filter = 'all';
@@ -2550,10 +3148,18 @@ function categorize(file) {
   return 'other';
 }
 
+// Unbiased secure random integer from 0 to max - 1.
+function randomInt(max) {
+  const buf = new Uint32Array(1);
+  const limit = Math.floor(0x100000000 / max) * max;
+  do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+  return buf[0] % max;
+}
+
 function makeCode() {
   let code = '';
   for (let i = 0; i < CODE_LEN; i++) {
-    code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+    code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
   }
   return code;
 }
@@ -2620,18 +3226,19 @@ function renderQr() {
     qr.addData(link);
     qr.make();
     const n = qr.getModuleCount();
-    const scale = Math.floor(220 / n);
-    const size = n * scale;
+    const quiet = 4; // white margin that scanners need
+    const scale = Math.floor(240 / (n + quiet * 2));
+    const size = (n + quiet * 2) * scale;
     const canvas = $('live-qr');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = 'transparent';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size, size);
     ctx.fillStyle = '#000000';
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
-        if (qr.isDark(r, c)) ctx.fillRect(c * scale, r * scale, scale, scale);
+        if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
       }
     }
   } catch (err) { /* QR is optional */ }
@@ -2923,10 +3530,18 @@ function init() {
     });
   }
   dz.addEventListener('drop', (e) => {
-    if (e.dataTransfer && e.dataTransfer.files.length) {
-      Main.onFilesChosen(e.dataTransfer.files);
-    }
+    if (e.dataTransfer) onDropItems(e.dataTransfer);
   });
+  const folderInput = $('folder-input');
+  folderInput.addEventListener('change', () => {
+    const chosen = [...folderInput.files];
+    folderInput.value = '';
+    Main.onFolderChosen(chosen);
+  });
+  $('btn-add-folder').hidden = !('webkitdirectory' in folderInput);
+  $('btn-scan').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  document.addEventListener('paste', onGlobalPaste);
+  sweepDiskFiles();
   document.body.addEventListener('dragover', (e) => e.preventDefault());
   document.body.addEventListener('drop', (e) => e.preventDefault());
 
@@ -2961,8 +3576,13 @@ function init() {
   refreshInstallButton();
 
   // Deep link ?room=CODE
-  const room = new URLSearchParams(location.search).get('room');
-  if (room) {
+  const params = new URLSearchParams(location.search);
+  const room = params.get('room');
+  if (params.has('shared')) {
+    history.replaceState(null, '', location.pathname);
+    Main.onClickDrop();
+    takeSharedItems();
+  } else if (room) {
     Main.onClickPick();
     $('code-input').value = room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
     if ($('code-input').value.length === CODE_LEN && state.settings.autoJoin) Main.onClickJoin();

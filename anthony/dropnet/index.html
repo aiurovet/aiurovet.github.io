@@ -8,21 +8,21 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.59">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.60">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.59">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.59">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.59"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.59"></script>
-	<script src="ux/scripts/i18n.js?v=0.2.59"></script>
-	<script src="ux/scripts/main.js?v=0.2.59"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.60">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.60">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.60"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.60"></script>
+	<script src="ux/scripts/i18n.js?v=0.2.60"></script>
+	<script src="ux/scripts/main.js?v=0.2.60"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.59" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.60" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -67,13 +67,23 @@
 					<div class="dropzone-sub">Tap to choose &mdash; any file type, any size</div>
 				</div>
 				<input type="file" id="file-input" multiple hidden>
+				<input type="file" id="folder-input" webkitdirectory multiple hidden>
 
 				<div class="chips" id="drop-chips" data-i18n-skip></div>
+				<div id="drop-text-list" class="file-list text-list" data-i18n-skip></div>
 				<div id="drop-file-list" class="file-list" data-i18n-skip></div>
 				<p id="drop-empty" class="empty">No files yet</p>
 
 				<div class="drop-actions" id="drop-actions">
-					<button class="btn tonal" id="btn-add-files" onclick="Main.onClickAddFiles();">+ Add files</button>
+					<div class="add-row">
+						<button class="btn tonal" id="btn-add-files" onclick="Main.onClickAddFiles();">+ Add files</button>
+						<button class="btn tonal" id="btn-add-folder" onclick="Main.onClickAddFolder();">+ Add folder</button>
+						<button class="btn tonal" id="btn-add-text" onclick="Main.onClickAddText();">+ Add text or link</button>
+					</div>
+					<div id="text-composer" class="text-composer" hidden>
+						<textarea id="text-draft" class="text-input" rows="3" placeholder="Type or paste text or a link" aria-label="Type or paste text or a link"></textarea>
+						<button class="btn small tonal" onclick="Main.onClickSaveText();">Add</button>
+					</div>
 					<button class="btn filled large" id="btn-go-live" onclick="Main.onClickGoLive();">Drop on the network</button>
 				</div>
 
@@ -111,6 +121,7 @@
 					<label class="field-label" for="name-input">Your device shows up as</label>
 					<input id="name-input" class="text-input" maxlength="32" autocomplete="off" spellcheck="false">
 					<button class="btn filled large" id="btn-join" onclick="Main.onClickJoin();">Join room</button>
+					<button class="btn tonal" id="btn-scan" onclick="Main.onClickScan();">Scan QR code</button>
 					<p id="pick-status" class="status" hidden data-i18n-skip></p>
 				</div>
 			</section>
@@ -125,6 +136,7 @@
 					<button class="btn small tonal" id="btn-pick-all" onclick="Main.onClickPickUpAll();">Pick up all files</button>
 				</div>
 				<p id="browse-status" class="status" hidden data-i18n-skip></p>
+				<div id="rx-text-list" class="file-list text-list" data-i18n-skip></div>
 				<div class="chips" id="rx-chips" data-i18n-skip></div>
 				<div id="rx-file-list" class="file-list" data-i18n-skip></div>
 				<p id="rx-empty" class="empty">Nothing in the room yet</p>
@@ -454,7 +466,7 @@
 								categories (Images, Videos, Audio, Documents, Archives, Software, Code, Other) and can be
 								re-filed before sharing; filter by category on both sides</li>
 							<li><b>Direct, fast transfer</b> &mdash; encrypted device-to-device WebRTC DataChannels
-								with 256&nbsp;KB chunks and a 16&nbsp;MB send buffer, progress and estimated time left on
+								with 256&nbsp;KB chunks and a 6&nbsp;MB send buffer, progress and estimated time left on
 								both sender and receiver, and a wavy Google-style progress bar</li>
 							<li><b>Pick up files your way</b> &mdash; tap <b>Pick up file</b> to download on the first click,
 								<b>Pick up all files</b> for the whole room, <b>Save again</b> anytime, or auto-save files as
@@ -475,7 +487,7 @@
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.59</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.60</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -491,6 +503,21 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.60</summary>
+								<ul class="about-list">
+									<li>Cancel a transfer from either device</li>
+									<li>Send text and links, with Copy and Open link buttons on the other device</li>
+									<li>Paste a screenshot, file or link straight into DropNet</li>
+									<li>Send whole folders, packed into one ZIP file</li>
+									<li>Scan the room QR code inside DropNet</li>
+									<li>Added DropNet to the Android Share menu (install the app from Chrome first)</li>
+									<li>Large files are saved to disk as they arrive, where the browser supports it, instead of filling the memory</li>
+									<li>Room codes and PINs now use secure random numbers</li>
+									<li>The room QR code can now be scanned in dark theme</li>
+									<li>Fixed files getting mixed up when several were picked up quickly</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.59</summary>
 								<ul class="about-list">
 									<li>Removed the large headline from the home screen to save space</li>
@@ -902,6 +929,8 @@
 								<li>New files added after others joined appear on their devices automatically</li>
 								<li>If a code is rejected, check for typos &mdash; the alphabet skips look-alikes like O, 0 and 1</li>
 								<li>Large files take a while; the progress bar shows the transfer</li>
+								<li>Paste a screenshot, file or link on the Drop files screen to add it</li>
+								<li>On Android, install DropNet from Chrome to see it in the Share menu</li>
 							</ul>
 						</div>
 					</details>
@@ -972,11 +1001,24 @@
 			</div>
 		</div>
 
+		<div id="scan-overlay" class="join-request-overlay" hidden>
+			<div class="join-request-scrim"></div>
+			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+				<div class="settings-title" id="scan-title">Scan QR code</div>
+				<p class="footnote">Point the camera at the QR code on the other device</p>
+				<video id="scan-video" class="scan-video" playsinline muted></video>
+				<p id="scan-status" class="status error" role="status" data-i18n-skip></p>
+				<div class="join-request-actions">
+					<button class="btn outlined" onclick="Main.onCancelScan();">Cancel</button>
+				</div>
+			</div>
+		</div>
+
 		<div id="toast" class="toast" role="status" hidden data-i18n-skip></div>
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.59" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.60" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>
