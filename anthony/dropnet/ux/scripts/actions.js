@@ -257,6 +257,8 @@ const Main = {
         await openHostPeer(code);
         state.code = code;
         state.live = true;
+        state.locked = false;
+        refreshLock();
         state.hostName = state.settings.deviceName || guessDeviceName();
         watchLast = Date.now();
         clearInterval(state.watch);
@@ -628,6 +630,22 @@ const Main = {
       tag: 'dropnet-test',
     }, true);
     toast(sent ? t('Test notification sent') : t('Notifications are blocked - check this site\'s browser settings'), true);
+  },
+
+  onChangeAutoTrusted(on) {
+    state.settings.autoTrusted = on;
+    saveSettings();
+    if (on) autoSaveTrusted();
+  },
+
+  onAnswerTrust(yes) {
+    answerTrustOffer(yes);
+  },
+
+  onClickLock() {
+    state.locked = !state.locked;
+    refreshLock();
+    toast(t(state.locked ? 'Room locked - nobody new can join' : 'Room unlocked'));
   },
 
   onChangeAutoDownload(on) {

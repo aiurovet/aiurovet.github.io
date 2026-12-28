@@ -56,6 +56,7 @@ function attemptJoin(code, name, onStatus, rejoin) {
         metadata: {
           name, platform: plat.label, icon: plat.icon,
           browser: openedIn(), version: VERSION, rejoin: !!rejoin,
+          trust: trustAvailable() && trustedPairs().length > 0,
         },
         reliable: true,
         serialization: 'binary',
@@ -134,10 +135,24 @@ function onRxData(msg) {
       rx.reconnecting = false;
       rx.asking = false;
       rx.fresh = false;
+      rx.pair = null;
       claimRoom();
       startHeartbeat();
       requestWakeLock();
       refreshChatButtons();
+      verifySender(rx.conn).catch(() => {});
+      break;
+    }
+    case 'challenge': {
+      answerChallenge(rx.conn, msg);
+      break;
+    }
+    case 'trusted': {
+      onSenderProof(rx.conn, msg).catch(() => {});
+      break;
+    }
+    case 'trust': {
+      onTrustOffer(msg);
       break;
     }
     case 'ask': {
@@ -190,6 +205,7 @@ function onRxData(msg) {
         playArrivalSound();
         haptic([14, 35, 22]);
       }
+      autoSaveTrusted();
       pumpQueue();
       break;
     }
@@ -232,12 +248,13 @@ function onRxData(msg) {
       }
       break;
     }
+    case 'locked':
     case 'declined': {
       if (state.rx.conn) state.rx.conn._declined = true;
       Main.stopPeer();
       resetReceiver();
       showScreen('pick');
-      setPickStatus(t('Declined by the sender - ask them to accept your device'), true);
+      setPickStatus(t(msg.t === 'locked' ? 'This room is locked' : 'Declined by the sender - ask them to accept your device'), true);
       break;
     }
   }

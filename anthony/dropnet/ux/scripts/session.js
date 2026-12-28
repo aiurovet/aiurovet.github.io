@@ -29,7 +29,7 @@ function saveRoom() {
     ? { uid: act.uid, name: act.name, mime: act.mime, size: act.size, manual: act.manual, diskName: act.diskName, count: act.segs.length, saved: act.saved } : null;
   try {
     localStorage.setItem(ROOM_KEY, JSON.stringify({
-      code: state.code, token: rx.token, at: Date.now(), part,
+      code: state.code, token: rx.token, at: Date.now(), part, seen: [...rx.seen],
       want: [...new Set(want)].filter((x) => x !== null && x !== undefined),
     }));
   } catch (err) { /* storage full or blocked: joining again still works */ }
@@ -66,6 +66,7 @@ async function returnToRoom(onlyCode) {
   state.code = saved.code;
   rx.token = saved.token;
   rx.fresh = true;
+  rx.seen = new Set(Array.isArray(saved.seen) ? saved.seen : []);
   rx.queue = (Array.isArray(saved.want) ? saved.want : []).map((uid) => ({ uid, manual: true }));
   $('browse-code').textContent = saved.code;
   $('browse-devices').textContent = '';

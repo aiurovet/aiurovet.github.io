@@ -136,6 +136,8 @@ function showNextJoinRequest() {
   $('join-request-title').textContent = back ? t('Keep sharing with {name}?', { name: req.info.name }) : t('Device wants to join');
   $('join-request-note').hidden = back;
   $('join-info-pin').parentElement.hidden = back && supports(req.conn, '0.2.62');
+  $('join-trust').hidden = back || !!req.conn._pair || !trustAvailable() || !supports(req.conn, '0.2.65');
+  $('join-trust-check').checked = false;
   $('btn-join-accept').textContent = t(back ? 'Keep sharing' : 'Accept');
   $('btn-join-decline').textContent = t(back ? 'Stop sharing' : 'Decline');
   clearTimeout(ov._hideTimer);
@@ -178,7 +180,9 @@ function acceptJoinRequest() {
   playChime('pair');
   haptic([18, 40, 26]);
   const back = !!req.token && state.members.has(req.token);
+  const trust = !$('join-trust').hidden && $('join-trust-check').checked;
   admit(conn, info.name, back ? req.token : '');
+  if (trust && conn.open) offerTrust(conn, info.name);
   highlightPairedDevice(conn.peer);
   toast(t(back ? '{name} reconnected' : '{name} joined', { name: info.name }));
 }
@@ -193,6 +197,12 @@ function declineJoinRequest() {
   try { conn.send({ t: 'declined' }); } catch (err) { /* ignore */ }
   setTimeout(() => { try { conn.close(); } catch (err) { /* ignore */ } }, 150);
   toast(t('Declined {name}', { name: info.name }));
+}
+
+function refreshLock() {
+  $('btn-lock').textContent = t(state.locked ? 'Unlock room' : 'Lock room');
+  $('btn-lock').classList.toggle('filled', state.locked);
+  $('btn-lock').classList.toggle('tonal', !state.locked);
 }
 
 // Lets a device into the room. A returning device keeps its token, name and chat history.
@@ -275,12 +285,25 @@ function secureToken() {
   return [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+function refuse(conn, how) {
+  const say = () => {
+    try { conn.send({ t: how }); } catch (err) { /* ignore */ }
+    setTimeout(() => { try { conn.close(); } catch (err) { /* ignore */ } }, 300);
+  };
+  if (conn.open) say(); else conn.on('open', say);
+}
+
 function onHostConnection(conn) {
   // A returning device proves itself over the encrypted channel; everyone else needs approval.
   let waiting = !!(conn.metadata && conn.metadata.rejoin);
-  const ask = () => { if (waiting) { waiting = false; if (state.live) enqueueJoinRequest(conn); } };
+  const ask = () => { if (waiting) { waiting = false; if (state.live) newcomer(); } };
+  const newcomer = () => {
+    if (state.locked) { refuse(conn, supports(conn, '0.2.65') ? 'locked' : 'declined'); return; }
+    if (conn.metadata && conn.metadata.trust && trustAvailable()) challengeDevice(conn, () => enqueueJoinRequest(conn));
+    else enqueueJoinRequest(conn);
+  };
   if (waiting) setTimeout(ask, 10000);
-  else enqueueJoinRequest(conn);
+  else newcomer();
   conn.on('data', (msg) => {
     if (waiting && msg && msg.t === 'rejoin') {
       const member = typeof msg.token === 'string' ? state.members.get(msg.token) : null;
@@ -296,9 +319,11 @@ function onHostConnection(conn) {
       return;
     }
     conn._seen = Date.now();
+    if (msg && msg.t === 'proof' && conn._onProof) { conn._onProof(msg); conn._onProof = null; }
     if (msg && msg.t === 'ping' && conn.open) conn.send({ t: 'pong' });
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
+    if (msg.t === 'verify') answerVerify(conn, msg).catch(() => {});
     if (msg.t === 'leave') state.members.delete(conn._token);
     if (msg.t === 'chat') hostChat(conn, msg.msg);
     if (msg.t === 'cancel') {

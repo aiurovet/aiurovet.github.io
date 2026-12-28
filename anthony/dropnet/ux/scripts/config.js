@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.64';
+const VERSION = '0.2.65';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -232,6 +232,7 @@ const DEFAULT_SETTINGS = {
   notifyChat: true,
   bounce: true,
   autoDownload: false,
+  autoTrusted: false,
   autoCopyCode: false,
   compactList: false,
   wallpaper: 'none',

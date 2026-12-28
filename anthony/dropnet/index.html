@@ -8,39 +8,40 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.64">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.65">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.64">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.64">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.64"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.64"></script>
-	<script src="ux/scripts/i18n.js?v=0.2.64"></script>
-	<script src="ux/scripts/config.js?v=0.2.64"></script>
-	<script src="ux/scripts/state.js?v=0.2.64"></script>
-	<script src="ux/scripts/screens.js?v=0.2.64"></script>
-	<script src="ux/scripts/host-list.js?v=0.2.64"></script>
-	<script src="ux/scripts/folders.js?v=0.2.64"></script>
-	<script src="ux/scripts/host.js?v=0.2.64"></script>
-	<script src="ux/scripts/receiver.js?v=0.2.64"></script>
-	<script src="ux/scripts/storage.js?v=0.2.64"></script>
-	<script src="ux/scripts/session.js?v=0.2.64"></script>
-	<script src="ux/scripts/chat.js?v=0.2.64"></script>
-	<script src="ux/scripts/notify.js?v=0.2.64"></script>
-	<script src="ux/scripts/receiver-list.js?v=0.2.64"></script>
-	<script src="ux/scripts/scanner.js?v=0.2.64"></script>
-	<script src="ux/scripts/effects.js?v=0.2.64"></script>
-	<script src="ux/scripts/theme.js?v=0.2.64"></script>
-	<script src="ux/scripts/settings.js?v=0.2.64"></script>
-	<script src="ux/scripts/utils.js?v=0.2.64"></script>
-	<script src="ux/scripts/actions.js?v=0.2.64"></script>
-	<script src="ux/scripts/main.js?v=0.2.64"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.65">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.65">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.65"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.65"></script>
+	<script src="ux/scripts/i18n.js?v=0.2.65"></script>
+	<script src="ux/scripts/config.js?v=0.2.65"></script>
+	<script src="ux/scripts/state.js?v=0.2.65"></script>
+	<script src="ux/scripts/screens.js?v=0.2.65"></script>
+	<script src="ux/scripts/host-list.js?v=0.2.65"></script>
+	<script src="ux/scripts/folders.js?v=0.2.65"></script>
+	<script src="ux/scripts/host.js?v=0.2.65"></script>
+	<script src="ux/scripts/receiver.js?v=0.2.65"></script>
+	<script src="ux/scripts/storage.js?v=0.2.65"></script>
+	<script src="ux/scripts/session.js?v=0.2.65"></script>
+	<script src="ux/scripts/trust.js?v=0.2.65"></script>
+	<script src="ux/scripts/chat.js?v=0.2.65"></script>
+	<script src="ux/scripts/notify.js?v=0.2.65"></script>
+	<script src="ux/scripts/receiver-list.js?v=0.2.65"></script>
+	<script src="ux/scripts/scanner.js?v=0.2.65"></script>
+	<script src="ux/scripts/effects.js?v=0.2.65"></script>
+	<script src="ux/scripts/theme.js?v=0.2.65"></script>
+	<script src="ux/scripts/settings.js?v=0.2.65"></script>
+	<script src="ux/scripts/utils.js?v=0.2.65"></script>
+	<script src="ux/scripts/actions.js?v=0.2.65"></script>
+	<script src="ux/scripts/main.js?v=0.2.65"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.64" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.65" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -127,6 +128,7 @@
 					<p class="footnote subtle">Keep this tab open while sharing. Files go directly between devices.</p>
 					<div class="share-actions">
 						<button class="btn small tonal" id="btn-chat-host" onclick="Main.onClickChat();" data-i18n-skip>Chat</button>
+						<button class="btn small tonal" id="btn-lock" onclick="Main.onClickLock();" data-i18n-skip>Lock room</button>
 					</div>
 					<button class="btn outlined danger" onclick="Main.onClickStop();">Stop sharing</button>
 				</div>
@@ -157,6 +159,13 @@
 					<button class="btn small tonal" id="btn-pick-all" onclick="Main.onClickPickUpAll();">Pick up all files</button>
 					<button class="btn small tonal" id="btn-chat-rx" onclick="Main.onClickChat();" hidden data-i18n-skip>Chat</button>
 					<button class="btn small filled" id="btn-reconnect" onclick="Main.onClickReconnect();" hidden>Reconnect</button>
+				</div>
+				<div id="trust-offer" class="card trust-offer" hidden>
+					<p id="trust-offer-text" data-i18n-skip></p>
+					<div class="share-actions">
+						<button class="btn small filled" onclick="Main.onAnswerTrust(true);">Trust</button>
+						<button class="btn small outlined" onclick="Main.onAnswerTrust(false);">Not now</button>
+					</div>
 				</div>
 				<p id="browse-status" class="status" hidden data-i18n-skip></p>
 				<div id="rx-text-list" class="file-list text-list" data-i18n-skip></div>
@@ -445,6 +454,13 @@
 					</label>
 					<label class="settings-row">
 						<span class="settings-row-text">
+							<span class="settings-title">Save files from trusted devices automatically</span>
+							<span class="settings-desc">New files download by themselves when the sender is trusted</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-autotrusted" onchange="Main.onChangeAutoTrusted(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
 							<span class="settings-title">Show toasts</span>
 							<span class="settings-desc">Small pop-up messages for events and errors</span>
 						</span>
@@ -501,6 +517,11 @@
 					</label>
 				</div>
 
+				<div class="card settings-card">
+					<div class="settings-title">Trusted devices</div>
+					<p class="settings-desc" id="trusted-empty">No trusted devices yet. Turn on &ldquo;Trust this device&rdquo; when someone joins your room.</p>
+					<div id="trusted-list" data-i18n-skip></div>
+				</div>
 				<button class="btn outlined danger" onclick="Main.onClickResetSettings();">Reset settings</button>
 				</div>
 
@@ -541,7 +562,7 @@
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.64</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.65</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -557,6 +578,14 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.65</summary>
+								<ul class="about-list">
+									<li>Trusted devices: tick Trust this device when someone joins, and it can join your rooms without a PIN next time</li>
+									<li>Optionally save files from trusted devices automatically (Settings, General)</li>
+									<li>Lock a room so nobody new can join</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.64</summary>
 								<ul class="about-list">
 									<li>Transfers show their speed</li>
@@ -1063,6 +1092,13 @@
 					<div class="join-info-row"><span>PIN</span><b id="join-info-pin" class="join-pin"></b></div>
 				</div>
 				<p class="footnote join-request-note" id="join-request-note">Make sure the PIN matches the other device, then accept to let it view and download your files.</p>
+				<label class="settings-row" id="join-trust" hidden>
+					<span class="settings-row-text">
+						<span class="settings-title">Trust this device</span>
+						<span class="settings-desc">It can join without a PIN next time</span>
+					</span>
+					<span class="switch"><input type="checkbox" id="join-trust-check"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+				</label>
 				<div class="join-request-actions">
 					<button class="btn outlined danger" id="btn-join-decline" onclick="Main.onDeclineJoin();">Decline</button>
 					<button class="btn filled" id="btn-join-accept" onclick="Main.onAcceptJoin();">Accept</button>
@@ -1111,7 +1147,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.64" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.65" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

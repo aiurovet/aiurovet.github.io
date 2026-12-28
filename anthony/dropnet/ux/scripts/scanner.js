@@ -101,33 +101,3 @@ function stopScan() {
   ov.classList.remove('open');
   ov.hidden = true;
 }
-
-function resetReceiver() {
-  hideJoinWaitOverlay();
-  const rx = state.rx;
-  for (const s of rx.saves.values()) {
-    // A download may still be copying from it, so clear it a little later.
-    setTimeout(() => {
-      URL.revokeObjectURL(s.url);
-      if (s.diskName) removeDiskFile(s.diskName);
-    }, 10 * 60 * 1000);
-  }
-  if (rx.active) discardDiskFile(rx.active);
-  dropPartial();
-  stopHeartbeat();
-  $('btn-reconnect').hidden = true;
-  rx.token = '';
-  rx.texts = [];
-  clearChat();
-  rx.waiting = null;
-  rx.cancelling = null;
-  rx.conn = null;
-  rx.files = [];
-  rx.filter = 'all';
-  rx.saves = new Map();
-  rx.queue = [];
-  rx.active = null;
-  rx.deviceCount = 0;
-  rx.pendingManual = new Set();
-  rx.dropAnimated = false;
-}

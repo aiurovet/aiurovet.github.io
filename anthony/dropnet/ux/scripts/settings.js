@@ -293,6 +293,8 @@ function renderSettings() {
   $('set-notify-transfers').checked = sset.notifyTransfers;
   $('set-notify-chat').checked = sset.notifyChat;
   $('set-autodl').checked = sset.autoDownload;
+  $('set-autotrusted').checked = sset.autoTrusted;
+  renderTrusted();
   $('set-autocopy').checked = sset.autoCopyCode;
   $('set-compact').checked = sset.compactList;
   if (document.activeElement !== $('set-name')) $('set-name').value = sset.deviceName || guessDeviceName();

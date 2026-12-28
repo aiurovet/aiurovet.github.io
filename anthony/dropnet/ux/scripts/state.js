@@ -20,6 +20,7 @@ const state = {
   files: [],                  // host: { uid, name, size, mime, category, file }
   texts: [],                  // host: { uid, text }
   live: false,
+  locked: false,              // host: nobody new may join
   members: new Map(),         // host: rejoin token -> { name, joinedAt, conn }
   hostName: '',
   chat: [],                   // { id, name, text, quote, at, mine, sent }
@@ -33,6 +34,9 @@ const state = {
 
   rx: {
     conn: null,
+    pair: null,               // the trusted device we are connected to, once it proved itself
+    verifyNonce: '',
+    seen: new Set(),          // files already saved automatically
     files: [],                // received manifest entries
     texts: [],                // received text snippets
     waiting: null,            // uid requested but not started yet
