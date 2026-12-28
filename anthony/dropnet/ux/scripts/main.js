@@ -31,7 +31,8 @@ function installDropAnywhere() {
   const veil = $('drop-veil');
   const wanted = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
   const allowed = () => (state.role !== 'pick' && ['home', 'drop'].includes(currentScreen()))
-    || (state.live && currentScreen() === 'chat');
+    || (state.live && currentScreen() === 'chat')
+    || (guestCanShare() && ['browse', 'chat'].includes(currentScreen()));
   let depth = 0;
   const hide = () => { depth = 0; veil.hidden = true; };
   document.addEventListener('dragenter', (e) => {

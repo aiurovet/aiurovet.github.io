@@ -208,7 +208,7 @@ function refreshLock() {
 // Lets a device into the room. A returning device keeps its token, name and chat history.
 function admit(conn, name, oldToken) {
   const token = oldToken || secureToken();
-  const member = state.members.get(token) || { name, joinedAt: Date.now() };
+  const member = state.members.get(token) || { name, joinedAt: Date.now(), id: secureToken().slice(0, 12) };
   const previous = member.conn;
   member.conn = conn;
   member.away = false;
@@ -222,12 +222,14 @@ function admit(conn, name, oldToken) {
     try { previous.close(); } catch (err) { /* already gone */ }
   }
   conn._token = token;
+  conn._memberId = member.id;
   state.conns.set(conn.peer, conn);
   state.devices.set(conn.peer, member.name);
   renderDevices();
+  broadcastManifest(conn);
   if (!conn.open) return;
   if (supports(conn, '0.2.61')) conn.send({ t: 'welcome', token, version: VERSION });
-  conn.send(manifestMessage());
+  conn.send(manifestMessage(conn));
   if (supports(conn, '0.2.61')) {
     conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...wireChat(x), own: x.by === token })) });
   }
@@ -319,16 +321,16 @@ function onHostConnection(conn) {
       return;
     }
     conn._seen = Date.now();
+    if (conn._relay && onRelayData(conn, msg)) return;
     if (msg && msg.t === 'proof' && conn._onProof) { conn._onProof(msg); conn._onProof = null; }
     if (msg && msg.t === 'ping' && conn.open) conn.send({ t: 'pong' });
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
     if (msg.t === 'verify') answerVerify(conn, msg).catch(() => {});
+    if (msg.t === 'offer') takeOffers(conn, msg.files);
     if (msg.t === 'leave') state.members.delete(conn._token);
     if (msg.t === 'chat') hostChat(conn, msg.msg);
-    if (msg.t === 'cancel') {
-      for (const job of conn._jobs || []) if (job.uid === msg.uid) job.cancelled = job.cancelled || 'receiver';
-    }
+    if (msg.t === 'cancel') cancelJobs(conn, msg.uid);
   });
   const bye = () => {
     waiting = false;
@@ -339,6 +341,9 @@ function onHostConnection(conn) {
     state.devices.delete(conn.peer);
     state.sendStatus.delete(conn.peer);
     if (st && !st.done) closeNote(`sent-${conn.peer}-${st.uid}`);
+    const member = memberOf(conn);
+    if (conn._memberId && (!member || member.conn === conn)) dropOffers(conn._memberId);
+    if (known && state.live) setTimeout(() => { if (state.live) broadcastManifest(); }, 0); // the list of people changed
     if (known) onDeviceLost(conn, st && !st.done ? st.name : '');
     renderDevices();
   };
@@ -346,20 +351,16 @@ function onHostConnection(conn) {
   conn.on('error', bye);
 }
 
-function manifest() {
-  return state.files.map((f) => ({
-    uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category,
-  }));
+function manifestMessage(conn) {
+  return { t: 'manifest', files: manifestFor(conn), texts: state.texts, devices: state.devices.size, people: peopleFor(conn) };
 }
 
-function manifestMessage() {
-  return { t: 'manifest', files: manifest(), texts: state.texts, devices: state.devices.size };
-}
-
-function broadcastManifest() {
+function broadcastManifest(except) {
   for (const conn of state.conns.values()) {
-    if (conn.open) conn.send(manifestMessage());
+    if (conn.open && conn !== except) conn.send(manifestMessage(conn));
   }
+  refreshHostReceiver();
+  renderDropList();
 }
 
 function renderDevices() {
@@ -437,9 +438,10 @@ function updateSendStatus(conn, uid, sent, total, startedAt, done) {
     state.sendStatus.set(peer, prev);
     return;
   }
-  const name = (state.files.find((f) => f.uid === uid) || {}).name || prev.name || 'file';
+  const name = (shareByUid(uid) || state.guestFiles.find((f) => f.uid === uid) || {}).name || prev.name || 'file';
   const base = prev.uid === uid && prev.startedAt === startedAt ? prev.base : sent;
   state.sendStatus.set(peer, { step: prev.uid === uid ? prev.step : undefined, uid, name, sent, total, base, startedAt: startedAt || prev.startedAt || Date.now(), done: !!done, _lastPaint: now });
+  if (isGuest()) { paintOfferProgress(uid); return; }
   if (!done && paintSendProgress(peer)) return;
   renderDevices();
   const card = [...document.querySelectorAll('.live-device-card')].find((c) => c.dataset.peer === peer);
@@ -449,13 +451,14 @@ function updateSendStatus(conn, uid, sent, total, startedAt, done) {
 function updateSendProgress(conn, uid, sent, total, startedAt) {
   updateSendStatus(conn, uid, sent, total, startedAt, false);
   const st = state.sendStatus.get(conn.peer);
-  if (st) progressNote(st, `sent-${conn.peer}-${uid}`, sent, total, 'Sending {file} to {name}', { file: st.name, name: state.devices.get(conn.peer) || '' }, 'drop');
+  if (st) progressNote(st, `sent-${conn.peer}-${uid}`, sent, total, 'Sending {file} to {name}', { file: st.name, name: sendName(conn) }, 'drop');
 }
 
 // One file at a time per device: chunks carry no file id, so they must never interleave.
-function queueFile(conn, uid, offset) {
+function queueFile(conn, uid, offset, windowed) {
   conn._jobs = conn._jobs || [];
-  const job = { uid, cancelled: false, offset: Number.isSafeInteger(offset) && offset > 0 ? offset : 0 };
+  const job = { uid, cancelled: false, offset: Number.isSafeInteger(offset) && offset > 0 ? offset : 0, windowed: !!windowed };
+  job.acked = job.offset;
   conn._jobs.push(job);
   conn._serving = (conn._serving || Promise.resolve())
     .then(() => serveFile(conn, job))
@@ -467,13 +470,33 @@ function stopFile(conn, uid, reason) {
   try { if (conn.open) conn.send({ t: 'file-cancel', uid, reason }); } catch (err) { /* ignore */ }
   closeNote(`sent-${conn.peer}-${uid}`);
   state.sendStatus.delete(conn.peer);
-  renderDevices();
+  if (isGuest()) paintOfferProgress(uid);
+  else renderDevices();
+}
+
+function sendName(conn) {
+  if (isGuest()) return (state.rx.people.find((p) => p.id === HOST_ID) || {}).name || '';
+  return state.devices.get(conn.peer) || '';
+}
+
+function finishSendStatus(conn, uid, entry, startedAt) {
+  updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
+  notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: sendName(conn) }), `sent-${conn.peer}-${uid}`, 'drop');
+  setTimeout(() => {
+    const st = state.sendStatus && state.sendStatus.get(conn.peer);
+    if (st && st.uid === uid && st.done) { state.sendStatus.delete(conn.peer); renderDevices(); }
+  }, 1800);
 }
 
 async function serveFile(conn, job) {
   const uid = job.uid;
-  const entry = state.files.find((f) => f.uid === uid);
   if (!conn.open) return;
+  const guestFile = state.guestFiles.find((f) => f.uid === uid);
+  if (guestFile && !job.cancelled && canSee(guestFile, idOf(conn))) {
+    await relayFile(conn, job, guestFile);
+    return;
+  }
+  const entry = job.windowed ? state.offers.find((f) => f.uid === uid) : state.files.find((f) => f.uid === uid && canSee(f, idOf(conn)));
   if (!entry || job.cancelled) { stopFile(conn, uid, job.cancelled || 'gone'); return; }
   const startedAt = Date.now();
   let offset = job.offset <= entry.size ? job.offset : 0; // resume where the device left off
@@ -488,6 +511,7 @@ async function serveFile(conn, job) {
   while (offset < entry.size) {
     if (!conn.open) break;
     while (conn.open && dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
+    while (conn.open && job.windowed && !job.cancelled && offset - job.acked > RELAY_WINDOW) await new Promise((r) => setTimeout(r, 20));
     while (conn.open && conn.bufferSize > 0) await new Promise((r) => setTimeout(r, 20));
     const end = Math.min(offset + CHUNK_SIZE, entry.size);
     const buf = await entry.file.slice(offset, end).arrayBuffer();
@@ -510,12 +534,7 @@ async function serveFile(conn, job) {
   }
   if (!conn.open) return; // the device left, and its status went with it
   conn.send({ t: 'file-end', uid });
-  updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
-  notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: state.devices.get(conn.peer) || '' }), `sent-${conn.peer}-${uid}`, 'drop');
-  setTimeout(() => {
-    const st = state.sendStatus && state.sendStatus.get(conn.peer);
-    if (st && st.uid === uid && st.done) { state.sendStatus.delete(conn.peer); renderDevices(); }
-  }, 1800);
+  finishSendStatus(conn, uid, entry, startedAt);
 }
 
 function drain(dc) {

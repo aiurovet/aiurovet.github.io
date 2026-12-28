@@ -15,6 +15,7 @@ function cancelRxFile(uid) {
     rx.queue = rx.queue.filter((q) => q.uid !== uid);
     if (rx.partial && rx.partial.uid === uid) dropPartial();
     saveRoom();
+    settleZip(uid);
     renderRxList();
     return;
   }
@@ -35,6 +36,7 @@ function endRxFile(uid) {
   if (rx.waiting === uid) rx.waiting = null;
   if (rx.cancelling === uid) rx.cancelling = null;
   if (rx.pendingManual) rx.pendingManual.delete(uid);
+  settleZip(uid); // failed or cancelled: carry on without it
   renderRxList();
   pumpQueue();
 }
@@ -153,9 +155,11 @@ async function finishRxFile(act) {
   }
   if (rx.active !== act) { if (act.diskName) removeDiskFile(act.diskName); return; } // left the room meanwhile
   const url = URL.createObjectURL(blob);
-  rx.saves.set(act.uid, { url, diskName: act.diskName });
+  rx.saves.set(act.uid, { url, diskName: act.diskName, blob, name: act.name });
   notifyHidden('transfers', 'DropNet', t('{name} has arrived', { name: act.name }), 'file-' + act.uid, 'browse');
-  if (state.settings.autoDownload || act.manual) {
+  if (settleZip(act.uid)) {
+    // goes into the ZIP instead
+  } else if (state.settings.autoDownload || act.manual) {
     triggerDownload(url, act.name);
     if (act.manual && !state.settings.autoDownload) toast(t('Download started'));
   }

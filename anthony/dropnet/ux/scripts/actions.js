@@ -184,10 +184,13 @@ const Main = {
   },
 
   onFilesChosen(fileList) {
+    if (isGuest() && !guestCanShare()) { toast(t('Not connected')); return; }
+    const target = myShares();
     let added = 0;
     for (const file of fileList) {
-      state.files.push({
+      target.push({
         uid: ++state.uidSeq,
+        to: '',
         name: file.name || 'unnamed',
         size: file.size,
         mime: file.type || '',
@@ -198,8 +201,8 @@ const Main = {
     }
     if (added > 0) {
       toast(added === 1 ? t('Added 1 file') : t('Added {n} files', { n: added }));
-      state.filter = 'all';
-      onHostFilesChanged();
+      if (!isGuest()) state.filter = 'all';
+      onSharesChanged();
     }
   },
 
@@ -238,10 +241,6 @@ const Main = {
 
   async onClickGoLive() {
     unlockAudio();
-    if (state.files.length === 0 && state.texts.length === 0) {
-      toast(t('Add some files first'));
-      return;
-    }
     if (state.live) {
       $('live-panel').hidden = false;
       return;
@@ -259,6 +258,7 @@ const Main = {
         state.live = true;
         state.locked = false;
         refreshLock();
+        startHostReceiver();
         state.hostName = state.settings.deviceName || guessDeviceName();
         watchLast = Date.now();
         clearInterval(state.watch);
@@ -394,6 +394,20 @@ const Main = {
     pumpQueue();
   },
 
+  onClickSelect(on) {
+    toggleSelecting(on);
+  },
+
+  onClickPickSelected(asZip) {
+    unlockAudio();
+    pickSelected(asZip);
+  },
+
+  onRemoveOffer(ref) {
+    state.offers = state.offers.filter((f) => f.uid !== ref);
+    sendOffers();
+  },
+
   onCancelFile(uid) {
     cancelRxFile(uid);
   },
@@ -415,6 +429,7 @@ const Main = {
     const visible = sortFiles(state.rx.files.filter((f) => state.rx.filter === 'all' || f.category === state.rx.filter));
     let added = 0;
     for (const f of visible) {
+      if (f.own) continue;
       if (state.rx.saves.has(f.uid)) continue;
       if (state.rx.active && state.rx.active.uid === f.uid) continue;
       if (state.rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid)) continue;
@@ -748,7 +763,7 @@ const Main = {
       renderChips('rx-chips', state.rx.files, state.rx.filter);
       renderRxList();
     }
-    $('btn-go-live').textContent = state.live ? t('Room is open ↓') : t('Drop on the network');
+    renderDropList();
     showScreen(currentScreen());
     if (state.activeJoinRequest) showJoinRequest(state.activeJoinRequest);
   },

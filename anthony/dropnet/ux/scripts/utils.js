@@ -328,6 +328,7 @@ function stopPeer() {
   } else if (rx.token && rx.conn && rx.conn.open) {
     try { rx.conn.send({ t: 'leave' }); } catch (err) { /* ignore */ }
   }
+  const wasLive = state.live;
   state.live = false;
   clearInterval(state.watch);
   for (const x of state.members.values()) clearTimeout(x.timer);
@@ -358,6 +359,11 @@ function stopPeer() {
   state.conns = new Map();
   state.devices = new Map();
   state.sendStatus = new Map();
+  if (wasLive) {
+    state.guestFiles = [];
+    resetReceiver();
+    $('guest-files').hidden = true;
+  }
   renderDevices();
   renderDropList();
 }

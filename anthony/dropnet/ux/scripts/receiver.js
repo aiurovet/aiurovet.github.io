@@ -136,11 +136,20 @@ function onRxData(msg) {
       rx.asking = false;
       rx.fresh = false;
       rx.pair = null;
+      rx.hostCanTake = /^\d+(\.\d+)*$/.test(msg.version) && compareVersions(msg.version, '0.2.66') >= 0;
+      $('btn-offer').hidden = !rx.hostCanTake;
+      sendOffers();
       claimRoom();
       startHeartbeat();
       requestWakeLock();
       refreshChatButtons();
       verifySender(rx.conn).catch(() => {});
+      break;
+    }
+    case 'pull':
+    case 'pull-ack':
+    case 'pull-cancel': {
+      onPull(rx.conn, msg);
       break;
     }
     case 'challenge': {
@@ -180,15 +189,17 @@ function onRxData(msg) {
     case 'manifest': {
       hideJoinWaitOverlay();
       setBrowseStatus('');
-      const prevCount = rx.files.length;
+      const others = () => rx.files.filter((f) => !f.own).length;
+      const prevCount = others();
       rx.files = msg.files || [];
+      rx.people = (Array.isArray(msg.people) ? msg.people : []).filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string');
       rx.texts = (Array.isArray(msg.texts) ? msg.texts : []).filter((x) => x && typeof x.text === 'string');
       rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));
       if (rx.waiting !== null && !rx.files.some((f) => f.uid === rx.waiting)) rx.waiting = null;
       if (rx.partial && !rx.files.some((f) => f.uid === rx.partial.uid && f.size === rx.partial.size && f.name === rx.partial.name)) dropPartial();
-      const firstDrop = !rx.dropAnimated && prevCount === 0 && rx.files.length > 0;
-      if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
-        const added = rx.files.length - prevCount;
+      const firstDrop = !rx.dropAnimated && prevCount === 0 && others() > 0;
+      if (state.settings.notifyFiles && prevCount > 0 && others() > prevCount) {
+        const added = others() - prevCount;
         const text = added === 1 ? t('1 new file in the room') : t('{n} new files in the room', { n: added });
         toast(text);
         showSystemNotification(t('New files in DropNet'), { body: text, tag: 'dropnet-new-files' });

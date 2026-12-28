@@ -71,8 +71,25 @@ function transferStats(act) {
   return { pct, speed, eta, received, total };
 }
 
+// The room shows files from guests on its own Drop files screen.
+function rxListEl() {
+  return $(state.live ? 'guest-file-list' : 'rx-file-list');
+}
+
+function paintOfferProgress(uid) {
+  const file = state.rx.files.find((f) => f.own && f.ref === uid);
+  const sub = file && document.querySelector(`#rx-file-list [data-uid="${file.uid}"] .file-sub`);
+  if (sub) sub.textContent = offerStatus(file);
+}
+
+function offerStatus(f) {
+  const st = state.sendStatus.get(state.rx.conn && state.rx.conn.peer);
+  if (st && st.uid === f.ref && !st.done) return `${t('sending\u2026')} ${Math.floor(st.sent / Math.max(1, st.total) * 100)}%`;
+  return `${t('You')} \u00b7 ${formatSize(f.size)}`;
+}
+
 function updateRxProgress(act) {
-  const row = document.querySelector(`#rx-file-list [data-uid="${act.uid}"]`);
+  const row = rxListEl().querySelector(`[data-uid="${act.uid}"]`);
   if (!row || !act) return;
   const fill = row.querySelector('.progress-fill');
   const sub = row.querySelector('.file-sub');
@@ -93,8 +110,10 @@ function nameOf(uid) {
 
 function renderRxList() {
   const rx = state.rx;
-  const list = $('rx-file-list');
-  const visible = sortFiles(rx.files.filter((f) => rx.filter === 'all' || f.category === rx.filter));
+  const list = rxListEl();
+  const filter = state.live ? 'all' : rx.filter;
+  const visible = sortFiles(rx.files.filter((f) => filter === 'all' || f.category === filter));
+  $('guest-files').hidden = !state.live || !rx.files.length;
   list.innerHTML = '';
   for (const f of visible) {
     const saved = rx.saves.get(f.uid);
@@ -110,7 +129,9 @@ function renderRxList() {
     const subText = active
       ? `${formatSize(active.received || 0)} / ${formatSize(active.size || f.size)}`
       : paused ? `${t('Paused')} \u00b7 ${formatSize(paused.received)} / ${formatSize(f.size)}`
-      : (requested ? t('Starting transfer\u2026') : formatSize(f.size));
+      : requested ? t('Starting transfer\u2026')
+      : f.own ? offerStatus(f)
+      : [formatSize(f.size), f.from ? t('from {name}', { name: f.from }) : '', f.forYou || (state.live && f.to) ? t('Only for you') : ''].filter(Boolean).join(' \u00b7 ');
     const isLast = cancelling || (active && active.finishing);
     row.innerHTML = `
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
@@ -122,7 +143,24 @@ function renderRxList() {
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;
     const btn = row.querySelector('.file-btn');
-    if (saved) {
+    if (f.own) {
+      const mine = state.offers.find((x) => x.uid === f.ref);
+      const to = mine && recipientPicker(mine);
+      if (to) row.querySelector('.file-main').appendChild(to);
+      btn.className = 'file-x';
+      btn.textContent = '\u2715';
+      btn.setAttribute('aria-label', t('Remove'));
+      btn.onclick = () => Main.onRemoveOffer(f.ref);
+    } else if (rx.selecting && !state.live) {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'file-check';
+      box.checked = rx.selected.has(f.uid);
+      box.setAttribute('aria-label', f.name);
+      box.onchange = () => { if (box.checked) rx.selected.add(f.uid); else rx.selected.delete(f.uid); refreshSelection(); };
+      row.onclick = (e) => { if (e.target !== box) { box.checked = !box.checked; box.onchange(); } };
+      btn.replaceWith(box);
+    } else if (saved) {
       btn.textContent = t('Save again');
       btn.onclick = () => Main.onSaveFile(f.uid);
     } else if (busy) {
@@ -136,6 +174,8 @@ function renderRxList() {
     list.appendChild(row);
     if (active) updateRxProgress(active);
   }
+  if (state.live) return;
+  refreshSelection();
   renderRxTexts();
   $('rx-empty').hidden = rx.files.length > 0 || rx.texts.length > 0;
 }
@@ -190,6 +230,13 @@ function resetReceiver() {
   $('trust-offer').hidden = true;
   rx.pair = null;
   rx.seen = new Set();
+  rx.people = [];
+  rx.hostCanTake = false;
+  rx.selecting = false;
+  rx.selected = new Set();
+  rx.zip = null;
+  state.offers = [];
+  $('btn-offer').hidden = true;
   rx.token = '';
   rx.texts = [];
   clearChat();

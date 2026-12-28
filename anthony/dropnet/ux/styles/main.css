@@ -400,6 +400,15 @@ textarea.text-input {
 #join-trust:not([hidden]) { margin: 0 0 1em; }
 #join-trust[hidden],
 #trusted-empty[hidden] { display: none; }
+.file-to { margin-top: 0.4em; }
+.file-check {
+  accent-color: var(--primary);
+  flex: none;
+  height: 1.5em;
+  width: 1.5em;
+}
+#guest-files:not([hidden]) { margin: 0 0 1.2em; }
+#guest-files .live-label { margin: 0 0 0.6em; }
 .live-device-cancel {
   margin-top: 0.6em;
 }

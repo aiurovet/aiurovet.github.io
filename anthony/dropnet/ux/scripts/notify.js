@@ -22,7 +22,7 @@ function askNotifications() {
 // "Out of sight" includes a window that is open but not the one in use.
 function notifyHidden(kind, title, body, tag, screen, extra) {
   if (!document.hidden && document.hasFocus()) return;
-  if (!state.settings[kind === 'chat' ? 'notifyChat' : 'notifyTransfers']) return;
+  if (!state.settings[{ chat: 'notifyChat', files: 'notifyFiles' }[kind] || 'notifyTransfers']) return;
   showSystemNotification(title, { body, tag: 'dropnet-' + tag, renotify: true, data: { screen }, ...extra });
 }
 

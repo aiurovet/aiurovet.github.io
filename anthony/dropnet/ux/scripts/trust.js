@@ -100,6 +100,11 @@ async function answerVerify(conn, msg) {
   const pair = await findPair(msg.macs, 'who', msg.nonce, conn);
   if (!pair) return;
   conn._pair = pair;
+  const id = conn._memberId;
+  if (pair.admit && state.guestFiles.some((f) => f.ownerId === id && !f.trusted)) {
+    for (const f of state.guestFiles) if (f.ownerId === id) f.trusted = true;
+    refreshHostReceiver();
+  }
   if (conn.open) conn.send({ t: 'trusted', mac: await proofFor(pair.key, 'host', msg.nonce, conn) });
 }
 
@@ -157,14 +162,19 @@ function answerTrustOffer(yes) {
 
 function autoSaveTrusted() {
   const rx = state.rx;
-  if (!state.settings.autoTrusted || !rx.pair || !rx.pair.admit) return;
+  if (!state.settings.autoTrusted) return;
+  const sender = !state.live && rx.pair && rx.pair.admit;
+  let any = false;
   for (const f of rx.files) {
-    if (rx.seen.has(f.uid)) continue;
+    // Only files that come from the trusted device itself, not from others in its room.
+    if (rx.seen.has(f.uid) || f.own || !(f.trusted || (sender && !f.from))) continue;
     if (f.size >= MEMORY_WARN_SIZE && !canStream()) continue; // needs a person to say yes
     rx.seen.add(f.uid);
     if (rx.saves.has(f.uid) || rx.waiting === f.uid || (rx.active && rx.active.uid === f.uid)) continue;
     if (!rx.queue.some((q) => q.uid === f.uid)) rx.queue.push({ uid: f.uid, manual: true });
+    any = true;
   }
+  if (!any) return;
   renderRxList();
   pumpQueue();
 }

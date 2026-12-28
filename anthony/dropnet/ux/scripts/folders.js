@@ -28,7 +28,8 @@ function linkOf(text) {
 function onGlobalPaste(e) {
   if (editableTarget(e.target) || !e.clipboardData) return;
   const screen = currentScreen();
-  if (screen !== 'drop' && screen !== 'home') return;
+  const guest = screen === 'browse' && guestCanShare();
+  if (screen !== 'drop' && screen !== 'home' && !guest) return;
   const files = [...e.clipboardData.files].map((f) => {
     // Browsers call every pasted screenshot "image.png".
     if (!/^image\.\w+$/i.test(f.name)) return f;
@@ -36,7 +37,7 @@ function onGlobalPaste(e) {
     return new File([f], `Pasted image ${stamp}.${f.name.split('.').pop()}`, { type: f.type });
   });
   const text = files.length ? '' : e.clipboardData.getData('text/plain').trim();
-  if (!files.length && !text) return;
+  if (!files.length && (!text || guest)) return;
   e.preventDefault();
   if (screen === 'home') Main.onClickDrop();
   if (files.length) Main.onFilesChosen(files);

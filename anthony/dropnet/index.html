@@ -8,40 +8,41 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.65">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.66">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.65">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.65">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.65"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.65"></script>
-	<script src="ux/scripts/i18n.js?v=0.2.65"></script>
-	<script src="ux/scripts/config.js?v=0.2.65"></script>
-	<script src="ux/scripts/state.js?v=0.2.65"></script>
-	<script src="ux/scripts/screens.js?v=0.2.65"></script>
-	<script src="ux/scripts/host-list.js?v=0.2.65"></script>
-	<script src="ux/scripts/folders.js?v=0.2.65"></script>
-	<script src="ux/scripts/host.js?v=0.2.65"></script>
-	<script src="ux/scripts/receiver.js?v=0.2.65"></script>
-	<script src="ux/scripts/storage.js?v=0.2.65"></script>
-	<script src="ux/scripts/session.js?v=0.2.65"></script>
-	<script src="ux/scripts/trust.js?v=0.2.65"></script>
-	<script src="ux/scripts/chat.js?v=0.2.65"></script>
-	<script src="ux/scripts/notify.js?v=0.2.65"></script>
-	<script src="ux/scripts/receiver-list.js?v=0.2.65"></script>
-	<script src="ux/scripts/scanner.js?v=0.2.65"></script>
-	<script src="ux/scripts/effects.js?v=0.2.65"></script>
-	<script src="ux/scripts/theme.js?v=0.2.65"></script>
-	<script src="ux/scripts/settings.js?v=0.2.65"></script>
-	<script src="ux/scripts/utils.js?v=0.2.65"></script>
-	<script src="ux/scripts/actions.js?v=0.2.65"></script>
-	<script src="ux/scripts/main.js?v=0.2.65"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.66">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.66">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.66"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.66"></script>
+	<script src="ux/scripts/i18n.js?v=0.2.66"></script>
+	<script src="ux/scripts/config.js?v=0.2.66"></script>
+	<script src="ux/scripts/state.js?v=0.2.66"></script>
+	<script src="ux/scripts/screens.js?v=0.2.66"></script>
+	<script src="ux/scripts/host-list.js?v=0.2.66"></script>
+	<script src="ux/scripts/folders.js?v=0.2.66"></script>
+	<script src="ux/scripts/host.js?v=0.2.66"></script>
+	<script src="ux/scripts/receiver.js?v=0.2.66"></script>
+	<script src="ux/scripts/storage.js?v=0.2.66"></script>
+	<script src="ux/scripts/session.js?v=0.2.66"></script>
+	<script src="ux/scripts/sharing.js?v=0.2.66"></script>
+	<script src="ux/scripts/trust.js?v=0.2.66"></script>
+	<script src="ux/scripts/chat.js?v=0.2.66"></script>
+	<script src="ux/scripts/notify.js?v=0.2.66"></script>
+	<script src="ux/scripts/receiver-list.js?v=0.2.66"></script>
+	<script src="ux/scripts/scanner.js?v=0.2.66"></script>
+	<script src="ux/scripts/effects.js?v=0.2.66"></script>
+	<script src="ux/scripts/theme.js?v=0.2.66"></script>
+	<script src="ux/scripts/settings.js?v=0.2.66"></script>
+	<script src="ux/scripts/utils.js?v=0.2.66"></script>
+	<script src="ux/scripts/actions.js?v=0.2.66"></script>
+	<script src="ux/scripts/main.js?v=0.2.66"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.65" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.66" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -106,6 +107,11 @@
 					<button class="btn filled large" id="btn-go-live" onclick="Main.onClickGoLive();">Drop on the network</button>
 				</div>
 
+				<div id="guest-files" hidden>
+					<div class="live-label">From others in the room</div>
+					<div id="guest-file-list" class="file-list" data-i18n-skip></div>
+				</div>
+
 				<div id="live-panel" class="card live-panel" hidden>
 					<div class="live-head">
 						<span class="live-dot"></span>
@@ -157,8 +163,15 @@
 				</div>
 				<div class="browse-actions">
 					<button class="btn small tonal" id="btn-pick-all" onclick="Main.onClickPickUpAll();">Pick up all files</button>
+					<button class="btn small tonal" id="btn-select" onclick="Main.onClickSelect(true);" hidden>Select</button>
+					<button class="btn small tonal" id="btn-offer" onclick="Main.onClickAddFiles();" hidden>+ Add files</button>
 					<button class="btn small tonal" id="btn-chat-rx" onclick="Main.onClickChat();" hidden data-i18n-skip>Chat</button>
 					<button class="btn small filled" id="btn-reconnect" onclick="Main.onClickReconnect();" hidden>Reconnect</button>
+				</div>
+				<div id="select-bar" class="browse-actions" hidden>
+					<button class="btn small filled" id="btn-pick-selected" onclick="Main.onClickPickSelected(false);" data-i18n-skip></button>
+					<button class="btn small tonal" id="btn-zip-selected" onclick="Main.onClickPickSelected(true);">Save as one ZIP</button>
+					<button class="btn small outlined" onclick="Main.onClickSelect(false);">Cancel</button>
 				</div>
 				<div id="trust-offer" class="card trust-offer" hidden>
 					<p id="trust-offer-text" data-i18n-skip></p>
@@ -562,7 +575,7 @@
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.65</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.66</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -578,6 +591,15 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.66</summary>
+								<ul class="about-list">
+									<li>Everyone in the room can add files, not only the device that opened it</li>
+									<li>You can open a room without any files, to receive some</li>
+									<li>Choose who gets a file: everyone, or only one device</li>
+									<li>Select several files and pick them up together, or save them as one ZIP</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.65</summary>
 								<ul class="about-list">
 									<li>Trusted devices: tick Trust this device when someone joins, and it can join your rooms without a PIN next time</li>
@@ -1147,7 +1169,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.65" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.66" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

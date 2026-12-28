@@ -54,13 +54,14 @@ function renderDropList() {
       </select>
       <button class="file-x" onclick="Main.onRemoveFile(${f.uid});" aria-label="${t('Remove')}">&#10005;</button>`;
     row.querySelector('.file-name').textContent = f.name;
+    const to = state.live ? recipientPicker(f) : null;
+    if (to) row.querySelector('.file-main').appendChild(to);
     list.appendChild(row);
   }
   renderDropTexts();
   const hasItems = state.files.length > 0 || state.texts.length > 0;
   $('drop-empty').hidden = hasItems;
-  $('btn-go-live').disabled = !hasItems;
-  $('btn-go-live').textContent = state.live ? t('Room is open \u2193') : t('Drop on the network');
+  $('btn-go-live').textContent = state.live ? t('Room is open \u2193') : t(hasItems ? 'Drop on the network' : 'Open an empty room');
 }
 
 function onHostFilesChanged() {

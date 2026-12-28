@@ -19,6 +19,8 @@ const state = {
 
   files: [],                  // host: { uid, name, size, mime, category, file }
   texts: [],                  // host: { uid, text }
+  offers: [],                 // guest: our own files, offered in someone else's room
+  guestFiles: [],             // host: files offered by guests
   live: false,
   locked: false,              // host: nobody new may join
   members: new Map(),         // host: rejoin token -> { name, joinedAt, conn }
@@ -37,6 +39,11 @@ const state = {
     pair: null,               // the trusted device we are connected to, once it proved itself
     verifyNonce: '',
     seen: new Set(),          // files already saved automatically
+    people: [],               // others in the room: { id, name }
+    hostCanTake: false,       // the room is new enough to accept our files
+    selecting: false,
+    selected: new Set(),
+    zip: null,                // files being collected into one ZIP: { left, uids }
     files: [],                // received manifest entries
     texts: [],                // received text snippets
     waiting: null,            // uid requested but not started yet
