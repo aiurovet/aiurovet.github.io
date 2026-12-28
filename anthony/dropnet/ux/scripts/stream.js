@@ -20,16 +20,12 @@ const RANGE_MAX = 1024 * 1024;              // most that one question may ask fo
 const ASKS_MAX = 6;                         // questions under way at a time
 const RANGE_WAIT_MS = 60000;                // a closed connection is noticed at once, without this
 const RECONNECT_WAIT_MS = 60000;
-// Films that need more than the connection gives are loaded ahead before they play.
-// Most that is loaded ahead. Chrome and its relatives keep large Blobs on disk; others may not.
-const LEAD_MAX = (navigator.userAgentData || /Chrome\//.test(navigator.userAgent) ? 2048 : 384) * 1024 * 1024;
-const QUICK_S = 10;                         // a quick start waits this long, then loads on while playing
-const LEAD_SPARE = 1.15;
-const SPEED_MS = 6000;                      // measured over this long
+const CHECK_MS = 5000;                      // longest look at the speed before a film plays
+const CHECK_BLOCKS = 48;                    // most that is fetched for it
 const PICTURE_STREAM_MAX = 40 * 1024 * 1024;
 const PAGE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0, came: [], total: 0, busyAt: 0, ready: new Set(), base: null };
+const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0, came: [], busyAt: 0, ready: new Set() };
 
 function canStreamFile(f) {
   return couldStreamFile(f) && !!navigator.serviceWorker.controller;
@@ -84,7 +80,7 @@ function askRange(getConn, uid, start, length, tries = 4, until = Date.now() + R
         over();
         const data = msg.data instanceof ArrayBuffer ? msg.data
           : ArrayBuffer.isView(msg.data) ? msg.data.buffer.slice(msg.data.byteOffset, msg.data.byteOffset + msg.data.byteLength) : null;
-        if (data && data.byteLength === length) { ranges.cameAt = Date.now(); ranges.came.push([ranges.cameAt, length]); ranges.total += length; resolve(data); } else again('refused');
+        if (data && data.byteLength === length) { ranges.cameAt = Date.now(); ranges.came.push([ranges.cameAt, length]); resolve(data); } else again('refused');
       },
     });
     conn.send({ t: 'range', id, uid, start, length });
@@ -159,21 +155,12 @@ function streamBlock(f, n, urgent = false) {
   ranges.blocks.set(key, wanted);
   wanted.then(() => { if (ranges.blocks.get(key) === wanted) ranges.ready.add(key); }, () => { if (ranges.blocks.get(key) === wanted) ranges.blocks.delete(key); });
   nextAsk();
-  dropOld();
-  return wanted;
-}
-
-function dropOld() {
-  const lead = ranges.base === null ? 0 : LEAD_MAX / BLOCK;
-  while (ranges.blocks.size > BLOCKS_KEPT + lead) {
-    let key = ranges.blocks.keys().next().value; // the one used longest ago
-    if (lead) { // or else the one farthest behind the player
-      let least = ranges.base - BLOCKS_AHEAD;
-      for (const k of ranges.blocks.keys()) { const n = Number(k.split(':')[1]); if (n < least) { least = n; key = k; } }
-    }
-    ranges.blocks.delete(key);
-    ranges.ready.delete(key);
+  while (ranges.blocks.size > BLOCKS_KEPT) {
+    const oldest = ranges.blocks.keys().next().value;
+    ranges.blocks.delete(oldest);
+    ranges.ready.delete(oldest);
   }
+  return wanted;
 }
 
 function nextAsk() {
@@ -181,8 +168,7 @@ function nextAsk() {
     const job = ranges.queue.reduce((a, b) => (b.urgent > a.urgent ? b : a)); // else the oldest
     ranges.queue.splice(ranges.queue.indexOf(job), 1);
     if (!ranges.active++) ranges.busyAt = Date.now();
-    // As a Blob the browser may keep it on disk instead of in memory.
-    job.ask().then((data) => job.resolve(new Blob([data])), job.reject).finally(() => { ranges.active--; nextAsk(); });
+    job.ask().then(job.resolve, job.reject).finally(() => { ranges.active--; nextAsk(); });
   }
 }
 
@@ -203,18 +189,10 @@ async function answerPlayer(msg, port) {
     if (!/^image\//.test(typeOf({ type: f.mime }, f.name)) || !msg.ranged) {
       for (let i = 1; i <= BLOCKS_AHEAD && (n + i) * BLOCK < f.size; i++) streamBlock(f, n + i).catch(() => {});
     }
-    let block = await wanted;
+    const block = await wanted;
     const from = msg.start - n * BLOCK;
-    const to = Math.min(block.size, msg.end === null ? Infinity : msg.end + 1 - n * BLOCK);
-    let data;
-    try {
-      data = await block.slice(from, to).arrayBuffer();
-    } catch (err) { // the browser ran out of room and lost it
-      ranges.blocks.delete(`${f.uid}:${n}`);
-      ranges.ready.delete(`${f.uid}:${n}`);
-      block = await streamBlock(f, n, true);
-      data = await block.slice(from, to).arrayBuffer();
-    }
+    const to = Math.min(block.byteLength, msg.end === null ? Infinity : msg.end + 1 - n * BLOCK);
+    const data = block.slice(from, to);
     port.postMessage({ size: f.size, type: typeOf({ type: f.mime }, f.name), data }, [data]);
   } catch (err) {
     port.postMessage({ size: f.size });
@@ -225,152 +203,76 @@ function forgetBlocks() {
   dropQueued(() => true);
   ranges.blocks.clear();
   ranges.ready.clear();
-  ranges.base = null;
 }
 
-/* Loading ahead, for films that need more than the connection gives */
+/* Is the connection fast enough for a film? */
 
-// Bytes per second lately; 0 when it is not known, as when little was asked for.
+// Bytes per second since then; 0 when it is not known, as when little was asked for.
 function streamSpeed(since) {
   const now = Date.now();
-  const from = Math.max(since, now - SPEED_MS, ranges.active ? ranges.busyAt : now);
-  ranges.came = ranges.came.filter((x) => x[0] > now - SPEED_MS);
+  const from = Math.max(since, ranges.active ? ranges.busyAt : now);
+  ranges.came = ranges.came.filter((x) => x[0] > now - 10000);
   const bytes = ranges.came.reduce((sum, x) => sum + (x[0] > from ? x[1] : 0), 0);
   return now - from < 700 || bytes < 2 * BLOCK ? 0 : bytes * 1000 / (now - from);
 }
 
-function loadAhead(f, el, say) {
-  const box = $('preview-ahead');
-  let since = Date.now();       // measured from here
-  let holding = false;
-  let full = false;             // wait until the rest can play without a stop
-  let done = false;             // all of it is here
-  let never = false;            // the person chose to play at once
+// Holds the film until the speed is known, then plays it or calls "refuse". Returns whether it holds.
+function checkSpeed(f, el, refuse) {
+  let since = 0;                // when the check began
+  let checking = false;
   let ours = false;             // the next "play" event comes from here
-  let shown = 0;
-  let waits = 0;
-  let began = null;             // when this wait began, and what had come by then
-  const known = () => Number.isFinite(el.duration) && el.duration > 0;
-  const at = () => Math.min(Math.ceil(f.size / BLOCK) - 1, Math.floor(el.currentTime / el.duration * f.size / BLOCK));
-  const loaded = () => {
-    let n = at();
-    const from = n;
-    while (ranges.ready.has(`${f.uid}:${n}`)) n++;
-    return n * BLOCK >= f.size ? Infinity : (n - from) * BLOCK;
-  };
-  // How much must be here for the rest to play without a stop, as far as can be told.
-  let rate = 0;
-  const needed = () => {
-    let speed = streamSpeed(since);
-    if (!speed) return null;
-    // A short burst must not end the wait too early.
-    if (began && Date.now() - began.at > SPEED_MS) speed = Math.min(speed * 1.1, (ranges.total - began.total) * 1000 / (Date.now() - began.at));
-    rate = speed;
-    const left = f.size * (1 - el.currentTime / el.duration) * LEAD_SPARE;
-    return Math.max(0, Math.min(left - speed * (el.duration - el.currentTime), LEAD_MAX * 0.9));
-  };
-  const target = (need) => (full ? need : Math.min(need, rate * QUICK_S));
+  let stops = [];
   const blocks = Math.ceil(f.size / BLOCK);
-  const fill = () => {
-    if (ranges.base === null || done) return;
-    ranges.base = at();
-    const most = Math.min(blocks, LEAD_MAX / BLOCK);
-    for (let i = 0; i < most && ranges.queue.length < ASKS_MAX; i++) {
-      const n = ranges.base + i;
-      if (n >= blocks && blocks > most) break;
-      if (!ranges.blocks.has(`${f.uid}:${n % blocks}`)) streamBlock(f, n % blocks).catch(() => {}); // the start comes last
-    }
+  const enough = (speed, spare) => {
+    const at = el.currentTime / el.duration;
+    let n = Math.floor(at * blocks);
+    const from = n;
+    while (n < blocks && ranges.ready.has(`${f.uid}:${n}`)) n++;
+    if (n >= blocks) return true;
+    return (n - from) * BLOCK + speed * (el.duration - el.currentTime) >= f.size * (1 - at) * spare;
   };
-  const showLoaded = () => {
-    if (done) return;
-    if (ranges.ready.size >= blocks) {
-      done = true;
-      box.hidden = true;
-      if (!el.paused) say('Playing from the other device. Pick up the file to keep it.');
-      toast(t('Video fully loaded'));
-      notifyHidden('transfers', t('Video fully loaded'), f.name, 'film', 'receive');
-      return;
-    }
-    const part = Math.min(99, Math.floor(100 * ranges.ready.size / blocks));
-    $('preview-ahead-bar').value = part;
-    $('preview-ahead-left').textContent = t('{n}% loaded', { n: part });
-    $('btn-play-now').hidden = true;
-    const need = never ? null : needed();
-    if (never || full) $('btn-wait-smooth').hidden = true;
-    else if (need !== null) $('btn-wait-smooth').hidden = loaded() >= need;
-    box.hidden = false;
+  const end = (play) => {
+    checking = false;
+    dropQueued((x) => !x.urgent);
+    if (!play) { refuse(); return; }
+    ours = true;
+    Promise.resolve(el.play()).catch(() => { ours = false; });
   };
-  const hold = () => {
-    if (holding || never) return;
-    holding = true;
-    shown = 0;
-    began = { at: Date.now(), total: ranges.total };
-    $('preview-ahead-left').textContent = '';
-    if (ranges.base === null) ranges.base = at();
-    el.pause();
-    say(full ? 'This video needs a faster connection. Loading ahead so it plays smoothly.' : 'Loading a little first. The rest loads while you watch.');
-    $('preview-ahead-bar').value = 0;
-    $('btn-play-now').hidden = false;
-    $('btn-wait-smooth').hidden = full;
-    box.hidden = false;
-    fill();
-  };
-  const go = () => {
-    holding = false;
-    began = null;
-    say('Playing from the other device. Pick up the file to keep it.');
-    showLoaded();
-    if (el.paused) { ours = true; Promise.resolve(el.play()).catch(() => { ours = false; }); }
-  };
-  const check = () => {
-    if (holding || never || done || !known()) return;
-    const need = needed();
-    if (need !== null && need > 2 * BLOCK && loaded() < target(need) * 0.7) hold();
-  };
-  $('btn-wait-smooth').onclick = () => { full = true; holding = false; hold(); };
-  $('btn-play-now').onclick = () => { never = true; go(); };
-  // The first decision, as soon as the length of the film and the speed are known.
-  let first = 0;
-  let deciding = 0;             // paused for a moment, until the speed is known
   el.addEventListener('loadedmetadata', () => {
-    if (first) return;
-    first = Date.now();
-    check();
-    if (!holding && needed() === null && !el.paused) { deciding = Date.now(); el.pause(); }
+    if (since || !Number.isFinite(el.duration) || el.duration <= 0) return;
+    since = Date.now();
+    checking = true;
+    el.pause();
   });
   el.addEventListener('play', () => {
-    if (ours) { ours = false; return; }
-    deciding = 0;
-    if (holding) { never = true; go(); return; } // the player's own button
-    check();
+    if (ours) ours = false;
+    else if (checking) el.pause();
   });
-  el.addEventListener('waiting', () => { waits = Date.now(); });
-  el.addEventListener('playing', () => { waits = 0; if (ranges.base === null && !done && known()) ranges.base = at(); });
+  // It passed, but the connection has become too slow since: it keeps stopping.
+  el.addEventListener('waiting', () => {
+    if (checking || el.seeking || !el.currentTime) return;
+    const now = Date.now();
+    stops = [...stops.filter((x) => x > now - 30000), now];
+  });
   const timer = setInterval(() => {
-    if (!el.isConnected) { clearInterval(timer); box.hidden = true; return; }
-    if (!known()) return;
-    if (deciding) {
-      if (needed() !== null || loaded() > 8 * BLOCK || Date.now() - deciding > 1500) {
-        deciding = 0;
-        check();
-        if (!holding) go();
-      }
+    if (!el.isConnected) { clearInterval(timer); return; }
+    if (!since) return;
+    const now = Date.now();
+    if (!checking) {
+      const speed = stops.length >= 3 && el.readyState < 3 ? streamSpeed(now - 6000) : 0;
+      if (speed && !enough(speed, 1)) end(false);
       return;
     }
-    if (holding) {
-      const need = needed();
-      const have = loaded();
-      const enough = need === null ? null : target(need);
-      if (enough !== null && have < enough && Date.now() - began.at > 2000) $('preview-ahead-left').textContent = formatEta((enough - have) / rate);
-      if (enough !== null) shown = Math.max(shown, Math.min(99, 100 * have / Math.max(enough, 1)));
-      $('preview-ahead-bar').value = shown;
-      const late = !full && have > 4 * BLOCK && Date.now() - began.at > QUICK_S * 1500; // the speed keeps changing
-      if (have === Infinity || late || (enough !== null && have >= enough)) go();
-    } else if (!el.paused && ((first && Date.now() - first < 4000) || (waits && Date.now() - waits > 300))) check();
-    if (!holding && ranges.base !== null) showLoaded();
-    fill();
-  }, 300);
-  return () => holding;
+    const speed = streamSpeed(Math.max(since, now - 3000));
+    if (enough(speed, 1.25)) { end(true); return; }
+    if (now - since > CHECK_MS && speed) { end(enough(speed, 1.05)); return; }
+    const from = Math.floor(el.currentTime / el.duration * blocks);
+    for (let n = from; n < Math.min(blocks, from + CHECK_BLOCKS) && ranges.queue.length < ASKS_MAX; n++) {
+      if (!ranges.blocks.has(`${f.uid}:${n}`)) streamBlock(f, n).catch(() => {});
+    }
+    if (!ranges.active && now - since > 1000) end(true); // all that was asked for is here
+  }, 250);
+  return () => checking;
 }
 
 if ('serviceWorker' in navigator) {

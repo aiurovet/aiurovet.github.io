@@ -301,8 +301,13 @@ function openPreview(f) {
       if (!streaming) el.onerror = failed;
       else {
         note = 'Loading from the other device…';
-        const holding = kind === 'video' ? loadAhead(f, el, say) : () => false;
-        watchStream(el, say, src, failed, holding, () => ranges.ready.has(`${f.uid}:${Math.floor(el.currentTime / el.duration * f.size / BLOCK)}`));
+        const holding = kind === 'video' ? checkSpeed(f, el, () => {
+          stopPlayer(el);
+          const again = small();
+          el.replaceWith(...(again ? [again] : []));
+          say('This video needs a faster connection and cannot be played from here. Pick up the file to watch it.');
+        }) : () => false;
+        watchStream(el, say, src, failed, () => !state.rx.files.some((x) => x.uid === f.uid), holding, () => ranges.ready.has(`${f.uid}:${Math.floor(el.currentTime / el.duration * f.size / BLOCK)}`));
       }
       el.muted = false;
       el.volume = 1;
@@ -332,14 +337,14 @@ function openPreview(f) {
 }
 
 // Says how it goes while a file plays from the other device.
-function watchStream(el, say, src, failed, holding, here) {
+function watchStream(el, say, src, failed, gone, holding, here) {
   let timer = 0;
   let restarts = 0;
   let played = 0;
   // Starts the player again where it was, when it gave up or hangs although the room is connected.
   const restart = () => {
     if (!el.isConnected) return;
-    if ((!played && el.error) || ++restarts > 4) { failed(); return; }
+    if ((!played && el.error) || gone() || ++restarts > 4) { failed(); return; }
     const at = el.currentTime || played;
     const go = !el.paused || el.error;
     dropQueued((x) => !x.urgent);
@@ -361,6 +366,7 @@ function watchStream(el, say, src, failed, holding, here) {
   let smooth = 0;
   const hang = setInterval(() => {
     if (!el.isConnected) { clearInterval(hang); return; }
+    if (el.readyState < 3 && gone()) { clearInterval(hang); failed(); return; } // the sender left
     if (el.readyState > 2 || el.error || holding()) { stuckAt = 0; return; }
     if (!stuckAt) stuckAt = Date.now();
     const now = Date.now();
@@ -393,20 +399,21 @@ function watchSound(el, say) {
   el.addEventListener('timeupdate', check);
 }
 
+function stopPlayer(player) { // or it goes on loading
+  player.onerror = null;
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+}
+
 function closePreview() {
   const ov = $('preview-overlay');
   if (ov.hidden) return false;
   ov.classList.remove('open');
   ov.hidden = true;
   const player = $('preview-body').querySelector('video, audio');
-  if (player) { // stop it, or it goes on loading
-    player.onerror = null;
-    player.pause();
-    player.removeAttribute('src');
-    player.load();
-  }
+  if (player) stopPlayer(player);
   $('preview-body').innerHTML = '';
-  $('preview-ahead').hidden = true;
   forgetBlocks();
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = '';

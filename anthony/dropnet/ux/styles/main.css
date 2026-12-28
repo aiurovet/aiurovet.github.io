@@ -459,9 +459,6 @@ html .file-icon.has-thumb {
 }
 .preview-body img { min-width: min(240px, 100%); object-fit: contain; }
 .preview-body audio { width: 100%; }
-.preview-ahead { align-items: center; display: flex; flex-wrap: wrap; gap: 0.6em 1em; margin-top: 0.8em; }
-.preview-ahead progress { accent-color: var(--primary); flex: 1 0 100%; min-width: 0; }
-#preview-ahead-left { flex: 1; margin: 0; }
 #preview-note[hidden],
 #history-empty[hidden],
 #btn-clear-history[hidden] { display: none; }
