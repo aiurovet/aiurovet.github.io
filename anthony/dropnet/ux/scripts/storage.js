@@ -159,6 +159,7 @@ async function finishRxFile(act) {
   addHistory('in', act.name, act.size, source.from || (state.live ? '' : sendName(rx.conn)));
   rx.saves.set(act.uid, { url, diskName: act.diskName, blob, name: act.name });
   notifyHidden('transfers', 'DropNet', t('{name} has arrived', { name: act.name }), 'file-' + act.uid, 'browse');
+  if (source.once && rx.conn && rx.conn.open) rx.conn.send({ t: 'got', uid: act.uid });
   if (source.uid) thumbAfterPickup(source, blob);
   if (settleZip(act.uid)) {
     // goes into the ZIP instead

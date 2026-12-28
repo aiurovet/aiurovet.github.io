@@ -552,6 +552,24 @@ html .file-icon.has-thumb {
   display: flex;
   gap: 0.6em;
 }
+#btn-voice {
+  padding-inline: 0.9em;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.voice-bar { align-items: center; display: flex; gap: 0.8em; }
+.voice-bar[hidden] { display: none; }
+.voice-bar .footnote { flex: 1; margin: 0; }
+.voice-msg { align-items: center; display: flex; gap: 0.7em; min-width: 13em; padding: 0.4em 0; }
+.voice-msg progress { accent-color: var(--primary); flex: 1; min-width: 0; }
+.voice-play { min-width: 3.4em; }
+.file-row.has-life { flex-wrap: wrap; row-gap: 0.5em; }
+.file-life { flex: 1 0 100%; min-width: 0; }
+.file-main .file-to { max-width: 100%; text-overflow: ellipsis; }
+.file-list { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.file-list .file-row { max-width: 100%; min-width: 0; }
 .chat-compose .text-input {
   flex: 1;
   margin: 0;

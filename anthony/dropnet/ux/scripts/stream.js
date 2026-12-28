@@ -108,11 +108,11 @@ async function onRange(conn, msg) {
       const own = state.files.find((f) => f.uid === uid && canSee(f, who));
       const guest = state.guestFiles.find((f) => f.uid === uid && canSee(f, who));
       const f = own || guest;
-      if (!f || start + length > f.size) { refuse(); return; }
+      if (!f || isOnce(f) || start + length > f.size) { refuse(); return; }
       data = own ? await own.file.slice(start, start + length).arrayBuffer() : await askRange(() => ownerConn(guest), guest.ref, start, length, 2);
     } else {
       const f = state.offers.find((x) => x.uid === uid);
-      if (!f || start + length > f.size) { refuse(); return; }
+      if (!f || isOnce(f) || start + length > f.size) { refuse(); return; }
       data = await f.file.slice(start, start + length).arrayBuffer();
     }
     while (conn.open && conn.dataChannel && conn.dataChannel.bufferedAmount > HIGH_WATER) await drain(conn.dataChannel);

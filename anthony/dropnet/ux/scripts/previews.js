@@ -160,7 +160,7 @@ function sendThumbs(conn, files) {
   if (!conn || !conn.open) return;
   conn._thumbs = conn._thumbs || new Set();
   for (const f of files) {
-    if (!f.thumb || conn._thumbs.has(f.uid)) continue;
+    if (!f.thumb || isOnce(f) || conn._thumbs.has(f.uid)) continue;
     conn._thumbs.add(f.uid);
     conn.send({ t: 'thumb', uid: f.uid, data: f.thumb });
   }
@@ -200,6 +200,7 @@ function takeRoomThumb(msg) {
 /* Showing them */
 
 function thumbOf(f) {
+  if (isOnce(f) && !f.file && !f.own && !state.rx.saves.has(f.uid)) return '';
   if (f.own) return (state.offers.find((x) => x.uid === f.ref) || {}).thumb;
   return f.thumb || state.rx.thumbs.get(f.uid);
 }

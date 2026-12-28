@@ -42,6 +42,7 @@ const state = {
     people: [],               // others in the room: { id, name }
     hostCanTake: false,       // the room is new enough to accept our files
     hostHasPreviews: false,
+    hostHasVoice: false,      // also knows about disappearing files
     thumbs: new Map(),        // uid -> small preview picture
     selecting: false,
     selected: new Set(),

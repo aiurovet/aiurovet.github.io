@@ -41,7 +41,7 @@ function onSharesChanged() {
 function sendOffers() {
   const conn = state.rx.conn;
   if (!guestCanShare() || !conn || !conn.open) return;
-  conn.send({ t: 'offer', files: state.offers.map((f) => ({ uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category, to: f.to || '', play: true })) });
+  conn.send({ t: 'offer', files: state.offers.map((f) => ({ uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category, to: f.to || '', play: !isOnce(f), ...lifeFor(f) })) });
 }
 
 // The room asks for one of our files, for itself or for another guest.
@@ -82,6 +82,7 @@ function takeOffers(conn, list) {
   member.map = member.map || new Map(); // their uid -> ours, so a file keeps its number when they come back
   const before = new Set(state.guestFiles.filter((f) => f.ownerId === member.id).map((f) => f.uid));
   const now = [];
+  const claims = new Map(state.guestFiles.map((f) => [f.uid, f.takenBy]));
   for (const raw of list.slice(0, 2000)) {
     if (!raw || !Number.isSafeInteger(raw.uid) || !Number.isSafeInteger(raw.size) || raw.size < 0 || typeof raw.name !== 'string') continue;
     if (!member.map.has(raw.uid)) member.map.set(raw.uid, ++state.uidSeq);
@@ -90,7 +91,9 @@ function takeOffers(conn, list) {
       name: raw.name.slice(0, 255) || 'unnamed', mime: String(raw.mime || '').slice(0, 100),
       category: byCat(raw.category).id, to: typeof raw.to === 'string' ? raw.to.slice(0, 40) : '',
       trusted: !!(conn._pair && conn._pair.admit),
-      play: raw.play === true,
+      play: raw.play === true && raw.once !== true,
+      ...takeLife(raw),
+      takenBy: claims.get(member.map.get(raw.uid)) || '',
       thumb: member.thumbs && member.thumbs.get(raw.uid),
     });
   }
@@ -117,7 +120,8 @@ function manifestFor(conn) {
   return list.map((f) => ({
     uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category,
     ...(f.from && f.ownerId !== id ? { from: f.from } : {}),
-    ...(f.file || f.play ? { play: true } : {}),
+    ...((f.file || f.play) && !isOnce(f) ? { play: true } : {}),
+    ...lifeFor(f),
     ...(f.ownerId === id ? { own: true, ref: f.ref } : {}),
     ...(f.to && f.to === id ? { forYou: true } : {}),
   }));
@@ -131,6 +135,11 @@ function peopleFor(conn) {
 }
 
 /* Room: passing files on */
+
+// The list is made anew whenever its owner changes something.
+function guestFileNow(file) {
+  return state.guestFiles.find((f) => f.uid === file.uid) || file;
+}
 
 function relayFile(conn, job, file) {
   const owner = [...state.members.values()].find((x) => x.id === file.ownerId);
@@ -191,6 +200,8 @@ function onRelayData(src, msg) {
       if (relay.dead) return;
       if (conn.open) conn.send({ t: 'file-end', uid: job.uid });
       if (conn !== hostPort) finishSendStatus(conn, job.uid, file, relay.startedAt);
+      job.whole = true;
+      finishOnce(conn, job.uid, guestFileNow(file));
       relay.finish();
     });
     return true;
@@ -215,6 +226,7 @@ const hostRequests = {
   send(msg) {
     if (msg.t === 'get') queueFile(hostPort, msg.uid, msg.offset);
     if (msg.t === 'cancel') cancelJobs(hostPort, msg.uid);
+    if (msg.t === 'got') onGot(hostPort, msg.uid);
   },
   close() {},
 };
@@ -231,7 +243,7 @@ function startHostReceiver() {
 
 function refreshHostReceiver() {
   const rx = state.rx;
-  rx.files = state.guestFiles.filter((f) => canSee(f, HOST_ID));
+  rx.files = keepPicked(rx.files, state.guestFiles.filter((f) => canSee(f, HOST_ID)));
   rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));
   renderRxList();
   autoSaveTrusted();

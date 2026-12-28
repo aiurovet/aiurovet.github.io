@@ -51,13 +51,21 @@ const Main = {
     renderChatQuote();
   },
 
+  onSendVoice() {
+    endVoice(true);
+  },
+
+  onCancelVoice() {
+    cancelVoice();
+  },
+
   onSendChat() {
     sendChat();
   },
 
   onCopyChat() {
     if (!state.chat.length) { toast(t('No messages yet')); return; }
-    copyText(state.chat.map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
+    copyText(state.chat.map((x) => (x.voice ? { ...x, text: `(${t('Voice message')} ${minutes(x.voice.secs)})` } : x)).map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
   },
 
   onClickReconnect() {
@@ -320,6 +328,7 @@ const Main = {
         state.code = code;
         state.live = true;
         state.locked = false;
+        startLives();
         refreshLock();
         startHostReceiver();
         state.hostName = state.settings.deviceName || guessDeviceName();

@@ -48,7 +48,7 @@ function renderDropList() {
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
       <div class="file-main">
         <div class="file-name"></div>
-        <div class="file-sub">${formatSize(f.size)}</div>
+        <div class="file-sub">${[formatSize(f.size), f.goesAt ? lifeText(f) : ''].filter(Boolean).join(' \u00b7 ')}</div>
       </div>
       <select class="file-cat" onchange="Main.onFileCategoryChange(${f.uid}, this.value);"
         aria-label="${t('Categories')}">
@@ -59,6 +59,8 @@ function renderDropList() {
     fillIcon(row, f);
     const to = state.live ? recipientPicker(f) : null;
     if (to) row.querySelector('.file-main').appendChild(to);
+    row.classList.add('has-life');
+    row.appendChild(lifePicker(f));
     list.appendChild(row);
   }
   renderDropTexts();

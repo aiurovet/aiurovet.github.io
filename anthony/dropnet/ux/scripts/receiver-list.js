@@ -131,7 +131,7 @@ function renderRxList() {
       : paused ? `${t('Paused')} \u00b7 ${formatSize(paused.received)} / ${formatSize(f.size)}`
       : requested ? t('Starting transfer\u2026')
       : f.own ? offerStatus(f)
-      : [formatSize(f.size), f.from ? t('from {name}', { name: f.from }) : '', f.forYou || (state.live && f.to) ? t('Only for you') : ''].filter(Boolean).join(' \u00b7 ');
+      : [formatSize(f.size), f.from ? t('from {name}', { name: f.from }) : '', f.forYou || (state.live && f.to) ? t('Only for you') : '', lifeText(f)].filter(Boolean).join(' \u00b7 ');
     const isLast = cancelling || (active && active.finishing);
     row.innerHTML = `
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
@@ -148,6 +148,7 @@ function renderRxList() {
       const mine = state.offers.find((x) => x.uid === f.ref);
       const to = mine && recipientPicker(mine);
       if (to) row.querySelector('.file-main').appendChild(to);
+      if (mine) { row.classList.add('has-life'); row.appendChild(lifePicker(mine)); }
       btn.className = 'file-x';
       btn.textContent = '\u2715';
       btn.setAttribute('aria-label', t('Remove'));
@@ -234,6 +235,7 @@ function resetReceiver() {
   rx.people = [];
   rx.hostCanTake = false;
   rx.hostHasPreviews = false;
+  rx.hostHasVoice = false;
   rx.thumbs = new Map();
   closePreview();
   rx.selecting = false;

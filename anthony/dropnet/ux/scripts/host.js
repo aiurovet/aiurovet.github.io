@@ -231,7 +231,7 @@ function admit(conn, name, oldToken) {
   if (supports(conn, '0.2.61')) conn.send({ t: 'welcome', token, version: VERSION });
   conn.send(manifestMessage(conn));
   if (supports(conn, '0.2.61')) {
-    conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...wireChat(x), own: x.by === token })) });
+    conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...(supports(conn, '0.2.78') ? wireChat(x, false) : chatFor(conn, x)), own: x.by === token })) });
   }
   shareThumbs();
 }
@@ -327,6 +327,8 @@ function onHostConnection(conn) {
     if (msg && msg.t === 'ping' && conn.open) conn.send({ t: 'pong' });
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
+    if (msg.t === 'got') onGot(conn, msg.uid);
+    if (msg.t === 'voice-get') sendVoiceTo(conn, msg.id);
     if (msg.t === 'inbox' && conn._pair) rememberInbox(conn._pair, msg.inbox);
     if (msg.t === 'verify') answerVerify(conn, msg).catch(() => {});
     if (msg.t === 'range') onRange(conn, msg);
@@ -501,11 +503,14 @@ async function serveFile(conn, job) {
   if (!conn.open) return;
   const guestFile = state.guestFiles.find((f) => f.uid === uid);
   if (guestFile && !job.cancelled && canSee(guestFile, idOf(conn))) {
+    if (!claimOnce(conn, guestFile)) { stopFile(conn, uid, 'taken'); return; }
     await relayFile(conn, job, guestFile);
+    if (!job.whole) releaseOnce(conn, guestFileNow(guestFile));
     return;
   }
   const entry = job.windowed ? state.offers.find((f) => f.uid === uid) : state.files.find((f) => f.uid === uid && canSee(f, idOf(conn)));
   if (!entry || job.cancelled) { stopFile(conn, uid, job.cancelled || 'gone'); return; }
+  if (!job.windowed && !claimOnce(conn, entry)) { stopFile(conn, uid, 'taken'); return; }
   const startedAt = Date.now();
   let offset = job.offset <= entry.size ? job.offset : 0; // resume where the device left off
   conn.send({ t: 'file-start', uid, name: entry.name, mime: entry.mime, size: entry.size, offset });
@@ -526,6 +531,7 @@ async function serveFile(conn, job) {
     const buf = await entry.file.slice(offset, end).arrayBuffer();
     if (!conn.open) break;
     if (job.cancelled) {
+      if (!job.windowed) releaseOnce(conn, entry);
       stopFile(conn, uid, job.cancelled);
       if (job.cancelled === 'sender') toast(t('Transfer cancelled'));
       return;
@@ -541,9 +547,10 @@ async function serveFile(conn, job) {
       await new Promise((r) => setTimeout(r, 0));
     }
   }
-  if (!conn.open) return; // the device left, and its status went with it
+  if (!conn.open) { entry.takenBy = ''; return; } // the device left, and its status went with it
   conn.send({ t: 'file-end', uid });
   finishSendStatus(conn, uid, entry, startedAt, job.who);
+  finishOnce(conn, uid, entry);
 }
 
 function drain(dc) {

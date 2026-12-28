@@ -14,8 +14,14 @@ function chatOnline() {
   return !!(state.rx.token && state.rx.conn && state.rx.conn.open && !state.rx.reconnecting && !state.rx.asking);
 }
 
-function wireChat(x) {
-  return { id: x.id, name: x.name, text: x.text, quote: x.quote, at: x.at };
+function wireChat(x, sound = true) {
+  const { voice: v } = x;
+  return { id: x.id, name: x.name, text: x.text, quote: x.quote, at: x.at, ...(v ? { voice: { type: v.type, secs: v.secs, ...(sound && v.data ? { data: v.data } : {}) } } : {}) };
+}
+
+// Older versions show only this text.
+function chatFor(conn, x) {
+  return x.voice && !supports(conn, '0.2.78') ? { ...wireChat({ ...x, voice: null }), text: 'Voice message. Update DropNet to hear it.' } : wireChat(x);
 }
 
 function cleanChat(x) {
@@ -27,12 +33,14 @@ function cleanChat(x) {
     name: String(x.name || '').slice(0, 40),
     quote: typeof x.quote === 'string' ? x.quote.slice(0, 200) : '',
     at: Number.isFinite(x.at) ? x.at : Date.now(),
+    voice: cleanVoice(x.voice),
   };
 }
 
 function pushChat(entry) {
   state.chat.push(entry);
-  if (state.chat.length > MAX_CHAT_LOG) state.chat.shift();
+  if (state.chat.length > MAX_CHAT_LOG) stopVoicePlayer(state.chat.shift());
+  trimVoices();
 }
 
 function sendChat() {
@@ -41,22 +49,27 @@ function sendChat() {
   if (!text) return;
   if (text.length > MAX_CHAT_LEN) { toast(t('That text is too long')); return; }
   if (!chatOnline()) { toast(t('Not connected')); return; }
+  input.value = '';
+  postChat(text);
+  input.focus();
+}
+
+function postChat(text, more = {}) {
   const entry = {
-    id: secureToken(), text, quote: state.chatQuote, at: Date.now(), mine: true, sent: state.live,
+    ...more, id: secureToken(), text, quote: state.chatQuote, at: Date.now(), mine: true, sent: state.live,
     name: state.live ? state.hostName : (state.settings.deviceName || guessDeviceName()),
   };
   pushChat(entry);
   if (state.live) relayChat(entry);
   else state.rx.conn.send({ t: 'chat', msg: wireChat(entry) });
-  input.value = '';
   state.chatQuote = '';
   renderChat();
-  input.focus();
 }
 
-function relayChat(entry) {
+function relayChat(entry, from) {
   for (const conn of state.conns.values()) {
-    if (conn.open && supports(conn, '0.2.61')) conn.send({ t: 'chat', msg: wireChat(entry) });
+    if (!conn.open || !supports(conn, '0.2.61')) continue;
+    conn.send({ t: 'chat', msg: conn === from ? wireChat(entry, false) : chatFor(conn, entry) }); // its author has the sound
   }
 }
 
@@ -65,12 +78,12 @@ function hostChat(conn, raw) {
   const msg = cleanChat(raw);
   if (!msg) return;
   const known = state.chat.find((x) => x.id === msg.id);
-  if (known) { conn.send({ t: 'chat', msg: wireChat(known) }); return; }
+  if (known) { conn.send({ t: 'chat', msg: wireChat(known, false) }); return; }
   msg.name = state.devices.get(conn.peer) || '';
   msg.at = Date.now();
   msg.by = conn._token;
   pushChat(msg);
-  relayChat(msg);
+  relayChat(msg, conn);
   onNewChat([msg]);
 }
 
@@ -80,7 +93,16 @@ function receiveChat(list, isLog) {
     const msg = cleanChat(raw);
     if (!msg) continue;
     const known = state.chat.find((x) => x.id === msg.id);
-    if (known) { known.sent = true; known.at = msg.at; continue; }
+    if (known) {
+      known.sent = true;
+      known.at = msg.at;
+      if (msg.voice && msg.voice.data && known.voice && !known.voice.data) known.voice = msg.voice;
+      continue;
+    }
+    if (msg.voice && !msg.voice.data) { // the log lists it without the sound
+      msg.voice.asked = true;
+      state.rx.conn.send({ t: 'voice-get', id: msg.id });
+    }
     if (raw.own === true) { msg.mine = true; msg.sent = true; } // written here before the app was closed
     pushChat(msg);
     if (!msg.mine) fresh.push(msg);
@@ -93,15 +115,23 @@ function receiveChat(list, isLog) {
   onNewChat(fresh);
 }
 
+// Room: a returning device asks for the sound of an older message.
+function sendVoiceTo(conn, id) {
+  const member = memberOf(conn);
+  const x = state.chat.find((y) => y.id === id);
+  if (member && x && x.voice && x.voice.data && x.at >= member.joinedAt) conn.send({ t: 'chat', msg: wireChat(x) });
+}
+
 function onNewChat(fresh) {
   const open = currentScreen() === 'chat';
   if (fresh.length) {
     const last = fresh[fresh.length - 1];
+    const text = last.voice ? t('Voice message') : last.text;
     if (!open || document.hidden) {
       if (!open) state.chatUnread += fresh.length;
-      if (!open) toast(`${last.name}: ${last.text.slice(0, 80)}`);
+      if (!open) toast(`${last.name}: ${text.slice(0, 80)}`);
       haptic([12]);
-      notifyHidden('chat', last.name || 'DropNet', last.text.slice(0, 160), 'chat', 'chat');
+      notifyHidden('chat', last.name || 'DropNet', text.slice(0, 160), 'chat', 'chat');
     }
   }
   if (open) renderChat();
@@ -122,6 +152,9 @@ function refreshChatButtons() {
   $('btn-chat-rx').hidden = !(state.rx.token || state.chat.length);
   const online = chatOnline();
   $('btn-chat-send').disabled = !online;
+  $('btn-voice').hidden = !canRecordVoice() || !(state.live || state.rx.hostHasVoice);
+  $('btn-voice').disabled = !online && !voice.step;
+  showVoice();
   const status = $('chat-status');
   status.hidden = online;
   status.textContent = online ? '' : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');
@@ -145,6 +178,12 @@ function renderChat() {
     el.querySelector('.chat-head span').textContent = x.mine && !x.sent ? t('sending\u2026') : chatTime(x.at);
     if (x.quote) el.querySelector('.chat-quoted').textContent = x.quote;
     else el.querySelector('.chat-quoted').remove();
+    if (x.voice) {
+      el.querySelector('.chat-text').replaceWith(voiceBox(x));
+      el.querySelector('.chat-tools').remove();
+      list.appendChild(el);
+      continue;
+    }
     el.querySelector('.chat-text').textContent = x.text;
     el.querySelector('button').onclick = () => copyText(x.text, t('Text copied'));
     const link = linkOf(x.text);
@@ -166,6 +205,8 @@ function renderChat() {
 }
 
 function clearChat() {
+  cancelVoice();
+  state.chat.forEach(stopVoicePlayer);
   state.chat = [];
   state.chatUnread = 0;
   state.chatQuote = '';

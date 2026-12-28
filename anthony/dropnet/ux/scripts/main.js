@@ -133,6 +133,7 @@ function init() {
   $('chat-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
   });
+  installVoiceButton();
   sweepDiskFiles();
 
   // Join approval overlay

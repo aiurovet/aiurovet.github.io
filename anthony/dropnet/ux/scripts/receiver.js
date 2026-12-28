@@ -139,6 +139,7 @@ function onRxData(msg) {
       rx.pair = null;
       rx.hostCanTake = /^\d+(\.\d+)*$/.test(msg.version) && compareVersions(msg.version, '0.2.66') >= 0;
       rx.hostHasPreviews = rx.hostCanTake && compareVersions(msg.version, '0.2.68') >= 0;
+      rx.hostHasVoice = rx.hostCanTake && compareVersions(msg.version, '0.2.78') >= 0;
       $('btn-offer').hidden = !rx.hostCanTake;
       $('btn-camera-rx').hidden = !rx.hostCanTake || !canUseCamera();
       $('btn-paste-rx').hidden = !rx.hostCanTake || !canPasteButton();
@@ -155,6 +156,10 @@ function onRxData(msg) {
     case 'pull-ack':
     case 'pull-cancel': {
       onPull(rx.conn, msg);
+      break;
+    }
+    case 'got': {
+      onGot(rx.conn, msg.uid);
       break;
     }
     case 'thumb': {
@@ -208,7 +213,7 @@ function onRxData(msg) {
       setBrowseStatus('');
       const others = () => rx.files.filter((f) => !f.own).length;
       const prevCount = others();
-      rx.files = msg.files || [];
+      rx.files = keepPicked(rx.files, (Array.isArray(msg.files) ? msg.files : []).map((f) => ({ ...f, ...takeLife(f) })));
       rx.people = (Array.isArray(msg.people) ? msg.people : []).filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string');
       rx.texts = (Array.isArray(msg.texts) ? msg.texts : []).filter((x) => x && typeof x.text === 'string');
       rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));
@@ -270,7 +275,7 @@ function onRxData(msg) {
       if (act) discardDiskFile(act);
       endRxFile(msg.uid);
       if (!mine) {
-        const why = t(msg.reason === 'sender' ? 'The sender cancelled the transfer' : 'Transfer failed - try again');
+        const why = t(msg.reason === 'sender' ? 'The sender cancelled the transfer' : msg.reason === 'taken' ? 'Someone else is picking up this file' : 'Transfer failed - try again');
         toast(why);
         notifyHidden('transfers', why, nameOf(msg.uid), 'file-' + msg.uid, 'browse');
       }
