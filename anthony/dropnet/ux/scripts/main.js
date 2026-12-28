@@ -214,7 +214,7 @@ const DEFAULT_SETTINGS = {
 const DEFAULT_SHORTCUTS = { ...DEFAULT_SETTINGS.shortcuts };
 const SHORTCUT_ACTIONS = [
   { id: 'drop',      label: 'Drop files' },
-  { id: 'pick',      label: 'Pick up' },
+  { id: 'pick',      label: 'Pick up files' },
   { id: 'settings',  label: 'Settings' },
   { id: 'back',      label: 'Back / Close' },
   { id: 'shortcuts', label: 'Keyboard shortcuts' },
@@ -925,7 +925,7 @@ const Main = {
 /* SCREENS */
 
 const SCREEN_TITLES = {
-  home: null, drop: null, pick: 'Pick up', browse: 'Pick up',
+  home: null, drop: null, pick: 'Pick up files', browse: 'Pick up files',
   settings: 'Settings',
 };
 
@@ -1824,7 +1824,7 @@ function renderRxList() {
       btn.textContent = t(active ? 'Receiving…' : 'Starting…');
       btn.disabled = true;
     } else {
-      btn.textContent = t('Pick up');
+      btn.textContent = t('Pick up file');
       btn.onclick = () => Main.onSaveFile(f.uid);
     }
     list.appendChild(row);
