@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.60';
+const VERSION = '0.2.61';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -33,6 +33,11 @@ const MEMORY_WARN_SIZE = 500 * 1024 * 1024;   // warn when a file this big has t
 const DISK_PREFIX = 'dropnet-rx-';
 const DISK_MAX_AGE_MS = 6 * 60 * 60 * 1000;   // sweep leftover temporary files after this
 const MAX_TEXT_LEN = 100000;
+const MAX_CHAT_LEN = 5000;
+const MAX_CHAT_LOG = 500;
+const PING_MS = 5000;                         // heartbeat while in a room
+const LOST_MS = 15000;                        // silence that counts as a lost connection
+const RECONNECT_TRIES = 30;
 const ZIP_MAX_SIZE = 0xF0000000;              // stay clear of the 4 GB ZIP limit
 const ZIP_MAX_FILES = 65000;
 const SHARE_CACHE = 'dropnet-share';          // filled by sw.js for the Android Share menu
@@ -216,6 +221,8 @@ const DEFAULT_SETTINGS = {
   rememberCode: false,
   wakeLock: true,
   notifyFiles: true,
+  notifyTransfers: true,
+  notifyChat: true,
   bounce: true,
   autoDownload: false,
   autoCopyCode: false,
@@ -273,6 +280,11 @@ const state = {
   files: [],                  // host: { uid, name, size, mime, category, file }
   texts: [],                  // host: { uid, text }
   live: false,
+  members: new Map(),         // host: rejoin token -> { name, joinedAt, conn }
+  hostName: '',
+  chat: [],                   // { id, name, text, quote, at, mine, sent }
+  chatUnread: 0,
+  chatQuote: '',
   conns: new Map(),           // host: peerId -> connection
   devices: new Map(),         // host: peerId -> device name
   sendStatus: new Map(),      // host: peerId -> active send progress
@@ -285,6 +297,13 @@ const state = {
     texts: [],                // received text snippets
     waiting: null,            // uid requested but not started yet
     cancelling: null,         // uid being cancelled
+    partial: null,            // interrupted transfer waiting to resume
+    token: '',                // lets this device rejoin the same room without a new PIN
+    reconnecting: false,
+    run: 0,                   // changes whenever a session ends, so old retries stop
+    wake: null,               // ends the current retry delay early
+    beat: null,
+    lastSeen: 0,
     filter: 'all',
     saves: new Map(),         // uid -> { url }
     queue: [],                // uids waiting to be fetched
@@ -320,15 +339,53 @@ const Main = {
 
   onClickHome() {
     Main.stopPeer();
+    if (state.role === 'pick') resetReceiver();
     showScreen('home');
   },
 
   onClickBack() {
-    if (state.role === 'drop' && currentScreen() === 'drop') {
-      Main.onClickHome();
-    } else {
-      Main.onClickHome();
+    // Settings and Chat sit on top of an open room, so closing them must not close the room.
+    const back = sessionScreen();
+    if (back && ['settings', 'chat'].includes(currentScreen())) {
+      if (back === 'drop') renderDropList();
+      else renderRxList();
+      showScreen(back);
+      return;
     }
+    Main.onClickHome();
+  },
+
+  /* ---- CHAT ---- */
+
+  onClickChat() {
+    if (!sessionScreen()) return;
+    state.chatUnread = 0;
+    showScreen('chat');
+    renderChat();
+    $('chat-input').focus();
+  },
+
+  onReplyText(text) {
+    state.chatQuote = String(text).slice(0, 200);
+    Main.onClickChat();
+  },
+
+  onClearQuote() {
+    state.chatQuote = '';
+    renderChatQuote();
+  },
+
+  onSendChat() {
+    sendChat();
+  },
+
+  onCopyChat() {
+    if (!state.chat.length) { toast(t('No messages yet')); return; }
+    copyText(state.chat.map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
+  },
+
+  onClickReconnect() {
+    reconnect();
   },
 
   onClickDrop() {
@@ -517,12 +574,16 @@ const Main = {
       toast(t('Network library failed to load - check the connection'));
       return;
     }
+    askNotifications();
     for (let attempt = 0; attempt < 5; attempt++) {
       const code = makeCode();
       try {
         await openHostPeer(code);
         state.code = code;
         state.live = true;
+        state.hostName = state.settings.deviceName || guessDeviceName();
+        renderDropList();
+        refreshChatButtons();
         $('live-panel').hidden = false;
         $('live-code').textContent = code.split('').join(' ');
         $('live-link').textContent = shareUrl();
@@ -577,8 +638,6 @@ const Main = {
 
   onClickStop() {
     Main.stopPeer();
-    state.live = false;
-    $('live-panel').hidden = true;
     toast(t('Sharing stopped'));
   },
 
@@ -599,11 +658,12 @@ const Main = {
       setPickStatus(t('Network library failed to load - check the connection'), true);
       return;
     }
+    askNotifications();
     setPickStatus(t('Connecting…'));
     $('btn-join').disabled = true;
+    state.code = code;
     try {
       await joinRoom(code, name, (msg) => setPickStatus(msg));
-      state.code = code;
       showScreen('browse');
       $('browse-code').textContent = code;
       $('browse-devices').textContent = '';
@@ -642,7 +702,7 @@ const Main = {
       triggerDownload(saved.url, nameOf(uid));
       return;
     }
-    if (!state.rx.conn || !state.rx.conn.open) {
+    if (!state.rx.reconnecting && (!state.rx.conn || !state.rx.conn.open)) {
       toast(t('Not connected - the sender may have left'));
       return;
     }
@@ -667,7 +727,7 @@ const Main = {
 
   onClickPickUpAll() {
     unlockAudio();
-    if (!state.rx.conn || !state.rx.conn.open) {
+    if (!state.rx.reconnecting && (!state.rx.conn || !state.rx.conn.open)) {
       toast(t('Not connected - the sender may have left'));
       return;
     }
@@ -866,6 +926,18 @@ const Main = {
     if (!on) releaseWakeLock();
   },
 
+  onChangeNotifyTransfers(on) {
+    state.settings.notifyTransfers = on;
+    saveSettings();
+    askNotifications();
+  },
+
+  onChangeNotifyChat(on) {
+    state.settings.notifyChat = on;
+    saveSettings();
+    askNotifications();
+  },
+
   onChangeNotify(on) {
     state.settings.notifyFiles = on;
     saveSettings();
@@ -996,7 +1068,7 @@ const Main = {
 /* SCREENS */
 
 const SCREEN_TITLES = {
-  home: null, drop: null, pick: 'Pick up files', browse: 'Pick up files',
+  home: null, drop: null, pick: 'Pick up files', browse: 'Pick up files', chat: 'Chat',
   settings: 'Settings',
 };
 
@@ -1202,7 +1274,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.60" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.61" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1518,10 +1590,12 @@ function openHostPeer(code) {
     peer.on('connection', (conn) => onHostConnection(conn));
     peer.on('error', (err) => {
       clearTimeout(timer);
-      if (err.type === 'unavailable-id') {
+      if (err.type === 'unavailable-id' && !state.live) {
         peer.destroy();
         state.peer = null;
         reject(err);
+      } else if (state.live && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+        /* devices already in the room stay connected; 'disconnected' below retries */
       } else if (!state.live) {
         clearTimeout(timer);
         peer.destroy();
@@ -1531,8 +1605,14 @@ function openHostPeer(code) {
         toast(describePeerError(err));
       }
     });
-    peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+    peer.on('disconnected', () => setTimeout(() => reviveHostPeer(peer), 1500));
   });
+}
+
+// Keeps the room code reachable after the phone slept or the network changed.
+function reviveHostPeer(peer) {
+  if (!peer || state.peer !== peer || peer.destroyed || !peer.disconnected) return;
+  try { peer.reconnect(); } catch (err) { /* the next 'disconnected' retries */ }
 }
 
 function platformInfo(ua = navigator.userAgent) {
@@ -1545,13 +1625,9 @@ function platformInfo(ua = navigator.userAgent) {
   return { label: t('Device'), icon: 'monitor' };
 }
 
-function browserLabel(ua = navigator.userAgent) {
-  if (/Edg\//i.test(ua)) return 'Edge';
-  if (/OPR\//i.test(ua)) return 'Opera';
-  if (/Firefox\/|FxiOS\//i.test(ua)) return 'Firefox';
-  if (/Chrome\/|CriOS\//i.test(ua)) return 'Chrome';
-  if (/Safari\//i.test(ua)) return 'Safari';
-  return t('Browser');
+// Says how DropNet was opened, without naming the browser.
+function openedIn() {
+  return isStandalone() ? 'Installed app' : 'Web page';
 }
 
 function makePin() {
@@ -1564,7 +1640,7 @@ function joinInfoFromConn(conn) {
   return {
     name: String(meta.name || t('A device')).slice(0, 40),
     platform: String(meta.platform || plat.label).slice(0, 40),
-    browser: String(meta.browser || browserLabel()).slice(0, 40),
+    browser: meta.browser === 'Installed app' ? 'Installed app' : 'Web page',
     icon: meta.icon || plat.icon,
     at: new Date(),
   };
@@ -1610,6 +1686,7 @@ function showNextJoinRequest() {
   const ov = $('join-request-overlay');
   if (!ov) return;
   state.activeJoinRequest = req;
+  notifyHidden('transfers', 'DropNet', t('{name} wants to join', { name: req.info.name }), 'join', 'drop');
   clearTimeout(ov._hideTimer);
   ov.classList.remove('accepting');
   $('join-request-icon').innerHTML = icon(req.info.icon);
@@ -1617,7 +1694,7 @@ function showNextJoinRequest() {
   $('join-request-sub').textContent = t('Wants to join this room and see your files');
   $('join-request-time').textContent = req.info.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   $('join-info-device').textContent = req.info.platform;
-  $('join-info-browser').textContent = req.info.browser;
+  $('join-info-browser').textContent = t(req.info.browser);
   const count = state.files.length;
   const bytes = state.files.reduce((sum, f) => sum + (f.size || 0), 0);
   $('join-info-files').textContent = count
@@ -1648,11 +1725,8 @@ function acceptJoinRequest() {
   spawnRipple('bottom');
   playChime('pair');
   haptic([18, 40, 26]);
-  state.conns.set(conn.peer, conn);
-  state.devices.set(conn.peer, info.name);
-  renderDevices();
+  admit(conn, info.name);
   highlightPairedDevice(conn.peer);
-  if (conn.open) conn.send(manifestMessage());
   toast(t('{name} joined', { name: info.name }));
 }
 
@@ -1666,16 +1740,61 @@ function declineJoinRequest() {
   toast(t('Declined {name}', { name: info.name }));
 }
 
+// Lets a device into the room. A returning device keeps its token, name and chat history.
+function admit(conn, name, oldToken) {
+  const token = oldToken || secureToken();
+  const member = state.members.get(token) || { name, joinedAt: Date.now() };
+  const previous = member.conn;
+  member.conn = conn;
+  state.members.set(token, member);
+  if (previous && previous !== conn) {
+    state.conns.delete(previous.peer);
+    state.devices.delete(previous.peer);
+    state.sendStatus.delete(previous.peer);
+    try { previous.close(); } catch (err) { /* already gone */ }
+  }
+  conn._token = token;
+  state.conns.set(conn.peer, conn);
+  state.devices.set(conn.peer, member.name);
+  renderDevices();
+  if (!conn.open) return;
+  if (supports(conn, '0.2.61')) conn.send({ t: 'welcome', token, version: VERSION });
+  conn.send(manifestMessage());
+  if (supports(conn, '0.2.61')) {
+    conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map(wireChat) });
+  }
+}
+
+function secureToken() {
+  return [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 function onHostConnection(conn) {
-  enqueueJoinRequest(conn);
+  // A returning device proves itself over the encrypted channel; everyone else needs approval.
+  let waiting = !!(conn.metadata && conn.metadata.rejoin);
+  const ask = () => { if (waiting) { waiting = false; if (state.live) enqueueJoinRequest(conn); } };
+  if (waiting) setTimeout(ask, 10000);
+  else enqueueJoinRequest(conn);
   conn.on('data', (msg) => {
+    if (waiting && msg && msg.t === 'rejoin') {
+      const member = typeof msg.token === 'string' ? state.members.get(msg.token) : null;
+      if (!member || !state.live) { ask(); return; }
+      waiting = false;
+      admit(conn, member.name, msg.token);
+      toast(t('{name} reconnected', { name: member.name }));
+      return;
+    }
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
-    if (msg.t === 'get') queueFile(conn, msg.uid);
+    if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
+    if (msg.t === 'ping') conn.send({ t: 'pong' });
+    if (msg.t === 'leave') state.members.delete(conn._token);
+    if (msg.t === 'chat') hostChat(conn, msg.msg);
     if (msg.t === 'cancel') {
       for (const job of conn._jobs || []) if (job.uid === msg.uid) job.cancelled = job.cancelled || 'receiver';
     }
   });
   const bye = () => {
+    waiting = false;
     removeJoinRequest(conn);
     state.conns.delete(conn.peer);
     state.devices.delete(conn.peer);
@@ -1713,10 +1832,10 @@ function renderDevices() {
     const st = state.sendStatus && state.sendStatus.get(peerId);
     let status = '';
     if (st) {
-      const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt });
+      const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt, base: st.base });
       const etaText = st.done ? t('done') : (eta ? formatEta(eta) : t('sending\u2026'));
       const width = st.done ? 100 : Math.max(pct, 2);
-      const canCancel = !st.done && supportsCancel(state.conns.get(peerId));
+      const canCancel = !st.done && supports(state.conns.get(peerId), '0.2.60');
       const indeterminate = !st.done && pct < 2;
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
         <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="${t('sending…')}"><div class="progress-fill" style="width:${width}%"></div></div>
@@ -1738,16 +1857,16 @@ function paintSendProgress(peerId) {
   const card = [...document.querySelectorAll('.live-device-card')].find((c) => c.dataset.peer === peerId);
   const text = card && card.querySelector('.live-device-status');
   if (!st || !text || card._uid !== st.uid) return false;
-  const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt });
+  const { pct, eta, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt, base: st.base });
   text.textContent = `${st.name} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${eta ? formatEta(eta) : t('sending\u2026')}`;
   card.querySelector('.progress').classList.toggle('is-indeterminate', pct < 2);
   card.querySelector('.progress-fill').style.width = Math.max(pct, 2) + '%';
   return true;
 }
 
-function supportsCancel(conn) {
+function supports(conn, needed) {
   const version = String((conn && conn.metadata && conn.metadata.version) || '0');
-  return /^\d+(\.\d+)*$/.test(version) && compareVersions(version, '0.2.60') >= 0;
+  return /^\d+(\.\d+)*$/.test(version) && compareVersions(version, needed) >= 0;
 }
 
 function updateSendStatus(conn, uid, sent, total, startedAt, done) {
@@ -1762,7 +1881,8 @@ function updateSendStatus(conn, uid, sent, total, startedAt, done) {
     return;
   }
   const name = (state.files.find((f) => f.uid === uid) || {}).name || prev.name || 'file';
-  state.sendStatus.set(peer, { uid, name, sent, total, startedAt: startedAt || prev.startedAt || Date.now(), done: !!done, _lastPaint: now });
+  const base = prev.uid === uid && prev.startedAt === startedAt ? prev.base : sent;
+  state.sendStatus.set(peer, { uid, name, sent, total, base, startedAt: startedAt || prev.startedAt || Date.now(), done: !!done, _lastPaint: now });
   if (!done && paintSendProgress(peer)) return;
   renderDevices();
   const card = [...document.querySelectorAll('.live-device-card')].find((c) => c.dataset.peer === peer);
@@ -1774,9 +1894,9 @@ function updateSendProgress(conn, uid, sent, total, startedAt) {
 }
 
 // One file at a time per device: chunks carry no file id, so they must never interleave.
-function queueFile(conn, uid) {
+function queueFile(conn, uid, offset) {
   conn._jobs = conn._jobs || [];
-  const job = { uid, cancelled: false };
+  const job = { uid, cancelled: false, offset: Number.isSafeInteger(offset) && offset > 0 ? offset : 0 };
   conn._jobs.push(job);
   conn._serving = (conn._serving || Promise.resolve())
     .then(() => serveFile(conn, job))
@@ -1796,9 +1916,9 @@ async function serveFile(conn, job) {
   if (!conn.open) return;
   if (!entry || job.cancelled) { stopFile(conn, uid, job.cancelled || 'gone'); return; }
   const startedAt = Date.now();
-  conn.send({ t: 'file-start', uid, name: entry.name, mime: entry.mime, size: entry.size });
-  updateSendStatus(conn, uid, 0, entry.size, startedAt, false);
-  let offset = 0;
+  let offset = job.offset <= entry.size ? job.offset : 0; // resume where the device left off
+  conn.send({ t: 'file-start', uid, name: entry.name, mime: entry.mime, size: entry.size, offset });
+  updateSendStatus(conn, uid, offset, entry.size, startedAt, false);
   let lastPaint = 0;
   const dc = conn.dataChannel;
   if (dc) {
@@ -1807,7 +1927,7 @@ async function serveFile(conn, job) {
   }
   while (offset < entry.size) {
     if (!conn.open) break;
-    if (dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
+    while (conn.open && dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
     while (conn.open && conn.bufferSize > 0) await new Promise((r) => setTimeout(r, 20));
     const end = Math.min(offset + CHUNK_SIZE, entry.size);
     const buf = await entry.file.slice(offset, end).arrayBuffer();
@@ -1831,6 +1951,7 @@ async function serveFile(conn, job) {
   if (!conn.open) return; // the device left, and its status went with it
   conn.send({ t: 'file-end', uid });
   updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
+  notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: state.devices.get(conn.peer) || '' }), 'sent-' + uid, 'drop');
   setTimeout(() => {
     const st = state.sendStatus && state.sendStatus.get(conn.peer);
     if (st && st.uid === uid && st.done) { state.sendStatus.delete(conn.peer); renderDevices(); }
@@ -1875,7 +1996,7 @@ function hideJoinWaitOverlay() {
   ov.hidden = true;
 }
 
-function attemptJoin(code, name, onStatus) {
+function attemptJoin(code, name, onStatus, rejoin) {
   return new Promise((resolve, reject) => {
     const peer = new Peer({ debug: 0, config: PEER_CONFIG });
     state.peer = peer;
@@ -1887,10 +2008,12 @@ function attemptJoin(code, name, onStatus) {
       if (settled) return;
       settled = true;
       clearTimers();
-      hideJoinWaitOverlay();
       try { peer.destroy(); } catch (e) { /* ignore */ }
-      if (state.peer === peer) state.peer = null;
-      state.rx.conn = null;
+      if (state.peer === peer) {
+        hideJoinWaitOverlay();
+        state.peer = null;
+        state.rx.conn = null;
+      }
       reject(err);
     };
     timer = setTimeout(() => fail({ type: 'network', message: t('Timed out connecting'), retryable: true }), JOIN_TIMEOUT_MS);
@@ -1898,12 +2021,12 @@ function attemptJoin(code, name, onStatus) {
       if (!settled && onStatus) onStatus(t('Still connecting\u2026 keep both devices on the same Wi\u2011Fi'));
     }, 9000);
     peer.on('open', () => {
-      if (settled) return;
+      if (settled || state.peer !== peer) return;
       const plat = platformInfo();
       const conn = peer.connect(PEER_PREFIX + code, {
         metadata: {
           name, platform: plat.label, icon: plat.icon,
-          browser: browserLabel(), version: VERSION,
+          browser: openedIn(), version: VERSION, rejoin: !!rejoin,
         },
         reliable: true,
         serialization: 'binary',
@@ -1913,17 +2036,21 @@ function attemptJoin(code, name, onStatus) {
         if (settled) return;
         settled = true;
         clearTimers();
-        if (onStatus) onStatus(t('Waiting for the sender to accept\u2026'));
-        showJoinWaitOverlay(code, '----');
+        if (rejoin) conn.send({ t: 'rejoin', token: state.rx.token });
+        else {
+          if (onStatus) onStatus(t('Waiting for the sender to accept\u2026'));
+          showJoinWaitOverlay(code, '----');
+        }
         resolve();
       });
-      conn.on('data', onRxData);
+      conn.on('data', (msg) => { if (state.rx.conn === conn) onRxData(msg); });
       conn.on('close', () => {
-        if (conn._declined) return;
+        if (conn._declined || (settled && state.rx.conn !== conn)) return;
         if (!settled) fail({ type: 'network', message: t('The sender closed the connection') });
         else onRxLost(t('The sender has left the room'));
       });
       conn.on('error', () => {
+        if (settled && state.rx.conn !== conn) return;
         if (!settled) fail({ type: 'network', message: t('Connection failed - check both devices are on the same Wi-Fi'), retryable: true });
         else onRxLost(t('Connection problem'));
       });
@@ -1951,6 +2078,7 @@ async function joinRoom(code, name, onStatus) {
 
 function onRxData(msg) {
   const rx = state.rx;
+  rx.lastSeen = Date.now();
 
   if (msg instanceof ArrayBuffer || ArrayBuffer.isView(msg)) {
     const act = rx.active;
@@ -1970,7 +2098,25 @@ function onRxData(msg) {
   if (!msg || typeof msg !== 'object') return;
 
   switch (msg.t) {
+    case 'welcome': {
+      if (rx.reconnecting) toast(t('Reconnected'));
+      rx.token = String(msg.token || '');
+      rx.reconnecting = false;
+      startHeartbeat();
+      requestWakeLock();
+      refreshChatButtons();
+      break;
+    }
+    case 'bye': {
+      rx.token = ''; // the room is closing for good
+      break;
+    }
+    case 'chat': {
+      receiveChat(Array.isArray(msg.list) ? msg.list : [msg.msg], Array.isArray(msg.list));
+      break;
+    }
     case 'join-pin': {
+      rx.reconnecting = false; // the sender wants a fresh approval
       showJoinWaitOverlay(state.code, msg.pin);
       break;
     }
@@ -1982,6 +2128,7 @@ function onRxData(msg) {
       rx.texts = (Array.isArray(msg.texts) ? msg.texts : []).filter((x) => x && typeof x.text === 'string');
       rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));
       if (rx.waiting !== null && !rx.files.some((f) => f.uid === rx.waiting)) rx.waiting = null;
+      if (rx.partial && !rx.files.some((f) => f.uid === rx.partial.uid && f.size === rx.partial.size)) dropPartial();
       const firstDrop = !rx.dropAnimated && prevCount === 0 && rx.files.length > 0;
       if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
         const added = rx.files.length - prevCount;
@@ -2001,15 +2148,27 @@ function onRxData(msg) {
         playArrivalSound();
         haptic([14, 35, 22]);
       }
+      pumpQueue();
       break;
     }
     case 'file-start': {
       const manual = !!(rx.pendingManual && rx.pendingManual.has(msg.uid));
       if (rx.pendingManual) rx.pendingManual.delete(msg.uid);
       rx.waiting = null;
-      rx.active = { uid: msg.uid, name: msg.name, mime: msg.mime, size: msg.size, parts: [], received: 0, startedAt: Date.now(), manual,
-        cancelled: rx.cancelling === msg.uid };
-      if (!rx.active.cancelled) openDiskFile(rx.active);
+      const part = rx.partial;
+      if (part && part.uid === msg.uid && part.size === msg.size && msg.offset === part.received && !part.failed) {
+        rx.partial = null;
+        rx.active = part;
+        part.startedAt = Date.now();
+        part.base = part.received;
+        part.cancelled = rx.cancelling === msg.uid;
+        if (part.cancelled) discardDiskFile(part);
+      } else {
+        dropPartial();
+        rx.active = { uid: msg.uid, name: msg.name, mime: msg.mime, size: msg.size, parts: [], received: 0, startedAt: Date.now(), manual,
+          cancelled: rx.cancelling === msg.uid };
+        if (!rx.active.cancelled) openDiskFile(rx.active);
+      }
       renderRxList();
       updateRxProgress(rx.active);
       break;
@@ -2024,7 +2183,11 @@ function onRxData(msg) {
       const mine = rx.cancelling === msg.uid;
       if (act) discardDiskFile(act);
       endRxFile(msg.uid);
-      if (!mine) toast(t(msg.reason === 'sender' ? 'The sender cancelled the transfer' : 'Transfer failed - try again'));
+      if (!mine) {
+        const why = t(msg.reason === 'sender' ? 'The sender cancelled the transfer' : 'Transfer failed - try again');
+        toast(why);
+        notifyHidden('transfers', why, nameOf(msg.uid), 'file-' + msg.uid, 'browse');
+      }
       break;
     }
     case 'declined': {
@@ -2044,6 +2207,7 @@ function cancelRxFile(uid) {
   const rx = state.rx;
   if (rx.queue.some((q) => q.uid === uid)) {
     rx.queue = rx.queue.filter((q) => q.uid !== uid);
+    if (rx.partial && rx.partial.uid === uid) dropPartial();
     renderRxList();
     return;
   }
@@ -2102,6 +2266,7 @@ function flushDisk(act) {
 }
 
 function failDisk(act, err) {
+  act.failed = true;
   if (act.cancelled || state.rx.active !== act) return;
   cancelRxFile(act.uid);
   toast(t(err && err.name === 'QuotaExceededError' ? 'Not enough storage on this device' : 'Transfer failed - try again'));
@@ -2153,11 +2318,13 @@ async function finishRxFile(act) {
     if (rx.active !== act) return;
     endRxFile(act.uid);
     toast(t('Transfer failed - try again'));
+    notifyHidden('transfers', t('Transfer failed - try again'), act.name, 'file-' + act.uid, 'browse');
     return;
   }
   if (rx.active !== act) { if (act.diskName) removeDiskFile(act.diskName); return; } // left the room meanwhile
   const url = URL.createObjectURL(blob);
   rx.saves.set(act.uid, { url, diskName: act.diskName });
+  notifyHidden('transfers', 'DropNet', t('{name} has arrived', { name: act.name }), 'file-' + act.uid, 'browse');
   if (state.settings.autoDownload || act.manual) {
     triggerDownload(url, act.name);
     if (act.manual && !state.settings.autoDownload) toast(t('Download started'));
@@ -2165,17 +2332,308 @@ async function finishRxFile(act) {
   endRxFile(act.uid);
 }
 
+function dropPartial() {
+  if (state.rx.partial) discardDiskFile(state.rx.partial);
+  state.rx.partial = null;
+}
+
 function onRxLost(message) {
   const rx = state.rx;
-  if (rx.active && !rx.active.finishing) { discardDiskFile(rx.active); rx.active = null; }
+  const canReturn = !!rx.token;
+  const act = rx.active;
+  rx.conn = null;
+  stopHeartbeat();
+  if (act && !act.finishing) {
+    rx.active = null;
+    if (canReturn && !act.cancelled) {
+      dropPartial();
+      rx.partial = act;
+      rx.queue.unshift({ uid: act.uid, manual: act.manual });
+    } else {
+      discardDiskFile(act);
+    }
+  } else if (rx.waiting !== null && rx.waiting !== rx.cancelling && canReturn) {
+    rx.queue.unshift({ uid: rx.waiting, manual: true });
+  }
   rx.waiting = null;
   rx.cancelling = null;
-  rx.queue = [];
   rx.pendingManual = new Set();
+  if (canReturn) {
+    renderRxList();
+    reconnect();
+    return;
+  }
+  dropPartial();
+  rx.queue = [];
+  releaseWakeLock();
   setBrowseStatus(message, true);
   toast(message);
-  state.rx.conn = null;
   renderRxList();
+  refreshChatButtons();
+}
+
+/* RECEIVER: STAYING CONNECTED */
+
+async function reconnect() {
+  const rx = state.rx;
+  if (rx.reconnecting || !rx.token) return;
+  rx.reconnecting = true;
+  const run = rx.run;
+  const active = () => rx.run === run && rx.reconnecting;
+  const sleep = (ms) => new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    rx.wake = () => { clearTimeout(timer); resolve(); };
+  });
+  $('btn-reconnect').hidden = true;
+  setBrowseStatus(t('Connection lost - reconnecting\u2026'), true);
+  refreshChatButtons();
+  const name = state.settings.deviceName || guessDeviceName();
+  for (let i = 0; i < RECONNECT_TRIES && active(); i++) {
+    if (i) await sleep(Math.min(1000 * 2 ** i, 15000));
+    if (!active()) return;
+    if (state.peer) { try { state.peer.destroy(); } catch (err) { /* ignore */ } state.peer = null; }
+    try {
+      await attemptJoin(state.code, name, null, true);
+      // Connected: the sender now answers with 'welcome', or with a PIN if it does not know us.
+      for (let w = 0; w < 24 && active() && rx.conn && rx.conn.open; w++) await sleep(500);
+    } catch (err) { /* try again */ }
+  }
+  if (!active()) return;
+  rx.reconnecting = false;
+  $('btn-reconnect').hidden = false;
+  setBrowseStatus(t('Could not reconnect'), true);
+  refreshChatButtons();
+}
+
+function startHeartbeat() {
+  const rx = state.rx;
+  stopHeartbeat();
+  let last = Date.now();
+  rx.lastSeen = last;
+  rx.beat = setInterval(() => {
+    const now = Date.now();
+    if (now - last > PING_MS * 2) rx.lastSeen = now - LOST_MS + PING_MS; // the phone was asleep: allow one more ping
+    last = now;
+    const conn = rx.conn;
+    if (!conn) return;
+    if (now - rx.lastSeen >= LOST_MS) {
+      try { conn.close(); } catch (err) { /* ignore */ }
+      if (rx.conn === conn) onRxLost(t('Connection problem'));
+      return;
+    }
+    if (conn.open) conn.send({ t: 'ping' });
+  }, PING_MS);
+}
+
+function stopHeartbeat() {
+  clearInterval(state.rx.beat);
+  state.rx.beat = null;
+}
+
+// Runs when the phone wakes, the app returns to the front or the network comes back.
+function onReturn() {
+  if (document.visibilityState !== 'visible' || !sessionScreen()) return;
+  requestWakeLock();
+  if (state.live) { reviveHostPeer(state.peer); return; }
+  const rx = state.rx;
+  if (rx.reconnecting) { if (!rx.conn && rx.wake) rx.wake(); }
+  else if (!rx.conn && rx.token) reconnect();
+  else if (rx.conn && rx.conn.open && rx.beat) rx.conn.send({ t: 'ping' });
+}
+
+// The screen of the room that is open now, or '' when there is none.
+function sessionScreen() {
+  if (state.live) return 'drop';
+  return state.role === 'pick' && (state.rx.conn || state.rx.token || state.rx.files.length || state.rx.texts.length) ? 'browse' : '';
+}
+
+/* CHAT - everyone in the room, relayed by the sender, never stored */
+
+function chatOnline() {
+  if (state.live) return true;
+  return !!(state.rx.token && state.rx.conn && state.rx.conn.open && !state.rx.reconnecting);
+}
+
+function wireChat(x) {
+  return { id: x.id, name: x.name, text: x.text, quote: x.quote, at: x.at };
+}
+
+function cleanChat(x) {
+  if (!x || typeof x.text !== 'string' || typeof x.id !== 'string') return null;
+  const text = x.text.trim().slice(0, MAX_CHAT_LEN);
+  if (!text) return null;
+  return {
+    id: x.id.slice(0, 64), text,
+    name: String(x.name || '').slice(0, 40),
+    quote: typeof x.quote === 'string' ? x.quote.slice(0, 200) : '',
+    at: Number.isFinite(x.at) ? x.at : Date.now(),
+  };
+}
+
+function pushChat(entry) {
+  state.chat.push(entry);
+  if (state.chat.length > MAX_CHAT_LOG) state.chat.shift();
+}
+
+function sendChat() {
+  const input = $('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  if (text.length > MAX_CHAT_LEN) { toast(t('That text is too long')); return; }
+  if (!chatOnline()) { toast(t('Not connected')); return; }
+  const entry = {
+    id: secureToken(), text, quote: state.chatQuote, at: Date.now(), mine: true, sent: state.live,
+    name: state.live ? state.hostName : (state.settings.deviceName || guessDeviceName()),
+  };
+  pushChat(entry);
+  if (state.live) relayChat(entry);
+  else state.rx.conn.send({ t: 'chat', msg: wireChat(entry) });
+  input.value = '';
+  state.chatQuote = '';
+  renderChat();
+  input.focus();
+}
+
+function relayChat(entry) {
+  for (const conn of state.conns.values()) {
+    if (conn.open && supports(conn, '0.2.61')) conn.send({ t: 'chat', msg: wireChat(entry) });
+  }
+}
+
+// The name and time come from the sender's own list, so a device cannot pose as another.
+function hostChat(conn, raw) {
+  const msg = cleanChat(raw);
+  if (!msg) return;
+  const known = state.chat.find((x) => x.id === msg.id);
+  if (known) { conn.send({ t: 'chat', msg: wireChat(known) }); return; }
+  msg.name = state.devices.get(conn.peer) || '';
+  msg.at = Date.now();
+  pushChat(msg);
+  relayChat(msg);
+  onNewChat([msg]);
+}
+
+function receiveChat(list, isLog) {
+  const fresh = [];
+  for (const raw of list) {
+    const msg = cleanChat(raw);
+    if (!msg) continue;
+    const known = state.chat.find((x) => x.id === msg.id);
+    if (known) { known.sent = true; known.at = msg.at; continue; }
+    pushChat(msg);
+    fresh.push(msg);
+  }
+  state.chat.sort((a, b) => a.at - b.at);
+  // Anything that was lost with the old connection goes out again; the sender skips repeats.
+  if (isLog) {
+    for (const x of state.chat) if (x.mine && !x.sent && chatOnline()) state.rx.conn.send({ t: 'chat', msg: wireChat(x) });
+  }
+  onNewChat(fresh);
+}
+
+function onNewChat(fresh) {
+  const open = currentScreen() === 'chat';
+  if (fresh.length) {
+    const last = fresh[fresh.length - 1];
+    if (!open || document.hidden) {
+      if (!open) state.chatUnread += fresh.length;
+      if (!open) toast(`${last.name}: ${last.text.slice(0, 80)}`);
+      haptic([12]);
+      notifyHidden('chat', last.name || 'DropNet', last.text.slice(0, 160), 'chat', 'chat');
+    }
+  }
+  if (open) renderChat();
+  refreshChatButtons();
+}
+
+function chatTime(at) {
+  return new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function refreshChatButtons() {
+  const label = t('Chat') + (state.chatUnread ? ` \u00b7 ${state.chatUnread}` : '');
+  for (const id of ['btn-chat-host', 'btn-chat-rx']) {
+    $(id).textContent = label;
+    $(id).classList.toggle('filled', state.chatUnread > 0);
+    $(id).classList.toggle('tonal', !state.chatUnread);
+  }
+  $('btn-chat-rx').hidden = !(state.rx.token || state.chat.length);
+  const online = chatOnline();
+  $('btn-chat-send').disabled = !online;
+  const status = $('chat-status');
+  status.hidden = online;
+  status.textContent = online ? '' : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');
+}
+
+function renderChatQuote() {
+  $('chat-quote').hidden = !state.chatQuote;
+  $('chat-quote-text').textContent = state.chatQuote;
+}
+
+function renderChat() {
+  const list = $('chat-list');
+  list.innerHTML = '';
+  for (const x of state.chat) {
+    const el = document.createElement('div');
+    el.className = 'chat-msg' + (x.mine ? ' mine' : '') + (x.mine && !x.sent ? ' pending' : '');
+    el.innerHTML = `<div class="chat-head"><b></b><span></span></div>
+      <div class="chat-quoted"></div><div class="chat-text"></div>
+      <div class="chat-tools"><button class="chat-tool">${t('Copy')}</button></div>`;
+    el.querySelector('b').textContent = x.mine ? t('You') : x.name;
+    el.querySelector('.chat-head span').textContent = x.mine && !x.sent ? t('sending\u2026') : chatTime(x.at);
+    if (x.quote) el.querySelector('.chat-quoted').textContent = x.quote;
+    else el.querySelector('.chat-quoted').remove();
+    el.querySelector('.chat-text').textContent = x.text;
+    el.querySelector('button').onclick = () => copyText(x.text, t('Text copied'));
+    const link = linkOf(x.text);
+    if (link) {
+      const a = document.createElement('a');
+      a.className = 'chat-tool';
+      a.href = link;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = t('Open link');
+      el.querySelector('.chat-tools').appendChild(a);
+    }
+    list.appendChild(el);
+  }
+  $('chat-empty').hidden = state.chat.length > 0;
+  renderChatQuote();
+  refreshChatButtons();
+  list.scrollTop = list.scrollHeight;
+}
+
+function clearChat() {
+  state.chat = [];
+  state.chatUnread = 0;
+  state.chatQuote = '';
+  $('chat-input').value = '';
+  refreshChatButtons();
+}
+
+/* NOTIFICATIONS */
+
+// Asks once, from a tap, and only if some kind of notification is switched on.
+function askNotifications() {
+  const s = state.settings;
+  if (!('Notification' in window) || Notification.permission !== 'default') return;
+  if (!s.notifyTransfers && !s.notifyChat && !s.notifyFiles) return;
+  if (navigator.userActivation && !navigator.userActivation.isActive) return;
+  try { Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) { /* unsupported */ }
+}
+
+// Only when DropNet is out of sight; on screen, the page itself shows what happened.
+function notifyHidden(kind, title, body, tag, screen) {
+  if (!document.hidden) return;
+  if (!state.settings[kind === 'chat' ? 'notifyChat' : 'notifyTransfers']) return;
+  showSystemNotification(title, { body, tag: 'dropnet-' + tag, renotify: true, data: { screen } });
+}
+
+function openFromNotification(screen) {
+  const room = sessionScreen();
+  if (!room) return;
+  if (screen === 'chat') Main.onClickChat();
+  else showScreen(room);
 }
 
 function setBrowseStatus(text, isError) {
@@ -2188,6 +2646,7 @@ function setBrowseStatus(text, isError) {
 function pumpQueue() {
   const rx = state.rx;
   if (rx.active || rx.waiting !== null || rx.queue.length === 0) return;
+  if (rx.reconnecting || (rx.token && !rx.conn)) return; // resumes after reconnecting
   const item = rx.queue.shift();
   const uid = item && item.uid ? item.uid : item;
   const manual = !!(item && item.manual);
@@ -2197,7 +2656,8 @@ function pumpQueue() {
   }
   const file = rx.files.find((f) => f.uid === uid);
   if (!file) { pumpQueue(); return; }
-  if (file.size >= MEMORY_WARN_SIZE && !canStream() && !window.confirm(
+  const part = rx.partial && rx.partial.uid === uid && !rx.partial.failed ? rx.partial : null;
+  if (!part && file.size >= MEMORY_WARN_SIZE && !canStream() && !window.confirm(
     t('{name} is {size}. This browser has to hold the whole file in memory, so it may fail. Continue?', { name: file.name, size: formatSize(file.size) }))) {
     renderRxList();
     pumpQueue();
@@ -2206,7 +2666,7 @@ function pumpQueue() {
   rx.waiting = uid;
   rx.pendingManual = rx.pendingManual || new Set();
   if (manual) rx.pendingManual.add(uid);
-  rx.conn.send({ t: 'get', uid });
+  rx.conn.send({ t: 'get', uid, offset: part ? part.received : 0 });
   renderRxList();
 }
 
@@ -2230,7 +2690,7 @@ function transferStats(act) {
   const received = act.received || 0;
   const pct = total > 0 ? Math.min(100, (received / total) * 100) : 0;
   const elapsed = Math.max(0.001, (Date.now() - (act.startedAt || Date.now())) / 1000);
-  const speed = received / elapsed;
+  const speed = Math.max(0, received - (act.base || 0)) / elapsed; // only what came since the last resume
   const eta = speed > 0 && total > received ? (total - received) / speed : 0;
   return { pct, speed, eta, received, total };
 }
@@ -2264,14 +2724,16 @@ function renderRxList() {
     const saved = rx.saves.get(f.uid);
     const active = rx.active && rx.active.uid === f.uid ? rx.active : null;
     const queued = rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid);
+    const paused = rx.partial && rx.partial.uid === f.uid ? rx.partial : null;
     const requested = rx.waiting === f.uid;
     const cancelling = rx.cancelling === f.uid;
-    const busy = !!active || queued || requested;
+    const busy = !!active || queued || requested || !!paused;
     const row = document.createElement('div');
     row.className = 'file-row';
     row.dataset.uid = f.uid;
     const subText = active
       ? `${formatSize(active.received || 0)} / ${formatSize(active.size || f.size)}`
+      : paused ? `${t('Paused')} \u00b7 ${formatSize(paused.received)} / ${formatSize(f.size)}`
       : (requested ? t('Starting transfer\u2026') : formatSize(f.size));
     const isLast = cancelling || (active && active.finishing);
     row.innerHTML = `
@@ -2279,7 +2741,7 @@ function renderRxList() {
       <div class="file-main">
         <div class="file-name"></div>
         <div class="file-sub">${escapeHtml(subText)}</div>
-        <div class="progress${busy && !active ? ' is-indeterminate' : ''}" ${busy || saved ? '' : 'hidden'}><div class="progress-fill" style="width:${active ? '2%' : (busy ? '35%' : '0%')}"></div></div>
+        <div class="progress${busy && !active && !paused ? ' is-indeterminate' : ''}" ${busy || saved ? '' : 'hidden'}><div class="progress-fill" style="width:${active ? '2%' : paused ? Math.round(paused.received / Math.max(1, paused.size) * 100) + '%' : (busy ? '35%' : '0%')}"></div></div>
       </div>
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;
@@ -2315,6 +2777,13 @@ function renderRxTexts() {
       <div class="text-actions"><button class="file-btn">${t('Copy')}</button></div>`;
     row.querySelector('.text-body').textContent = x.text;
     row.querySelector('.file-btn').onclick = () => copyText(x.text, t('Text copied'));
+    if (state.rx.token) {
+      const reply = document.createElement('button');
+      reply.className = 'file-btn';
+      reply.textContent = t('Reply');
+      reply.onclick = () => Main.onReplyText(x.text);
+      row.querySelector('.text-actions').appendChild(reply);
+    }
     if (link) {
       const a = document.createElement('a');
       a.className = 'file-btn';
@@ -2427,12 +2896,19 @@ function resetReceiver() {
   hideJoinWaitOverlay();
   const rx = state.rx;
   for (const s of rx.saves.values()) {
-    URL.revokeObjectURL(s.url);
     // A download may still be copying from it, so clear it a little later.
-    if (s.diskName) setTimeout(() => removeDiskFile(s.diskName), 10 * 60 * 1000);
+    setTimeout(() => {
+      URL.revokeObjectURL(s.url);
+      if (s.diskName) removeDiskFile(s.diskName);
+    }, 10 * 60 * 1000);
   }
   if (rx.active) discardDiskFile(rx.active);
+  dropPartial();
+  stopHeartbeat();
+  $('btn-reconnect').hidden = true;
+  rx.token = '';
   rx.texts = [];
+  clearChat();
   rx.waiting = null;
   rx.cancelling = null;
   rx.conn = null;
@@ -3003,6 +3479,8 @@ function renderSettings() {
   $('set-remcode').checked = sset.rememberCode;
   $('set-wake').checked = sset.wakeLock;
   $('set-notify').checked = sset.notifyFiles;
+  $('set-notify-transfers').checked = sset.notifyTransfers;
+  $('set-notify-chat').checked = sset.notifyChat;
   $('set-autodl').checked = sset.autoDownload;
   $('set-autocopy').checked = sset.autoCopyCode;
   $('set-compact').checked = sset.compactList;
@@ -3263,6 +3741,10 @@ function setAboutStatus(id, text) {
   el.hidden = !text;
 }
 
+function openOnClick(note, details) {
+  note.onclick = () => { window.focus(); openFromNotification(details.data && details.data.screen); note.close(); };
+}
+
 async function showSystemNotification(title, options, askPermission) {
   if (!('Notification' in window)) return false;
   let permission = Notification.permission;
@@ -3282,11 +3764,11 @@ async function showSystemNotification(title, options, askPermission) {
         return true;
       }
     }
-    new Notification(title, details);
+    openOnClick(new Notification(title, details), details);
     return true;
   } catch (err) {
     try {
-      new Notification(title, details);
+      openOnClick(new Notification(title, details), details);
       return true;
     } catch (fallbackErr) {
       return false;
@@ -3431,6 +3913,26 @@ function refreshInstallButton() {
 
 function stopPeer() {
   releaseWakeLock();
+  const rx = state.rx;
+  const old = state.peer;
+  // Say goodbye first, so the other side does not try to reconnect.
+  if (state.live) {
+    for (const conn of state.conns.values()) {
+      try { if (conn.open && supports(conn, '0.2.61')) conn.send({ t: 'bye' }); } catch (err) { /* ignore */ }
+    }
+    clearChat();
+  } else if (rx.token && rx.conn && rx.conn.open) {
+    try { rx.conn.send({ t: 'leave' }); } catch (err) { /* ignore */ }
+  }
+  state.live = false;
+  state.members = new Map();
+  $('live-panel').hidden = true;
+  rx.run++;
+  rx.token = '';
+  rx.reconnecting = false;
+  rx.conn = null;
+  stopHeartbeat();
+  if (rx.wake) rx.wake();
   for (const req of state.joinRequests) {
     try { req.conn.close(); } catch (err) { /* ignore */ }
   }
@@ -3442,19 +3944,20 @@ function stopPeer() {
     joinOv.hidden = true;
     clearTimeout(joinOv._hideTimer);
   }
-  if (state.peer) {
-    try { state.peer.destroy(); } catch (err) { /* ignore */ }
-    state.peer = null;
-  }
+  state.peer = null;
+  if (old) setTimeout(() => { try { old.destroy(); } catch (err) { /* ignore */ } }, 300);
   state.conns = new Map();
   state.devices = new Map();
   state.sendStatus = new Map();
+  renderDevices();
+  renderDropList();
 }
 
 /* WAKE LOCK */
 
 async function requestWakeLock() {
   if (!state.settings.wakeLock || !navigator.wakeLock) return;
+  if (state.wakeLock && !state.wakeLock.released) return;
   try {
     state.wakeLock = await navigator.wakeLock.request('screen');
   } catch (err) { /* unsupported or denied */ }
@@ -3541,6 +4044,17 @@ function init() {
   $('btn-add-folder').hidden = !('webkitdirectory' in folderInput);
   $('btn-scan').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   document.addEventListener('paste', onGlobalPaste);
+  document.addEventListener('visibilitychange', onReturn);
+  window.addEventListener('online', onReturn);
+  window.addEventListener('pageshow', onReturn);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data && e.data.t === 'dropnet-open') openFromNotification(e.data.screen);
+    });
+  }
+  $('chat-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
+  });
   sweepDiskFiles();
   document.body.addEventListener('dragover', (e) => e.preventDefault());
   document.body.addEventListener('drop', (e) => e.preventDefault());
