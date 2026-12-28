@@ -21,14 +21,14 @@ const ASKS_MAX = 6;                         // questions under way at a time
 const RANGE_WAIT_MS = 60000;                // a closed connection is noticed at once, without this
 const RECONNECT_WAIT_MS = 60000;
 // Films that need more than the connection gives are loaded ahead before they play.
-const LEAD_MAX = 256 * 1024 * 1024;         // most that is loaded ahead
-const LEAD_WAIT_S = 40;                     // longest planned wait
+// Most that is loaded ahead. Chrome and its relatives keep large Blobs on disk; others may not.
+const LEAD_MAX = (navigator.userAgentData || /Chrome\//.test(navigator.userAgent) ? 2048 : 384) * 1024 * 1024;
 const LEAD_SPARE = 1.15;
 const SPEED_MS = 6000;                      // measured over this long
 const PICTURE_STREAM_MAX = 40 * 1024 * 1024;
 const PAGE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0, came: [], busyAt: 0, ready: new Set(), base: null };
+const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0, came: [], total: 0, busyAt: 0, ready: new Set(), base: null };
 
 function canStreamFile(f) {
   if (!f || f.own || f.file || !f.play || !f.size) return false;
@@ -67,7 +67,7 @@ function askRange(getConn, uid, start, length, tries = 4, until = Date.now() + R
         over();
         const data = msg.data instanceof ArrayBuffer ? msg.data
           : ArrayBuffer.isView(msg.data) ? msg.data.buffer.slice(msg.data.byteOffset, msg.data.byteOffset + msg.data.byteLength) : null;
-        if (data && data.byteLength === length) { ranges.cameAt = Date.now(); ranges.came.push([ranges.cameAt, length]); resolve(data); } else again('refused');
+        if (data && data.byteLength === length) { ranges.cameAt = Date.now(); ranges.came.push([ranges.cameAt, length]); ranges.total += length; resolve(data); } else again('refused');
       },
     });
     conn.send({ t: 'range', id, uid, start, length });
@@ -186,10 +186,18 @@ async function answerPlayer(msg, port) {
     if (!/^image\//.test(typeOf({ type: f.mime }, f.name)) || !msg.ranged) {
       for (let i = 1; i <= BLOCKS_AHEAD && (n + i) * BLOCK < f.size; i++) streamBlock(f, n + i).catch(() => {});
     }
-    const block = await wanted;
+    let block = await wanted;
     const from = msg.start - n * BLOCK;
     const to = Math.min(block.size, msg.end === null ? Infinity : msg.end + 1 - n * BLOCK);
-    const data = await block.slice(from, to).arrayBuffer();
+    let data;
+    try {
+      data = await block.slice(from, to).arrayBuffer();
+    } catch (err) { // the browser ran out of room and lost it
+      ranges.blocks.delete(`${f.uid}:${n}`);
+      ranges.ready.delete(`${f.uid}:${n}`);
+      block = await streamBlock(f, n, true);
+      data = await block.slice(from, to).arrayBuffer();
+    }
     port.postMessage({ size: f.size, type: typeOf({ type: f.mime }, f.name), data }, [data]);
   } catch (err) {
     port.postMessage({ size: f.size });
@@ -222,6 +230,7 @@ function loadAhead(f, el, say) {
   let ours = false;             // the next "play" event comes from here
   let shown = 0;
   let waits = 0;
+  let began = null;             // when this wait began, and what had come by then
   const known = () => Number.isFinite(el.duration) && el.duration > 0;
   const at = () => Math.min(Math.ceil(f.size / BLOCK) - 1, Math.floor(el.currentTime / el.duration * f.size / BLOCK));
   const loaded = () => {
@@ -231,11 +240,15 @@ function loadAhead(f, el, say) {
     return n * BLOCK >= f.size ? Infinity : (n - from) * BLOCK;
   };
   // How much must be here for the rest to play without a stop, as far as can be told.
+  let rate = 0;
   const needed = () => {
-    const speed = streamSpeed(since);
+    let speed = streamSpeed(since);
     if (!speed) return null;
+    // A short burst must not end the wait too early.
+    if (began && Date.now() - began.at > SPEED_MS) speed = Math.min(speed * 1.1, (ranges.total - began.total) * 1000 / (Date.now() - began.at));
+    rate = speed;
     const left = f.size * (1 - el.currentTime / el.duration) * LEAD_SPARE;
-    return Math.max(0, Math.min(left - speed * (el.duration - el.currentTime), LEAD_MAX * 0.9, speed * LEAD_WAIT_S));
+    return Math.max(0, Math.min(left - speed * (el.duration - el.currentTime), LEAD_MAX * 0.9));
   };
   const fill = () => {
     if (ranges.base === null) return;
@@ -250,6 +263,8 @@ function loadAhead(f, el, say) {
     if (holding || never) return;
     holding = true;
     shown = 0;
+    began = { at: Date.now(), total: ranges.total };
+    $('preview-ahead-left').textContent = '';
     if (ranges.base === null) ranges.base = at();
     el.pause();
     say('This video needs a faster connection. Loading ahead so it plays smoothly.');
@@ -259,6 +274,7 @@ function loadAhead(f, el, say) {
   };
   const go = () => {
     holding = false;
+    began = null;
     box.hidden = true;
     say('Playing from the other device. Pick up the file to keep it.');
     if (el.paused) { ours = true; Promise.resolve(el.play()).catch(() => { ours = false; }); }
@@ -285,6 +301,7 @@ function loadAhead(f, el, say) {
     if (holding) {
       const need = needed();
       const have = loaded();
+      if (need !== null && have < need && Date.now() - began.at > 2000) $('preview-ahead-left').textContent = formatEta((need - have) / rate);
       if (need !== null) shown = Math.max(shown, Math.min(99, 100 * have / Math.max(need, 1)));
       $('preview-ahead-bar').value = shown;
       if (have === Infinity || (need !== null && have >= need)) go();
