@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.70';
+const VERSION = '0.2.71';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const SHELL = [
@@ -74,12 +74,13 @@ self.addEventListener('activate', (event) => {
 });
 
 // A file that is still on another device (see ux/scripts/stream.js). The page fetches each part.
+const STREAM_PART = 8 * 1024 * 1024;
 async function streamPart(req, url) {
   const [page, uid] = url.pathname.split('/stream/')[1].split('/');
   const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
   const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const ask = (start, end) => new Promise((resolve) => {
-    const timer = setTimeout(() => resolve({ size: 0 }), 90000);
+    const timer = setTimeout(() => resolve({ size: 0 }), 150000);
     for (const client of pages) { // only the page with this id answers
       const channel = new MessageChannel();
       channel.port1.onmessage = (e) => { clearTimeout(timer); resolve(e.data); };
@@ -87,31 +88,34 @@ async function streamPart(req, url) {
     }
   });
   const start = range ? Number(range[1]) : 0;
-  const first = await ask(start, range && range[2] ? Number(range[2]) : null);
+  const asked = range && range[2] ? Number(range[2]) : null;
+  const first = await ask(start, asked);
   if (!first.data) {
     return first.size && start >= first.size
       ? new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${first.size}` } })
       : new Response(null, { status: 503 });
   }
-  const headers = { 'Content-Type': first.type || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
-  if (range) {
-    const end = start + first.data.byteLength - 1;
-    return new Response(first.data, { status: 206, headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${first.size}`, 'Content-Length': String(first.data.byteLength) } });
-  }
-  // Pictures are asked for as a whole.
-  let at = 0;
+  // Players that name an end get all of it: some (iPhone) give up on a shorter answer. Players that
+  // name none ask on by themselves, so they get a limited part. Pictures are asked for as a whole.
+  const end = Math.min(first.size - 1, !range ? Infinity : asked === null ? start + STREAM_PART - 1 : asked);
+  const headers = {
+    'Content-Type': first.type || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff', 'Content-Length': String(end - start + 1),
+    ...(range ? { 'Content-Range': `bytes ${start}-${end}/${first.size}` } : {}),
+  };
+  let at = start;
   let part = first;
   const body = new ReadableStream({
-    async pull(control) {
-      if (!part) part = await ask(at, null);
+    async pull(control) { // called only when the player has room for more
+      if (!part) part = await ask(at, end);
       if (!part.data) { control.error(new Error('lost')); return; }
       control.enqueue(new Uint8Array(part.data));
       at += part.data.byteLength;
       part = null;
-      if (at >= first.size) control.close();
+      if (at > end) control.close();
     },
-  });
-  return new Response(body, { status: 200, headers: { ...headers, 'Content-Length': String(first.size) } });
+  }, { highWaterMark: 0 });
+  return new Response(body, { status: range ? 206 : 200, headers });
 }
 
 // Parks shared items in a cache, then opens the Drop files screen, which collects them.

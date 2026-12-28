@@ -1,6 +1,7 @@
 """Playing files before and after picking them up. Needs ffmpeg to make the test films."""
-import os, shutil, subprocess, sys
+import hashlib, os, shutil, subprocess, sys
 from common import *
+from moov_last import move
 
 VIDEO = "document.querySelector('#preview-body video')"
 
@@ -20,7 +21,9 @@ def main():
         return 0
     os.makedirs(WORK, exist_ok=True)
     # Most phones put the index at the end of the film, which makes players jump around the file.
-    film1, film2 = film('index at end.mp4'), film('index first.mov', '-movflags', '+faststart')
+    film2 = film('index first.mov', '-movflags', '+faststart')
+    film1, mute, odd = os.path.join(WORK, 'index at end.mp4'), film('mute.mp4', '-an'), film('odd sound.mp4', '-c:a', 'ac3')
+    move(film2, film1)
     song, pic = os.path.join(WORK, 'song.mp3'), os.path.join(WORK, 'wide.png')
     subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=d=30', song])
     subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=3000x2000', '-frames:v', '1', pic])
@@ -48,6 +51,7 @@ def main():
             tap(r, name)
             playing(r)
             r.wait_for_timeout(1000)
+            ok(f'{name} has sound', r.evaluate(f'!{VIDEO}.muted && {VIDEO}.volume === 1 && {VIDEO}.webkitAudioDecodedByteCount > 0'))
             used = h.evaluate('window.__sent') / MB
             ok(f'{name} plays before pick-up, after {used:.0f} of 87 MB', used < 45 and len(r.dl) == 0)
             r.evaluate(f'{VIDEO}.currentTime = 50')
@@ -61,6 +65,15 @@ def main():
             still = h.evaluate('window.__sent')
             h.wait_for_timeout(1500)
             ok('  closing stops the loading', h.evaluate('window.__sent') == still)
+        # a strict player: an end that is named must be answered in full, byte for byte
+        got = r.evaluate("""async () => { const f = state.rx.files[0]; const out = [];
+          for (const [a, b] of [[0, 1], [0, 9999999], [524000, 3000000], [f.size - 5000000, f.size - 1]]) {
+            const x = await fetch(streamUrl(f), { headers: { Range: `bytes=${a}-${b}` } }); const d = await x.arrayBuffer();
+            const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map((n) => n.toString(16).padStart(2, '0')).join('');
+            out.push([x.status, x.headers.get('content-range'), a, b, h]);
+          } forgetBlocks(); return out; }""")
+        raw = open(film1, 'rb').read()
+        ok('parts are answered in full and exactly', all(x[0] == 206 and x[1] == f'bytes {x[2]}-{x[3]}/{len(raw)}' and x[4] == hashlib.sha256(raw[x[2]:x[3] + 1]).hexdigest() for x in got))
         tap(r, 'song.mp3')
         r.wait_for_function("(document.querySelector('#preview-body audio') || {}).currentTime > 0.5", timeout=10000)
         ok('sound plays too', True)
@@ -102,6 +115,15 @@ def main():
         playing(h)
         ok("and on the device that opened the room", True)
         h.evaluate('closePreview()')
+        # films without sound that can be played say so
+        for path in (mute, odd):
+            n = r.evaluate('state.rx.files.length')
+            h.set_input_files('#file-input', path)
+            r.wait_for_function('(n) => state.rx.files.length > n', arg=n)
+            tap(r, os.path.basename(path))
+            r.wait_for_function("document.getElementById('preview-note').textContent.startsWith('This browser found no sound')", timeout=20000)
+            ok(f'{os.path.basename(path)}: says there is no sound', True)
+            r.evaluate('closePreview()')
         # private files stay private
         h.evaluate("state.files[0].to = [...state.members.values()].find((m) => m.name === 'Tablet').id; onSharesChanged()")
         no = r.evaluate('(u) => askRange(() => state.rx.conn, u, 0, 1000, 1).then(() => "got it", (e) => e.message)', h.evaluate('state.files[0].uid'))

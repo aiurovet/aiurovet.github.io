@@ -17,7 +17,7 @@ const BLOCK = 512 * 1024;
 const BLOCKS_AHEAD = 4;                     // fetched before the player asks
 const BLOCKS_KEPT = 64;                     // 32 MB
 const RANGE_MAX = 1024 * 1024;              // most that one question may ask for
-const RANGE_WAIT_MS = 15000;
+const RANGE_WAIT_MS = 30000;
 const PICTURE_STREAM_MAX = 40 * 1024 * 1024;
 const PAGE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
@@ -123,7 +123,7 @@ function streamBlock(f, n) {
   return wanted;
 }
 
-// One question from the service worker. The answer may be shorter than asked; players then ask on.
+// One question from the service worker. The answer may be shorter than asked; it then asks on.
 async function answerPlayer(msg, port) {
   const f = state.rx.files.find((x) => x.uid === msg.uid);
   if (!canStreamFile(f) || msg.start >= f.size) { port.postMessage({ size: f ? f.size : 0 }); return; }

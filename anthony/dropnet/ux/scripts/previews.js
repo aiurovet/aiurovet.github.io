@@ -300,8 +300,11 @@ function openPreview(f) {
       el.onerror = failed;
       if (streaming) {
         note = 'Loading from the other device…';
-        el.onloadeddata = () => say('Playing from the other device. Pick up the file to keep it.');
+        watchStream(el, say);
       }
+      el.muted = false;
+      el.volume = 1;
+      if (kind === 'video') watchSound(el, say);
       el.src = src;
       Promise.resolve(el.play()).catch(() => {}); // opened by a tap, so it may start
     }
@@ -315,6 +318,35 @@ function openPreview(f) {
   say(note);
   $('preview-overlay').hidden = false;
   requestAnimationFrame(() => $('preview-overlay').classList.add('open'));
+}
+
+// Says how it goes while a file plays from the other device.
+function watchStream(el, say) {
+  let timer = 0;
+  let stops = 0;
+  const slow = () => say('This is loading slowly. Pick up the file to play it smoothly.');
+  const wait = () => { clearTimeout(timer); timer = setTimeout(() => { if (el.isConnected) slow(); }, 10000); };
+  el.addEventListener('playing', () => {
+    clearTimeout(timer);
+    if (stops < 3) say('Playing from the other device. Pick up the file to keep it.');
+  });
+  el.addEventListener('waiting', () => {
+    if (el.seeking) { wait(); return; }
+    if (el.currentTime > 0) stops++;
+    if (stops >= 3) slow(); else wait();
+  });
+  el.addEventListener('pause', () => clearTimeout(timer));
+  wait();
+}
+
+// Some films carry sound that the browser cannot play, and then it plays them silently.
+function watchSound(el, say) {
+  const check = () => {
+    if (el.currentTime < 3 || el.seeking) return;
+    el.removeEventListener('timeupdate', check);
+    if (el.webkitAudioDecodedByteCount === 0 && el.webkitVideoDecodedByteCount > 0) say('This browser found no sound it can play in this video.');
+  };
+  el.addEventListener('timeupdate', check);
 }
 
 function closePreview() {
