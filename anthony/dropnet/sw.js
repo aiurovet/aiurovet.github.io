@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.63';
+const VERSION = '0.2.64';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const SHELL = [
@@ -15,6 +15,24 @@ const SHELL = [
   'ux/styles/main.css?v=' + VERSION,
   'ux/scripts/i18n.js?v=' + VERSION,
   'ux/scripts/i18n.js?v=' + VERSION,
+  'ux/scripts/config.js?v=' + VERSION,
+  'ux/scripts/state.js?v=' + VERSION,
+  'ux/scripts/screens.js?v=' + VERSION,
+  'ux/scripts/host-list.js?v=' + VERSION,
+  'ux/scripts/folders.js?v=' + VERSION,
+  'ux/scripts/host.js?v=' + VERSION,
+  'ux/scripts/receiver.js?v=' + VERSION,
+  'ux/scripts/storage.js?v=' + VERSION,
+  'ux/scripts/session.js?v=' + VERSION,
+  'ux/scripts/chat.js?v=' + VERSION,
+  'ux/scripts/notify.js?v=' + VERSION,
+  'ux/scripts/receiver-list.js?v=' + VERSION,
+  'ux/scripts/scanner.js?v=' + VERSION,
+  'ux/scripts/effects.js?v=' + VERSION,
+  'ux/scripts/theme.js?v=' + VERSION,
+  'ux/scripts/settings.js?v=' + VERSION,
+  'ux/scripts/utils.js?v=' + VERSION,
+  'ux/scripts/actions.js?v=' + VERSION,
   'ux/scripts/main.js?v=' + VERSION,
   'ux/scripts/vendor/peerjs.min.js?v=' + VERSION,
   'ux/scripts/vendor/qrcode.js?v=' + VERSION,

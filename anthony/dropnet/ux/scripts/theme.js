@@ -1,0 +1,143 @@
+/*
+  Copyright (C) Alexander Iurovetski 2026
+  All rights reserved under MIT license (see LICENSE file)
+*/
+
+// Colours, fonts and wallpaper.
+
+'use strict';
+
+/* THEMING (Material 3) */
+
+function hsl(h, s, l) {
+  return `hsl(${h} ${s}% ${l}%)`;
+}
+
+function hsla(h, s, l, a) {
+  return `hsl(${h} ${s}% ${l}% / ${a})`;
+}
+
+function buildPalette(accent, dark) {
+  const h = accent.hue;
+  const c = accent.chroma == null ? 1 : accent.chroma;
+  const s = (v) => Math.round(v * c);
+  const S = dark ? s(14) : s(22); // surface chroma
+  const glass = {
+    '--glass-surface': dark ? hsla(h, S + 4, 16, 0.4) : hsla(h, S, 96, 0.46),
+    '--glass-bar': dark ? hsla(h, S, 8, 0.55) : hsla(h, S, 97, 0.6),
+    '--glass-tint': dark ? hsla(h, s(55), 30, 0.46) : hsla(h, s(65), 88, 0.56),
+    '--glass-border': dark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.66)',
+    '--glass-edge': dark ? 'rgba(255, 255, 255, 0.24)' : 'rgba(255, 255, 255, 0.94)',
+    '--glass-rim-shadow': dark ? 'rgba(0, 0, 0, 0.44)' : 'rgba(0, 0, 0, 0.08)',
+    '--glass-rim-bright': dark ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.96)',
+    '--glass-rim-cool': dark ? 'rgba(140, 200, 255, 0.34)' : 'rgba(110, 185, 255, 0.56)',
+    '--glass-rim-warm': dark ? 'rgba(255, 175, 210, 0.3)' : 'rgba(255, 165, 200, 0.46)',
+    '--glass-depth': dark ? 'rgba(0, 0, 0, 0.38)' : 'rgba(0, 0, 0, 0.11)',
+    '--glass-sheen': 'rgba(255, 255, 255, 0.3)',
+    '--glass-blur': 'blur(10px) saturate(1.4) brightness(1.03)',
+    '--glass-optics': 'saturate(1.5) brightness(1.08) contrast(1.03)',
+    '--blob-1': dark ? hsla(h, s(55), 30, 0.45) : hsla(h, s(70), 86, 0.9),
+    '--blob-2': dark ? hsla((h + 45) % 360, s(40), 24, 0.4) : hsla((h + 45) % 360, s(55), 90, 0.8),
+  };
+  if (dark) {
+    return {
+      '--primary': hsl(h, s(70), 72), '--on-primary': hsl(h, s(85), 16),
+      '--primary-container': hsl(h, s(55), 30), '--primary-container-hover': hsl(h, s(55), 36),
+      '--on-primary-container': hsl(h, s(80), 88),
+      '--primary-shadow': 'rgba(0,0,0,0.4)',
+      '--secondary-container': hsl(h, s(25), 32), '--on-secondary-container': hsl(h, s(60), 88),
+      '--surface': hsl(h, S, 7), '--surface-container': hsl(h, S + 2, 11),
+      '--surface-container-high': hsl(h, S + 2, 15), '--surface-container-highest': hsl(h, S + 2, 19),
+      '--on-surface': hsl(h, s(12), 92), '--on-surface-variant': hsl(h, s(10), 72),
+      '--outline': hsl(h, s(8), 55), '--outline-variant': hsl(h, s(8), 28),
+      '--error': hsl(8, 75, 72), '--inverse-surface': hsl(h, s(12), 90),
+      '--inverse-on-surface': hsl(h, s(12), 12),
+      ...glass,
+    };
+  }
+  return {
+    '--primary': hsl(h, s(60), 34), '--on-primary': '#ffffff',
+    '--primary-container': hsl(h, s(65), 88), '--primary-container-hover': hsl(h, s(65), 83),
+    '--on-primary-container': hsl(h, s(75), 14),
+    '--primary-shadow': `hsl(${h} 60% 34% / 0.35)`,
+    '--secondary-container': hsl(h, s(35), 89), '--on-secondary-container': hsl(h, s(55), 18),
+    '--surface': hsl(h, S, 98), '--surface-container': hsl(h, S, 95),
+    '--surface-container-high': hsl(h, S, 91), '--surface-container-highest': hsl(h, S, 87),
+    '--on-surface': hsl(h, s(12), 12), '--on-surface-variant': hsl(h, s(10), 34),
+    '--outline': hsl(h, s(8), 60), '--outline-variant': hsl(h, s(10), 84),
+    '--error': hsl(4, 75, 40), '--inverse-surface': hsl(h, s(12), 18),
+    '--inverse-on-surface': hsl(h, s(12), 96),
+    ...glass,
+  };
+}
+
+function wallpaperEnabled() {
+  return state.settings.wallpaper && state.settings.wallpaper !== 'none';
+}
+
+function getWallpaperCss() {
+  const w = state.settings.wallpaper;
+  if (!w || w === 'none') return '';
+  if (w === 'custom') return state.wallpaperData ? `url("${state.wallpaperData}")` : '';
+  return (WALLPAPERS[w] && WALLPAPERS[w].css) || '';
+}
+
+function introStyleDetail(style) {
+  return (INTRO_STYLES[style] || INTRO_STYLES['standard-glow']).detail;
+}
+
+function getActiveAccent() {
+  const sset = state.settings;
+  if (sset.accentSource === 'device' || sset.accentSource === 'wallpaper') {
+    const hue = Number(sset.customAccentHue);
+    return { id: 'custom', name: t('Custom'), hue: Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, chroma: 1, swatch: [Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, 60, 45] };
+  }
+  return ACCENTS.find((a) => a.id === sset.accent) || ACCENTS[0];
+}
+
+function applySettings() {
+  const sset = state.settings;
+  I18N.apply(sset.lang);
+  if (sset.wallpaper === 'custom' && !state.wallpaperData) sset.wallpaper = 'none';
+  const accent = getActiveAccent();
+  const h = accent.hue;
+  const c = accent.chroma == null ? 1 : accent.chroma;
+  const sat = (v) => Math.round(v * c);
+  const dark = sset.theme === 'dark' ||
+    (sset.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const html = document.documentElement;
+  html.dataset.scheme = dark ? 'dark' : 'light';
+  html.dataset.motion = sset.bounce ? 'full' : 'reduced';
+  html.dataset.bounce = sset.bounce ? 'on' : 'off';
+  html.dataset.glass = sset.glass === 'off' ? 'off' : 'on';
+  const wallOn = wallpaperEnabled() && !!getWallpaperCss();
+  html.dataset.blobs = (!wallOn && sset.blobs) ? 'on' : 'off';
+  html.dataset.wallpaper = wallOn ? 'on' : 'off';
+  html.dataset.compact = sset.compactList ? 'on' : 'off';
+  const rootStyle = html.style;
+  const palette = buildPalette(accent, dark);
+  for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
+  rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
+  rootStyle.setProperty('--glass-blur', GLASS_BLURS[sset.glass] || GLASS_BLURS.soft);
+  rootStyle.setProperty('--glass-blur-mobile', GLASS_BLURS_MOBILE[sset.glass] || GLASS_BLURS_MOBILE.soft);
+  rootStyle.setProperty('--glass-optics', GLASS_OPTICS[sset.glass] || GLASS_OPTICS.soft);
+  rootStyle.setProperty('--glass-sheen', GLASS_SHEEN[sset.glass] || GLASS_SHEEN.soft);
+  const glassNote = $('glass-note');
+  if (glassNote) glassNote.textContent = GLASS_NOTES[sset.glass] || GLASS_NOTES.soft;
+  if (sset.glass === 'ultra') {
+    rootStyle.setProperty('--glass-surface', dark ? hsla(h, 18, 18, 0.6) : hsla(h, 22, 96, 0.66));
+    rootStyle.setProperty('--glass-bar', dark ? hsla(h, 14, 10, 0.28) : hsla(h, 18, 98, 0.36));
+    rootStyle.setProperty('--glass-tint', dark ? hsla(h, 38, 24, 0.52) : hsla(h, 45, 92, 0.6));
+  } else if (sset.glass === 'deep') {
+    rootStyle.setProperty('--glass-surface', dark ? hsla(h, 16, 16, 0.5) : hsla(h, 20, 96, 0.56));
+    rootStyle.setProperty('--glass-bar', dark ? hsla(h, 12, 9, 0.42) : hsla(h, 16, 98, 0.48));
+    rootStyle.setProperty('--glass-tint', dark ? hsla(h, 34, 22, 0.46) : hsla(h, 40, 90, 0.54));
+  }
+  const glow = GLOW_LEVELS[sset.glow] || GLOW_LEVELS.normal;
+  const [g1, g2] = dark ? glow.dark : glow.light;
+  rootStyle.setProperty('--blob-1', dark ? hsla(h, sat(55), 30, g1) : hsla(h, sat(70), 86, g1));
+  rootStyle.setProperty('--blob-2', dark ? hsla((h + 45) % 360, sat(40), 24, g2) : hsla((h + 45) % 360, sat(55), 90, g2));
+  rootStyle.setProperty('--flow-dur', (FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) + 's');
+  rootStyle.setProperty('--flow-dur2', Math.round((FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) * 1.25) + 's');
+  rootStyle.setProperty('--font-body', FONT_FAMILIES[sset.font] || FONT_FAMILIES.system);
+}

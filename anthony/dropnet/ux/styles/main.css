@@ -469,6 +469,25 @@ textarea.text-input {
   max-height: 9em;
 }
 .browse-actions { flex-wrap: wrap; }
+.drop-veil:not([hidden]) {
+  align-items: center;
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+  backdrop-filter: blur(6px);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  pointer-events: none;
+  position: fixed;
+  z-index: 140;
+}
+.drop-veil > div {
+  background: var(--surface-container);
+  border: 3px dashed var(--primary);
+  border-radius: var(--shape-xl);
+  font-size: 1.4em;
+  font-weight: 700;
+  padding: 1.5em 2em;
+}
 .scan-video {
   aspect-ratio: 1;
   background: #000;

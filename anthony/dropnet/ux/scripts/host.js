@@ -1,0 +1,514 @@
+/*
+  Copyright (C) Alexander Iurovetski 2026
+  All rights reserved under MIT license (see LICENSE file)
+*/
+
+// Sender: the room, join requests and sending.
+
+'use strict';
+
+/* HOST: NETWORK */
+
+function openHostPeer(code) {
+  return new Promise((resolve, reject) => {
+    const peer = new Peer(PEER_PREFIX + code, { debug: 0, config: PEER_CONFIG });
+    state.peer = peer;
+    const timer = setTimeout(() => {
+      peer.destroy();
+      reject({ type: 'network', message: t('Timed out reaching the room service') });
+    }, 12000);
+    peer.on('open', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    peer.on('connection', (conn) => onHostConnection(conn));
+    peer.on('error', (err) => {
+      clearTimeout(timer);
+      if (err.type === 'unavailable-id' && !state.live) {
+        peer.destroy();
+        state.peer = null;
+        reject(err);
+      } else if (state.live && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+        /* devices already in the room stay connected; 'disconnected' below retries */
+      } else if (!state.live) {
+        clearTimeout(timer);
+        peer.destroy();
+        state.peer = null;
+        reject(err);
+      } else {
+        toast(describePeerError(err));
+      }
+    });
+    peer.on('disconnected', () => setTimeout(() => reviveHostPeer(peer), 1500));
+  });
+}
+
+// Keeps the room code reachable after the phone slept or the network changed.
+function reviveHostPeer(peer) {
+  if (!peer || state.peer !== peer || peer.destroyed || !peer.disconnected) return;
+  try { peer.reconnect(); } catch (err) { /* the next 'disconnected' retries */ }
+}
+
+function platformInfo(ua = navigator.userAgent) {
+  if (/iPhone/i.test(ua)) return { label: 'iPhone', icon: 'phone' };
+  if (/iPad|Tablet/i.test(ua)) return { label: 'Tablet', icon: 'phone' };
+  if (/Android/i.test(ua)) return { label: 'Android', icon: 'phone' };
+  if (/Windows/i.test(ua)) return { label: t('Windows PC'), icon: 'monitor' };
+  if (/Macintosh|Mac OS/i.test(ua)) return { label: 'Mac', icon: 'monitor' };
+  if (/Linux/i.test(ua)) return { label: t('Linux PC'), icon: 'monitor' };
+  return { label: t('Device'), icon: 'monitor' };
+}
+
+// Says how DropNet was opened, without naming the browser.
+function openedIn() {
+  return isStandalone() ? 'Installed app' : 'Web page';
+}
+
+function makePin() {
+  return String(1000 + randomInt(9000));
+}
+
+function joinInfoFromConn(conn) {
+  const meta = (conn && conn.metadata) || {};
+  const plat = platformInfo();
+  return {
+    name: String(meta.name || t('A device')).slice(0, 40),
+    platform: String(meta.platform || plat.label).slice(0, 40),
+    browser: meta.browser === 'Installed app' ? 'Installed app' : 'Web page',
+    icon: meta.icon || plat.icon,
+    at: new Date(),
+  };
+}
+
+function enqueueJoinRequest(conn, token) {
+  for (const r of [...state.joinRequests]) if (token && r.token === token) removeJoinRequest(r.conn);
+  const req = { conn, info: joinInfoFromConn(conn), pin: makePin(), token: token || '', id: secureToken() };
+  if (token) req.info.name = state.members.get(token).name;
+  state.joinRequests.push(req);
+  const sendPin = () => {
+    try { if (conn.open) conn.send(req.token && supports(conn, '0.2.62') ? { t: 'ask' } : { t: 'join-pin', pin: req.pin }); } catch (err) { /* ignore */ }
+    showNextJoinRequest();
+  };
+  if (conn.open) sendPin();
+  else conn.on('open', sendPin);
+}
+
+function removeJoinRequest(conn) {
+  state.joinRequests = state.joinRequests.filter((r) => r.conn !== conn);
+  if (state.activeJoinRequest && state.activeJoinRequest.conn === conn) {
+    state.activeJoinRequest = null;
+    closeNote('join');
+    hideJoinRequestOverlay();
+    if (state.live) showNextJoinRequest();
+  }
+}
+
+function hideJoinRequestOverlay(opts) {
+  const ov = $('join-request-overlay');
+  if (!ov) return;
+  const animate = !!(opts && opts.animate && motionOn());
+  ov.classList.remove('open');
+  if (animate) ov.classList.add('accepting');
+  clearTimeout(ov._hideTimer);
+  ov._hideTimer = setTimeout(() => {
+    ov.classList.remove('accepting');
+    if (!ov.classList.contains('open')) ov.hidden = true;
+  }, animate ? 280 : 260);
+}
+
+function showNextJoinRequest() {
+  if (!state.live || state.activeJoinRequest || !state.joinRequests.length) return;
+  const req = state.joinRequests.find((r) => r.conn.open);
+  if (!req) return;
+  const ov = $('join-request-overlay');
+  if (!ov) return;
+  state.activeJoinRequest = req;
+  const back = !!req.token;
+  if (back) {
+    notifyHidden('transfers', t('Keep sharing with {name}?', { name: req.info.name }), t('This device was disconnected and is back'), 'join', 'drop', {
+      requireInteraction: true,
+      data: { screen: 'drop', request: req.id },
+      actions: [{ action: 'keep', title: t('Keep sharing') }, { action: 'stop', title: t('Stop sharing') }],
+    });
+  } else {
+    notifyHidden('transfers', 'DropNet', t('{name} wants to join', { name: req.info.name }), 'join', 'drop');
+  }
+  $('join-request-title').textContent = back ? t('Keep sharing with {name}?', { name: req.info.name }) : t('Device wants to join');
+  $('join-request-note').hidden = back;
+  $('join-info-pin').parentElement.hidden = back && supports(req.conn, '0.2.62');
+  $('btn-join-accept').textContent = t(back ? 'Keep sharing' : 'Accept');
+  $('btn-join-decline').textContent = t(back ? 'Stop sharing' : 'Decline');
+  clearTimeout(ov._hideTimer);
+  ov.classList.remove('accepting');
+  $('join-request-icon').innerHTML = icon(req.info.icon);
+  $('join-request-name').textContent = req.info.name;
+  $('join-request-sub').textContent = t(back ? 'This device was disconnected and is back' : 'Wants to join this room and see your files');
+  $('join-request-time').textContent = req.info.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  $('join-info-device').textContent = req.info.platform;
+  $('join-info-browser').textContent = t(req.info.browser);
+  const count = state.files.length;
+  const bytes = state.files.reduce((sum, f) => sum + (f.size || 0), 0);
+  $('join-info-files').textContent = count
+    ? `${count} ${t(count === 1 ? 'file' : 'files')} \u00b7 ${formatSize(bytes)}`
+    : t(state.texts.length ? 'Text and links' : 'No files');
+  const pinEl = $('join-info-pin');
+  if (pinEl) pinEl.textContent = req.pin || '----';
+  ov.hidden = false;
+  ov.classList.remove('open');
+  void ov.offsetWidth;
+  requestAnimationFrame(() => ov.classList.add('open'));
+}
+
+function dismissJoinRequest(opts) {
+  const req = state.activeJoinRequest;
+  state.activeJoinRequest = null;
+  state.joinRequests = state.joinRequests.filter((r) => r !== req);
+  closeNote('join');
+  hideJoinRequestOverlay(opts);
+  if (state.live) showNextJoinRequest();
+}
+
+function acceptJoinRequest() {
+  const req = state.activeJoinRequest;
+  if (!req) return;
+  const { conn, info } = req;
+  unlockAudio();
+  dismissJoinRequest({ animate: true });
+  spawnRipple('bottom');
+  playChime('pair');
+  haptic([18, 40, 26]);
+  const back = !!req.token && state.members.has(req.token);
+  admit(conn, info.name, back ? req.token : '');
+  highlightPairedDevice(conn.peer);
+  toast(t(back ? '{name} reconnected' : '{name} joined', { name: info.name }));
+}
+
+function declineJoinRequest() {
+  const req = state.activeJoinRequest;
+  if (!req) return;
+  const { conn, info } = req;
+  if (req.token) state.members.delete(req.token);
+  dismissJoinRequest();
+  renderDevices();
+  try { conn.send({ t: 'declined' }); } catch (err) { /* ignore */ }
+  setTimeout(() => { try { conn.close(); } catch (err) { /* ignore */ } }, 150);
+  toast(t('Declined {name}', { name: info.name }));
+}
+
+// Lets a device into the room. A returning device keeps its token, name and chat history.
+function admit(conn, name, oldToken) {
+  const token = oldToken || secureToken();
+  const member = state.members.get(token) || { name, joinedAt: Date.now() };
+  const previous = member.conn;
+  member.conn = conn;
+  member.away = false;
+  member.file = '';
+  clearTimeout(member.timer);
+  state.members.set(token, member);
+  if (previous && previous !== conn) {
+    state.conns.delete(previous.peer);
+    state.devices.delete(previous.peer);
+    state.sendStatus.delete(previous.peer);
+    try { previous.close(); } catch (err) { /* already gone */ }
+  }
+  conn._token = token;
+  state.conns.set(conn.peer, conn);
+  state.devices.set(conn.peer, member.name);
+  renderDevices();
+  if (!conn.open) return;
+  if (supports(conn, '0.2.61')) conn.send({ t: 'welcome', token, version: VERSION });
+  conn.send(manifestMessage());
+  if (supports(conn, '0.2.61')) {
+    conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...wireChat(x), own: x.by === token })) });
+  }
+}
+
+// The device dropped out without leaving. Short hiccups pass silently; after that the sender is told.
+function onDeviceLost(conn, file) {
+  const member = state.members.get(conn._token);
+  if (!state.live || !member || member.conn !== conn || member.away) return;
+  member.file = file;
+  clearTimeout(member.timer);
+  const tell = () => {
+    if (!state.live || member.conn !== conn || state.members.get(conn._token) !== member) return;
+    member.away = true;
+    const text = t('{name} has disconnected', { name: member.name });
+    toast(text);
+    notifyHidden('transfers', text, member.file ? `${member.file} \u00b7 ${t('Paused')}` : t('Disconnected'), 'device-' + conn._token.slice(0, 12), 'drop');
+    if (!supports(conn, '0.2.61')) state.members.delete(conn._token); // older versions cannot come back by themselves
+    renderDevices();
+  };
+  // A silent device already used up its grace period in watchDevices().
+  if (conn._silent) tell();
+  else member.timer = setTimeout(tell, AWAY_GRACE_MS);
+}
+
+// The app was closed and reopened before anyone noticed it had gone.
+function markAway(member) {
+  if (member.away) return;
+  clearTimeout(member.timer);
+  member.away = true;
+  const old = member.conn;
+  const st = old && state.sendStatus.get(old.peer);
+  if (st && !st.done) member.file = st.name;
+  try { if (old) old.close(); } catch (err) { /* already gone */ }
+  if (old) { state.conns.delete(old.peer); state.devices.delete(old.peer); state.sendStatus.delete(old.peer); }
+  renderDevices();
+}
+
+// Notices devices that went quiet: a sleeping phone never says goodbye.
+let watchLast = 0;
+function watchDevices() {
+  const now = Date.now();
+  const slept = now - watchLast > PING_MS * 2;
+  watchLast = now;
+  for (const conn of [...state.conns.values()]) {
+    if (!supports(conn, '0.2.61')) continue;
+    if (slept || !conn._seen) { conn._seen = now; continue; }
+    if (now - conn._seen < AWAY_GRACE_MS + LOST_MS) continue;
+    conn._silent = true;
+    try { conn.close(); } catch (err) { /* already gone */ }
+  }
+}
+
+function secureToken() {
+  return [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function onHostConnection(conn) {
+  // A returning device proves itself over the encrypted channel; everyone else needs approval.
+  let waiting = !!(conn.metadata && conn.metadata.rejoin);
+  const ask = () => { if (waiting) { waiting = false; if (state.live) enqueueJoinRequest(conn); } };
+  if (waiting) setTimeout(ask, 10000);
+  else enqueueJoinRequest(conn);
+  conn.on('data', (msg) => {
+    if (waiting && msg && msg.t === 'rejoin') {
+      const member = typeof msg.token === 'string' ? state.members.get(msg.token) : null;
+      if (!member || !state.live) { ask(); return; }
+      waiting = false;
+      if (member.away || msg.fresh) {
+        markAway(member);
+        enqueueJoinRequest(conn, msg.token);
+        return;
+      }
+      admit(conn, member.name, msg.token);
+      toast(t('{name} reconnected', { name: member.name }));
+      return;
+    }
+    conn._seen = Date.now();
+    if (msg && msg.t === 'ping' && conn.open) conn.send({ t: 'pong' });
+    if (!msg || !state.live || !state.conns.has(conn.peer)) return;
+    if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
+    if (msg.t === 'leave') state.members.delete(conn._token);
+    if (msg.t === 'chat') hostChat(conn, msg.msg);
+    if (msg.t === 'cancel') {
+      for (const job of conn._jobs || []) if (job.uid === msg.uid) job.cancelled = job.cancelled || 'receiver';
+    }
+  });
+  const bye = () => {
+    waiting = false;
+    removeJoinRequest(conn);
+    const known = state.conns.get(conn.peer) === conn;
+    const st = state.sendStatus.get(conn.peer);
+    state.conns.delete(conn.peer);
+    state.devices.delete(conn.peer);
+    state.sendStatus.delete(conn.peer);
+    if (st && !st.done) closeNote(`sent-${conn.peer}-${st.uid}`);
+    if (known) onDeviceLost(conn, st && !st.done ? st.name : '');
+    renderDevices();
+  };
+  conn.on('close', bye);
+  conn.on('error', bye);
+}
+
+function manifest() {
+  return state.files.map((f) => ({
+    uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category,
+  }));
+}
+
+function manifestMessage() {
+  return { t: 'manifest', files: manifest(), texts: state.texts, devices: state.devices.size };
+}
+
+function broadcastManifest() {
+  for (const conn of state.conns.values()) {
+    if (conn.open) conn.send(manifestMessage());
+  }
+}
+
+function renderDevices() {
+  const el = $('live-devices');
+  const entries = [...state.devices.entries()];
+  const away = [...state.members.entries()].filter(([, x]) => x.away);
+  if (!entries.length && !away.length) {
+    el.innerHTML = '<span class="footnote">Waiting\u2026</span>';
+    return;
+  }
+  el.innerHTML = entries.map(([peerId, name]) => {
+    const st = state.sendStatus && state.sendStatus.get(peerId);
+    let status = '';
+    if (st) {
+      const { pct, eta, speed, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt, base: st.base });
+      const etaText = st.done ? t('done') : (eta ? `${formatSpeed(speed)} \u00b7 ${formatEta(eta)}` : t('sending\u2026'));
+      const width = st.done ? 100 : Math.max(pct, 2);
+      const canCancel = !st.done && supports(state.conns.get(peerId), '0.2.60');
+      const indeterminate = !st.done && pct < 2;
+      status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
+        <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="${t('sending…')}"><div class="progress-fill" style="width:${width}%"></div></div>
+        ${canCancel ? `<button class="file-btn live-device-cancel">${t('Cancel')}</button>` : ''}`;
+    }
+    return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${status}</div>`;
+  }).join('');
+  const pills = el.querySelectorAll('.live-device-pill');
+  entries.forEach(([, name], i) => { if (pills[i]) pills[i].textContent = name; });
+  el.querySelectorAll('.live-device-card').forEach((card, i) => {
+    const btn = card.querySelector('.live-device-cancel');
+    if (btn) btn.onclick = () => { btn.disabled = true; Main.onCancelSend(entries[i][0]); };
+  });
+  for (const [token, member] of away) {
+    const card = document.createElement('div');
+    card.className = 'live-device-card away';
+    card.innerHTML = `<span class="live-device-pill"></span><div class="live-device-status"></div>
+      <button class="file-btn live-device-cancel">${t('Remove')}</button>`;
+    card.querySelector('.live-device-pill').textContent = member.name;
+    card.querySelector('.live-device-status').textContent = t('Disconnected') + (member.file ? ` \u00b7 ${member.file} \u00b7 ${t('Paused')}` : '');
+    card.querySelector('button').onclick = () => {
+      const req = state.activeJoinRequest;
+      if (req && req.token === token) { declineJoinRequest(); return; }
+      state.members.delete(token);
+      renderDevices();
+    };
+    el.appendChild(card);
+  }
+}
+
+// Updates a running transfer without rebuilding the card, so its Cancel button stays clickable.
+function paintSendProgress(peerId) {
+  const st = state.sendStatus.get(peerId);
+  const card = [...document.querySelectorAll('.live-device-card')].find((c) => c.dataset.peer === peerId);
+  const text = card && card.querySelector('.live-device-status');
+  if (!st || !text || card._uid !== st.uid) return false;
+  const { pct, eta, speed, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt, base: st.base });
+  text.textContent = `${st.name} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${eta ? `${formatSpeed(speed)} \u00b7 ${formatEta(eta)}` : t('sending\u2026')}`;
+  card.querySelector('.progress').classList.toggle('is-indeterminate', pct < 2);
+  card.querySelector('.progress-fill').style.width = Math.max(pct, 2) + '%';
+  return true;
+}
+
+function supports(conn, needed) {
+  const version = String((conn && conn.metadata && conn.metadata.version) || '0');
+  return /^\d+(\.\d+)*$/.test(version) && compareVersions(version, needed) >= 0;
+}
+
+function updateSendStatus(conn, uid, sent, total, startedAt, done) {
+  const peer = conn && conn.peer;
+  if (!peer) return;
+  state.sendStatus = state.sendStatus || new Map();
+  const prev = state.sendStatus.get(peer) || {};
+  const now = Date.now();
+  if (!done && prev.uid === uid && prev._lastPaint && (now - prev._lastPaint) < 100) {
+    prev.sent = sent; prev.total = total; prev.startedAt = startedAt || prev.startedAt || Date.now();
+    state.sendStatus.set(peer, prev);
+    return;
+  }
+  const name = (state.files.find((f) => f.uid === uid) || {}).name || prev.name || 'file';
+  const base = prev.uid === uid && prev.startedAt === startedAt ? prev.base : sent;
+  state.sendStatus.set(peer, { step: prev.uid === uid ? prev.step : undefined, uid, name, sent, total, base, startedAt: startedAt || prev.startedAt || Date.now(), done: !!done, _lastPaint: now });
+  if (!done && paintSendProgress(peer)) return;
+  renderDevices();
+  const card = [...document.querySelectorAll('.live-device-card')].find((c) => c.dataset.peer === peer);
+  if (card && !done) card._uid = uid;
+}
+
+function updateSendProgress(conn, uid, sent, total, startedAt) {
+  updateSendStatus(conn, uid, sent, total, startedAt, false);
+  const st = state.sendStatus.get(conn.peer);
+  if (st) progressNote(st, `sent-${conn.peer}-${uid}`, sent, total, 'Sending {file} to {name}', { file: st.name, name: state.devices.get(conn.peer) || '' }, 'drop');
+}
+
+// One file at a time per device: chunks carry no file id, so they must never interleave.
+function queueFile(conn, uid, offset) {
+  conn._jobs = conn._jobs || [];
+  const job = { uid, cancelled: false, offset: Number.isSafeInteger(offset) && offset > 0 ? offset : 0 };
+  conn._jobs.push(job);
+  conn._serving = (conn._serving || Promise.resolve())
+    .then(() => serveFile(conn, job))
+    .catch(() => { stopFile(conn, uid, 'error'); })
+    .then(() => { conn._jobs = conn._jobs.filter((j) => j !== job); });
+}
+
+function stopFile(conn, uid, reason) {
+  try { if (conn.open) conn.send({ t: 'file-cancel', uid, reason }); } catch (err) { /* ignore */ }
+  closeNote(`sent-${conn.peer}-${uid}`);
+  state.sendStatus.delete(conn.peer);
+  renderDevices();
+}
+
+async function serveFile(conn, job) {
+  const uid = job.uid;
+  const entry = state.files.find((f) => f.uid === uid);
+  if (!conn.open) return;
+  if (!entry || job.cancelled) { stopFile(conn, uid, job.cancelled || 'gone'); return; }
+  const startedAt = Date.now();
+  let offset = job.offset <= entry.size ? job.offset : 0; // resume where the device left off
+  conn.send({ t: 'file-start', uid, name: entry.name, mime: entry.mime, size: entry.size, offset });
+  updateSendStatus(conn, uid, offset, entry.size, startedAt, false);
+  let lastPaint = 0;
+  const dc = conn.dataChannel;
+  if (dc) {
+    try { dc.bufferedAmountLowThreshold = LOW_WATER; } catch (err) { /* ignore */ }
+    try { dc.binaryType = 'arraybuffer'; } catch (err) { /* ignore */ }
+  }
+  while (offset < entry.size) {
+    if (!conn.open) break;
+    while (conn.open && dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
+    while (conn.open && conn.bufferSize > 0) await new Promise((r) => setTimeout(r, 20));
+    const end = Math.min(offset + CHUNK_SIZE, entry.size);
+    const buf = await entry.file.slice(offset, end).arrayBuffer();
+    if (!conn.open) break;
+    if (job.cancelled) {
+      stopFile(conn, uid, job.cancelled);
+      if (job.cancelled === 'sender') toast(t('Transfer cancelled'));
+      return;
+    }
+    conn.send(buf);
+    offset = end;
+
+    const now = Date.now();
+    if (now - lastPaint >= 100 || offset >= entry.size) {
+      updateSendProgress(conn, uid, offset, entry.size, startedAt);
+      lastPaint = now;
+      // Yield briefly so the progress bar can paint (important on mobile).
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  if (!conn.open) return; // the device left, and its status went with it
+  conn.send({ t: 'file-end', uid });
+  updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
+  notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: state.devices.get(conn.peer) || '' }), `sent-${conn.peer}-${uid}`, 'drop');
+  setTimeout(() => {
+    const st = state.sendStatus && state.sendStatus.get(conn.peer);
+    if (st && st.uid === uid && st.done) { state.sendStatus.delete(conn.peer); renderDevices(); }
+  }, 1800);
+}
+
+function drain(dc) {
+  return new Promise((resolve) => {
+    if (!dc || dc.bufferedAmount <= LOW_WATER) { resolve(); return; }
+    try { dc.bufferedAmountLowThreshold = LOW_WATER; } catch (err) { /* ignore */ }
+    const done = () => {
+      dc.removeEventListener?.('bufferedamountlow', done);
+      if (dc.onbufferedamountlow === done) dc.onbufferedamountlow = null;
+      resolve();
+    };
+    if (typeof dc.addEventListener === 'function') {
+      dc.addEventListener('bufferedamountlow', done, { once: true });
+      // Safety in case event is missed.
+      setTimeout(done, 500);
+    } else {
+      const check = () => (dc.bufferedAmount <= LOW_WATER ? resolve() : setTimeout(check, 10));
+      check();
+    }
+  });
+}

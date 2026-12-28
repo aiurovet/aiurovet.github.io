@@ -1,0 +1,244 @@
+/*
+  Copyright (C) Alexander Iurovetski 2026
+  All rights reserved under MIT license (see LICENSE file)
+*/
+
+// Receiver: joining and incoming messages.
+
+'use strict';
+
+/* RECEIVER */
+
+function showJoinWaitOverlay(code, pin) {
+  const ov = $('join-wait-overlay');
+  if (!ov) return;
+  $('join-wait-pin').textContent = pin || '----';
+  $('join-wait-room').textContent = code || '';
+  ov.hidden = false;
+  ov.classList.add('open');
+}
+
+function hideJoinWaitOverlay() {
+  const ov = $('join-wait-overlay');
+  if (!ov) return;
+  ov.classList.remove('open');
+  ov.hidden = true;
+}
+
+function attemptJoin(code, name, onStatus, rejoin) {
+  return new Promise((resolve, reject) => {
+    const peer = new Peer({ debug: 0, config: PEER_CONFIG });
+    state.peer = peer;
+    let settled = false;
+    let timer = null;
+    let hintTimer = null;
+    const clearTimers = () => { clearTimeout(timer); clearTimeout(hintTimer); };
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimers();
+      try { peer.destroy(); } catch (e) { /* ignore */ }
+      if (state.peer === peer) {
+        hideJoinWaitOverlay();
+        state.peer = null;
+        state.rx.conn = null;
+      }
+      reject(err);
+    };
+    timer = setTimeout(() => fail({ type: 'network', message: t('Timed out connecting'), retryable: true }), JOIN_TIMEOUT_MS);
+    hintTimer = setTimeout(() => {
+      if (!settled && onStatus) onStatus(t('Still connecting\u2026 keep both devices on the same Wi\u2011Fi'));
+    }, 9000);
+    peer.on('open', () => {
+      if (settled || state.peer !== peer) return;
+      const plat = platformInfo();
+      const conn = peer.connect(PEER_PREFIX + code, {
+        metadata: {
+          name, platform: plat.label, icon: plat.icon,
+          browser: openedIn(), version: VERSION, rejoin: !!rejoin,
+        },
+        reliable: true,
+        serialization: 'binary',
+      });
+      state.rx.conn = conn;
+      conn.on('open', () => {
+        if (settled) return;
+        settled = true;
+        clearTimers();
+        if (rejoin) conn.send({ t: 'rejoin', token: state.rx.token, fresh: state.rx.fresh });
+        else {
+          if (onStatus) onStatus(t('Waiting for the sender to accept\u2026'));
+          showJoinWaitOverlay(code, '----');
+        }
+        resolve();
+      });
+      conn.on('data', (msg) => { if (state.rx.conn === conn) onRxData(msg); });
+      conn.on('close', () => {
+        if (conn._declined || (settled && state.rx.conn !== conn)) return;
+        if (!settled) fail({ type: 'network', message: t('The sender closed the connection') });
+        else onRxLost(t('The sender has left the room'));
+      });
+      conn.on('error', () => {
+        if (settled && state.rx.conn !== conn) return;
+        if (!settled) fail({ type: 'network', message: t('Connection failed - check both devices are on the same Wi-Fi'), retryable: true });
+        else onRxLost(t('Connection problem'));
+      });
+    });
+    peer.on('error', (err) => fail(err));
+    peer.on('disconnected', () => {
+      if (!settled) { try { peer.reconnect(); } catch (e) { /* ignore */ } }
+    });
+  });
+}
+
+async function joinRoom(code, name, onStatus) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await attemptJoin(code, name, onStatus);
+    } catch (err) {
+      if (attempt === 0 && err && err.retryable) {
+        if (onStatus) onStatus(t('Retrying connection\u2026'));
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
+function onRxData(msg) {
+  const rx = state.rx;
+  rx.lastSeen = Date.now();
+
+  if (msg instanceof ArrayBuffer || ArrayBuffer.isView(msg)) {
+    const act = rx.active;
+    if (!act) return;
+    const buf = msg instanceof ArrayBuffer ? msg : msg.buffer.slice(msg.byteOffset, msg.byteOffset + msg.byteLength);
+    act.received += buf.byteLength;
+    if (act.cancelled) return;
+    storeChunk(act, buf);
+    const now = Date.now();
+    if (!act._lastPaint || now - act._lastPaint > 100 || act.received >= act.size) {
+      act._lastPaint = now;
+      updateRxProgress(act);
+      if (act.received < act.size) progressNote(act, 'file-' + act.uid, act.received, act.size, 'Receiving {file}', { file: act.name }, 'browse');
+    }
+    return;
+  }
+
+  if (!msg || typeof msg !== 'object') return;
+
+  switch (msg.t) {
+    case 'welcome': {
+      if (rx.reconnecting || rx.asking) toast(t('Reconnected'));
+      rx.token = String(msg.token || '');
+      rx.reconnecting = false;
+      rx.asking = false;
+      rx.fresh = false;
+      claimRoom();
+      startHeartbeat();
+      requestWakeLock();
+      refreshChatButtons();
+      break;
+    }
+    case 'ask': {
+      rx.reconnecting = false;
+      rx.asking = true;
+      startHeartbeat();
+      setBrowseStatus(t('Waiting for the sender to keep sharing with this device\u2026'));
+      refreshChatButtons();
+      break;
+    }
+    case 'bye': {
+      rx.token = ''; // the room is closing for good
+      forgetRoom();
+      break;
+    }
+    case 'chat': {
+      receiveChat(Array.isArray(msg.list) ? msg.list : [msg.msg], Array.isArray(msg.list));
+      break;
+    }
+    case 'join-pin': {
+      rx.reconnecting = false; // the sender wants a fresh approval
+      showJoinWaitOverlay(state.code, msg.pin);
+      break;
+    }
+    case 'manifest': {
+      hideJoinWaitOverlay();
+      setBrowseStatus('');
+      const prevCount = rx.files.length;
+      rx.files = msg.files || [];
+      rx.texts = (Array.isArray(msg.texts) ? msg.texts : []).filter((x) => x && typeof x.text === 'string');
+      rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));
+      if (rx.waiting !== null && !rx.files.some((f) => f.uid === rx.waiting)) rx.waiting = null;
+      if (rx.partial && !rx.files.some((f) => f.uid === rx.partial.uid && f.size === rx.partial.size && f.name === rx.partial.name)) dropPartial();
+      const firstDrop = !rx.dropAnimated && prevCount === 0 && rx.files.length > 0;
+      if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
+        const added = rx.files.length - prevCount;
+        const text = added === 1 ? t('1 new file in the room') : t('{n} new files in the room', { n: added });
+        toast(text);
+        showSystemNotification(t('New files in DropNet'), { body: text, tag: 'dropnet-new-files' });
+      }
+      rx.deviceCount = msg.devices || rx.deviceCount;
+      $('browse-devices').textContent =
+        rx.deviceCount === 1 ? t('1 device in the room') : t('{n} devices in the room', { n: rx.deviceCount });
+      renderChips('rx-chips', rx.files, rx.filter);
+      renderRxList();
+      if (firstDrop) {
+        rx.dropAnimated = true;
+        spawnRipple('top');
+        animateFilesDropIn();
+        playArrivalSound();
+        haptic([14, 35, 22]);
+      }
+      pumpQueue();
+      break;
+    }
+    case 'file-start': {
+      const manual = !!(rx.pendingManual && rx.pendingManual.has(msg.uid));
+      if (rx.pendingManual) rx.pendingManual.delete(msg.uid);
+      rx.waiting = null;
+      const part = rx.partial;
+      if (part && part.uid === msg.uid && part.size === msg.size && msg.offset === part.received && !part.failed) {
+        rx.partial = null;
+        rx.active = part;
+        part.startedAt = Date.now();
+        part.base = part.received;
+        part.cancelled = rx.cancelling === msg.uid;
+        if (part.cancelled) discardDiskFile(part);
+      } else {
+        dropPartial();
+        rx.active = { uid: msg.uid, name: msg.name, mime: msg.mime, size: msg.size, parts: [], received: 0, startedAt: Date.now(), manual,
+          cancelled: rx.cancelling === msg.uid };
+        if (!rx.active.cancelled) openDiskFile(rx.active);
+      }
+      renderRxList();
+      updateRxProgress(rx.active);
+      break;
+    }
+    case 'file-end': {
+      if (rx.active) finishRxFile(rx.active);
+      break;
+    }
+    case 'file-cancel': {
+      const act = rx.active && rx.active.uid === msg.uid ? rx.active : null;
+      if (!act && rx.waiting !== msg.uid) break;
+      const mine = rx.cancelling === msg.uid;
+      if (act) discardDiskFile(act);
+      endRxFile(msg.uid);
+      if (!mine) {
+        const why = t(msg.reason === 'sender' ? 'The sender cancelled the transfer' : 'Transfer failed - try again');
+        toast(why);
+        notifyHidden('transfers', why, nameOf(msg.uid), 'file-' + msg.uid, 'browse');
+      }
+      break;
+    }
+    case 'declined': {
+      if (state.rx.conn) state.rx.conn._declined = true;
+      Main.stopPeer();
+      resetReceiver();
+      showScreen('pick');
+      setPickStatus(t('Declined by the sender - ask them to accept your device'), true);
+      break;
+    }
+  }
+}

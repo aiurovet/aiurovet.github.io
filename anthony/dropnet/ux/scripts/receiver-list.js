@@ -1,0 +1,174 @@
+/*
+  Copyright (C) Alexander Iurovetski 2026
+  All rights reserved under MIT license (see LICENSE file)
+*/
+
+// Receiver: the queue and the list of files and texts.
+
+'use strict';
+
+function setBrowseStatus(text, isError) {
+  const el = $('browse-status');
+  el.hidden = !text;
+  el.textContent = text || '';
+  el.classList.toggle('error', !!isError);
+}
+
+function pumpQueue() {
+  const rx = state.rx;
+  saveRoom();
+  if (rx.active || rx.waiting !== null || rx.queue.length === 0) return;
+  if (rx.reconnecting || rx.asking || (rx.token && !rx.conn)) return; // resumes after reconnecting
+  const item = rx.queue.shift();
+  const uid = item && item.uid ? item.uid : item;
+  const manual = !!(item && item.manual);
+  if (!rx.conn || !rx.conn.open) {
+    toast(t('Not connected'));
+    return;
+  }
+  const file = rx.files.find((f) => f.uid === uid);
+  if (!file) { pumpQueue(); return; }
+  const part = rx.partial && rx.partial.uid === uid && !rx.partial.failed ? rx.partial : null;
+  if (!part && file.size >= MEMORY_WARN_SIZE && !canStream() && !window.confirm(
+    t('{name} is {size}. This browser has to hold the whole file in memory, so it may fail. Continue?', { name: file.name, size: formatSize(file.size) }))) {
+    renderRxList();
+    pumpQueue();
+    return;
+  }
+  rx.waiting = uid;
+  rx.pendingManual = rx.pendingManual || new Set();
+  if (manual) rx.pendingManual.add(uid);
+  rx.conn.send({ t: 'get', uid, offset: part ? part.received : 0 });
+  renderRxList();
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function formatEta(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '';
+  const s = Math.max(1, Math.round(seconds));
+  if (s < 60) return t('{s}s left', { s });
+  const m = Math.floor(s / 60);
+  const rs = s % 60;
+  if (m < 60) return t('{m}m {rs}s left', { m, rs });
+  const h = Math.floor(m / 60);
+  return t('{h}h {m}m left', { h, m: m % 60 });
+}
+
+function formatSpeed(speed) {
+  return speed > 0 ? `${formatSize(Math.round(speed))}/s` : '';
+}
+
+function transferStats(act) {
+  const total = act.size || 0;
+  const received = act.received || 0;
+  const pct = total > 0 ? Math.min(100, (received / total) * 100) : 0;
+  const elapsed = Math.max(0.001, (Date.now() - (act.startedAt || Date.now())) / 1000);
+  const speed = Math.max(0, received - (act.base || 0)) / elapsed; // only what came since the last resume
+  const eta = speed > 0 && total > received ? (total - received) / speed : 0;
+  return { pct, speed, eta, received, total };
+}
+
+function updateRxProgress(act) {
+  const row = document.querySelector(`#rx-file-list [data-uid="${act.uid}"]`);
+  if (!row || !act) return;
+  const fill = row.querySelector('.progress-fill');
+  const sub = row.querySelector('.file-sub');
+  const { pct, eta, speed, received, total } = transferStats(act);
+  if (fill) {
+    fill.style.width = (total > 0 ? Math.max(pct, received > 0 ? 2 : 0) : 0) + '%';
+  }
+  if (sub) {
+    const etaText = eta ? ` \u00b7 ${formatSpeed(speed)} \u00b7 ${formatEta(eta)}` : '';
+    sub.textContent = `${formatSize(received)} / ${formatSize(total)}${etaText}`;
+  }
+}
+
+function nameOf(uid) {
+  const f = state.rx.files.find((x) => x.uid === uid);
+  return f ? f.name : 'file';
+}
+
+function renderRxList() {
+  const rx = state.rx;
+  const list = $('rx-file-list');
+  const visible = sortFiles(rx.files.filter((f) => rx.filter === 'all' || f.category === rx.filter));
+  list.innerHTML = '';
+  for (const f of visible) {
+    const saved = rx.saves.get(f.uid);
+    const active = rx.active && rx.active.uid === f.uid ? rx.active : null;
+    const queued = rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid);
+    const paused = rx.partial && rx.partial.uid === f.uid ? rx.partial : null;
+    const requested = rx.waiting === f.uid;
+    const cancelling = rx.cancelling === f.uid;
+    const busy = !!active || queued || requested || !!paused;
+    const row = document.createElement('div');
+    row.className = 'file-row';
+    row.dataset.uid = f.uid;
+    const subText = active
+      ? `${formatSize(active.received || 0)} / ${formatSize(active.size || f.size)}`
+      : paused ? `${t('Paused')} \u00b7 ${formatSize(paused.received)} / ${formatSize(f.size)}`
+      : (requested ? t('Starting transfer\u2026') : formatSize(f.size));
+    const isLast = cancelling || (active && active.finishing);
+    row.innerHTML = `
+      <div class="file-icon">${icon(byCat(f.category).icon)}</div>
+      <div class="file-main">
+        <div class="file-name"></div>
+        <div class="file-sub">${escapeHtml(subText)}</div>
+        <div class="progress${busy && !active && !paused ? ' is-indeterminate' : ''}" ${busy || saved ? '' : 'hidden'}><div class="progress-fill" style="width:${active ? '2%' : paused ? Math.round(paused.received / Math.max(1, paused.size) * 100) + '%' : (busy ? '35%' : '0%')}"></div></div>
+      </div>
+      <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
+    row.querySelector('.file-name').textContent = f.name;
+    const btn = row.querySelector('.file-btn');
+    if (saved) {
+      btn.textContent = t('Save again');
+      btn.onclick = () => Main.onSaveFile(f.uid);
+    } else if (busy) {
+      btn.textContent = t(cancelling ? 'Cancelling…' : 'Cancel');
+      btn.disabled = !!isLast;
+      btn.onclick = () => Main.onCancelFile(f.uid);
+    } else {
+      btn.textContent = t('Pick up file');
+      btn.onclick = () => Main.onSaveFile(f.uid);
+    }
+    list.appendChild(row);
+    if (active) updateRxProgress(active);
+  }
+  renderRxTexts();
+  $('rx-empty').hidden = rx.files.length > 0 || rx.texts.length > 0;
+}
+
+function renderRxTexts() {
+  const list = $('rx-text-list');
+  list.innerHTML = '';
+  for (const x of state.rx.texts) {
+    const link = linkOf(x.text);
+    const row = document.createElement('div');
+    row.className = 'file-row text-row';
+    row.innerHTML = `
+      <div class="file-icon">${icon(link ? 'link' : 'document')}</div>
+      <div class="file-main"><div class="text-body"></div></div>
+      <div class="text-actions"><button class="file-btn">${t('Copy')}</button></div>`;
+    row.querySelector('.text-body').textContent = x.text;
+    row.querySelector('.file-btn').onclick = () => copyText(x.text, t('Text copied'));
+    if (state.rx.token) {
+      const reply = document.createElement('button');
+      reply.className = 'file-btn';
+      reply.textContent = t('Reply');
+      reply.onclick = () => Main.onReplyText(x.text);
+      row.querySelector('.text-actions').appendChild(reply);
+    }
+    if (link) {
+      const a = document.createElement('a');
+      a.className = 'file-btn';
+      a.href = link;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = t('Open link');
+      row.querySelector('.text-actions').appendChild(a);
+    }
+    list.appendChild(row);
+  }
+}
