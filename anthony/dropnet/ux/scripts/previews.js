@@ -216,7 +216,8 @@ function fillIcon(row, f) {
     box.appendChild(img);
     box.classList.add('has-thumb');
   }
-  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name)))) return;
+  box.classList.toggle('is-film', f.category === 'videos' && !!thumb);
+  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name))) && !canStreamFile(f)) return;
   const main = row.querySelector('.file-main');
   main.classList.add('can-preview');
   main.onclick = (e) => {
@@ -255,38 +256,63 @@ function openPreview(f) {
   const box = $('preview-body');
   const blob = fullBlob(f);
   const thumb = thumbOf(f);
-  const type = blob ? typeOf(blob, f.name) : '';
+  const streaming = !blob && canStreamFile(f);
+  const type = blob ? typeOf(blob, f.name) : streaming ? typeOf({ type: f.mime }, f.name) : '';
   let el = null;
-  const note = blob ? '' : 'This is a small preview. Pick up the file to see it in full.';
-  if (blob && PLAYABLE.test(type)) {
-    previewUrl = URL.createObjectURL(blob.type === type ? blob : blob.slice(0, blob.size, type));
+  let note = '';
+  const say = (text) => {
+    $('preview-note').hidden = !text;
+    $('preview-note').textContent = text ? t(text) : '';
+  };
+  const small = () => {
+    if (!thumb) return null;
+    const img = document.createElement('img');
+    img.alt = f.name;
+    img.src = thumb;
+    return img;
+  };
+  if ((blob || streaming) && PLAYABLE.test(type)) {
+    if (blob) previewUrl = URL.createObjectURL(blob.type === type ? blob : blob.slice(0, blob.size, type));
+    const src = blob ? previewUrl : streamUrl(f);
     const kind = type.split('/')[0];
-    el = document.createElement(kind === 'image' ? 'img' : kind);
-    if (kind !== 'image') { el.controls = true; el.playsInline = true; }
-    if (kind === 'image') el.alt = f.name;
-    // Some formats cannot be shown by every browser: fall back to the small picture.
-    el.onerror = () => {
-      el.onerror = null;
-      $('preview-note').textContent = t('This browser cannot show this file, but the file itself is fine.');
-      $('preview-note').hidden = false;
-      el.remove();
-      if (!thumb) return;
-      const small = document.createElement('img');
-      small.alt = f.name;
-      small.src = thumb;
-      box.appendChild(small);
+    const failed = () => {
+      if (!$('preview-body').contains(el) && kind !== 'image') return; // closed meanwhile
+      const again = small();
+      if (kind !== 'image') { el.replaceWith(...(again ? [again] : [])); }
+      say(blob ? 'This browser cannot show this file, but the file itself is fine.' : 'This cannot be played from here. Pick up the file to open it.');
     };
-    el.src = previewUrl;
+    if (kind === 'image') {
+      // Show the small picture at once and swap in the real one when it is ready.
+      el = small() || document.createElement('img');
+      el.alt = f.name;
+      const full = new Image();
+      const shown = el;
+      full.onload = () => { if (shown.isConnected) { shown.src = src; if (streaming) say('Shown from the other device. Pick up the file to keep it.'); } };
+      full.onerror = () => { if (shown.isConnected) failed(); };
+      full.src = src;
+      if (streaming) note = 'Loading from the other device…';
+    } else {
+      el = document.createElement(kind);
+      el.controls = true;
+      el.playsInline = true;
+      el.preload = 'auto';
+      if (thumb && kind === 'video') el.poster = thumb;
+      el.onerror = failed;
+      if (streaming) {
+        note = 'Loading from the other device…';
+        el.onloadeddata = () => say('Playing from the other device. Pick up the file to keep it.');
+      }
+      el.src = src;
+      Promise.resolve(el.play()).catch(() => {}); // opened by a tap, so it may start
+    }
   } else if (thumb) {
-    el = document.createElement('img');
-    el.alt = f.name;
-    el.src = thumb;
+    el = small();
+    if (!blob) note = 'This is a small preview. Pick up the file to see it in full.';
   }
   if (!el) return;
   box.appendChild(el);
   $('preview-name').textContent = f.name;
-  $('preview-note').hidden = !note;
-  if (note) $('preview-note').textContent = t(note);
+  say(note);
   $('preview-overlay').hidden = false;
   requestAnimationFrame(() => $('preview-overlay').classList.add('open'));
 }
@@ -296,7 +322,15 @@ function closePreview() {
   if (ov.hidden) return false;
   ov.classList.remove('open');
   ov.hidden = true;
+  const player = $('preview-body').querySelector('video, audio');
+  if (player) { // stop it, or it goes on loading
+    player.onerror = null;
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  }
   $('preview-body').innerHTML = '';
+  forgetBlocks();
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = '';
   return true;

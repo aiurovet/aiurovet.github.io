@@ -329,6 +329,8 @@ function onHostConnection(conn) {
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
     if (msg.t === 'inbox' && conn._pair) rememberInbox(conn._pair, msg.inbox);
     if (msg.t === 'verify') answerVerify(conn, msg).catch(() => {});
+    if (msg.t === 'range') onRange(conn, msg);
+    if (msg.t === 'range-data') onRangeData(conn, msg);
     if (msg.t === 'offer') takeOffers(conn, msg.files);
     if (msg.t === 'thumb') takeGuestThumb(conn, msg);
     if (msg.t === 'leave') state.members.delete(conn._token);

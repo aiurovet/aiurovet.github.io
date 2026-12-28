@@ -159,6 +159,14 @@ function onRxData(msg) {
       takeRoomThumb(msg);
       break;
     }
+    case 'range': {
+      onRange(rx.conn, msg);
+      break;
+    }
+    case 'range-data': {
+      onRangeData(rx.conn, msg);
+      break;
+    }
     case 'challenge': {
       answerChallenge(rx.conn, msg);
       break;

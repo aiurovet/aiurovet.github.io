@@ -414,6 +414,23 @@ textarea.text-input {
   width: 1.5em;
 }
 .can-preview { cursor: pointer; }
+.file-icon.is-film { position: relative; }
+.file-icon.is-film::after {
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 50%;
+  color: #fff;
+  content: '\25B6';
+  font-size: 0.6em;
+  height: 2em;
+  left: 50%;
+  line-height: 2em;
+  padding-inline-start: 0.15em;
+  position: absolute;
+  text-align: center;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 2em;
+}
 html .file-icon.has-thumb {
   height: 3.2em;
   width: 3.2em;

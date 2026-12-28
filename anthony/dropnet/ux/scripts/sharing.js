@@ -41,7 +41,7 @@ function onSharesChanged() {
 function sendOffers() {
   const conn = state.rx.conn;
   if (!guestCanShare() || !conn || !conn.open) return;
-  conn.send({ t: 'offer', files: state.offers.map((f) => ({ uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category, to: f.to || '' })) });
+  conn.send({ t: 'offer', files: state.offers.map((f) => ({ uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category, to: f.to || '', play: true })) });
 }
 
 // The room asks for one of our files, for itself or for another guest.
@@ -90,6 +90,7 @@ function takeOffers(conn, list) {
       name: raw.name.slice(0, 255) || 'unnamed', mime: String(raw.mime || '').slice(0, 100),
       category: byCat(raw.category).id, to: typeof raw.to === 'string' ? raw.to.slice(0, 40) : '',
       trusted: !!(conn._pair && conn._pair.admit),
+      play: raw.play === true,
       thumb: member.thumbs && member.thumbs.get(raw.uid),
     });
   }
@@ -116,6 +117,7 @@ function manifestFor(conn) {
   return list.map((f) => ({
     uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category,
     ...(f.from && f.ownerId !== id ? { from: f.from } : {}),
+    ...(f.file || f.play ? { play: true } : {}),
     ...(f.ownerId === id ? { own: true, ref: f.ref } : {}),
     ...(f.to && f.to === id ? { forYou: true } : {}),
   }));
