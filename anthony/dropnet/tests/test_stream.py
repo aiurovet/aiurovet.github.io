@@ -40,7 +40,7 @@ def main():
         r.wait_for_function("document.querySelectorAll('.is-film').length === 2", timeout=20000)
 
         def tap(g, name, area='#rx-file-list'):
-            g.locator(f'{area} .file-name', has_text=name).click()
+            g.locator(f'{area} .file-name', has_text=name).first.click()
 
         def playing(g, at=0.5, seconds=20):
             g.wait_for_function(f'(at) => !!{VIDEO} && {VIDEO}.videoWidth === 1280 && {VIDEO}.currentTime > at', arg=at, timeout=seconds * 1000)
@@ -48,6 +48,7 @@ def main():
         for name in ('index at end.mp4', 'index first.mov'):
             h.evaluate("""() => { window.__sent = 0; for (const c of state.conns.values()) { if (c._w) continue; c._w = 1; const s = c.send.bind(c);
               c.send = (m, ...more) => { if (m && m.t === 'range-data' && m.data) window.__sent += m.data.byteLength; return s(m, ...more); }; } }""")
+            r.evaluate("() => { window.__held = 0; new MutationObserver(() => { if (!$('preview-ahead').hidden) window.__held++; }).observe($('preview-ahead'), { attributes: true }); }")
             tap(r, name)
             playing(r)
             r.wait_for_timeout(1000)
@@ -58,6 +59,7 @@ def main():
             playing(r, 50.5)
             ok('  and can skip ahead', r.evaluate(f'Math.round({VIDEO}.duration)') == 60)
             ok('  ' + r.inner_text('#preview-note'), r.inner_text('#preview-note').startswith('Playing from'))
+            ok('  no waiting on a fast connection', r.evaluate('window.__held') == 0)
             if name.endswith('mp4'):
                 r.screenshot(path=WORK + '/stream1.png')
             r.evaluate('closePreview()')
@@ -134,6 +136,26 @@ def main():
         playing(h)
         ok("and on the device that opened the room", True)
         h.evaluate('closePreview()')
+        # a connection slower than the film (1.2 of the 1.5 MB/s it needs): it loads ahead, then plays without a stop
+        h.evaluate("""() => { let free = 0; for (const c of state.conns.values()) { const s = c.send.bind(c); window.__fast = window.__fast || []; window.__fast.push(() => { c.send = s; });
+          c.send = (m, ...a) => { if (!m || m.t !== 'range-data' || !m.data) return s(m, ...a);
+            free = Math.max(free, Date.now()) + m.data.byteLength / 1200; setTimeout(() => c.open && s(m, ...a), free - Date.now()); }; } }""")
+        tap(r, 'index at end.mp4')
+        r.wait_for_selector('#preview-ahead:not([hidden])', timeout=20000)
+        ok('slow connection: loads ahead first', r.evaluate(f'{VIDEO}.paused') and r.inner_text('#preview-note').startswith('This video needs a faster'))
+        r.wait_for_selector('#preview-ahead', state='hidden', timeout=60000)
+        r.evaluate(f"() => {{ window.__stops = 0; {VIDEO}.addEventListener('waiting', () => window.__stops++); }}")
+        playing(r, 20, 40)
+        ok('  then plays without a stop', r.evaluate('window.__stops') == 0)
+        r.evaluate('closePreview()')
+        r.wait_for_timeout(1000)
+        tap(r, 'index at end.mp4')
+        r.wait_for_selector('#preview-ahead:not([hidden])', timeout=20000)
+        r.click('#btn-play-now')
+        playing(r)
+        ok('  Play now skips the wait', r.is_hidden('#preview-ahead'))
+        r.evaluate('closePreview()')
+        h.evaluate('window.__fast.forEach((x) => x())')
         # films without sound that can be played say so
         for path in (mute, odd):
             n = r.evaluate('state.rx.files.length')

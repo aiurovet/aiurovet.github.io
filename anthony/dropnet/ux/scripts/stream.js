@@ -20,10 +20,15 @@ const RANGE_MAX = 1024 * 1024;              // most that one question may ask fo
 const ASKS_MAX = 6;                         // questions under way at a time
 const RANGE_WAIT_MS = 60000;                // a closed connection is noticed at once, without this
 const RECONNECT_WAIT_MS = 60000;
+// Films that need more than the connection gives are loaded ahead before they play.
+const LEAD_MAX = 256 * 1024 * 1024;         // most that is loaded ahead
+const LEAD_WAIT_S = 40;                     // longest planned wait
+const LEAD_SPARE = 1.15;
+const SPEED_MS = 6000;                      // measured over this long
 const PICTURE_STREAM_MAX = 40 * 1024 * 1024;
 const PAGE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0 };
+const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0, came: [], busyAt: 0, ready: new Set(), base: null };
 
 function canStreamFile(f) {
   if (!f || f.own || f.file || !f.play || !f.size) return false;
@@ -62,7 +67,7 @@ function askRange(getConn, uid, start, length, tries = 4, until = Date.now() + R
         over();
         const data = msg.data instanceof ArrayBuffer ? msg.data
           : ArrayBuffer.isView(msg.data) ? msg.data.buffer.slice(msg.data.byteOffset, msg.data.byteOffset + msg.data.byteLength) : null;
-        if (data && data.byteLength === length) { ranges.cameAt = Date.now(); resolve(data); } else again('refused');
+        if (data && data.byteLength === length) { ranges.cameAt = Date.now(); ranges.came.push([ranges.cameAt, length]); resolve(data); } else again('refused');
       },
     });
     conn.send({ t: 'range', id, uid, start, length });
@@ -135,18 +140,32 @@ function streamBlock(f, n, urgent = false) {
     });
   });
   ranges.blocks.set(key, wanted);
-  wanted.catch(() => { if (ranges.blocks.get(key) === wanted) ranges.blocks.delete(key); });
+  wanted.then(() => { if (ranges.blocks.get(key) === wanted) ranges.ready.add(key); }, () => { if (ranges.blocks.get(key) === wanted) ranges.blocks.delete(key); });
   nextAsk();
-  while (ranges.blocks.size > BLOCKS_KEPT) ranges.blocks.delete(ranges.blocks.keys().next().value);
+  dropOld();
   return wanted;
+}
+
+function dropOld() {
+  const lead = ranges.base === null ? 0 : LEAD_MAX / BLOCK;
+  while (ranges.blocks.size > BLOCKS_KEPT + lead) {
+    let key = ranges.blocks.keys().next().value; // the one used longest ago
+    if (lead) { // or else the one farthest behind the player
+      let least = ranges.base - BLOCKS_AHEAD;
+      for (const k of ranges.blocks.keys()) { const n = Number(k.split(':')[1]); if (n < least) { least = n; key = k; } }
+    }
+    ranges.blocks.delete(key);
+    ranges.ready.delete(key);
+  }
 }
 
 function nextAsk() {
   while (ranges.active < ASKS_MAX && ranges.queue.length) {
     const job = ranges.queue.reduce((a, b) => (b.urgent > a.urgent ? b : a)); // else the oldest
     ranges.queue.splice(ranges.queue.indexOf(job), 1);
-    ranges.active++;
-    job.ask().then(job.resolve, job.reject).finally(() => { ranges.active--; nextAsk(); });
+    if (!ranges.active++) ranges.busyAt = Date.now();
+    // As a Blob the browser may keep it on disk instead of in memory.
+    job.ask().then((data) => job.resolve(new Blob([data])), job.reject).finally(() => { ranges.active--; nextAsk(); });
   }
 }
 
@@ -169,8 +188,8 @@ async function answerPlayer(msg, port) {
     }
     const block = await wanted;
     const from = msg.start - n * BLOCK;
-    const to = Math.min(block.byteLength, msg.end === null ? Infinity : msg.end + 1 - n * BLOCK);
-    const data = block.slice(from, to);
+    const to = Math.min(block.size, msg.end === null ? Infinity : msg.end + 1 - n * BLOCK);
+    const data = await block.slice(from, to).arrayBuffer();
     port.postMessage({ size: f.size, type: typeOf({ type: f.mime }, f.name), data }, [data]);
   } catch (err) {
     port.postMessage({ size: f.size });
@@ -180,6 +199,99 @@ async function answerPlayer(msg, port) {
 function forgetBlocks() {
   dropQueued(() => true);
   ranges.blocks.clear();
+  ranges.ready.clear();
+  ranges.base = null;
+}
+
+/* Loading ahead, for films that need more than the connection gives */
+
+// Bytes per second lately; 0 when it is not known, as when little was asked for.
+function streamSpeed(since) {
+  const now = Date.now();
+  const from = Math.max(since, now - SPEED_MS, ranges.active ? ranges.busyAt : now);
+  ranges.came = ranges.came.filter((x) => x[0] > now - SPEED_MS);
+  const bytes = ranges.came.reduce((sum, x) => sum + (x[0] > from ? x[1] : 0), 0);
+  return now - from < 700 || bytes < 2 * BLOCK ? 0 : bytes * 1000 / (now - from);
+}
+
+function loadAhead(f, el, say) {
+  const box = $('preview-ahead');
+  let since = Date.now();       // measured from here
+  let holding = false;
+  let never = false;            // the person chose to play at once
+  let ours = false;             // the next "play" event comes from here
+  let shown = 0;
+  let waits = 0;
+  const known = () => Number.isFinite(el.duration) && el.duration > 0;
+  const at = () => Math.min(Math.ceil(f.size / BLOCK) - 1, Math.floor(el.currentTime / el.duration * f.size / BLOCK));
+  const loaded = () => {
+    let n = at();
+    const from = n;
+    while (ranges.ready.has(`${f.uid}:${n}`)) n++;
+    return n * BLOCK >= f.size ? Infinity : (n - from) * BLOCK;
+  };
+  // How much must be here for the rest to play without a stop, as far as can be told.
+  const needed = () => {
+    const speed = streamSpeed(since);
+    if (!speed) return null;
+    const left = f.size * (1 - el.currentTime / el.duration) * LEAD_SPARE;
+    return Math.max(0, Math.min(left - speed * (el.duration - el.currentTime), LEAD_MAX * 0.9, speed * LEAD_WAIT_S));
+  };
+  const fill = () => {
+    if (ranges.base === null) return;
+    if (!holding && streamSpeed(since) > 1.4 * f.size / el.duration) { ranges.base = null; return; } // fast enough after all
+    ranges.base = at();
+    const end = Math.min(Math.ceil(f.size / BLOCK), ranges.base + LEAD_MAX / BLOCK);
+    for (let n = ranges.base; n < end && ranges.queue.length < ASKS_MAX; n++) {
+      if (!ranges.blocks.has(`${f.uid}:${n}`)) streamBlock(f, n).catch(() => {});
+    }
+  };
+  const hold = () => {
+    if (holding || never) return;
+    holding = true;
+    shown = 0;
+    if (ranges.base === null) ranges.base = at();
+    el.pause();
+    say('This video needs a faster connection. Loading ahead so it plays smoothly.');
+    $('preview-ahead-bar').value = 0;
+    box.hidden = false;
+    fill();
+  };
+  const go = () => {
+    holding = false;
+    box.hidden = true;
+    say('Playing from the other device. Pick up the file to keep it.');
+    if (el.paused) { ours = true; Promise.resolve(el.play()).catch(() => { ours = false; }); }
+  };
+  const check = () => {
+    if (holding || never || !known()) return;
+    const need = needed();
+    if (need !== null && need > 2 * BLOCK && loaded() < need * 0.7) hold();
+  };
+  $('btn-play-now').onclick = () => { never = true; go(); };
+  // The first decision, as soon as the length of the film and the speed are known.
+  let first = 0;
+  el.addEventListener('loadedmetadata', () => { if (!first) first = Date.now(); check(); });
+  el.addEventListener('play', () => {
+    if (ours) { ours = false; return; }
+    if (holding) { never = true; go(); return; } // the player's own button
+    check();
+  });
+  el.addEventListener('waiting', () => { waits = Date.now(); });
+  el.addEventListener('playing', () => { waits = 0; });
+  const timer = setInterval(() => {
+    if (!el.isConnected) { clearInterval(timer); box.hidden = true; return; }
+    if (!known()) return;
+    if (holding) {
+      const need = needed();
+      const have = loaded();
+      if (need !== null) shown = Math.max(shown, Math.min(99, 100 * have / Math.max(need, 1)));
+      $('preview-ahead-bar').value = shown;
+      if (have === Infinity || (need !== null && have >= need)) go();
+    } else if (!el.paused && ((first && Date.now() - first < 4000) || (waits && Date.now() - waits > 800))) check();
+    fill();
+  }, 300);
+  return () => holding;
 }
 
 if ('serviceWorker' in navigator) {
