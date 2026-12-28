@@ -8,21 +8,21 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.62">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.63">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.62">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.62">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.62"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.62"></script>
-	<script src="ux/scripts/i18n.js?v=0.2.62"></script>
-	<script src="ux/scripts/main.js?v=0.2.62"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.63">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.63">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.63"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.63"></script>
+	<script src="ux/scripts/i18n.js?v=0.2.63"></script>
+	<script src="ux/scripts/main.js?v=0.2.63"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.62" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.63" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -523,7 +523,7 @@
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.62</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.63</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -539,6 +539,13 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.63</summary>
+								<ul class="about-list">
+									<li>Closing DropNet on the receiving device and opening it again returns to the same room, and the sender is asked whether to keep sharing</li>
+									<li>Large files carry on from the part already saved, even after the app was closed, where the browser supports it</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.62</summary>
 								<ul class="about-list">
 									<li>The sender now sees when a device has disconnected, and gets a notification about it</li>
@@ -1076,7 +1083,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.62" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.63" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

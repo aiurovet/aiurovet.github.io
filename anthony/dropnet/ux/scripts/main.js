@@ -7,7 +7,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.62';
+const VERSION = '0.2.63';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -31,7 +31,10 @@ const DISK_MIN_SIZE = 64 * 1024 * 1024;       // stream files this big to disk i
 const DISK_BATCH = 4 * 1024 * 1024;           // write to disk in batches
 const MEMORY_WARN_SIZE = 500 * 1024 * 1024;   // warn when a file this big has to stay in memory
 const DISK_PREFIX = 'dropnet-rx-';
+const DISK_SEGMENT = 32 * 1024 * 1024;        // each finished piece survives closing the app
 const DISK_MAX_AGE_MS = 6 * 60 * 60 * 1000;   // sweep leftover temporary files after this
+const ROOM_KEY = 'dropnet-room';              // lets a closed receiver return to its room
+const ROOM_MAX_AGE_MS = DISK_MAX_AGE_MS;
 const MAX_TEXT_LEN = 100000;
 const MAX_CHAT_LEN = 5000;
 const MAX_CHAT_LOG = 500;
@@ -302,6 +305,8 @@ const state = {
     partial: null,            // interrupted transfer waiting to resume
     token: '',                // lets this device rejoin the same room without a new PIN
     reconnecting: false,
+    fresh: false,             // the app was closed and opened again
+    release: null,            // frees the lock that marks this tab as the one in the room
     asking: false,            // the sender is deciding whether to keep sharing
     run: 0,                   // changes whenever a session ends, so old retries stop
     wake: null,               // ends the current retry delay early
@@ -1280,7 +1285,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.62" alt=""><span>DropNet</span>';
+    : '<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.63" alt=""><span>DropNet</span>';
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
@@ -1653,6 +1658,7 @@ function joinInfoFromConn(conn) {
 }
 
 function enqueueJoinRequest(conn, token) {
+  for (const r of [...state.joinRequests]) if (token && r.token === token) removeJoinRequest(r.conn);
   const req = { conn, info: joinInfoFromConn(conn), pin: makePin(), token: token || '', id: secureToken() };
   if (token) req.info.name = state.members.get(token).name;
   state.joinRequests.push(req);
@@ -1790,7 +1796,7 @@ function admit(conn, name, oldToken) {
   if (supports(conn, '0.2.61')) conn.send({ t: 'welcome', token, version: VERSION });
   conn.send(manifestMessage());
   if (supports(conn, '0.2.61')) {
-    conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map(wireChat) });
+    conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...wireChat(x), own: x.by === token })) });
   }
 }
 
@@ -1812,6 +1818,19 @@ function onDeviceLost(conn, file) {
   // A silent device already used up its grace period in watchDevices().
   if (conn._silent) tell();
   else member.timer = setTimeout(tell, AWAY_GRACE_MS);
+}
+
+// The app was closed and reopened before anyone noticed it had gone.
+function markAway(member) {
+  if (member.away) return;
+  clearTimeout(member.timer);
+  member.away = true;
+  const old = member.conn;
+  const st = old && state.sendStatus.get(old.peer);
+  if (st && !st.done) member.file = st.name;
+  try { if (old) old.close(); } catch (err) { /* already gone */ }
+  if (old) { state.conns.delete(old.peer); state.devices.delete(old.peer); state.sendStatus.delete(old.peer); }
+  renderDevices();
 }
 
 // Notices devices that went quiet: a sleeping phone never says goodbye.
@@ -1844,7 +1863,11 @@ function onHostConnection(conn) {
       const member = typeof msg.token === 'string' ? state.members.get(msg.token) : null;
       if (!member || !state.live) { ask(); return; }
       waiting = false;
-      if (member.away) { enqueueJoinRequest(conn, msg.token); return; }
+      if (member.away || msg.fresh) {
+        markAway(member);
+        enqueueJoinRequest(conn, msg.token);
+        return;
+      }
       admit(conn, member.name, msg.token);
       toast(t('{name} reconnected', { name: member.name }));
       return;
@@ -2125,7 +2148,7 @@ function attemptJoin(code, name, onStatus, rejoin) {
         if (settled) return;
         settled = true;
         clearTimers();
-        if (rejoin) conn.send({ t: 'rejoin', token: state.rx.token });
+        if (rejoin) conn.send({ t: 'rejoin', token: state.rx.token, fresh: state.rx.fresh });
         else {
           if (onStatus) onStatus(t('Waiting for the sender to accept\u2026'));
           showJoinWaitOverlay(code, '----');
@@ -2193,6 +2216,8 @@ function onRxData(msg) {
       rx.token = String(msg.token || '');
       rx.reconnecting = false;
       rx.asking = false;
+      rx.fresh = false;
+      claimRoom();
       startHeartbeat();
       requestWakeLock();
       refreshChatButtons();
@@ -2208,6 +2233,7 @@ function onRxData(msg) {
     }
     case 'bye': {
       rx.token = ''; // the room is closing for good
+      forgetRoom();
       break;
     }
     case 'chat': {
@@ -2227,7 +2253,7 @@ function onRxData(msg) {
       rx.texts = (Array.isArray(msg.texts) ? msg.texts : []).filter((x) => x && typeof x.text === 'string');
       rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));
       if (rx.waiting !== null && !rx.files.some((f) => f.uid === rx.waiting)) rx.waiting = null;
-      if (rx.partial && !rx.files.some((f) => f.uid === rx.partial.uid && f.size === rx.partial.size)) dropPartial();
+      if (rx.partial && !rx.files.some((f) => f.uid === rx.partial.uid && f.size === rx.partial.size && f.name === rx.partial.name)) dropPartial();
       const firstDrop = !rx.dropAnimated && prevCount === 0 && rx.files.length > 0;
       if (state.settings.notifyFiles && prevCount > 0 && rx.files.length > prevCount) {
         const added = rx.files.length - prevCount;
@@ -2307,6 +2333,7 @@ function cancelRxFile(uid) {
   if (rx.queue.some((q) => q.uid === uid)) {
     rx.queue = rx.queue.filter((q) => q.uid !== uid);
     if (rx.partial && rx.partial.uid === uid) dropPartial();
+    saveRoom();
     renderRxList();
     return;
   }
@@ -2332,17 +2359,34 @@ function endRxFile(uid) {
 }
 
 // Big files are written to the browser's private storage as they arrive, so they never fill memory.
+// They are stored in pieces, because the browser keeps only pieces that were closed properly.
 function openDiskFile(act) {
   if (act.size < DISK_MIN_SIZE || !canStream()) return;
-  act.batch = [];
-  act.batchSize = 0;
-  act.diskName = `${DISK_PREFIX}${Date.now()}-${randomInt(1e9)}`;
-  act.disk = (async () => {
-    const root = await navigator.storage.getDirectory();
-    act.handle = await root.getFileHandle(act.diskName, { create: true });
-    act.writer = await act.handle.createWritable();
-  })();
+  Object.assign(act, { batch: [], batchSize: 0, segs: [], saved: 0, writer: null, diskName: `${DISK_PREFIX}${Date.now()}-${randomInt(1e9)}` });
+  act.disk = navigator.storage.getDirectory().then((root) => { act.root = root; });
   act.disk.catch((err) => failDisk(act, err));
+}
+
+async function writeDisk(act, blob) {
+  if (act.cancelled) return;
+  if (!act.writer) {
+    act.handle = await act.root.getFileHandle(`${act.diskName}.${act.segs.length}`, { create: true });
+    act.writer = await act.handle.createWritable();
+    act.segSize = 0;
+  }
+  await act.writer.write(blob);
+  act.segSize += blob.size;
+  if (act.segSize >= DISK_SEGMENT) await closeSegment(act);
+}
+
+async function closeSegment(act) {
+  if (!act.writer) return;
+  const writer = act.writer;
+  await writer.close();
+  act.writer = null;
+  act.segs.push(act.handle);
+  act.saved += act.segSize;
+  saveRoom();
 }
 
 function canStream() {
@@ -2361,7 +2405,7 @@ function flushDisk(act) {
   const blob = new Blob(act.batch);
   act.batch = [];
   act.batchSize = 0;
-  act.disk = act.disk.then(() => (act.cancelled ? null : act.writer.write(blob)));
+  act.disk = act.disk.then(() => writeDisk(act, blob));
   act.disk.catch((err) => failDisk(act, err));
 }
 
@@ -2382,7 +2426,12 @@ function discardDiskFile(act) {
 }
 
 async function removeDiskFile(name) {
-  try { await (await navigator.storage.getDirectory()).removeEntry(name); } catch (err) { /* already gone */ }
+  try {
+    const root = await navigator.storage.getDirectory();
+    const mine = [];
+    for await (const key of root.keys()) if (key.startsWith(name)) mine.push(key);
+    for (const key of mine) await root.removeEntry(key).catch(() => {});
+  } catch (err) { /* already gone */ }
 }
 
 async function sweepDiskFiles() {
@@ -2405,11 +2454,11 @@ async function finishRxFile(act) {
     if (act.received !== act.size) throw new Error('incomplete');
     const type = act.mime || 'application/octet-stream';
     if (act.disk) {
-      flushDisk(act);
+      if (act.batchSize) flushDisk(act);
       await act.disk;
-      await act.writer.close();
-      const file = await act.handle.getFile();
-      blob = file.slice(0, file.size, type);
+      await closeSegment(act);
+      blob = new Blob(await Promise.all(act.segs.map((h) => h.getFile())), { type });
+      if (blob.size !== act.size) throw new Error('incomplete');
     } else {
       blob = new Blob(act.parts, { type });
     }
@@ -2475,6 +2524,92 @@ function onRxLost(message) {
   refreshChatButtons();
 }
 
+/* RECEIVER: RETURNING AFTER THE APP WAS CLOSED */
+
+// Only one tab at a time may own the remembered room, or two tabs would push each other out.
+function claimRoom() {
+  const rx = state.rx;
+  if (rx.release) { saveRoom(); return; }
+  if (!navigator.locks) { rx.release = () => {}; saveRoom(); return; }
+  navigator.locks.request(ROOM_KEY, { ifAvailable: true }, (lock) => {
+    if (!lock || !rx.token) return null;
+    return new Promise((resolve) => { rx.release = resolve; saveRoom(); });
+  }).catch(() => {});
+}
+
+function saveRoom() {
+  const rx = state.rx;
+  if (!rx.token || !rx.release) return;
+  const act = rx.active && !rx.active.cancelled ? rx.active : rx.partial;
+  const want = [act && act.uid, rx.waiting === rx.cancelling ? null : rx.waiting, ...rx.queue.map((q) => q.uid)];
+  const part = act && act.segs && act.segs.length && !act.failed
+    ? { uid: act.uid, name: act.name, mime: act.mime, size: act.size, manual: act.manual, diskName: act.diskName, count: act.segs.length, saved: act.saved } : null;
+  try {
+    localStorage.setItem(ROOM_KEY, JSON.stringify({
+      code: state.code, token: rx.token, at: Date.now(), part,
+      want: [...new Set(want)].filter((x) => x !== null && x !== undefined),
+    }));
+  } catch (err) { /* storage full or blocked: joining again still works */ }
+}
+
+function forgetRoom() {
+  const rx = state.rx;
+  if (!rx.release) return;
+  try { localStorage.removeItem(ROOM_KEY); } catch (err) { /* ignore */ }
+  rx.release();
+  rx.release = null;
+}
+
+// On start-up: goes back to the room this device was in, if there was one.
+async function returnToRoom(onlyCode) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(ROOM_KEY)); } catch (err) { /* nothing usable */ }
+  if (!saved || typeof saved.token !== 'string' || !/^[A-Z0-9]{5}$/.test(saved.code)) return false;
+  if (onlyCode && onlyCode !== saved.code) return false;
+  const rx = state.rx;
+  const free = await new Promise((resolve) => {
+    if (!navigator.locks) { rx.release = () => {}; resolve(true); return; }
+    navigator.locks.request(ROOM_KEY, { ifAvailable: true }, (lock) => {
+      if (!lock) { resolve(false); return null; }
+      return new Promise((release) => { rx.release = release; resolve(true); });
+    }).catch(() => resolve(false));
+  });
+  if (!free) return false; // another tab is in that room
+  // The user may have started something else while we checked.
+  if (Date.now() - saved.at > ROOM_MAX_AGE_MS || state.live || state.peer || state.role) { forgetRoom(); return false; }
+  rx.partial = await loadPartial(saved.part);
+  if (state.live || state.peer || state.role) { dropPartial(); forgetRoom(); return false; }
+  state.role = 'pick';
+  state.code = saved.code;
+  rx.token = saved.token;
+  rx.fresh = true;
+  rx.queue = (Array.isArray(saved.want) ? saved.want : []).map((uid) => ({ uid, manual: true }));
+  $('browse-code').textContent = saved.code;
+  $('browse-devices').textContent = '';
+  showScreen('browse');
+  renderChips('rx-chips', rx.files, rx.filter);
+  renderRxList();
+  reconnect();
+  return true;
+}
+
+async function loadPartial(part) {
+  if (!part || !canStream() || !String(part.diskName).startsWith(DISK_PREFIX)) return null;
+  try {
+    const root = await navigator.storage.getDirectory();
+    const segs = [];
+    let saved = 0;
+    for (let i = 0; i < part.count; i++) {
+      const handle = await root.getFileHandle(`${part.diskName}.${i}`);
+      saved += (await handle.getFile()).size;
+      segs.push(handle);
+    }
+    if (!saved || saved !== part.saved || saved > part.size) return null;
+    return { uid: part.uid, name: part.name, mime: part.mime, size: part.size, manual: !!part.manual, diskName: part.diskName,
+      root, segs, saved, received: saved, parts: [], batch: [], batchSize: 0, writer: null, disk: Promise.resolve() };
+  } catch (err) { return null; }
+}
+
 /* RECEIVER: STAYING CONNECTED */
 
 async function reconnect() {
@@ -2491,6 +2626,7 @@ async function reconnect() {
   setBrowseStatus(t('Connection lost - reconnecting\u2026'), true);
   refreshChatButtons();
   const name = state.settings.deviceName || guessDeviceName();
+  let missing = 0;
   for (let i = 0; i < RECONNECT_TRIES && active(); i++) {
     if (i) await sleep(Math.min(1000 * 2 ** i, 15000));
     if (!active()) return;
@@ -2499,7 +2635,14 @@ async function reconnect() {
       await attemptJoin(state.code, name, null, true);
       // Connected: the sender now answers with 'welcome', or with a PIN if it does not know us.
       for (let w = 0; w < 24 && active() && rx.conn && rx.conn.open; w++) await sleep(500);
-    } catch (err) { /* try again */ }
+    } catch (err) {
+      if (err && err.type === 'peer-unavailable') missing++;
+      if (active() && rx.fresh && missing >= 4) { // reopened, but the room has gone
+        Main.onClickHome();
+        toast(t('That room is no longer open'));
+        return;
+      }
+    }
   }
   if (!active()) return;
   rx.reconnecting = false;
@@ -2611,6 +2754,7 @@ function hostChat(conn, raw) {
   if (known) { conn.send({ t: 'chat', msg: wireChat(known) }); return; }
   msg.name = state.devices.get(conn.peer) || '';
   msg.at = Date.now();
+  msg.by = conn._token;
   pushChat(msg);
   relayChat(msg);
   onNewChat([msg]);
@@ -2623,8 +2767,9 @@ function receiveChat(list, isLog) {
     if (!msg) continue;
     const known = state.chat.find((x) => x.id === msg.id);
     if (known) { known.sent = true; known.at = msg.at; continue; }
+    if (raw.own === true) { msg.mine = true; msg.sent = true; } // written here before the app was closed
     pushChat(msg);
-    fresh.push(msg);
+    if (!msg.mine) fresh.push(msg);
   }
   state.chat.sort((a, b) => a.at - b.at);
   // Anything that was lost with the old connection goes out again; the sender skips repeats.
@@ -2775,6 +2920,7 @@ function setBrowseStatus(text, isError) {
 
 function pumpQueue() {
   const rx = state.rx;
+  saveRoom();
   if (rx.active || rx.waiting !== null || rx.queue.length === 0) return;
   if (rx.reconnecting || rx.asking || (rx.token && !rx.conn)) return; // resumes after reconnecting
   const item = rx.queue.shift();
@@ -4062,6 +4208,8 @@ function stopPeer() {
   state.members = new Map();
   $('live-panel').hidden = true;
   rx.run++;
+  if (rx.token) forgetRoom();
+  rx.fresh = false;
   rx.token = '';
   rx.reconnecting = false;
   rx.asking = false;
@@ -4236,14 +4384,25 @@ function init() {
   } else if (room) {
     Main.onClickPick();
     $('code-input').value = room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
-    if ($('code-input').value.length === CODE_LEN && state.settings.autoJoin) Main.onClickJoin();
+    const code = $('code-input').value;
     showScreen('pick');
+    state.role = null;
+    returnToRoom(code).then((back) => {
+      if (back || state.role) return;
+      state.role = 'pick';
+      if (code.length === CODE_LEN && state.settings.autoJoin && !state.peer) Main.onClickJoin();
+    });
   } else if (state.settings.startScreen === 'drop') {
     Main.onClickDrop();
+    state.role = null;
+    returnToRoom().then((back) => { if (!back && !state.role) state.role = 'drop'; });
   } else if (state.settings.startScreen === 'pick') {
     Main.onClickPick();
+    state.role = null;
+    returnToRoom().then((back) => { if (!back && !state.role) state.role = 'pick'; });
   } else {
     showScreen('home');
+    returnToRoom();
   }
   playIntro();
 }
