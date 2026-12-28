@@ -14,14 +14,16 @@
 /* STREAMING */
 
 const BLOCK = 512 * 1024;
-const BLOCKS_AHEAD = 4;                     // fetched before the player asks
+const BLOCKS_AHEAD = 8;                     // fetched before the player asks
 const BLOCKS_KEPT = 64;                     // 32 MB
 const RANGE_MAX = 1024 * 1024;              // most that one question may ask for
-const RANGE_WAIT_MS = 30000;
+const ASKS_MAX = 6;                         // questions under way at a time
+const RANGE_WAIT_MS = 60000;                // a closed connection is noticed at once, without this
+const RECONNECT_WAIT_MS = 60000;
 const PICTURE_STREAM_MAX = 40 * 1024 * 1024;
 const PAGE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map() };
+const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0 };
 
 function canStreamFile(f) {
   if (!f || f.own || f.file || !f.play || !f.size) return false;
@@ -36,25 +38,31 @@ function streamUrl(f) {
 
 /* Asking the owner for a part */
 
-function askRange(getConn, uid, start, length, tries = 4) {
+function askRange(getConn, uid, start, length, tries = 4, until = Date.now() + RECONNECT_WAIT_MS) {
   return new Promise((resolve, reject) => {
-    const again = () => {
-      if (tries <= 1) { reject(new Error('no answer')); return; }
-      setTimeout(() => askRange(getConn, uid, start, length, tries - 1).then(resolve, reject), 1500);
+    const again = (why) => {
+      if (tries <= 1) { reject(new Error(why)); return; }
+      setTimeout(() => askRange(getConn, uid, start, length, tries - 1).then(resolve, reject), 1000);
     };
     const conn = getConn();
     if (conn === null) { reject(new Error('gone')); return; }
-    if (!conn || !conn.open) { again(); return; } // reconnecting
+    if (!conn || !conn.open) { // reconnecting
+      if (Date.now() > until) { reject(new Error('no answer')); return; }
+      setTimeout(() => askRange(getConn, uid, start, length, tries, until).then(resolve, reject), 300);
+      return;
+    }
     const id = ++ranges.next;
-    const timer = setTimeout(() => { ranges.waiting.delete(id); again(); }, RANGE_WAIT_MS);
+    const over = () => { clearTimeout(timer); ranges.waiting.delete(id); conn.off('close', lost); };
+    const lost = () => { over(); again('no answer'); };
+    const timer = setTimeout(lost, RANGE_WAIT_MS);
+    conn.on('close', lost);
     ranges.waiting.set(id, {
       conn,
       done(msg) {
-        clearTimeout(timer);
-        ranges.waiting.delete(id);
+        over();
         const data = msg.data instanceof ArrayBuffer ? msg.data
           : ArrayBuffer.isView(msg.data) ? msg.data.buffer.slice(msg.data.byteOffset, msg.data.byteOffset + msg.data.byteLength) : null;
-        if (data && data.byteLength === length) resolve(data); else reject(new Error('refused'));
+        if (data && data.byteLength === length) { ranges.cameAt = Date.now(); resolve(data); } else again('refused');
       },
     });
     conn.send({ t: 'range', id, uid, start, length });
@@ -72,8 +80,9 @@ async function onRange(conn, msg) {
   const { id, uid, start, length } = msg;
   const refuse = () => { if (conn.open) conn.send({ t: 'range-data', id }); };
   const busy = ranges.serving.get(conn) || 0;
-  if (![id, uid, start, length].every(Number.isSafeInteger) || start < 0 || length < 1 || length > RANGE_MAX || busy > 16) { refuse(); return; }
+  if (![id, uid, start, length].every(Number.isSafeInteger) || start < 0 || length < 1 || length > RANGE_MAX || busy > 64) { refuse(); return; }
   ranges.serving.set(conn, busy + 1);
+  ranges.servedAt = Date.now();
   try {
     let data = null;
     if (state.live) {
@@ -88,7 +97,7 @@ async function onRange(conn, msg) {
       if (!f || start + length > f.size) { refuse(); return; }
       data = await f.file.slice(start, start + length).arrayBuffer();
     }
-    while (conn.open && conn.dataChannel && conn.dataChannel.bufferedAmount > HIGH_WATER) await new Promise((r) => setTimeout(r, 20));
+    while (conn.open && conn.dataChannel && conn.dataChannel.bufferedAmount > HIGH_WATER) await drain(conn.dataChannel);
     if (conn.open) conn.send({ t: 'range-data', id, data });
   } catch (err) {
     refuse();
@@ -105,22 +114,46 @@ function ownerConn(f) {
 
 /* Feeding the player */
 
-function streamBlock(f, n) {
+// The part the player waits for goes first; parts fetched ahead for a place it has left are dropped.
+function streamBlock(f, n, urgent = false) {
   const key = `${f.uid}:${n}`;
   const known = ranges.blocks.get(key);
   if (known) {
     ranges.blocks.delete(key); // keep the most recently used last
     ranges.blocks.set(key, known);
+    const queued = urgent && ranges.queue.find((x) => x.key === key);
+    if (queued) queued.urgent = ++ranges.next;
     return known;
   }
   const start = n * BLOCK;
   const length = Math.min(BLOCK, f.size - start);
   const getConn = state.live ? () => ownerConn(f) : () => (state.rx.token ? (state.rx.asking ? undefined : state.rx.conn || undefined) : null);
-  const wanted = askRange(getConn, state.live ? f.ref : f.uid, start, length);
-  wanted.catch(() => ranges.blocks.delete(key));
+  const wanted = new Promise((resolve, reject) => {
+    ranges.queue.push({
+      key, uid: f.uid, n, resolve, reject, urgent: urgent ? ++ranges.next : 0,
+      ask: () => askRange(getConn, state.live ? f.ref : f.uid, start, length),
+    });
+  });
   ranges.blocks.set(key, wanted);
+  wanted.catch(() => { if (ranges.blocks.get(key) === wanted) ranges.blocks.delete(key); });
+  nextAsk();
   while (ranges.blocks.size > BLOCKS_KEPT) ranges.blocks.delete(ranges.blocks.keys().next().value);
   return wanted;
+}
+
+function nextAsk() {
+  while (ranges.active < ASKS_MAX && ranges.queue.length) {
+    const job = ranges.queue.reduce((a, b) => (b.urgent > a.urgent ? b : a)); // else the oldest
+    ranges.queue.splice(ranges.queue.indexOf(job), 1);
+    ranges.active++;
+    job.ask().then(job.resolve, job.reject).finally(() => { ranges.active--; nextAsk(); });
+  }
+}
+
+function dropQueued(test) {
+  const out = ranges.queue.filter(test);
+  ranges.queue = ranges.queue.filter((x) => !out.includes(x));
+  for (const x of out) { ranges.blocks.delete(x.key); x.reject(new Error('not needed')); }
 }
 
 // One question from the service worker. The answer may be shorter than asked; it then asks on.
@@ -129,7 +162,8 @@ async function answerPlayer(msg, port) {
   if (!canStreamFile(f) || msg.start >= f.size) { port.postMessage({ size: f ? f.size : 0 }); return; }
   try {
     const n = Math.floor(msg.start / BLOCK);
-    const wanted = streamBlock(f, n);
+    dropQueued((x) => !x.urgent && x.uid === f.uid && (x.n < n || x.n > n + BLOCKS_AHEAD));
+    const wanted = streamBlock(f, n, true);
     if (!/^image\//.test(typeOf({ type: f.mime }, f.name)) || !msg.ranged) {
       for (let i = 1; i <= BLOCKS_AHEAD && (n + i) * BLOCK < f.size; i++) streamBlock(f, n + i).catch(() => {});
     }
@@ -144,6 +178,7 @@ async function answerPlayer(msg, port) {
 }
 
 function forgetBlocks() {
+  dropQueued(() => true);
   ranges.blocks.clear();
 }
 

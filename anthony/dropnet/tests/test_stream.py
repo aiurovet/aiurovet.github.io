@@ -1,5 +1,5 @@
 """Playing files before and after picking them up. Needs ffmpeg to make the test films."""
-import hashlib, os, shutil, subprocess, sys
+import hashlib, os, shutil, subprocess, sys, time
 from common import *
 from moov_last import move
 
@@ -92,6 +92,25 @@ def main():
         r.evaluate(f'{VIDEO}.currentTime = 40')
         playing(r, 40.5, 40)
         ok('goes on after the connection drops', True)
+        # a drop while parts are on their way, then a slow return
+        r.evaluate(f'{VIDEO}.currentTime = 5')
+        r.wait_for_function('ranges.active > 0 || ranges.waiting.size > 0', timeout=5000)
+        r.evaluate('state.rx.conn.close()')
+        t = time.time()
+        playing(r, 5.5, 25)
+        ok(f'goes on after a drop in the middle of loading ({time.time() - t:.0f} s)', True)
+        # skipping around quickly
+        for x in range(30):
+            r.evaluate(f'{VIDEO}.currentTime = {(x * 17) % 55}')
+            r.wait_for_timeout(60)
+        r.evaluate(f'{VIDEO}.currentTime = 30')
+        t = time.time()
+        playing(r, 30.5, 25)
+        ok(f'goes on after skipping around ({time.time() - t:.0f} s)', True)
+        # the player gives up: it starts again by itself, at the same place
+        r.evaluate(f"{VIDEO}.src = 'stream/none/0/x'")
+        r.wait_for_function(f'!{VIDEO}.error && {VIDEO}.currentTime > 30', timeout=20000)
+        ok('starts again by itself where it was', True)
         r.evaluate('closePreview()')
         ok('picked-up file is intact', downloads(r, 1) == [sha(film2)])
         # after picking up

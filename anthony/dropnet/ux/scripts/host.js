@@ -518,7 +518,8 @@ async function serveFile(conn, job) {
   }
   while (offset < entry.size) {
     if (!conn.open) break;
-    while (conn.open && dc && dc.bufferedAmount > HIGH_WATER) await drain(dc);
+    const most = () => (Date.now() - ranges.servedAt < 3000 ? LOW_WATER : HIGH_WATER); // leave room for a film being watched
+    while (conn.open && dc && dc.bufferedAmount > most()) await drain(dc);
     while (conn.open && job.windowed && !job.cancelled && offset - job.acked > RELAY_WINDOW) await new Promise((r) => setTimeout(r, 20));
     while (conn.open && conn.bufferSize > 0) await new Promise((r) => setTimeout(r, 20));
     const end = Math.min(offset + CHUNK_SIZE, entry.size);

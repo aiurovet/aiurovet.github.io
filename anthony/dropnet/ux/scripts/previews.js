@@ -297,10 +297,10 @@ function openPreview(f) {
       el.playsInline = true;
       el.preload = 'auto';
       if (thumb && kind === 'video') el.poster = thumb;
-      el.onerror = failed;
-      if (streaming) {
+      if (!streaming) el.onerror = failed;
+      else {
         note = 'Loading from the other device…';
-        watchStream(el, say);
+        watchStream(el, say, src, failed);
       }
       el.muted = false;
       el.volume = 1;
@@ -321,8 +321,40 @@ function openPreview(f) {
 }
 
 // Says how it goes while a file plays from the other device.
-function watchStream(el, say) {
+function watchStream(el, say, src, failed) {
   let timer = 0;
+  let restarts = 0;
+  let played = 0;
+  // Starts the player again where it was, when it gave up or hangs although the room is connected.
+  const restart = () => {
+    if (!el.isConnected) return;
+    if ((!played && el.error) || ++restarts > 4) { failed(); return; }
+    const at = el.currentTime || played;
+    const go = !el.paused || el.error;
+    forgetBlocks();
+    el.src = `${src}?again=${Date.now()}`;
+    el.currentTime = at;
+    if (go) Promise.resolve(el.play()).catch(() => {});
+    say('Loading from the other device…');
+    wait();
+  };
+  el.onerror = () => setTimeout(restart, played ? 1000 : 0);
+  let last = 0;
+  el.addEventListener('timeupdate', () => {
+    if (el.readyState < 2 || el.currentTime === last) return;
+    if (played && !el.seeking && el.currentTime - last > 0 && el.currentTime - last < 1) smooth += el.currentTime - last;
+    last = el.currentTime;
+    played = last || played;
+    if (smooth > 10) { smooth = 0; restarts = 0; }
+  });
+  let smooth = 0;
+  const hang = setInterval(() => {
+    if (!el.isConnected) { clearInterval(hang); return; }
+    if (el.readyState > 2 || el.error) { stuckAt = 0; return; }
+    if (!stuckAt) stuckAt = Date.now();
+    if (Date.now() - Math.max(stuckAt, ranges.cameAt) > 15000 && !ranges.active) { stuckAt = 0; restart(); }
+  }, 1000);
+  let stuckAt = 0;
   let stops = 0;
   const slow = () => say('This is loading slowly. Pick up the file to play it smoothly.');
   const wait = () => { clearTimeout(timer); timer = setTimeout(() => { if (el.isConnected) slow(); }, 10000); };
