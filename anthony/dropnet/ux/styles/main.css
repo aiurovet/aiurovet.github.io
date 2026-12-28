@@ -407,6 +407,11 @@ textarea.text-input {
   height: 1.5em;
   width: 1.5em;
 }
+#nearby:not([hidden]) { margin: 0 0 1.2em; }
+#nearby .live-label { margin: 0 0 0.6em; }
+#nearby-empty[hidden] { display: none; }
+.nearby-device { gap: 0.5em; }
+.invite-actions { margin-top: 1.2em; }
 #guest-files:not([hidden]) { margin: 0 0 1.2em; }
 #guest-files .live-label { margin: 0 0 0.6em; }
 .live-device-cancel {

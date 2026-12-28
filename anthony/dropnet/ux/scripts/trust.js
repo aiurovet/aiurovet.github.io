@@ -29,10 +29,13 @@ function trustedPairs() {
 function savePairs(list) {
   try { localStorage.setItem(TRUST_KEY, JSON.stringify(list.slice(-TRUST_MAX))); } catch (err) { /* storage blocked */ }
   if (currentScreen() === 'settings') renderTrusted();
+  renderNearby();
 }
 
 function removePair(id) {
   savePairs(trustedPairs().filter((p) => p.id !== id));
+  const link = nearby.links.get(id);
+  if (link) { link.conn.close(); dropLink(id, link); }
 }
 
 // Ties every proof to this one connection and room, so it is useless anywhere else.
@@ -44,19 +47,19 @@ function connectionId(conn) {
   return both.every(Boolean) ? both.map((x) => x.toLowerCase()).sort().join('|') : '';
 }
 
-async function proofFor(key, side, nonce, conn) {
+async function proofFor(key, side, nonce, conn, room = state.code) {
   const bytes = new TextEncoder();
   const secret = await crypto.subtle.importKey('raw', bytes.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const mac = await crypto.subtle.sign('HMAC', secret, bytes.encode([side, nonce, state.code, connectionId(conn)].join('\n')));
+  const mac = await crypto.subtle.sign('HMAC', secret, bytes.encode([side, nonce, room, connectionId(conn)].join('\n')));
   return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 // Which of our pairs made this proof? The other side never has to say who it claims to be.
-async function findPair(macs, side, nonce, conn) {
+async function findPair(macs, side, nonce, conn, room) {
   if (!Array.isArray(macs) || !connectionId(conn)) return null;
   const given = new Set(macs.slice(0, TRUST_MAX));
   for (const pair of trustedPairs()) {
-    if (given.has(await proofFor(pair.key, side, nonce, conn))) return pair;
+    if (given.has(await proofFor(pair.key, side, nonce, conn, room))) return pair;
   }
   return null;
 }
@@ -105,14 +108,15 @@ async function answerVerify(conn, msg) {
     for (const f of state.guestFiles) if (f.ownerId === id) f.trusted = true;
     refreshHostReceiver();
   }
-  if (conn.open) conn.send({ t: 'trusted', mac: await proofFor(pair.key, 'host', msg.nonce, conn) });
+  if (conn.open) conn.send({ t: 'trusted', mac: await proofFor(pair.key, 'host', msg.nonce, conn), inbox: myInbox() });
+  renderNearby();
 }
 
 function offerTrust(conn, name) {
   const pair = { id: secureToken(), key: secureToken(), name, at: Date.now(), admit: true };
   conn._pair = pair;
   savePairs([...trustedPairs(), pair]);
-  conn.send({ t: 'trust', key: pair.key, name: state.hostName });
+  conn.send({ t: 'trust', key: pair.key, name: state.hostName, inbox: myInbox() });
   toast(t('{name} is now trusted', { name }));
 }
 
@@ -138,6 +142,8 @@ async function onSenderProof(conn, msg) {
   const pair = await findPair([msg.mac], 'host', nonce, conn);
   if (!pair || state.rx.conn !== conn) return;
   state.rx.pair = pair;
+  conn.send({ t: 'inbox', inbox: myInbox() });
+  rememberInbox(pair, msg.inbox);
   autoSaveTrusted();
 }
 
@@ -146,6 +152,8 @@ function onTrustOffer(msg) {
   const pair = { id: secureToken(), key: msg.key, name: String(msg.name || t('A device')).slice(0, 40), at: Date.now(), admit: false };
   savePairs([...trustedPairs(), pair]);
   state.rx.pair = pair;
+  state.rx.conn.send({ t: 'inbox', inbox: myInbox() });
+  rememberInbox(pair, msg.inbox);
   $('trust-offer-text').textContent = t('{name} trusts this device. Trust it too?', { name: pair.name });
   $('trust-offer').hidden = false;
 }

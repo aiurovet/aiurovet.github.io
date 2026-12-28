@@ -326,6 +326,7 @@ function onHostConnection(conn) {
     if (msg && msg.t === 'ping' && conn.open) conn.send({ t: 'pong' });
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
+    if (msg.t === 'inbox' && conn._pair) rememberInbox(conn._pair, msg.inbox);
     if (msg.t === 'verify') answerVerify(conn, msg).catch(() => {});
     if (msg.t === 'offer') takeOffers(conn, msg.files);
     if (msg.t === 'leave') state.members.delete(conn._token);
@@ -364,6 +365,7 @@ function broadcastManifest(except) {
 }
 
 function renderDevices() {
+  renderNearby();
   const el = $('live-devices');
   const entries = [...state.devices.entries()];
   const away = [...state.members.entries()].filter(([, x]) => x.away);

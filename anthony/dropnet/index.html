@@ -8,41 +8,42 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.66">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.67">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.66">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.66">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.66"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.66"></script>
-	<script src="ux/scripts/i18n.js?v=0.2.66"></script>
-	<script src="ux/scripts/config.js?v=0.2.66"></script>
-	<script src="ux/scripts/state.js?v=0.2.66"></script>
-	<script src="ux/scripts/screens.js?v=0.2.66"></script>
-	<script src="ux/scripts/host-list.js?v=0.2.66"></script>
-	<script src="ux/scripts/folders.js?v=0.2.66"></script>
-	<script src="ux/scripts/host.js?v=0.2.66"></script>
-	<script src="ux/scripts/receiver.js?v=0.2.66"></script>
-	<script src="ux/scripts/storage.js?v=0.2.66"></script>
-	<script src="ux/scripts/session.js?v=0.2.66"></script>
-	<script src="ux/scripts/sharing.js?v=0.2.66"></script>
-	<script src="ux/scripts/trust.js?v=0.2.66"></script>
-	<script src="ux/scripts/chat.js?v=0.2.66"></script>
-	<script src="ux/scripts/notify.js?v=0.2.66"></script>
-	<script src="ux/scripts/receiver-list.js?v=0.2.66"></script>
-	<script src="ux/scripts/scanner.js?v=0.2.66"></script>
-	<script src="ux/scripts/effects.js?v=0.2.66"></script>
-	<script src="ux/scripts/theme.js?v=0.2.66"></script>
-	<script src="ux/scripts/settings.js?v=0.2.66"></script>
-	<script src="ux/scripts/utils.js?v=0.2.66"></script>
-	<script src="ux/scripts/actions.js?v=0.2.66"></script>
-	<script src="ux/scripts/main.js?v=0.2.66"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.67">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.67">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.67"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.67"></script>
+	<script src="ux/scripts/i18n.js?v=0.2.67"></script>
+	<script src="ux/scripts/config.js?v=0.2.67"></script>
+	<script src="ux/scripts/state.js?v=0.2.67"></script>
+	<script src="ux/scripts/screens.js?v=0.2.67"></script>
+	<script src="ux/scripts/host-list.js?v=0.2.67"></script>
+	<script src="ux/scripts/folders.js?v=0.2.67"></script>
+	<script src="ux/scripts/host.js?v=0.2.67"></script>
+	<script src="ux/scripts/receiver.js?v=0.2.67"></script>
+	<script src="ux/scripts/storage.js?v=0.2.67"></script>
+	<script src="ux/scripts/session.js?v=0.2.67"></script>
+	<script src="ux/scripts/sharing.js?v=0.2.67"></script>
+	<script src="ux/scripts/trust.js?v=0.2.67"></script>
+	<script src="ux/scripts/nearby.js?v=0.2.67"></script>
+	<script src="ux/scripts/chat.js?v=0.2.67"></script>
+	<script src="ux/scripts/notify.js?v=0.2.67"></script>
+	<script src="ux/scripts/receiver-list.js?v=0.2.67"></script>
+	<script src="ux/scripts/scanner.js?v=0.2.67"></script>
+	<script src="ux/scripts/effects.js?v=0.2.67"></script>
+	<script src="ux/scripts/theme.js?v=0.2.67"></script>
+	<script src="ux/scripts/settings.js?v=0.2.67"></script>
+	<script src="ux/scripts/utils.js?v=0.2.67"></script>
+	<script src="ux/scripts/actions.js?v=0.2.67"></script>
+	<script src="ux/scripts/main.js?v=0.2.67"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.66" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.67" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -105,6 +106,12 @@
 						<button class="btn small tonal" onclick="Main.onClickSaveText();">Add</button>
 					</div>
 					<button class="btn filled large" id="btn-go-live" onclick="Main.onClickGoLive();">Drop on the network</button>
+				</div>
+
+				<div id="nearby" hidden>
+					<div class="live-label">Send to a trusted device</div>
+					<div id="nearby-list" class="chips" data-i18n-skip></div>
+					<p id="nearby-empty" class="footnote">Trusted devices appear here when they have DropNet open</p>
 				</div>
 
 				<div id="guest-files" hidden>
@@ -474,6 +481,13 @@
 					</label>
 					<label class="settings-row">
 						<span class="settings-row-text">
+							<span class="settings-title">Let trusted devices find this device</span>
+							<span class="settings-desc">They can send to it by name while DropNet is open</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-findable" onchange="Main.onChangeFindable(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
 							<span class="settings-title">Show toasts</span>
 							<span class="settings-desc">Small pop-up messages for events and errors</span>
 						</span>
@@ -575,7 +589,7 @@
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.66</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.67</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -591,6 +605,13 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.67</summary>
+								<ul class="about-list">
+									<li>Send to a trusted device by name: it appears on the Drop files screen while it has DropNet open, with no code or PIN</li>
+									<li>If you already trusted a device, join each other&rsquo;s room once more so they can find each other</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.66</summary>
 								<ul class="about-list">
 									<li>Everyone in the room can add files, not only the device that opened it</li>
@@ -1150,6 +1171,17 @@
 			</div>
 		</div>
 
+		<div id="invite-overlay" class="join-request-overlay" hidden>
+			<div class="join-request-scrim"></div>
+			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="invite-text">
+				<div class="settings-title" id="invite-text" data-i18n-skip></div>
+				<div class="join-request-actions invite-actions">
+					<button class="btn outlined" onclick="Main.onAnswerInvite(false);">Not now</button>
+					<button class="btn filled" onclick="Main.onAnswerInvite(true);">Join</button>
+				</div>
+			</div>
+		</div>
+
 		<div id="scan-overlay" class="join-request-overlay" hidden>
 			<div class="join-request-scrim"></div>
 			<div class="join-request-card card" role="dialog" aria-modal="true" aria-labelledby="scan-title">
@@ -1169,7 +1201,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.66" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.67" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>

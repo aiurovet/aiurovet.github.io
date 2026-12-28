@@ -294,6 +294,7 @@ function renderSettings() {
   $('set-notify-chat').checked = sset.notifyChat;
   $('set-autodl').checked = sset.autoDownload;
   $('set-autotrusted').checked = sset.autoTrusted;
+  $('set-findable').checked = sset.findable;
   renderTrusted();
   $('set-autocopy').checked = sset.autoCopyCode;
   $('set-compact').checked = sset.compactList;

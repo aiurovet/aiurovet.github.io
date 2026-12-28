@@ -192,6 +192,9 @@ function init() {
     returnToRoom();
   }
   playIntro();
+  startNearby();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) startNearby(); });
+  window.addEventListener('online', startNearby);
 }
 
 document.addEventListener('DOMContentLoaded', init);

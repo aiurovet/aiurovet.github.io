@@ -66,6 +66,8 @@ const Main = {
 
   onClickDrop() {
     state.role = 'drop';
+    startNearby();
+    renderNearby();
     showScreen('drop');
     state.filter = 'all';
     renderChips('drop-chips', state.files, state.filter);
@@ -645,6 +647,18 @@ const Main = {
       tag: 'dropnet-test',
     }, true);
     toast(sent ? t('Test notification sent') : t('Notifications are blocked - check this site\'s browser settings'), true);
+  },
+
+  onChangeFindable(on) {
+    state.settings.findable = on;
+    saveSettings();
+    startNearby();
+    renderNearby();
+  },
+
+  onAnswerInvite(yes) {
+    unlockAudio();
+    answerInvite(yes);
   },
 
   onChangeAutoTrusted(on) {
