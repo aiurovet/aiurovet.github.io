@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.74';
+const VERSION = '0.2.75';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const SHELL = [
@@ -138,6 +138,11 @@ async function receiveShare(req) {
   } catch (err) { /* open the app anyway */ }
   return Response.redirect('index.html?shared=1', 303);
 }
+
+// A page that was opened without this worker (first visit, forced reload) asks to be served by it.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.t === 'dropnet-claim') event.waitUntil(self.clients.claim());
+});
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;

@@ -217,7 +217,7 @@ function fillIcon(row, f) {
     box.classList.add('has-thumb');
   }
   box.classList.toggle('is-film', f.category === 'videos' && !!thumb);
-  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name))) && !canStreamFile(f)) return;
+  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name))) && !couldStreamFile(f)) return;
   const main = row.querySelector('.file-main');
   main.classList.add('can-preview');
   main.onclick = (e) => {
@@ -257,6 +257,7 @@ function openPreview(f) {
   const blob = fullBlob(f);
   const thumb = thumbOf(f);
   const streaming = !blob && canStreamFile(f);
+  const soon = !blob && !streaming && couldStreamFile(f);
   const type = blob ? typeOf(blob, f.name) : streaming ? typeOf({ type: f.mime }, f.name) : '';
   let el = null;
   let note = '';
@@ -309,6 +310,15 @@ function openPreview(f) {
       el.src = src;
       Promise.resolve(el.play()).catch(() => {}); // opened by a tap, so it may start
     }
+  } else if (soon) {
+    el = small() || document.createElement('div');
+    note = 'Loading from the other device…';
+    const shown = el;
+    streamReady().then((ready) => {
+      if (!shown.isConnected || $('preview-overlay').hidden) return; // closed meanwhile
+      if (ready) openPreview(f);
+      else say('This is a small preview. Pick up the file to see it in full.');
+    });
   } else if (thumb) {
     el = small();
     if (!blob) note = 'This is a small preview. Pick up the file to see it in full.';
