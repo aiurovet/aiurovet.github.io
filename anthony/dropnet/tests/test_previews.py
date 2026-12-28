@@ -25,6 +25,12 @@ def main():
         h.wait_for_function('state.files.filter((f) => f.thumb).length === 2', timeout=20000)
         ok('picture and film get previews', h.locator('#drop-file-list .has-thumb').count() == 2)
         ok('they are small', h.evaluate('Math.max(...state.files.map((f) => (f.thumb || "").length))') < 40000)
+        h.evaluate('''async () => { const [p, c] = state.files; const plain = async (n, f) => new File([await f.file.arrayBuffer()], n);
+          const e = [await plain('x.png', p), new File(['broken'], 'broken.jpg'), await plain('x.webm', c)].map((file, i) => ({ uid: 900 + i, name: file.name, file }));
+          state.files.push(...e); makeThumbs(e); }''')
+        h.wait_for_function("!!state.files.find((f) => f.name === 'x.png').thumb && !!state.files.find((f) => f.name === 'x.webm').thumb", timeout=25000)
+        ok('works without a file type, and past a broken file', True)
+        h.evaluate('state.files.splice(4); renderDropList()')
         r, q = lab.page('Phone'), lab.page('Tablet')
         lab.join(h, r)
         lab.join(h, q)
@@ -44,7 +50,7 @@ def main():
         r.wait_for_function("(document.querySelector('#preview-body img') || {}).naturalWidth === 1600", timeout=5000)
         ok('after pick-up it opens in full', r.is_hidden('#preview-note'))
         r.evaluate('closePreview()')
-        r.locator('#rx-file-list .has-thumb').nth(1).click()
+        r.locator('#rx-file-list .file-name', has_text='clip.webm').click()
         ok('film plays inside DropNet', r.is_visible('#preview-body video'))
         r.evaluate('closePreview()')
         ok('SVG is never opened', r.evaluate("openPreview(state.rx.files.find((f) => f.name === 'fake.svg')); document.getElementById('preview-overlay').hidden"))

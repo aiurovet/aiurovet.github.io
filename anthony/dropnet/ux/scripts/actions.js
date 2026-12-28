@@ -196,7 +196,7 @@ const Main = {
         to: '',
         name: file.name || 'unnamed',
         size: file.size,
-        mime: file.type || '',
+        mime: typeOf(file),
         category: categorize(file),
         file,
       };

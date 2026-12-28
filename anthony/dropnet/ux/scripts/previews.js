@@ -16,6 +16,21 @@ const THUMB_FORMAT = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const THUMB_SOURCE_MAX = 80 * 1024 * 1024; // do not decode enormous pictures
 const PLAYABLE = /^(image\/(?!svg)|video\/|audio\/)/;
 
+// Phones do not always say what kind of file it is, so fall back to the ending of its name.
+const TYPE_BY_ENDING = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif',
+  bmp: 'image/bmp', heic: 'image/heic', heif: 'image/heif',
+  mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', '3gp': 'video/3gpp',
+  mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac',
+};
+
+function typeOf(file, name) {
+  const type = file.type || '';
+  if (type && type !== 'application/octet-stream') return type;
+  const ending = String(name || file.name || '').toLowerCase().split('.').pop();
+  return TYPE_BY_ENDING[ending] || type;
+}
+
 let thumbWork = Promise.resolve();
 
 function goodThumb(data) {
@@ -27,25 +42,59 @@ function makeThumbs(entries) {
   for (const entry of entries) {
     thumbWork = thumbWork.then(async () => {
       if (!shareByUid(entry.uid)) return; // removed meanwhile
-      const canvas = await drawThumb(entry.file).catch(() => null);
-      if (!canvas) return;
-      const data = canvas.toDataURL('image/jpeg', 0.7);
-      if (!goodThumb(data)) return;
+      const data = await thumbData(entry.file, entry.name);
+      if (!data) return;
       entry.thumb = data;
       paintThumb(entry.uid);
       shareThumbs();
-    });
+    }).catch(() => {}); // one odd file must not stop the rest
   }
 }
 
-async function drawThumb(file) {
-  const type = file.type || '';
-  if (/^image\/(?!svg)/.test(type) && file.size <= THUMB_SOURCE_MAX) {
-    const bmp = await createImageBitmap(file);
-    try { return shrink(bmp, bmp.width, bmp.height); } finally { bmp.close(); }
+// The sender could not make one, but we have the file now and may be able to.
+function thumbAfterPickup(f, blob) {
+  if (thumbOf(f)) return;
+  thumbWork = thumbWork.then(async () => {
+    const data = await thumbData(blob, f.name);
+    if (!data || !state.rx.saves.has(f.uid)) return;
+    state.rx.thumbs.set(f.uid, data);
+    paintThumb(f.uid);
+  }).catch(() => {});
+}
+
+async function thumbData(file, name) {
+  const canvas = await drawThumb(file, typeOf(file, name)).catch(() => null);
+  if (!canvas) return '';
+  for (const quality of [0.72, 0.5, 0.3]) {
+    const data = canvas.toDataURL('image/jpeg', quality);
+    if (goodThumb(data)) return data;
   }
-  if (type.startsWith('video/')) return videoFrame(file);
+  return '';
+}
+
+async function drawThumb(file, type) {
+  if (/^image\/(?!svg)/.test(type) && file.size <= THUMB_SOURCE_MAX) {
+    try {
+      const bmp = await createImageBitmap(file);
+      try { return shrink(bmp, bmp.width, bmp.height); } finally { bmp.close(); }
+    } catch (err) {
+      return imageElement(file, type); // Safari opens HEIC photos only this way
+    }
+  }
+  if (type.startsWith('video/')) return videoFrame(file, type);
   return null;
+}
+
+function imageElement(file, type) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file.type === type ? file : file.slice(0, file.size, type));
+    const done = (canvas) => { clearTimeout(timer); URL.revokeObjectURL(url); resolve(canvas); };
+    const timer = setTimeout(() => done(null), 10000);
+    img.onload = () => { try { done(shrink(img, img.naturalWidth, img.naturalHeight)); } catch (err) { done(null); } };
+    img.onerror = () => done(null);
+    img.src = url;
+  });
 }
 
 function shrink(source, w, h) {
@@ -61,25 +110,47 @@ function shrink(source, w, h) {
   return canvas;
 }
 
-function videoFrame(file) {
+// Phones load video data only when it plays, so this plays it silently for a moment.
+function videoFrame(file, type) {
   return new Promise((resolve) => {
     const video = document.createElement('video');
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(file.type === type ? file : file.slice(0, file.size, type));
+    let over = false;
     const done = (canvas) => {
+      if (over) return;
+      over = true;
       clearTimeout(timer);
+      video.pause();
       video.removeAttribute('src');
       video.load();
+      video.remove();
       URL.revokeObjectURL(url);
       resolve(canvas);
     };
-    const timer = setTimeout(() => done(null), 8000);
+    const grab = () => {
+      if (over || video.readyState < 2 || !video.videoWidth) return;
+      try { done(shrink(video, video.videoWidth, video.videoHeight)); } catch (err) { done(null); }
+    };
+    const timer = setTimeout(() => { grab(); done(null); }, 10000);
     video.muted = true;
+    video.defaultMuted = true;
     video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('muted', '');
     video.preload = 'auto';
+    // Some phones skip videos that are not on the page.
+    video.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none';
     video.onerror = () => done(null);
-    video.onloadeddata = () => { video.currentTime = Math.min(1, (video.duration || 0) / 2); };
-    video.onseeked = () => { try { done(shrink(video, video.videoWidth, video.videoHeight)); } catch (err) { done(null); } };
+    video.onloadedmetadata = () => {
+      const at = Math.min(1, (Number.isFinite(video.duration) ? video.duration : 0) / 2); // the first frame is often black
+      video.onseeked = () => setTimeout(grab, 60);
+      try { video.currentTime = at; } catch (err) { /* playing also works */ }
+      Promise.resolve(video.play()).catch(() => {});
+    };
+    video.ontimeupdate = () => { if (video.currentTime > 0.3) grab(); };
+    document.body.appendChild(video);
     video.src = url;
+    video.load();
   });
 }
 
@@ -145,11 +216,17 @@ function fillIcon(row, f) {
     box.appendChild(img);
     box.classList.add('has-thumb');
   }
-  if (!thumb && !(full && PLAYABLE.test(full.type))) return;
+  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name)))) return;
+  const main = row.querySelector('.file-main');
+  main.classList.add('can-preview');
+  main.onclick = (e) => {
+    if (e.target.closest('select, button') || (state.rx.selecting && row.dataset.share !== '1')) return;
+    openPreview(f);
+  };
   box.setAttribute('role', 'button');
   box.tabIndex = 0;
   box.setAttribute('aria-label', t('Preview') + ': ' + f.name);
-  box.onclick = (e) => { e.stopPropagation(); openPreview(f); };
+  box.onclick = (e) => { if (state.rx.selecting && row.dataset.share !== '1') return; e.stopPropagation(); openPreview(f); };
   box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(f); } };
 }
 
@@ -178,15 +255,27 @@ function openPreview(f) {
   const box = $('preview-body');
   const blob = fullBlob(f);
   const thumb = thumbOf(f);
+  const type = blob ? typeOf(blob, f.name) : '';
   let el = null;
-  if (blob && PLAYABLE.test(blob.type)) {
-    previewUrl = URL.createObjectURL(blob);
-    const kind = blob.type.split('/')[0];
+  const note = blob ? '' : 'This is a small preview. Pick up the file to see it in full.';
+  if (blob && PLAYABLE.test(type)) {
+    previewUrl = URL.createObjectURL(blob.type === type ? blob : blob.slice(0, blob.size, type));
+    const kind = type.split('/')[0];
     el = document.createElement(kind === 'image' ? 'img' : kind);
     if (kind !== 'image') { el.controls = true; el.playsInline = true; }
     if (kind === 'image') el.alt = f.name;
     // Some formats cannot be shown by every browser: fall back to the small picture.
-    el.onerror = () => { if (thumb && el.src !== thumb && el.tagName === 'IMG') el.src = thumb; };
+    el.onerror = () => {
+      el.onerror = null;
+      $('preview-note').textContent = t('This browser cannot show this file, but the file itself is fine.');
+      $('preview-note').hidden = false;
+      el.remove();
+      if (!thumb) return;
+      const small = document.createElement('img');
+      small.alt = f.name;
+      small.src = thumb;
+      box.appendChild(small);
+    };
     el.src = previewUrl;
   } else if (thumb) {
     el = document.createElement('img');
@@ -196,7 +285,8 @@ function openPreview(f) {
   if (!el) return;
   box.appendChild(el);
   $('preview-name').textContent = f.name;
-  $('preview-note').hidden = !!blob;
+  $('preview-note').hidden = !note;
+  if (note) $('preview-note').textContent = t(note);
   $('preview-overlay').hidden = false;
   requestAnimationFrame(() => $('preview-overlay').classList.add('open'));
 }
