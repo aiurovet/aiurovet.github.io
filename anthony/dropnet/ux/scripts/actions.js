@@ -151,6 +151,48 @@ const Main = {
     $('file-input').click();
   },
 
+  onClickCamera() {
+    openCamera();
+  },
+
+  onCloseCamera() {
+    closeCamera();
+  },
+
+  onTakePhoto() {
+    takePhoto();
+  },
+
+  onRecordVideo() {
+    startRecording();
+  },
+
+  onStopVideo() {
+    stopRecording();
+  },
+
+  onFlipCamera() {
+    flipCamera();
+  },
+
+  onAddFromCamera() {
+    addFromCamera();
+  },
+
+  onClickPaste() {
+    pasteFromButton();
+  },
+
+  onChangeShrink(on) {
+    state.settings.shrinkPhotos = on;
+    saveSettings();
+    showShrinkSwitches();
+  },
+
+  onStepPhoto(by) {
+    stepPhoto(by);
+  },
+
   onClickAddFolder() {
     $('folder-input').click();
   },
@@ -185,8 +227,23 @@ const Main = {
     onHostFilesChanged();
   },
 
-  onFilesChosen(fileList) {
+  async onFilesChosen(fileList) {
     if (isGuest() && !guestCanShare()) { toast(t('Not connected')); return; }
+    if (state.settings.shrinkPhotos && [...fileList].some(canShrink)) {
+      const chosen = [...fileList]; // the input is emptied meanwhile
+      const guest = isGuest();
+      const room = state.rx.token;
+      toast(t('Making photos smaller\u2026'));
+      const made = await smallerPhotos(chosen);
+      if (guest !== isGuest() || (guest && (!guestCanShare() || room !== state.rx.token))) return; // left meanwhile
+      Main.addFiles(made.files);
+      if (made.before) toast(t('Photos made smaller: {a} to {b}', { a: formatSize(made.before), b: formatSize(made.after) }));
+      return;
+    }
+    Main.addFiles(fileList);
+  },
+
+  addFiles(fileList) {
     const target = myShares();
     const entries = [];
     let added = 0;

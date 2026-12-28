@@ -240,7 +240,7 @@ function resetReceiver() {
   rx.selected = new Set();
   rx.zip = null;
   state.offers = [];
-  $('btn-offer').hidden = true;
+  $('btn-offer').hidden = $('btn-camera-rx').hidden = $('btn-paste-rx').hidden = true;
   rx.token = '';
   rx.texts = [];
   clearChat();

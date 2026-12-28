@@ -114,6 +114,10 @@ function init() {
     Main.onFolderChosen(chosen);
   });
   $('btn-add-folder').hidden = !('webkitdirectory' in folderInput);
+  $('btn-camera').hidden = !canUseCamera();
+  $('btn-paste').hidden = !canPasteButton();
+  showShrinkSwitches();
+  installPhotoSwipe();
   $('btn-scan').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   document.addEventListener('paste', onGlobalPaste);
   document.addEventListener('visibilitychange', onReturn);

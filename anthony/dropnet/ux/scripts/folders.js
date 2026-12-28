@@ -33,8 +33,7 @@ function onGlobalPaste(e) {
   const files = [...e.clipboardData.files].map((f) => {
     // Browsers call every pasted screenshot "image.png".
     if (!/^image\.\w+$/i.test(f.name)) return f;
-    const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '-');
-    return new File([f], `Pasted image ${stamp}.${f.name.split('.').pop()}`, { type: f.type });
+    return new File([f], pastedImageName(f.type || 'image/png'), { type: f.type });
   });
   const text = files.length ? '' : e.clipboardData.getData('text/plain').trim();
   if (!files.length && (!text || guest)) return;

@@ -222,13 +222,13 @@ function fillIcon(row, f) {
   main.classList.add('can-preview');
   main.onclick = (e) => {
     if (e.target.closest('select, button') || (state.rx.selecting && row.dataset.share !== '1')) return;
-    openPreview(f);
+    openPreview(f, row);
   };
   box.setAttribute('role', 'button');
   box.tabIndex = 0;
   box.setAttribute('aria-label', t('Preview') + ': ' + f.name);
-  box.onclick = (e) => { if (state.rx.selecting && row.dataset.share !== '1') return; e.stopPropagation(); openPreview(f); };
-  box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(f); } };
+  box.onclick = (e) => { if (state.rx.selecting && row.dataset.share !== '1') return; e.stopPropagation(); openPreview(f, row); };
+  box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(f, row); } };
 }
 
 // A preview arrived later: update the row without rebuilding the list.
@@ -251,8 +251,67 @@ function fullBlob(f) {
 
 let previewUrl = '';
 
-function openPreview(f) {
-  closePreview();
+/* Moving between the photos of a list */
+
+const album = { list: '', uid: 0 };
+
+function isPhoto(f) {
+  const blob = fullBlob(f);
+  return /^image\/(?!svg)/.test(typeOf(blob || { type: f.mime }, f.name)) && !!(blob || thumbOf(f) || couldStreamFile(f));
+}
+
+function rowFile(row) {
+  const list = row.dataset.share === '1' ? state.files : state.rx.files;
+  return list.find((x) => x.uid === Number(row.dataset.uid));
+}
+
+// The photos as they are listed now, so sorting, filters and new files are respected.
+function albumRows() {
+  const list = album.list && $(album.list);
+  return list ? [...list.querySelectorAll('.file-row[data-uid]')].filter((row) => { const f = rowFile(row); return f && isPhoto(f); }) : [];
+}
+
+function showSteps() {
+  const rows = albumRows();
+  const i = rows.findIndex((row) => Number(row.dataset.uid) === album.uid);
+  const on = i >= 0 && rows.length > 1;
+  $('preview-steps').hidden = !on;
+  $('preview-body').classList.toggle('has-steps', on);
+  if (!on) return;
+  $('preview-count').textContent = `${i + 1} / ${rows.length}`;
+  $('btn-prev-photo').disabled = i === 0;
+  $('btn-next-photo').disabled = i === rows.length - 1;
+}
+
+function stepPhoto(by) {
+  const rows = albumRows();
+  const i = rows.findIndex((row) => Number(row.dataset.uid) === album.uid);
+  const row = i < 0 ? null : rows[i + by];
+  if (!row) return false;
+  openPreview(rowFile(row), row);
+  return true;
+}
+
+function installPhotoSwipe() {
+  const box = $('preview-body');
+  let from = null;
+  box.addEventListener('touchstart', (e) => {
+    from = e.touches.length === 1 && !$('preview-steps').hidden ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  box.addEventListener('touchend', (e) => {
+    if (!from || e.touches.length || (window.visualViewport && window.visualViewport.scale > 1.05)) return; // zoomed in: they look around
+    const dx = e.changedTouches[0].clientX - from.x;
+    const dy = e.changedTouches[0].clientY - from.y;
+    from = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) stepPhoto(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+
+function openPreview(f, row = null) {
+  clearPreview();
+  const list = row && isPhoto(f) && row.closest('[id]');
+  album.list = list ? list.id : '';
+  album.uid = row ? Number(row.dataset.uid) : 0;
   const box = $('preview-body');
   const blob = fullBlob(f);
   const thumb = thumbOf(f);
@@ -321,15 +380,16 @@ function openPreview(f) {
     const shown = el;
     streamReady().then((ready) => {
       if (!shown.isConnected || $('preview-overlay').hidden) return; // closed meanwhile
-      if (ready) openPreview(f);
+      if (ready) openPreview(f, row);
       else say('This is a small preview. Pick up the file to see it in full.');
     });
   } else if (thumb) {
     el = small();
     if (!blob) note = 'This is a small preview. Pick up the file to see it in full.';
   }
-  if (!el) return;
+  if (!el) { closePreview(); return; }
   box.appendChild(el);
+  showSteps();
   $('preview-name').textContent = f.name;
   say(note);
   $('preview-overlay').hidden = false;
@@ -411,11 +471,15 @@ function closePreview() {
   if (ov.hidden) return false;
   ov.classList.remove('open');
   ov.hidden = true;
+  clearPreview();
+  return true;
+}
+
+function clearPreview() {
   const player = $('preview-body').querySelector('video, audio');
   if (player) stopPlayer(player);
   $('preview-body').innerHTML = '';
   forgetBlocks();
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = '';
-  return true;
 }

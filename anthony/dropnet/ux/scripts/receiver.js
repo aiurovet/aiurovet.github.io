@@ -140,6 +140,8 @@ function onRxData(msg) {
       rx.hostCanTake = /^\d+(\.\d+)*$/.test(msg.version) && compareVersions(msg.version, '0.2.66') >= 0;
       rx.hostHasPreviews = rx.hostCanTake && compareVersions(msg.version, '0.2.68') >= 0;
       $('btn-offer').hidden = !rx.hostCanTake;
+      $('btn-camera-rx').hidden = !rx.hostCanTake || !canUseCamera();
+      $('btn-paste-rx').hidden = !rx.hostCanTake || !canPasteButton();
       sendOffers();
       shareThumbs();
       claimRoom();

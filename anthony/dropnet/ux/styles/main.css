@@ -577,6 +577,25 @@ html .file-icon.has-thumb {
   font-weight: 700;
   padding: 1.5em 2em;
 }
+.camera-card { max-width: min(94vw, 36em); }
+.camera-view {
+  background: #000;
+  border-radius: var(--shape-m);
+  display: block;
+  margin: 0.8em 0 0;
+  max-height: 60vh;
+  min-height: 12em;
+  object-fit: contain;
+  width: 100%;
+}
+.camera-view[hidden] { display: none; }
+.camera-view.mirrored { transform: scaleX(-1); }
+.camera-actions { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 0.8em; }
+.camera-actions .btn { flex: 1 1 auto; }
+.preview-steps { align-items: center; display: flex; gap: 1em; justify-content: center; margin-top: 0.8em; }
+.preview-steps .footnote { margin: 0; }
+.preview-body.has-steps { touch-action: pan-y pinch-zoom; }
+.shrink-row { align-items: center; cursor: pointer; display: flex; gap: 1em; justify-content: space-between; margin: 0.9em 0.2em; }
 .scan-video {
   aspect-ratio: 1;
   background: #000;

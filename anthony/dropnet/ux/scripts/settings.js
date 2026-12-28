@@ -289,6 +289,7 @@ function renderSettings() {
   $('set-toasts').checked = sset.toasts;
   $('set-remcode').checked = sset.rememberCode;
   $('set-wake').checked = sset.wakeLock;
+  showShrinkSwitches();
   $('set-notify').checked = sset.notifyFiles;
   $('set-notify-transfers').checked = sset.notifyTransfers;
   $('set-notify-chat').checked = sset.notifyChat;

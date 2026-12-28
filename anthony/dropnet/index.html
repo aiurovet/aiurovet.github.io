@@ -8,45 +8,47 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="DropNet">
-	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.76">
+	<link rel="apple-touch-icon" href="ux/images/dropnet-192.png?v=0.2.77">
 	<title>DropNet - drop files on the network</title>
-	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.76">
-	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.76">
-	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.76"></script>
-	<script src="ux/scripts/vendor/qrcode.js?v=0.2.76"></script>
-	<script src="ux/scripts/i18n.js?v=0.2.76"></script>
-	<script src="ux/scripts/config.js?v=0.2.76"></script>
-	<script src="ux/scripts/state.js?v=0.2.76"></script>
-	<script src="ux/scripts/screens.js?v=0.2.76"></script>
-	<script src="ux/scripts/host-list.js?v=0.2.76"></script>
-	<script src="ux/scripts/folders.js?v=0.2.76"></script>
-	<script src="ux/scripts/host.js?v=0.2.76"></script>
-	<script src="ux/scripts/receiver.js?v=0.2.76"></script>
-	<script src="ux/scripts/storage.js?v=0.2.76"></script>
-	<script src="ux/scripts/session.js?v=0.2.76"></script>
-	<script src="ux/scripts/sharing.js?v=0.2.76"></script>
-	<script src="ux/scripts/trust.js?v=0.2.76"></script>
-	<script src="ux/scripts/stream.js?v=0.2.76"></script>
-	<script src="ux/scripts/previews.js?v=0.2.76"></script>
-	<script src="ux/scripts/history.js?v=0.2.76"></script>
-	<script src="ux/scripts/nearby.js?v=0.2.76"></script>
-	<script src="ux/scripts/chat.js?v=0.2.76"></script>
-	<script src="ux/scripts/notify.js?v=0.2.76"></script>
-	<script src="ux/scripts/receiver-list.js?v=0.2.76"></script>
-	<script src="ux/scripts/scanner.js?v=0.2.76"></script>
-	<script src="ux/scripts/effects.js?v=0.2.76"></script>
-	<script src="ux/scripts/theme.js?v=0.2.76"></script>
-	<script src="ux/scripts/settings.js?v=0.2.76"></script>
-	<script src="ux/scripts/utils.js?v=0.2.76"></script>
-	<script src="ux/scripts/actions.js?v=0.2.76"></script>
-	<script src="ux/scripts/main.js?v=0.2.76"></script>
+	<link rel="shortcut icon" type="image/svg+xml" href="ux/images/dropnet.svg?v=0.2.77">
+	<link rel="stylesheet" href="ux/styles/main.css?v=0.2.77">
+	<script src="ux/scripts/vendor/peerjs.min.js?v=0.2.77"></script>
+	<script src="ux/scripts/vendor/qrcode.js?v=0.2.77"></script>
+	<script src="ux/scripts/i18n.js?v=0.2.77"></script>
+	<script src="ux/scripts/config.js?v=0.2.77"></script>
+	<script src="ux/scripts/state.js?v=0.2.77"></script>
+	<script src="ux/scripts/screens.js?v=0.2.77"></script>
+	<script src="ux/scripts/host-list.js?v=0.2.77"></script>
+	<script src="ux/scripts/folders.js?v=0.2.77"></script>
+	<script src="ux/scripts/host.js?v=0.2.77"></script>
+	<script src="ux/scripts/receiver.js?v=0.2.77"></script>
+	<script src="ux/scripts/storage.js?v=0.2.77"></script>
+	<script src="ux/scripts/session.js?v=0.2.77"></script>
+	<script src="ux/scripts/sharing.js?v=0.2.77"></script>
+	<script src="ux/scripts/trust.js?v=0.2.77"></script>
+	<script src="ux/scripts/stream.js?v=0.2.77"></script>
+	<script src="ux/scripts/previews.js?v=0.2.77"></script>
+	<script src="ux/scripts/photos.js?v=0.2.77"></script>
+	<script src="ux/scripts/history.js?v=0.2.77"></script>
+	<script src="ux/scripts/nearby.js?v=0.2.77"></script>
+	<script src="ux/scripts/chat.js?v=0.2.77"></script>
+	<script src="ux/scripts/notify.js?v=0.2.77"></script>
+	<script src="ux/scripts/receiver-list.js?v=0.2.77"></script>
+	<script src="ux/scripts/scanner.js?v=0.2.77"></script>
+	<script src="ux/scripts/camera.js?v=0.2.77"></script>
+	<script src="ux/scripts/effects.js?v=0.2.77"></script>
+	<script src="ux/scripts/theme.js?v=0.2.77"></script>
+	<script src="ux/scripts/settings.js?v=0.2.77"></script>
+	<script src="ux/scripts/utils.js?v=0.2.77"></script>
+	<script src="ux/scripts/actions.js?v=0.2.77"></script>
+	<script src="ux/scripts/main.js?v=0.2.77"></script>
 </head>
 <body>
 	<div id="app">
 
 		<header class="app-bar">
 			<div class="app-bar-title" id="app-bar-title">
-				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.76" alt="">
+				<img class="app-bar-logo" src="ux/images/dropnet.svg?v=0.2.77" alt="">
 				<span>DropNet</span>
 			</div>
 			<button class="app-bar-action" id="btn-settings" onclick="Main.onClickSettings();" aria-label="Settings">
@@ -101,9 +103,15 @@
 				<div class="drop-actions" id="drop-actions">
 					<div class="add-row">
 						<button class="btn tonal" id="btn-add-files" onclick="Main.onClickAddFiles();">+ Add files</button>
+						<button class="btn tonal" id="btn-camera" onclick="Main.onClickCamera();">Take photo or video</button>
+						<button class="btn tonal" id="btn-paste" onclick="Main.onClickPaste();">Paste</button>
 						<button class="btn tonal" id="btn-add-folder" onclick="Main.onClickAddFolder();">+ Add folder</button>
 						<button class="btn tonal" id="btn-add-text" onclick="Main.onClickAddText();">+ Add text or link</button>
 					</div>
+					<label class="shrink-row">
+						<span>Make photos smaller before sending</span>
+						<span class="switch"><input type="checkbox" id="drop-shrink" onchange="Main.onChangeShrink(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
 					<div id="text-composer" class="text-composer" hidden>
 						<textarea id="text-draft" class="text-input" rows="3" placeholder="Type or paste text or a link" aria-label="Type or paste text or a link"></textarea>
 						<button class="btn small tonal" onclick="Main.onClickSaveText();">Add</button>
@@ -175,6 +183,8 @@
 					<button class="btn small tonal" id="btn-pick-all" onclick="Main.onClickPickUpAll();">Pick up all files</button>
 					<button class="btn small tonal" id="btn-select" onclick="Main.onClickSelect(true);" hidden>Select</button>
 					<button class="btn small tonal" id="btn-offer" onclick="Main.onClickAddFiles();" hidden>+ Add files</button>
+					<button class="btn small tonal" id="btn-camera-rx" onclick="Main.onClickCamera();" hidden>Take photo or video</button>
+					<button class="btn small tonal" id="btn-paste-rx" onclick="Main.onClickPaste();" hidden>Paste</button>
 					<button class="btn small tonal" id="btn-chat-rx" onclick="Main.onClickChat();" hidden data-i18n-skip>Chat</button>
 					<button class="btn small filled" id="btn-reconnect" onclick="Main.onClickReconnect();" hidden>Reconnect</button>
 				</div>
@@ -499,6 +509,13 @@
 					</label>
 					<label class="settings-row">
 						<span class="settings-row-text">
+							<span class="settings-title">Make photos smaller before sending</span>
+							<span class="settings-desc">Sends a smaller JPEG copy of large photos. It leaves out details such as where the photo was taken. Your originals stay as they are</span>
+						</span>
+						<span class="switch"><input type="checkbox" id="set-shrink" onchange="Main.onChangeShrink(this.checked);"><span class="switch-track"><span class="switch-thumb"></span></span></span>
+					</label>
+					<label class="settings-row">
+						<span class="settings-row-text">
 							<span class="settings-title">Remember last room code</span>
 							<span class="settings-desc">Fill it in when you next open Pick up files</span>
 						</span>
@@ -608,7 +625,7 @@
 								notifications for new files, toasts, auto-copy code, last-room memory, keep-screen-awake,
 								custom device name, bundled offline app shell, Check for updates and Install app</li>
 						</ul>
-					<p class="about-version">Current version: <b id="about-version">v0.2.76</b></p>
+					<p class="about-version">Current version: <b id="about-version">v0.2.77</b></p>
 						<div class="about-actions">
 							<button class="btn tonal" id="btn-check-updates" onclick="Main.onClickCheckUpdates();">Check for updates</button>
 							<button class="btn filled" id="btn-install-app" onclick="Main.onClickInstallApp();">Install app</button>
@@ -624,6 +641,15 @@
 						</summary>
 						<div class="collapsible-body">
 							<details class="version-details" open>
+								<summary class="version-summary">0.2.77</summary>
+								<ul class="about-list">
+									<li>Take a photo or record a video inside DropNet and send it</li>
+									<li>Paste button: send a copied picture, screenshot or text without a keyboard</li>
+									<li>Make photos smaller before sending: off unless you switch it on, and your originals stay as they are</li>
+									<li>Swipe through photos in the preview, or use the arrows</li>
+								</ul>
+							</details>
+							<details class="version-details">
 								<summary class="version-summary">0.2.76</summary>
 								<ul class="about-list">
 									<li>Videos that need a faster connection than you have are no longer half-played: DropNet says so, and you can pick up the file to watch it</li>
@@ -1268,6 +1294,11 @@
 					<button class="app-bar-action setting-info-close" onclick="Main.onClosePreview();" aria-label="Close"><span class="icon" data-icon="close"></span></button>
 				</div>
 				<div id="preview-body" class="preview-body"></div>
+				<div id="preview-steps" class="preview-steps" hidden>
+					<button id="btn-prev-photo" class="btn small tonal" onclick="Main.onStepPhoto(-1);" aria-label="Previous photo">&#8592;</button>
+					<span id="preview-count" class="footnote" data-i18n-skip></span>
+					<button id="btn-next-photo" class="btn small tonal" onclick="Main.onStepPhoto(1);" aria-label="Next photo">&#8594;</button>
+				</div>
 				<p id="preview-note" class="footnote" data-i18n-skip></p>
 			</div>
 		</div>
@@ -1279,6 +1310,27 @@
 				<div class="join-request-actions invite-actions">
 					<button class="btn outlined" onclick="Main.onAnswerInvite(false);">Not now</button>
 					<button class="btn filled" onclick="Main.onAnswerInvite(true);">Join</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="camera-overlay" class="join-request-overlay" hidden>
+			<div class="join-request-scrim"></div>
+			<div class="join-request-card card camera-card" role="dialog" aria-modal="true" aria-labelledby="camera-title">
+				<div class="setting-info-head">
+					<div class="settings-title" id="camera-title">Take photo or video</div>
+					<button class="app-bar-action setting-info-close" onclick="Main.onCloseCamera();" aria-label="Close"><span class="icon" data-icon="close"></span></button>
+				</div>
+				<video id="camera-video" class="camera-view" playsinline muted></video>
+				<div id="camera-review" class="preview-body" hidden></div>
+				<p id="camera-status" class="footnote" role="status" data-i18n-skip></p>
+				<div class="camera-actions">
+					<button class="btn filled" id="btn-cam-photo" onclick="Main.onTakePhoto();">Take photo</button>
+					<button class="btn tonal" id="btn-cam-record" onclick="Main.onRecordVideo();">Record video</button>
+					<button class="btn filled danger" id="btn-cam-stop" onclick="Main.onStopVideo();" hidden>Stop</button>
+					<button class="btn outlined" id="btn-cam-flip" onclick="Main.onFlipCamera();" hidden>Switch camera</button>
+					<button class="btn outlined" id="btn-cam-again" onclick="Main.onClickCamera();" hidden>Retake</button>
+					<button class="btn filled" id="btn-cam-add" onclick="Main.onAddFromCamera();" hidden>Add</button>
 				</div>
 			</div>
 		</div>
@@ -1302,7 +1354,7 @@
 
 		<div id="intro" class="intro-overlay" hidden>
 			<div class="intro-logo">
-				<img src="ux/images/dropnet.svg?v=0.2.76" alt="DropNet">
+				<img src="ux/images/dropnet.svg?v=0.2.77" alt="DropNet">
 				<i></i><i></i><i></i><i></i>
 			</div>
 			<div class="intro-title">DropNet</div>
