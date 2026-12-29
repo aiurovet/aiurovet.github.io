@@ -371,28 +371,22 @@ function renderSettings() {
     const match = !q || settingCardText(activeInfoCard).replace(/\s+/g, ' ').includes(q);
     activeInfoCard.hidden = searching ? !match : false;
   }
-  showNews(searching);
   const empty = $('settings-search-empty');
   if (empty) empty.hidden = !(searching && visibleCount === 0);
 }
 
-const NEWS_SHOWN = 5;
-let allNews = false;
-
-function showNews(searching) {
-  const versions = document.querySelectorAll('.version-details');
-  versions.forEach((el, i) => { el.hidden = i >= NEWS_SHOWN && !allNews && !searching; });
-  $('btn-older').hidden = searching || versions.length <= NEWS_SHOWN;
-  $('btn-older').textContent = t(allNews ? 'Hide older versions' : 'Show older versions');
-  $('btn-older').setAttribute('aria-expanded', String(allNews));
-}
-
-function toggleOlderNews() {
-  allNews = !allNews;
-  showNews(false);
-  // Showing: on to the first older one. Hiding: the list gets much shorter, so stay with the button.
-  if (allNews) document.querySelectorAll('.version-details')[NEWS_SHOWN].querySelector('summary').focus();
-  else $('btn-older').scrollIntoView({ block: 'center' });
+// The latest versions are part of the page. The many older ones are fetched when they are asked for.
+async function loadOlderNews(drop) {
+  const list = drop.querySelector('.older-list');
+  if (!drop.open || list.children.length) return;
+  try {
+    const res = await fetch('ux/older-versions.html?v=' + VERSION);
+    if (!res.ok) throw new Error(res.status);
+    list.innerHTML = await res.text();
+  } catch (err) {
+    drop.open = false; // opening it again tries again
+    toast(t('Something went wrong - try again'));
+  }
 }
 
 function saveSettings() {
