@@ -70,8 +70,8 @@ function markBlocked(pairId) {
 }
 
 // A call that was answered but never came through. Without an answer the device is just offline.
-function noteFailedCall(conn, pairId, wasOpen) {
-  if (wasOpen || !conn.peerConnection || !conn.peerConnection.remoteDescription) return;
+function noteFailedCall(conn, pc, pairId, wasOpen) {
+  if (wasOpen || !pc || !pc.remoteDescription) return;
   const known = pairId || (trustedPairs().find((p) => p.inbox && p.inbox === conn.peer) || {}).id;
   if (known) markBlocked(known);
 }

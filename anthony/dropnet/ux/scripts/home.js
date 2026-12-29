@@ -9,7 +9,7 @@
 
 /* HOME: PEOPLE */
 
-const home = { person: '', group: '', notices: [] };
+const home = { person: '', group: '', learnFrom: '' };
 const NOTICES_KEY = 'dropnet-notices';
 
 // 'online' | 'blocked' (DropNet is open there, but a network is in the way) | 'offline'
@@ -431,6 +431,7 @@ function dropNotice(id) {
 function openLearn(part) {
   for (const id of ['person-overlay', 'blocked-overlay']) closeCard(id);
   home.person = '';
+  home.learnFrom = currentScreen();
   showScreen('learn');
   for (const el of document.querySelectorAll('#screen-learn details')) el.open = el.id === 'learn-' + part;
   if (part) $('learn-' + part).scrollIntoView({ block: 'start' });

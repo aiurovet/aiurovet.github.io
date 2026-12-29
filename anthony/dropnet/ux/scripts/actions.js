@@ -27,6 +27,7 @@ const Main = {
       showScreen(under || 'home');
       return;
     }
+    if (currentScreen() === 'learn' && home.learnFrom === 'settings') { Main.onClickSettings(); return; }
     // Settings and Chat sit on top of an open room, so closing them must not close the room.
     const back = sessionScreen();
     if (back && ['settings', 'chat', 'learn'].includes(currentScreen())) {
@@ -97,13 +98,6 @@ const Main = {
 
   onClickLearn(part) {
     openLearn(part || '');
-  },
-
-  // From About: the home screen, unless that would close an open room.
-  onClickPeople() {
-    if (sessionScreen()) { openLearn(''); return; }
-    showScreen('home');
-    $('btn-learn').scrollIntoView({ block: 'center' });
   },
 
   onClickShowCode() {

@@ -672,7 +672,6 @@ html .file-icon.has-thumb {
 .steps { margin: 0.5em 0; padding-inline-start: 1.4em; }
 .steps li { margin: 0.3em 0; }
 .home-label { margin: 1em 0 0.6em; }
-#btn-learn { display: block; margin: 0.4em auto; }
 .person-open { align-items: center; background: none; border: none; color: inherit; cursor: pointer; display: flex; flex: 1; font: inherit; gap: 0.7em; min-height: 2.8em; min-width: 0; padding: 0; text-align: start; }
 .person-main b { -webkit-box-orient: vertical; display: -webkit-box; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .home-people .person-row { gap: 0.4em; }

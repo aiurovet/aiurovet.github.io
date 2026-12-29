@@ -174,10 +174,12 @@ function setUpLink(conn, pair) {
   let theirNonce = '';
   let work = Promise.resolve();
   let opened = false;
+  const began = Date.now();
+  const pc = conn.peerConnection; // PeerJS forgets it when the connection closes
   conn.on('open', () => { opened = true; });
   if (dialed) nearby.dialing.add(target);
   const settled = () => { clearTimeout(giveUp); if (dialed) nearby.dialing.delete(target); };
-  const giveUp = setTimeout(() => { settled(); if (!link) { noteFailedCall(conn, target, opened || conn.open); try { conn.close(); } catch (err) { /* never opened */ } } }, 12000);
+  const giveUp = setTimeout(() => { settled(); if (!link) { noteFailedCall(conn, pc, target, opened || conn.open); try { conn.close(); } catch (err) { /* never opened */ } } }, 12000);
   const hello = () => conn.send({ t: 'hi', nonce });
   if (conn.open) hello(); else conn.on('open', hello);
 
@@ -209,7 +211,12 @@ function setUpLink(conn, pair) {
   };
   // Strictly one after another: checking a proof takes a moment, and an invitation may follow at once.
   conn.on('data', (msg) => { work = work.then(() => handle(msg)).catch(() => conn.close()); });
-  const gone = () => { settled(); if (link && nearby.links.has(conn.connectionId)) closeLink(link); };
+  const gone = () => {
+    settled();
+    // Some browsers give up before we do. Closing DropNet or a very short attempt says nothing about the network.
+    if (!link && Date.now() - began > 3000 && !(conn.provider && conn.provider.disconnected)) noteFailedCall(conn, pc, target, opened);
+    if (link && nearby.links.has(conn.connectionId)) closeLink(link);
+  };
   conn.on('close', gone);
   conn.on('error', gone);
 }

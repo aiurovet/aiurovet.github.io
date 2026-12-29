@@ -230,15 +230,16 @@ def main():
         h.evaluate('Main.onClickStop(); Main.onClickHome()')
 
         # learn and about
+        h.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('about')")
         h.click('#btn-learn')
         ok('Learn has seven parts', h.locator('#screen-learn details').count() == 7 and h.inner_text('#app-bar-title') == 'Learn')
         h.locator('#learn-dots summary').click()
         h.wait_for_timeout(300)
         h.screenshot(path=WORK + '/home10.png', full_page=True)
         h.evaluate('Main.onClickBack()')
-        h.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('about')")
-        h.click('#btn-about-people')
-        ok('About leads to People', h.evaluate('currentScreen()') == 'home')
+        ok('closing it leads back to About', h.is_visible('#btn-learn') and h.evaluate('currentScreen()') == 'settings')
+        h.evaluate('Main.onClickBack()')
+        ok('  and then home', h.evaluate('currentScreen()') == 'home')
         for g in (h, m, t, x):
             ok('nothing sticks out', g.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         return finish(lab)
