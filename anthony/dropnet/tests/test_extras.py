@@ -1,7 +1,6 @@
 """Chat photos, reactions and replies, the shared album and the drawing board."""
 import sys
 from common import *
-from test_home import know, row, ONLINE, TOAST
 
 PIC = """async ([w, h, c]) => { const x = document.createElement('canvas'); x.width = w; x.height = h; const g = x.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(w / 4, h / 4, w / 2, h / 2);
   return [...new Uint8Array(await (await new Promise((r) => x.toBlob(r))).arrayBuffer())]; }"""
@@ -25,7 +24,7 @@ def main():
         ok = lab.check
         h, m, x = lab.page('Computer'), lab.page('Phone'), lab.page('Tablet')
         for g, n in ((h, 'Anthony'), (m, 'Mum'), (x, 'Kim')):
-            g.evaluate('(n) => Main.onChangeProfileName(n)', n)
+            g.evaluate('(n) => Main.onChangeName(n)', n)
         pics = []
         for i, a in enumerate([[3000, 2000, '#c33'], [500, 900, '#36c'], [640, 480, '#2a2']]):
             pics.append(os.path.join(WORK, 'pic%d.png' % i))
@@ -196,39 +195,6 @@ def main():
             g.evaluate('Main.onClickHome()')
         h.evaluate('Main.onClickBack(); Main.onClickStop(); Main.onClickHome()')
         ok('gone with the room', h.evaluate('state.chat.length === 0 && board.lines.size === 0'))
-
-        # with one person
-        know(h, 'Anthony', m, 'Mum')
-        for g, n in ((h, 'Mum'), (m, 'Anthony')):
-            g.wait_for_function(ONLINE, arg=n, timeout=45000)
-        h.wait_for_timeout(6000)
-        h.wait_for_function('chatHasExtras.call && dmLinks(readPeople()[0].id).some(linkHasExtras)', timeout=45000)
-        m.wait_for_function('dmLinks(readPeople()[0].id).some(linkHasExtras)', timeout=45000)
-        for g in (h, m):
-            g.evaluate('openDm(readPeople()[0].id)')
-        h.set_input_files('#chat-photo-input', [pics[1]])
-        m.wait_for_function('dmLog(state.dm).length === 1 && !!dmLog(state.dm)[0].photo.data', timeout=15000)
-        ok('photo to one person', True)
-        last(m).get_by_role('button', name='React', exact=True).click()
-        m.locator('.react-choice').nth(1).click()
-        h.wait_for_function('(dmLog(state.dm)[0].reacts || []).length === 1')
-        m.wait_for_function('!dmLog(state.dm)[0].reactNews')
-        ok('  reaction comes back', last(h).locator('.react-chip').get_attribute('title') == 'Mum')
-        last(m).get_by_role('button', name='Reply').click()
-        m.fill('#chat-input', 'Lovely')
-        m.click('#btn-chat-send')
-        h.wait_for_function('dmLog(state.dm).length === 2')
-        ok('  reply without my own name for them', h.evaluate('dmLog(state.dm)[1].quote') == 'Photo')
-        m.screenshot(path=WORK + '/extras4.png')
-        # closed and opened again
-        m2 = lab.page('', m.context)
-        m.close()
-        m2.evaluate('openDm(readPeople()[0].id)')
-        m2.wait_for_function("[...document.querySelectorAll('.chat-photo img')].some((i) => i.naturalWidth)", timeout=10000)
-        ok('photo, reaction and reply are kept on this device', m2.evaluate("dmLog(state.dm)[0].reacts.length === 1 && dmLog(state.dm)[1].quote === 'Photo'"))
-        m2.evaluate('forgetDms(readPeople()[0].id)')
-        m2.wait_for_timeout(500)
-        ok('and gone when the chat is deleted', m2.evaluate("(async () => (await (await caches.open('dropnet-chat-photos')).keys()).length)()") == 0)
         return finish(lab)
 
 

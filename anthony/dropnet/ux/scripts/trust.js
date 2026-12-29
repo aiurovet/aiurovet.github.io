@@ -28,7 +28,7 @@ function trustedPairs() {
 
 function savePairs(list) {
   try { localStorage.setItem(TRUST_KEY, JSON.stringify(list.slice(-TRUST_MAX))); } catch (err) { /* storage blocked */ }
-  renderPeople();
+  renderTrusted();
   renderNearby();
 }
 
@@ -62,7 +62,7 @@ function proofFor(key, side, nonce, conn, room = state.code) {
 async function findPair(macs, side, nonce, conn, room) {
   if (!Array.isArray(macs) || !connectionId(conn)) return null;
   const given = new Set(macs.slice(0, TRUST_MAX));
-  for (const pair of room === 'link' ? linkPairs() : trustedPairs()) {
+  for (const pair of trustedPairs()) {
     if (given.has(await proofFor(pair.key, side, nonce, conn, room))) return pair;
   }
   return null;
@@ -90,7 +90,7 @@ function challengeDevice(conn, otherwise) {
       playChime('pair');
       const text = t('{name} joined', { name: pairName(pair) });
       toast(text);
-      notifyHidden('transfers', text, t('One of your people'), 'device-' + conn._token.slice(0, 12), 'drop');
+      notifyHidden('transfers', text, t('Trusted device'), 'device-' + conn._token.slice(0, 12), 'drop');
     } else {
       otherwise();
     }
@@ -124,15 +124,14 @@ async function answerVerify(conn, msg) {
   renderNearby();
 }
 
-function offerTrust(conn, name, person) {
-  if (conn._pair) { trustPair(conn._pair.id, person); return; } // it already trusts us, so the secret exists
-  const { device, plat, face } = conn._profile || { device: '', plat: '', face: null };
-  const pair = { id: secureToken(), key: secureToken(), name, device, plat, face, at: Date.now(), admit: true };
+function offerTrust(conn, name) {
+  if (conn._pair) { trustPair(conn._pair.id); return; } // it already trusts us, so the secret exists
+  const { device, plat } = conn._profile || { device: '', plat: '' };
+  const pair = { id: secureToken(), key: secureToken(), name, device, plat, at: Date.now(), admit: true };
   conn._pair = pair;
   if (memberOf(conn)) memberOf(conn).pairId = pair.id;
   savePairs([...trustedPairs(), pair]);
   conn.send({ t: 'trust', key: pair.key, name: state.hostName, inbox: myInbox() });
-  sortNewPair(pair.id, person);
   renderDevices();
   toast(t('Waiting for {name}\u2026', { name: pairName(trustedPairs().find((p) => p.id === pair.id) || pair) }));
 }
@@ -142,25 +141,22 @@ function onTrustAnswer(conn, yes) {
   const pair = conn._pair;
   if (!pair) return;
   const name = pairName(trustedPairs().find((p) => p.id === pair.id) || pair);
-  if (yes) { toast(t('{name} is now in your people', { name })); return; }
-  const { person } = trustedPairs().find((p) => p.id === pair.id) || {};
+  if (yes) { toast(t('{name} is now trusted', { name })); return; }
   conn._pair = null;
   if (memberOf(conn)) memberOf(conn).pairId = '';
   removePair(pair.id);
-  if (person && person !== ME && !pairsOf(person).length) removePerson(person);
   renderDevices();
-  toast(t('{name} did not add you', { name }), true);
+  toast(t('{name} did not trust this device', { name }), true);
 }
 
 // Trust back a device that already trusts this one.
-function trustPair(id, person) {
+function trustPair(id) {
   const pair = trustedPairs().find((p) => p.id === id);
   if (!pair) return;
   savePairs(trustedPairs().map((p) => (p.id === id ? { ...p, admit: true } : p)));
   if (state.rx.pair && state.rx.pair.id === id) state.rx.pair = { ...state.rx.pair, admit: true };
   for (const conn of state.conns.values()) if (conn._pair && conn._pair.id === id) conn._pair = { ...conn._pair, admit: true };
-  sortNewPair(id, person);
-  toast(t('{name} is now in your people', { name: pairName(trustedPairs().find((p) => p.id === id) || pair) }));
+  toast(t('{name} is now trusted', { name: pairName(trustedPairs().find((p) => p.id === id) || pair) }));
   startNearby();
   autoSaveTrusted();
 }
@@ -196,8 +192,8 @@ async function onSenderProof(conn, msg) {
 
 function onTrustOffer(msg) {
   if (!trustAvailable() || !/^[0-9a-f]{48}$/.test(msg.key)) return;
-  const { device, plat, face } = state.rx.conn._profile || { device: '', plat: '', face: null };
-  const pair = { id: secureToken(), key: msg.key, name: String(msg.name || t('A device')).slice(0, 40), device, plat, face, at: Date.now(), admit: false };
+  const { device, plat } = state.rx.conn._profile || { device: '', plat: '' };
+  const pair = { id: secureToken(), key: msg.key, name: String(msg.name || t('A device')).slice(0, 40), device, plat, at: Date.now(), admit: false };
   savePairs([...trustedPairs(), pair]);
   state.rx.pair = pair;
   state.rx.conn._pairOffered = pair.id;
@@ -207,7 +203,7 @@ function onTrustOffer(msg) {
 }
 
 function showTrustOffer(pair) {
-  $('trust-offer-text').textContent = t('{name} wants to add you to their people. Add them too?', { name: pairName(pair) });
+  $('trust-offer-text').textContent = t('{name} trusts this device. Trust it too?', { name: pairName(pair) });
   $('trust-offer').hidden = false;
 }
 

@@ -104,30 +104,28 @@ async function runCheck() {
     serviceAnswered();
     nearby.dialedAt = 0;
     startNearby();
-    const mine = trustedPairs().some((p) => p.person === ME) ? [personOf(ME)] : [];
-    const people = [...mine, ...sortedPeople().filter((p) => pairsOf(p.id).length)].slice(0, 8);
-    const name = (p) => (p.id === ME ? t('My devices') : p.name);
-    for (const p of people) setCheckRow('p' + p.id, 'wait', name(p), wait);
-    for (let i = 0; i < 12 && people.some((p) => personStatus(p.id) !== 'online'); i++) {
+    const pairs = sortedPairs().filter((p) => p.admit).slice(0, 8);
+    for (const p of pairs) setCheckRow('p' + p.id, 'wait', pairName(p), wait);
+    for (let i = 0; i < 12 && pairs.some((p) => pairStatus(p) !== 'online'); i++) {
       await new Promise((r) => setTimeout(r, 1000));
       if (!on()) return;
     }
     const moods = { online: 'good', blocked: 'bad', offline: 'off' };
-    for (const p of people) setCheckRow('p' + p.id, moods[personStatus(p.id)], name(p), statusText(p.id));
+    for (const p of pairs) setCheckRow('p' + p.id, moods[pairStatus(p)], pairName(p), statusText(p));
   }
   checking.done = true;
   checking.advice = checkAdvice(internet, service, network, [...document.querySelectorAll('.check-row[data-id^="p"]')].map((x) => x.dataset.mood));
   renderCheck();
 }
 
-function checkAdvice(internet, service, network, people) {
+function checkAdvice(internet, service, network, trusted) {
   if (!internet && !service) return t('This device has no internet. Check your Wi-Fi or mobile data.');
   if (!service) return t('The meeting service does not answer. Wait a few minutes. If it stays like this, try another Wi-Fi or mobile data, and turn off any VPN or ad blocker.');
   if (network === 'none') return t('Open DropNet in another browser.');
-  if (people.includes('bad')) return t('Someone has DropNet open, but one of your networks is in the way. Use the same Wi-Fi, or a hotspot.');
+  if (trusted.includes('bad')) return t('Someone has DropNet open, but one of your networks is in the way. Use the same Wi-Fi, or a hotspot.');
   if (network === 'closed') return t('Your network blocks connections from outside. Use the same Wi-Fi as the other device, or a hotspot.');
   if (network === 'strict') return t('Connecting works on the same Wi-Fi. With people elsewhere it depends on their network too.');
-  if (people.includes('off')) return t('Everything works here. Whoever is offline needs to open DropNet and keep it on the screen.');
+  if (trusted.includes('off')) return t('Everything works here. Whoever is offline needs to open DropNet and keep it on the screen.');
   return t('Everything works.');
 }
 
@@ -151,8 +149,8 @@ function renderCheck() {
   $('btn-check-again').disabled = $('btn-check-copy').disabled = !checking.done;
 }
 
-// For asking someone for help. Names of people stay out of it.
+// For asking someone for help. Names stay out of it.
 function copyCheck() {
-  const lines = checking.rows.map((x, i) => `${x.id.startsWith('p') ? `Person ${i - 2}` : x.title}: ${x.text}`);
+  const lines = checking.rows.map((x, i) => `${x.id.startsWith('p') ? `Device ${i - 2}` : x.title}: ${x.text}`);
   copyText([`DropNet ${VERSION}, ${platformInfo().label}, ${openedIn()}`, ...lines, checking.advice].join('\n'), t('Result copied'));
 }

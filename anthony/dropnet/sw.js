@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.90';
+const VERSION = '0.2.91';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const SHELL = [
@@ -26,25 +26,17 @@ const SHELL = [
   'ux/scripts/session.js?v=' + VERSION,
   'ux/scripts/sharing.js?v=' + VERSION,
   'ux/scripts/vanish.js?v=' + VERSION,
-  'ux/scripts/faces.js?v=' + VERSION,
   'ux/scripts/backup.js?v=' + VERSION,
-  'ux/scripts/met.js?v=' + VERSION,
-  'ux/scripts/mine.js?v=' + VERSION,
-  'ux/scripts/dm.js?v=' + VERSION,
   'ux/scripts/network.js?v=' + VERSION,
-  'ux/scripts/home.js?v=' + VERSION,
-  'ux/scripts/people.js?v=' + VERSION,
+  'ux/scripts/cards.js?v=' + VERSION,
+  'ux/scripts/names.js?v=' + VERSION,
+  'ux/scripts/trusted.js?v=' + VERSION,
   'ux/scripts/trust.js?v=' + VERSION,
   'ux/scripts/stream.js?v=' + VERSION,
   'ux/scripts/previews.js?v=' + VERSION,
   'ux/scripts/photos.js?v=' + VERSION,
   'ux/scripts/history.js?v=' + VERSION,
-  'ux/scripts/invites.js?v=' + VERSION,
   'ux/scripts/nearby.js?v=' + VERSION,
-  'ux/scripts/video.js?v=' + VERSION,
-  'ux/scripts/call.js?v=' + VERSION,
-  'ux/scripts/presence.js?v=' + VERSION,
-  'ux/scripts/clip.js?v=' + VERSION,
   'ux/scripts/check.js?v=' + VERSION,
   'ux/scripts/board.js?v=' + VERSION,
   'ux/scripts/album.js?v=' + VERSION,

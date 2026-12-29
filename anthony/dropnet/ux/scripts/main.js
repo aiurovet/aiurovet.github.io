@@ -60,7 +60,7 @@ function installDropAnywhere() {
 
 function init() {
   noteNewcomer();
-  sortOldPairs();
+  leavePeopleBehind();
   hydrateStaticIcons();
   addShortcutHints();
   loadSettings();
@@ -132,8 +132,6 @@ function init() {
       if (e.data.t === 'dropnet-answer') answerFromNotification(e.data.request, e.data.action);
     });
   }
-  $('chat-input').addEventListener('input', onTyping);
-  document.addEventListener('visibilitychange', () => { tellSeen(); if (call.step === 'talking') stayAwake(); });
   $('chat-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
   });
@@ -203,8 +201,6 @@ function init() {
     returnToRoom();
   }
   playIntro();
-  takeInviteLink();
-  window.addEventListener('hashchange', takeInviteLink);
   offerTour();
   startNearby();
   document.addEventListener('visibilitychange', onNearbyReturn);

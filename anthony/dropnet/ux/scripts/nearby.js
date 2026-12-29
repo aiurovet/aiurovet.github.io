@@ -32,7 +32,7 @@ function myInbox() {
 }
 
 function nearbyWanted() {
-  return trustAvailable() && !!window.Peer && linkPairs().length > 0 && !!myInbox();
+  return state.settings.findable && trustAvailable() && !!window.Peer && trustedPairs().length > 0 && !!myInbox();
 }
 
 function rememberInbox(pair, inbox) {
@@ -172,7 +172,7 @@ function dialTrusted() {
   const now = Date.now();
   if (!peer || peer.destroyed || peer.disconnected || !peer.open || now - nearby.dialedAt < DIAL_EVERY_MS) return;
   nearby.dialedAt = now;
-  for (const pair of linkPairs()) {
+  for (const pair of trustedPairs()) {
     if (linksOf(pair.id).length || nearby.dialing.has(pair.id)) continue;
     if (pair.inbox) dial(pair, pair.inbox);
     else meetPair(pair).catch(() => {});
@@ -190,9 +190,9 @@ function dial(pair, address) {
 // place from their secret. The first to arrive waits there, and the second calls it.
 async function meetPair(pair) {
   if (nearby.meets.has(pair.id) || serviceBusy()) return;
-  // Someone who is not there is looked for less and less often. An invitation is always urgent.
+  // Someone who is not there is looked for less and less often.
   const again = nearby.meetWaits.get(pair.id) || { at: 0, wait: DIAL_EVERY_MS / 2 };
-  if (!pair.role && Date.now() < again.at) return;
+  if (Date.now() < again.at) return;
   const wait = Math.min(120000, again.wait * 2);
   nearby.meetWaits.set(pair.id, { at: Date.now() + wait - 1000, wait });
   nearby.meets.set(pair.id, null);
@@ -218,7 +218,6 @@ function stopMeeting(id) {
 function closeLink(link) {
   nearby.links.delete(link.conn.connectionId);
   try { link.conn.close(); } catch (err) { /* already gone */ }
-  onInviteLinkGone(link);
   renderNearby();
 }
 
@@ -262,7 +261,6 @@ function setUpLink(conn, pair) {
       conn.send(myProfile());
       nearby.blocked.delete(pair.id);
       nearby.meetWaits.delete(pair.id);
-      if (pair.intro) changePair(pair.id, { intro: false }, true);
       noteLinkNetwork(link);
       renderNearby();
     }
@@ -285,28 +283,13 @@ function onLinkMessage(link, msg) {
     link.onScreen = msg.seen !== false;
     if (link.conn.open) link.conn.send({ t: 'pong' });
   }
-  if (link.pair.role) { onInviteMessage(link, msg); return; }
   if (msg.t === 'inbox') onLinkAddress(link, msg.inbox);
   if (msg.t === 'profile') {
     const profile = cleanProfile(msg);
     link.version = profile.v;
     rememberProfile(link.pair, profile);
-    const { person, admit } = trustedPairs().find((p) => p.id === link.pair.id) || {};
-    flushDms(person);
-    if (admit && person) sendDmBoard(link, person);
-    if (person && state.dm === person) tellSeen(true); else seenTold.delete(person);
-    flushVouches(link.pair.id);
-    introduceAll(link);
-    renderPeople();
+    renderTrusted();
   }
-  if (['dm', 'dm-got', 'dm-react', 'dm-react-got', 'dm-typing', 'dm-seen', 'dm-draw', 'dm-board'].includes(msg.t)) onDm(link, msg);
-  if (msg.t === 'clip') onClip(link, msg);
-  if (msg.t === 'call') onCallMessage(link, msg);
-  if (msg.t === 'sync') onSync(link, msg).catch(() => {});
-  if (msg.t === 'mine') onMine(link, msg);
-  if (msg.t === 'mine-ok') onMineOk(link, msg);
-  if (msg.t === 'vouch') onVouch(link, msg);
-  if (msg.t === 'vouch-got') onVouchGot(msg);
   if (msg.t === 'invite') onInvite(link, String(msg.code || ''));
   if (msg.t === 'got-invite') { const x = nearby.invited.get(link.pair.id); if (x) clearTimeout(x.timer); }
   if (msg.t === 'busy') {
@@ -338,7 +321,7 @@ function forgetInvite(pairId) {
 /* Sending */
 
 function onlineTrusted() {
-  return trustedPairs().filter((p) => p.admit && linksOf(p.id).length);
+  return sortedPairs().filter((p) => p.admit && linksOf(p.id).length);
 }
 
 async function sendToTrusted(pairId, quiet) {
@@ -347,8 +330,6 @@ async function sendToTrusted(pairId, quiet) {
   const link = bestLink(pairId);
   if (!state.live || !link) return;
   const name = linkName(link);
-  const { person } = trustedPairs().find((p) => p.id === pairId) || {};
-  if (person && person !== ME) changePerson(person, { last: pairId }, true);
   forgetInvite(pairId);
   // A sleeping phone looks connected for a few seconds, so say when nothing comes back.
   const timer = setTimeout(() => {
@@ -367,53 +348,27 @@ function pairInRoom(pairId) {
 }
 
 function renderNearby() {
-  renderPeople();
+  renderTrusted();
   const box = $('nearby');
-  const has = state.settings.findable && trustedPairs().some((p) => p.admit);
-  box.hidden = !!state.share || !trustAvailable() || !window.Peer;
+  box.hidden = !!state.share || !nearbyWanted() || !trustedPairs().some((p) => p.admit);
   if (box.hidden) return;
   const list = $('nearby-list');
-  list.innerHTML = '';
-  const online = has ? onlineTrusted() : [];
-  const chip = (cls, face, name, note, onclick, off) => {
-    const btn = document.createElement('button');
-    btn.className = 'chip ' + cls + (off ? ' selected' : '');
-    const text = document.createElement('span');
-    text.textContent = name + note;
-    btn.append(faceEl(face, name), text);
-    btn.disabled = !!off;
-    btn.onclick = onclick;
-    list.appendChild(btn);
-    return btn;
-  };
-  const device = (pair, name, cls = '') => {
+  list.replaceChildren();
+  for (const pair of onlineTrusted()) {
     const inRoom = state.live && pairInRoom(pair.id);
     const invite = nearby.invited.get(pair.id);
     if (inRoom && invite) { clearTimeout(invite.timer); nearby.invited.delete(pair.id); }
     const waiting = state.live && invite && invite.code === state.code;
-    chip('nearby-device' + cls, pairFace(pair), name, inRoom ? ` \u00b7 ${t('In the room')}` : waiting ? ' \u2026' : '', () => sendToTrusted(pair.id), inRoom);
-  };
-  for (const group of readGroups()) {
-    const count = group.people.filter((id) => online.some((p) => p.person === id)).length;
-    if (count) chip('nearby-group', null, group.name, ` \u00b7 ${count}`, () => sendToGroup(group.id)).setAttribute('aria-label', `${group.name}, ${t('{n} online', { n: count })}`);
+    const btn = document.createElement('button');
+    btn.className = 'chip nearby-device' + (inRoom ? ' selected' : '');
+    const text = document.createElement('span');
+    text.textContent = pairName(pair) + (inRoom ? ` \u00b7 ${t('In the room')}` : waiting ? ' \u2026' : '');
+    btn.append(pairPicture(pair), text);
+    btn.disabled = inRoom;
+    btn.onclick = () => sendToTrusted(pair.id);
+    list.appendChild(btn);
   }
-  for (const person of [personOf(ME), ...sortedPeople()]) {
-    const pairs = online.filter((p) => p.person === person.id);
-    if (pairs.length === 1) device(pairs[0], person.id === ME ? deviceLabel(pairs[0]) : person.name);
-    if (pairs.length < 2) continue;
-    // Several devices: the person is a heading that opens to choose one.
-    const open = nearby.open === person.id;
-    const btn = chip('nearby-person', person.face || pairFace(pairs[0]), person.name, open ? ' \u25be' : ' \u25b8', () => { nearby.open = open ? '' : person.id; renderNearby(); });
-    btn.setAttribute('aria-expanded', String(open));
-    if (open) for (const pair of pairs) device(pair, deviceLabel(pair), ' nearby-choice');
-  }
-  for (const pair of online.filter((p) => !personOf(p.person))) device(pair, pairName(pair));
-  const invite = document.createElement('button');
-  invite.className = 'chip invite-chip';
-  invite.textContent = t('+ Invite someone');
-  invite.onclick = () => makeInvite();
-  list.appendChild(invite);
-  $('nearby-empty').hidden = !has || online.length > 0;
+  $('nearby-empty').hidden = list.childElementCount > 0;
 }
 
 /* Receiving */

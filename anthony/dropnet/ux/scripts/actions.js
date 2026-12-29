@@ -20,18 +20,7 @@ const Main = {
   },
 
   onClickBack() {
-    if (state.dm && currentScreen() === 'chat') { // a chat with one person sits on top of whatever was there
-      const under = sessionScreen();
-      if (under === 'drop') renderDropList();
-      if (under === 'browse') renderRxList();
-      showScreen(under || 'home');
-      return;
-    }
-    if (currentScreen() === 'board' && shownBoard.person) { // back to the chat it was opened from
-      openDm(shownBoard.person);
-      return;
-    }
-    if (currentScreen() === 'learn' && home.learnFrom === 'settings') { Main.onClickSettings(); return; }
+    if (currentScreen() === 'learn' && learnFrom === 'settings') { Main.onClickSettings(); return; }
     // Settings and Chat sit on top of an open room, so closing them must not close the room.
     const back = sessionScreen();
     if (back && ['settings', 'chat', 'learn', 'album', 'board'].includes(currentScreen())) {
@@ -47,8 +36,6 @@ const Main = {
 
   onClickChat() {
     if (!sessionScreen()) return;
-    state.dm = '';
-    checkVoiceChat();
     state.chatUnread = 0;
     showScreen('chat');
     renderChat();
@@ -65,41 +52,6 @@ const Main = {
     renderChatQuote();
   },
 
-  onChangeProfileName(value) {
-    state.settings.profileName = value.trim();
-    onProfileChanged();
-  },
-
-  onClickMyFace() {
-    editFace(myName(), state.settings.face, (face) => {
-      state.settings.face = face;
-      onProfileChanged();
-      showPersonFace();
-    });
-  },
-
-  onFaceNone() {
-    pickFace(null);
-  },
-
-  onFaceDone(save) {
-    closeFaceEdit(save);
-  },
-
-  onClickAddGroup() {
-    addGroup();
-  },
-
-  onClickInvite(person) {
-    closePerson();
-    makeInvite(person || '');
-  },
-
-  onClickMyDevice() {
-    closePerson();
-    makeInvite(ME, true);
-  },
-
   onClickLearn(part) {
     openLearn(part || '');
   },
@@ -107,32 +59,6 @@ const Main = {
   onClickShowCode() {
     state.codeShown = true;
     showShareBar();
-  },
-
-  onPinPerson() {
-    const person = personOf(home.person);
-    if (person) changePerson(person.id, { pin: !person.pin });
-    showPersonFace();
-  },
-
-  onShareInvite() {
-    shareInvite();
-  },
-
-  onCopyInvite() {
-    copyInvite();
-  },
-
-  onCloseAdd() {
-    closeCard('add-overlay');
-  },
-
-  onAnswerNewcomer(yes) {
-    answerNewcomer(yes);
-  },
-
-  onAnswerInviteLink(yes) {
-    answerInviteLink(yes);
   },
 
   onClickTour() {
@@ -180,8 +106,8 @@ const Main = {
   },
 
   onCopyChat() {
-    if (!chatLog().length) { toast(t('No messages yet')); return; }
-    copyText(chatLog().map((x) => (x.voice ? { ...x, text: `(${t('Voice message')} ${minutes(x.voice.secs)})` } : x.photo ? { ...x, text: `(${t('Photo')})` } : x)).map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
+    if (!state.chat.length) { toast(t('No messages yet')); return; }
+    copyText(state.chat.map((x) => (x.voice ? { ...x, text: `(${t('Voice message')} ${minutes(x.voice.secs)})` } : x.photo ? { ...x, text: `(${t('Photo')})` } : x)).map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
   },
 
   onClickReconnect() {
@@ -209,7 +135,7 @@ const Main = {
         if (last) $('code-input').value = last;
       } catch (err) { /* ignore */ }
     }
-    $('name-input').value = myName();
+    $('name-input').value = myDevice();
     setPickStatus('');
   },
 
@@ -464,7 +390,7 @@ const Main = {
         startLives();
         refreshLock();
         startHostReceiver();
-        state.hostName = myName();
+        state.hostName = myDevice();
         watchLast = Date.now();
         clearInterval(state.watch);
         state.watch = setInterval(watchDevices, PING_MS);
@@ -546,8 +472,7 @@ const Main = {
     unlockAudio();
     const code = $('code-input').value.trim().toUpperCase();
     const name = $('name-input').value.trim() || myDevice();
-    if (state.settings.profileName) state.settings.profileName = name;
-    else state.settings.deviceName = name;
+    state.settings.deviceName = name;
     saveSettings();
     if (!/^[A-Z0-9]{5}$/.test(code)) {
       setPickStatus(t('Enter the 5-character room code'), true);
@@ -878,13 +803,6 @@ const Main = {
     closePreview();
   },
 
-  onChangeReceipts(on) {
-    if (!on) stopTyping();
-    state.settings.receipts = on;
-    typing.from.clear();
-    saveSettings();
-  },
-
   onChangeFindable(on) {
     state.settings.findable = on;
     saveSettings();
@@ -931,7 +849,7 @@ const Main = {
 
   onChangeName(value) {
     state.settings.deviceName = value.trim();
-    onProfileChanged();
+    onNameChanged();
   },
 
   async onClickCheckUpdates() {
@@ -1019,8 +937,8 @@ const Main = {
   },
 
   onClickResetSettings() {
-    const { profileName, face } = state.settings; // who you are is not a setting to reset
-    state.settings = { ...DEFAULT_SETTINGS, profileName, face };
+    const { deviceName } = state.settings; // what others call this device is not a setting to reset
+    state.settings = { ...DEFAULT_SETTINGS, deviceName };
     saveSettings();
     applySettings();
     renderSettings();

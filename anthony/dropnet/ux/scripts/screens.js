@@ -191,18 +191,11 @@ function onGlobalKeydown(e) {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (stepPhoto(e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault(); }
     return;
   }
-  if (!$('call-overlay').hidden) return;
-  if (!$('video-stage').hidden) { if (e.key === 'Escape') { shrinkVideo(true); e.preventDefault(); } return; }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
-  for (const [id, close] of [['add-overlay', () => closeCard('add-overlay')], ['offer-overlay', () => answerInviteLink(false)],
-    ['ask-overlay', () => answerCard('no')], ['device-overlay', () => closeCard('device-overlay')], ['blocked-overlay', () => closeCard('blocked-overlay')],
-    ['check-overlay', closeCheck], ['clip-overlay', () => closeCard('clip-overlay')], ['sync-overlay', () => answerPin(false)], ['backup-overlay', closeBackup]]) {
+  for (const [id, close] of [['ask-overlay', () => answerCard('no')], ['device-overlay', closeDevice], ['blocked-overlay', () => closeCard('blocked-overlay')],
+    ['check-overlay', closeCheck], ['backup-overlay', closeBackup]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }
-  if (!$('newcomer-overlay').hidden) return; // needs a yes or a no
-  if (!$('face-overlay').hidden) { if (e.key === 'Escape') { closeFaceEdit(false); e.preventDefault(); } return; }
-  if (!$('group-overlay').hidden) { if (e.key === 'Escape') { closeGroup(); e.preventDefault(); } return; }
-  if (!$('person-overlay').hidden) { if (e.key === 'Escape') { closePerson(); e.preventDefault(); } return; }
   if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }
   if (!$('camera-overlay').hidden) { if (e.key === 'Escape') { closeCamera(); e.preventDefault(); } return; }
   if (!$('scan-overlay').hidden) { if (e.key === 'Escape') { stopScan(); e.preventDefault(); } return; }
@@ -237,8 +230,7 @@ function showScreen(name) {
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
     : `<img class="app-bar-logo" src="ux/images/dropnet.svg?v=${VERSION}" alt=""><span>DropNet</span>`;
-  if (name !== 'chat') state.dm = '';
-  if (name === 'home') { endShare(); renderHome(); }
+  if (name === 'home') { endShare(); renderTrusted(); }
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();

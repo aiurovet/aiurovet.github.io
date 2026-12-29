@@ -11,7 +11,7 @@ def main():
         g.evaluate("""() => { window.tries = 0; window.down = true;
           const W = window.WebSocket;
           window.WebSocket = class extends W { constructor(url, p) { window.tries++; super(window.down ? 'ws://127.0.0.1:9/' : url, p); } };
-          savePairs([1, 2, 3].map((n) => ({ id: 'p' + n, key: String(n).repeat(48), name: 'P' + n, at: 1, admit: true }))); sortOldPairs(); startNearby(); }""")
+          savePairs([1, 2, 3].map((n) => ({ id: 'p' + n, key: String(n).repeat(48), name: 'P' + n, at: 1, admit: true }))); startNearby(); }""")
         g.wait_for_timeout(45000)
         n = g.evaluate('window.tries')
         ok('asks seldom while there is no answer: %d times in 45 s' % n, 1 <= n <= 6)
@@ -29,7 +29,7 @@ def main():
         ok('  and the check says where it fails', g.get_attribute('.check-row[data-id=service]', 'data-mood') == 'bad' and g.get_attribute('.check-row[data-id=internet]', 'data-mood') == 'good' and 'does not answer' in g.inner_text('#check-advice'))
         g.evaluate('closeCheck(); window.down = false; serviceAnswered(); startNearby()')
         g.wait_for_function('nearby.peer && nearby.peer.open', timeout=20000)
-        ok('people are looked for again', True)
+        ok('trusted devices are looked for again', True)
         return finish(lab)
 
 

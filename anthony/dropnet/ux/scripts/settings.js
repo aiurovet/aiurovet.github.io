@@ -296,7 +296,6 @@ function renderSettings() {
   $('set-autodl').checked = sset.autoDownload;
   $('set-autotrusted').checked = sset.autoTrusted;
   $('set-findable').checked = sset.findable;
-  $('set-receipts').checked = sset.receipts;
   $('set-history').checked = sset.keepHistory;
   renderHistory();
   $('set-autocopy').checked = sset.autoCopyCode;
@@ -319,7 +318,6 @@ function renderSettings() {
   const clearWall = $('btn-clear-wallpaper');
   if (clearWall) clearWall.hidden = !state.wallpaperData;
 
-  renderSync();
   const flowCard = $('flow-card');
   if (flowCard) flowCard.classList.toggle('disabled', wallOn);
   const flowNote = $('flow-note');

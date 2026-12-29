@@ -119,15 +119,11 @@ class Lab:
             g.wait_for_timeout(300)
 
 
-def add_each_other(h, g, person='new'):
-    """g is asking to join h's room; h lets it in and offers to add it, and g agrees."""
+def add_each_other(h, g):
+    """g is asking to join h's room; h lets it in with the trust switch on, and g agrees."""
     h.wait_for_function('!!state.activeJoinRequest', timeout=20000)
     h.wait_for_timeout(400)
-    before = h.evaluate('[...state.members.keys()]')
-    h.evaluate('Main.onAcceptJoin()')
-    g.wait_for_function('!!state.rx.token', timeout=10000)
-    h.evaluate("""([before, person]) => { const conn = [...state.conns.values()].find((c) => memberOf(c) && !before.includes(c._token));
-      const known = readPeople().find((p) => p.name === person); offerTrust(conn, memberOf(conn).name, known ? known.id : 'new'); }""", [before, person])
+    h.evaluate("$('join-trust-check').checked = true; Main.onAcceptJoin()")
     g.wait_for_selector('#trust-offer:not([hidden])', timeout=15000)
     g.wait_for_timeout(300)
     g.locator('#trust-offer .btn.filled').click()

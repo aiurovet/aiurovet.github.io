@@ -248,7 +248,6 @@ function resetReceiver() {
   $('btn-speed-rx').hidden = true;
   closeSpeedTest();
   rx.thumbs = new Map();
-  state.faces = new Map();
   closePreview();
   rx.selecting = false;
   rx.selected = new Set();

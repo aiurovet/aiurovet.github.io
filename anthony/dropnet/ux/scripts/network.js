@@ -48,7 +48,7 @@ function noteNetwork(conn, done) {
 }
 
 function noteLinkNetwork(link) {
-  noteNetwork(link.conn, (kind) => { link.network = kind; renderPeople(); });
+  noteNetwork(link.conn, (kind) => { link.network = kind; renderTrusted(); });
 }
 
 function noteRoomNetwork(conn) {
@@ -88,6 +88,6 @@ function retryBlocked() {
   serviceAnswered();
   nearby.dialedAt = 0;
   startNearby();
-  renderPeople();
+  renderTrusted();
   toast(t('Trying again\u2026'));
 }

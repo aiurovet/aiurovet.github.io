@@ -140,7 +140,9 @@ function showNextJoinRequest() {
   $('btn-join-decline').textContent = t(back ? 'Stop sharing' : 'Decline');
   clearTimeout(ov._hideTimer);
   ov.classList.remove('accepting');
-  paintJoinFace(req);
+  $('join-request-icon').innerHTML = icon(req.info.icon);
+  $('join-trust').hidden = back || !!(req.conn._pair && req.conn._pair.admit) || !trustAvailable() || !supports(req.conn, '0.2.65');
+  $('join-trust-check').checked = false;
   $('join-request-name').textContent = req.info.name;
   $('join-request-sub').textContent = t(back ? 'This device was disconnected and is back' : 'Wants to join this room and see your files');
   $('join-request-time').textContent = req.info.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -178,9 +180,11 @@ function acceptJoinRequest() {
   playChime('pair');
   haptic([18, 40, 26]);
   const back = !!req.token && state.members.has(req.token);
+  const trust = !$('join-trust').hidden && $('join-trust-check').checked;
   admit(conn, info.name, back ? req.token : '');
+  if (trust && conn.open) offerTrust(conn, info.name);
   highlightPairedDevice(conn.peer);
-  toast(t(back ? '{name} reconnected' : '{name} joined', { name: shownName(conn._memberId, info.name) }));
+  if (!trust) toast(t(back ? '{name} reconnected' : '{name} joined', { name: shownName(conn._memberId, info.name) }));
 }
 
 function declineJoinRequest() {
@@ -204,7 +208,7 @@ function refreshLock() {
 // Lets a device into the room. A returning device keeps its token, name and chat history.
 function admit(conn, name, oldToken) {
   const token = oldToken || secureToken();
-  const { device, face } = conn._profile || { device: String((conn.metadata || {}).device || '').slice(0, 40), face: null };
+  const { device } = conn._profile || { device: String((conn.metadata || {}).device || '').slice(0, 40) };
   const member = state.members.get(token) || { name: freeName(name, device, token), joinedAt: Date.now(), id: secureToken().slice(0, 12) };
   const previous = member.conn;
   member.conn = conn;
@@ -223,7 +227,6 @@ function admit(conn, name, oldToken) {
   if (conn._pair) member.pairId = conn._pair.id;
   state.conns.set(conn.peer, conn);
   state.devices.set(conn.peer, member.name);
-  if (face) state.faces.set(member.id, face);
   renderDevices();
   broadcastManifest(conn);
   if (!conn.open) return;
@@ -235,10 +238,8 @@ function admit(conn, name, oldToken) {
     sendBoard(conn);
   }
   if (supports(conn, '0.2.81')) conn.send(myProfile());
-  shareFaces();
   shareThumbs();
   noteRoomNetwork(conn);
-  startMet(conn);
 }
 
 // The device dropped out without leaving. Short hiccups pass silently; after that the sender is told.
@@ -335,7 +336,6 @@ function onHostConnection(conn) {
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
     if (msg.t === 'got') onGot(conn, msg.uid);
     if (msg.t === 'trust-yes' || msg.t === 'trust-no') onTrustAnswer(conn, msg.t === 'trust-yes');
-    if (msg.t === 'met-is') onMetIs(conn, msg).catch(() => {});
     if (msg.t === 'speed' || msg.t === 'speed-back') onSpeed(conn, msg);
     if (msg.t === 'voice-get') sendVoiceTo(conn, msg.id);
     if (msg.t === 'inbox' && conn._pair) rememberInbox(conn._pair, msg.inbox);
@@ -382,7 +382,7 @@ function broadcastManifest(except) {
   renderDropList();
 }
 
-// The QR code is there until someone has joined, or as the person last chose.
+// The QR code is there until someone has joined, or as the user last chose.
 function refreshQr() {
   const open = state.qrOpen === null ? !state.members.size : state.qrOpen;
   $('live-qr-box').hidden = !open;
@@ -517,7 +517,6 @@ function sendName(conn) {
 
 function finishSendStatus(conn, uid, entry, startedAt, who) {
   if (entry.file) addHistory('out', entry.name, entry.size, who || sendName(conn)); // not files we only pass on
-  if (state.live && entry.file) countShare(conn);
   updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
   notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: sendName(conn) }), `sent-${conn.peer}-${uid}`, 'drop');
   setTimeout(() => {

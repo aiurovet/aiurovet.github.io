@@ -26,8 +26,6 @@ const state = {
   locked: false,              // host: nobody new may join
   members: new Map(),         // host: rejoin token -> { name, joinedAt, conn }
   hostName: '',
-  faces: new Map(),           // id in the room -> the picture they chose
-  dm: '',                     // the person whose chat is open, or '' for the chat of the room
   share: null,                // { name, pairs } while sharing with someone in particular
   codeShown: false,
   opening: false,             // a room is being opened

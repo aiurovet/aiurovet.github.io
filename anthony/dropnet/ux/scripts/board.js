@@ -19,34 +19,14 @@ const LINE_MAX = 6000;                      // numbers in one line; a longer one
 const DRAW_EVERY_MS = 50;
 
 // Lines are { id, by, mine, c, w, p: [x, y, x, y, ...] } in the order in which they were begun.
-// `person` is empty for the board of the room. Boards with a person are kept until DropNet is closed.
-const newBoard = (person) => ({ person, lines: new Map(), points: 0, line: null, unsent: [], timer: null, news: false });
-const roomBoard = newBoard('');
-const dmBoards = new Map();
-const pen = { color: 0, size: 1, rubber: false };
-let shownBoard = roomBoard;                 // the one on the screen
-let board = roomBoard;                      // the one being worked on; differs only inside inBoard
-
-function dmBoard(personId) {
-  if (!dmBoards.has(personId)) dmBoards.set(personId, newBoard(personId));
-  return dmBoards.get(personId);
-}
-
-function inBoard(which, work) {
-  board = which;
-  try { work(); } finally { board = shownBoard; }
-}
+const board = { lines: new Map(), points: 0, color: 0, size: 1, rubber: false, line: null, unsent: [], timer: null, news: false };
 
 function boardOnline() {
-  if (board.person) return dmLinks(board.person).some(linkIsNew);
   return state.live || !!(state.rx.hostHasExtras && state.rx.token && state.rx.conn && state.rx.conn.open && !state.rx.reconnecting && !state.rx.asking);
 }
 
-function openBoard(personId = '') {
-  if (personId ? !personOf(personId) : !sessionScreen()) return;
-  shownBoard = board = personId ? dmBoard(personId) : roomBoard;
-  $('board-note').hidden = !!personId;
-  $('board-note-two').hidden = !personId;
+function openBoard() {
+  if (!sessionScreen()) return;
   board.news = false;
   showScreen('board');
   buildBoardTools();
@@ -56,15 +36,14 @@ function openBoard(personId = '') {
 
 function refreshBoard() {
   for (const id of ['btn-board-host', 'btn-board-rx']) {
-    $(id).textContent = t('Drawing board') + (roomBoard.news ? ' \u2022' : '');
-    $(id).classList.toggle('filled', roomBoard.news);
-    $(id).classList.toggle('tonal', !roomBoard.news);
+    $(id).textContent = t('Drawing board') + (board.news ? ' \u2022' : '');
+    $(id).classList.toggle('filled', board.news);
+    $(id).classList.toggle('tonal', !board.news);
   }
   $('btn-board-rx').hidden = !(state.rx.token && state.rx.hostHasExtras);
-  if (board !== shownBoard) return;
   const online = boardOnline();
   $('board-status').hidden = online;
-  $('board-status').textContent = online ? '' : board.person ? dmStatus(board.person) || t('Not connected') : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');
+  $('board-status').textContent = online ? '' : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');
   $('btn-board-undo').disabled = !online || ![...board.lines.values()].some((x) => x.mine);
   $('btn-board-clear').disabled = !online || !board.lines.size;
   $('btn-board-save').disabled = $('btn-board-chat').disabled = !board.lines.size;
@@ -75,25 +54,25 @@ function buildBoardTools() {
   const colors = $('board-colors');
   colors.replaceChildren();
   BOARD_COLORS.forEach(([value, name], i) => {
-    const btn = smallButton('board-color', t(name), '', () => { pen.color = i; pen.rubber = false; buildBoardTools(); });
+    const btn = smallButton('board-color', t(name), '', () => { board.color = i; board.rubber = false; buildBoardTools(); });
     btn.style.background = value;
-    btn.setAttribute('aria-pressed', String(!pen.rubber && pen.color === i));
+    btn.setAttribute('aria-pressed', String(!board.rubber && board.color === i));
     btn.dataset.part = 'color' + i;
     colors.appendChild(btn);
   });
   const sizes = $('board-sizes');
   sizes.replaceChildren();
   BOARD_SIZES.forEach(([width, name], i) => {
-    const btn = smallButton('board-size', t(name), '', () => { pen.size = i; buildBoardTools(); });
+    const btn = smallButton('board-size', t(name), '', () => { board.size = i; buildBoardTools(); });
     const dot = document.createElement('i');
     dot.style.width = dot.style.height = `${[0.35, 0.65, 1.05][i]}em`;
     btn.appendChild(dot);
-    btn.setAttribute('aria-pressed', String(pen.size === i));
+    btn.setAttribute('aria-pressed', String(board.size === i));
     sizes.appendChild(btn);
   });
-  const rubber = smallButton('btn small ' + (pen.rubber ? 'filled' : 'tonal'), t('Eraser'), t('Eraser'), () => { pen.rubber = !pen.rubber; buildBoardTools(); });
+  const rubber = smallButton('btn small ' + (board.rubber ? 'filled' : 'tonal'), t('Eraser'), t('Eraser'), () => { board.rubber = !board.rubber; buildBoardTools(); });
   rubber.id = 'btn-board-rubber';
-  rubber.setAttribute('aria-pressed', String(pen.rubber));
+  rubber.setAttribute('aria-pressed', String(board.rubber));
   sizes.appendChild(rubber);
 }
 
@@ -119,7 +98,6 @@ function strokeLine(ctx, line, k, from = 0) {
 }
 
 function paintBoard() {
-  if (board !== shownBoard) return;
   const canvas = $('board');
   const side = Math.round(canvas.clientWidth * Math.min(3, window.devicePixelRatio || 1));
   if (!side) return;
@@ -132,7 +110,7 @@ function paintBoard() {
 
 function paintNew(line, from) {
   const canvas = $('board');
-  if (board === shownBoard && currentScreen() === 'board' && canvas.width) strokeLine(canvas.getContext('2d'), line, canvas.width / BOARD_SIDE, from);
+  if (currentScreen() === 'board' && canvas.width) strokeLine(canvas.getContext('2d'), line, canvas.width / BOARD_SIDE, from);
 }
 
 /* Lines. What comes from outside is checked by takeLine. */
@@ -170,29 +148,17 @@ function takeLine(x) {
 }
 
 function tellBoard(msg, except) {
-  if (board.person) { sayTo(board.person, { ...msg, t: 'dm-draw' }); return; }
   if (!state.live) { if (boardOnline()) state.rx.conn.send(msg); return; }
   for (const conn of state.conns.values()) if (conn !== except && conn.open && memberOf(conn) && supports(conn, EXTRAS_SINCE)) conn.send(msg);
 }
 
 function noteBoard() {
-  const looking = currentScreen() === 'board' && board === shownBoard;
-  if (!looking && !board.news) {
-    board.news = true;
-    const person = board.person ? personOf(board.person) : null;
-    toast(person ? t('{name} is drawing on your board', { name: person.name }) : t('Someone is drawing on the board'));
-    if (person) notifyHidden('chat', person.name, t('{name} is drawing on your board', { name: person.name }), 'dm-' + board.person, 'dm:' + board.person);
-    if (state.dm && currentScreen() === 'chat') showDmButtons();
-  }
+  if (currentScreen() !== 'board' && !board.news) { board.news = true; toast(t('Someone is drawing on the board')); }
   refreshBoard();
 }
 
 // Room: a drawing from a guest. Each may take back only their own lines.
 function hostDraw(conn, msg) {
-  inBoard(roomBoard, () => hostDrawIn(conn, msg));
-}
-
-function hostDrawIn(conn, msg) {
   const by = idOf(conn);
   if (!by) return;
   if (msg.op === 'add') {
@@ -213,10 +179,6 @@ function hostDrawIn(conn, msg) {
 }
 
 function takeDraw(msg) {
-  inBoard(roomBoard, () => takeDrawIn(msg));
-}
-
-function takeDrawIn(msg) {
   if (msg.op === 'add') {
     const line = takeLine(msg.line);
     if (line && addToLine(line, 'room', false)) noteBoard();
@@ -227,20 +189,12 @@ function takeDrawIn(msg) {
 
 // Someone who comes in, or comes back, gets the sheet as it is.
 function sendBoard(conn) {
-  inBoard(roomBoard, () => sendBoardIn(conn));
-}
-
-function sendBoardIn(conn) {
   if (!supports(conn, EXTRAS_SINCE)) return;
   const self = idOf(conn);
   conn.send({ t: 'board', list: [...board.lines.values()].map((x) => ({ id: x.id, c: x.c, w: x.w, p: x.p, mine: x.by === self })) });
 }
 
 function takeBoard(msg) {
-  inBoard(roomBoard, () => takeBoardIn(msg));
-}
-
-function takeBoardIn(msg) {
   board.lines.clear();
   board.points = 0;
   board.line = null;
@@ -264,47 +218,9 @@ function wipeBoard() {
 
 // The room was left or closed.
 function clearBoard() {
-  inBoard(roomBoard, () => clearBoardIn());
-}
-
-function clearBoardIn() {
   wipeBoard();
   board.news = false;
   refreshBoard();
-}
-
-/* The board with one person */
-
-function onDmDraw(link, personId, msg) {
-  if (msg.t === 'dm-board' && !Array.isArray(msg.list)) return;
-  inBoard(dmBoard(personId), () => {
-    if (msg.t === 'dm-board') { // after a break: whatever is missing here
-      for (const x of msg.list.slice(0, STROKES_MAX)) {
-        const line = takeLine(x);
-        if (line && !board.lines.has(line.id)) addToLine(line, x.mine === true ? 'them' : 'me', x.mine !== true);
-      }
-      paintBoard();
-      refreshBoard();
-      return;
-    }
-    if (msg.op === 'add') {
-      const line = takeLine(msg.line);
-      if (line && addToLine(line, 'them', false)) noteBoard();
-    }
-    if (msg.op === 'undo') {
-      const line = board.lines.get(msg.id);
-      if (!line || line.by !== 'them') return;
-      removeLine(msg.id);
-      paintBoard();
-      refreshBoard();
-    }
-    if (msg.op === 'clear') wipeBoard();
-  });
-}
-
-function sendDmBoard(link, personId) {
-  const b = dmBoards.get(personId);
-  if (b && b.lines.size && linkIsNew(link)) link.conn.send({ t: 'dm-board', list: [...b.lines.values()].map((x) => ({ id: x.id, c: x.c, w: x.w, p: x.p, mine: x.mine })) });
 }
 
 /* Drawing with a finger, pen or mouse */
@@ -316,8 +232,8 @@ function boardPoint(e) {
 }
 
 function beginLine(p) {
-  const width = BOARD_SIZES[pen.size][0];
-  const line = addToLine({ id: secureToken(), c: pen.rubber ? RUBBER : pen.color, w: pen.rubber ? width * 2.5 : width, p }, !board.person && state.live ? HOST_ID : 'me', true);
+  const width = BOARD_SIZES[board.size][0];
+  const line = addToLine({ id: secureToken(), c: board.rubber ? RUBBER : board.color, w: board.rubber ? width * 2.5 : width, p }, state.live ? HOST_ID : 'me', true);
   if (!line) toast(t('The board is full. Clear it to go on'), true);
   board.line = line;
   board.unsent = line ? [...p] : [];
@@ -386,7 +302,7 @@ function undoLine() {
 }
 
 async function askClearBoard() {
-  const answer = await askCard({ title: t('Clear the board?'), text: t(board.person ? 'It is cleared for both of you.' : 'It is cleared for everyone in the room.'), yes: t('Clear'), no: t('Cancel'), danger: true });
+  const answer = await askCard({ title: t('Clear the board?'), text: t('It is cleared for everyone in the room.'), yes: t('Clear'), no: t('Cancel'), danger: true });
   if (answer !== 'yes' || !boardOnline()) return;
   wipeBoard();
   tellBoard({ t: 'draw', op: 'clear' });
@@ -418,6 +334,6 @@ function saveBoard() {
 async function boardToChat() {
   const photo = await chatPhotoOf(boardPicture());
   if (!photo || !boardOnline()) { toast(t('Not connected')); return; }
-  if (board.person) openDm(board.person); else Main.onClickChat();
+  Main.onClickChat();
   postChat('Photo', { photo });
 }

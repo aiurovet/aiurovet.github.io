@@ -134,11 +134,10 @@ def main():
         h.wait_for_function('!!state.activeJoinRequest')
         h.evaluate('Main.onAcceptJoin()')
         r.wait_for_function('!!state.rx.token')
-        people = h.evaluate('readPeople().length')
-        h.evaluate("offerTrust([...state.conns.values()][0], 'Phone', 'new')")
+        h.evaluate("offerTrust([...state.conns.values()][0], 'Phone')")
         r.locator('#trust-offer .btn.outlined').click()
-        h.wait_for_function("document.getElementById('toast').textContent.includes('did not add you')")
-        ok('after Not now neither has the other', r.evaluate('trustedPairs().length') == 0 and h.evaluate('trustedPairs().length') == 0 and h.evaluate('readPeople().length') == people)
+        h.wait_for_function("document.getElementById('toast').textContent.includes('did not trust this device')")
+        ok('after Not now neither has the other', r.evaluate('trustedPairs().length') == 0 and h.evaluate('trustedPairs().length') == 0)
         # an older version left one side waiting
         r.evaluate("Main.onClickHome(); savePairs([{ id: 'x1', key: 'ab'.repeat(24), name: 'Old', at: 1, admit: false }])")
         r.locator('.trust-back').click()
@@ -148,7 +147,7 @@ def main():
         r.evaluate('Main.onClickHome()')
         cc, pc = h.context, r.context
         for g, name in ((h, 'Phone'), (r, 'Computer')):
-            g.evaluate("(name) => { savePairs([{ id: 'y1', key: 'ba'.repeat(24), name, at: 1, admit: true }]); lookForInvited(); }", name)
+            g.evaluate("(name) => { savePairs([{ id: 'y1', key: 'ba'.repeat(24), name, at: 1, admit: true }]); startNearby(); }", name)
         for g in (h, r):
             g.wait_for_function('!!trustedPairs()[0].inbox && onlineTrusted().length === 1', timeout=45000)
         h2, r2 = lab.page('', cc), lab.page('', pc)

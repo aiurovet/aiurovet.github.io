@@ -13,17 +13,11 @@ const CHAT_PHOTO_SIDE = 1600;
 const CHAT_PHOTO_MAX = 2 * 1024 * 1024;
 const CHAT_PHOTOS_MAX = 60 * 1024 * 1024;   // older messages in a room lose their photo after this
 const CHAT_PHOTOS_AT_ONCE = 10;
-const DM_PHOTO_CACHE = 'dropnet-chat-photos'; // chats with people keep theirs on this device
 const EXTRAS_SINCE = '0.2.88';
 
 // Can the other side take photos and reactions?
 function chatHasExtras() {
-  if (state.dm) return dmLinks(state.dm).some(linkHasExtras);
   return state.live || !!state.rx.hostHasExtras;
-}
-
-function linkHasExtras(link) {
-  return compareVersions(link.version, EXTRAS_SINCE) >= 0;
 }
 
 function cleanPhoto(p) {
@@ -69,11 +63,10 @@ async function sendChatPhotos(files) {
   const pictures = [...files].filter((f) => typeOf(f).startsWith('image/'));
   if (!pictures.length) { toast(t('Pick an image file')); return; }
   if (pictures.length > CHAT_PHOTOS_AT_ONCE) toast(t('Only the first {n} photos are sent', { n: CHAT_PHOTOS_AT_ONCE }), true);
-  const to = state.dm; // the chat may be left while a photo is made smaller
   for (const file of pictures.slice(0, CHAT_PHOTOS_AT_ONCE)) {
     const photo = await chatPhotoFrom(file).catch(() => null);
     if (!photo) { toast(t('Could not load that image')); continue; }
-    if (currentScreen() !== 'chat' || state.dm !== to) return;
+    if (currentScreen() !== 'chat') return; // left while the photo was made smaller
     if (!chatOnline()) { toast(t('Not connected')); return; }
     postChat('Photo', { photo });
   }
@@ -105,7 +98,6 @@ function photoBox(entry) {
   if (!photo.data) {
     btn.disabled = true;
     btn.textContent = t(entry.photo.asked ? 'Loading\u2026' : 'No longer available');
-    if (state.dm && !photo.looked) loadDmPhoto(entry);
     return btn;
   }
   if (!entry.photoUrl) entry.photoUrl = URL.createObjectURL(new Blob([photo.data], { type: photo.type }));
@@ -127,35 +119,6 @@ function saveChatPhoto(entry) {
   if (entry.photoUrl) triggerDownload(entry.photoUrl, photoName(entry));
 }
 
-/* Photos of chats with people stay on this device, outside the small storage for texts */
-
-const dmPhotoKey = (id) => new URL('chat-photo/' + encodeURIComponent(id), location.href).href;
-
-async function keepDmPhoto(entry) {
-  if (!('caches' in window) || !entry.photo || !entry.photo.data) return;
-  try { await (await caches.open(DM_PHOTO_CACHE)).put(dmPhotoKey(entry.id), new Response(new Blob([entry.photo.data], { type: entry.photo.type }))); } catch (err) { /* no space: it stays until DropNet is closed */ }
-}
-
-async function readDmPhoto(entry) {
-  const { photo } = entry;
-  photo.looked = true;
-  if (photo.data || !('caches' in window)) return !!photo.data;
-  try {
-    const hit = await (await caches.open(DM_PHOTO_CACHE)).match(dmPhotoKey(entry.id));
-    if (hit) photo.data = await hit.arrayBuffer();
-  } catch (err) { /* storage blocked */ }
-  return !!photo.data;
-}
-
-async function loadDmPhoto(entry) {
-  if (await readDmPhoto(entry) && state.dm && currentScreen() === 'chat' && chatLog().includes(entry)) renderChat();
-}
-
-function forgetDmPhotos(entries) {
-  const ids = entries.filter((x) => x && x.photo).map((x) => { dropPhotoUrl(x); return x.id; });
-  if (ids.length && 'caches' in window) caches.open(DM_PHOTO_CACHE).then((cache) => Promise.all(ids.map((id) => cache.delete(dmPhotoKey(id))))).catch(() => {});
-}
-
 /* REACTIONS. A message has a list of { who, e, me, name }; everyone has one reaction at most. */
 
 const REACTIONS = ['\u{1F44D}', '\u2764\uFE0F', '\u{1F602}', '\u{1F62E}', '\u{1F622}', '\u{1F389}'];
@@ -171,8 +134,7 @@ function reactTo(entry, e) {
   if (!chatOnline()) { toast(t('Not connected')); return; }
   const mine = (entry.reacts || []).find((x) => x.me);
   const next = mine && mine.e === e ? '' : e; // the same again takes it back
-  if (state.dm) reactInDm(state.dm, entry, next);
-  else if (state.live) hostReact(HOST_ID, entry.id, next);
+  if (state.live) hostReact(HOST_ID, entry.id, next);
   else state.rx.conn.send({ t: 'react', id: entry.id, e: next });
   renderChat();
 }
@@ -185,7 +147,7 @@ function hostReact(who, id, e) {
   entry.reacts = (entry.reacts || []).filter((x) => x.who !== who);
   if (e) entry.reacts.push({ who, e, me: who === HOST_ID, name });
   for (const conn of state.conns.values()) sendReacts(conn, entry);
-  if (currentScreen() === 'chat' && !state.dm) renderChat();
+  if (currentScreen() === 'chat') renderChat();
 }
 
 function sendReacts(conn, entry) {
@@ -199,48 +161,20 @@ function takeReacts(msg) {
   const entry = state.chat.find((x) => x.id === msg.id);
   if (!entry) return;
   entry.reacts = cleanReacts(msg.list);
-  if (currentScreen() === 'chat' && !state.dm) renderChat();
-}
-
-function setDmReact(entry, who, e) {
-  entry.reacts = (entry.reacts || []).filter((x) => x.who !== who);
-  if (e) entry.reacts.push({ who, e, me: who === 'me', name: '' });
-}
-
-function reactInDm(personId, entry, e) {
-  setDmReact(entry, 'me', e);
-  entry.reactNews = true; // until they have it
-  saveDms();
-  sendDmReact(personId, entry);
-}
-
-function sendDmReact(personId, entry) {
-  const mine = (entry.reacts || []).find((x) => x.me);
-  for (const link of dmLinks(personId)) if (linkHasExtras(link)) link.conn.send({ t: 'dm-react', id: entry.id, e: mine ? mine.e : '' });
-}
-
-function onDmReact(link, personId, msg) {
-  const entry = dmLog(personId).find((x) => x.id === msg.id);
-  if (msg.t === 'dm-react-got') { if (entry) { entry.reactNews = false; saveDms(); } return; }
-  if (link.conn.open) link.conn.send({ t: 'dm-react-got', id: String(msg.id) });
-  if (!entry || (msg.e && !REACTIONS.includes(msg.e))) return;
-  setDmReact(entry, 'them', msg.e);
-  saveDms();
-  if (state.dm === personId && currentScreen() === 'chat') renderChat();
+  if (currentScreen() === 'chat') renderChat();
 }
 
 // Under a message: what others chose, and the choices themselves when they are open.
 function reactRow(entry) {
   const row = document.createElement('div');
   row.className = 'chat-reacts';
-  const person = state.dm ? personOf(state.dm) : null;
   for (const e of REACTIONS) {
     const all = (entry.reacts || []).filter((x) => x.e === e);
     if (!all.length) continue;
     const btn = document.createElement('button');
     btn.className = 'react-chip' + (all.some((x) => x.me) ? ' mine' : '');
     btn.textContent = e + (all.length > 1 ? ` ${all.length}` : '');
-    const names = all.map((x) => (x.me ? t('You') : person ? person.name : shownName(x.who, x.name))).join(', ');
+    const names = all.map((x) => (x.me ? t('You') : shownName(x.who, x.name))).join(', ');
     btn.title = names;
     btn.setAttribute('aria-label', `${e} ${names}`);
     btn.setAttribute('aria-pressed', String(all.some((x) => x.me)));
@@ -276,11 +210,11 @@ function chatTool(text, onclick, label) {
 
 /* REPLIES */
 
-// With one person it is clear who said it. In a room the name others see goes along, never my own name for them.
+// The name others see goes along, never the name given to them here.
 function replyTo(entry) {
   const what = entry.photo ? t('Photo') : entry.voice ? t('Voice message') : entry.text;
-  const name = entry.mine ? (state.live ? state.hostName : myName()) : entry.name;
-  state.chatQuote = (state.dm || !name ? what : `${name}: ${what}`).slice(0, 200);
+  const name = entry.mine ? (state.live ? state.hostName : myDevice()) : entry.name;
+  state.chatQuote = (!name ? what : `${name}: ${what}`).slice(0, 200);
   renderChatQuote();
   $('chat-input').focus();
 }
