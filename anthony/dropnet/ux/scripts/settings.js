@@ -343,8 +343,9 @@ function renderSettings() {
   installSettingsInfoHandlers();
   refreshSettingInfo();
   renderShortcuts();
+  renderTrusted();
 
-  const sections = ['general', 'look', 'history', 'shortcuts', 'about'];
+  const sections = ['general', 'trusted', 'look', 'history', 'shortcuts', 'about'];
   let visibleCount = 0;
   for (const id of sections) {
     const sec = $('settings-' + id);

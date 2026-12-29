@@ -379,7 +379,8 @@ function onInvite(link, code) {
   if (isGuest() && state.rx.token && state.code === code) return; // already there
   const pair = trustedPairs().find((p) => p.id === link.pair.id);
   if (!pair) return;
-  const idle = !state.live && !state.peer && !sessionScreen() && ['home', 'pick', 'learn'].includes(currentScreen());
+  const calm = ['home', 'pick', 'learn'].includes(currentScreen()) || (currentScreen() === 'settings' && state.settingsTab === 'trusted');
+  const idle = !state.live && !state.peer && !sessionScreen() && calm;
   const text = t(pair.admit && idle ? '{name} is sharing with you' : '{name} wants to send you files', { name: pairName(pair) });
   notifyHidden('transfers', 'DropNet', text, 'invite', 'browse');
   if (pair.admit && idle) {

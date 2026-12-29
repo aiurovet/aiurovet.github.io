@@ -230,7 +230,7 @@ function showScreen(name) {
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
     : `<img class="app-bar-logo" src="ux/images/dropnet.svg?v=${VERSION}" alt=""><span>DropNet</span>`;
-  if (name === 'home') { endShare(); renderTrusted(); }
+  if (name === 'home') endShare();
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();

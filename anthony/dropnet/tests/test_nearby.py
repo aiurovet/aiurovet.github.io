@@ -139,7 +139,7 @@ def main():
         h.wait_for_function("document.getElementById('toast').textContent.includes('did not trust this device')")
         ok('after Not now neither has the other', r.evaluate('trustedPairs().length') == 0 and h.evaluate('trustedPairs().length') == 0)
         # an older version left one side waiting
-        r.evaluate("Main.onClickHome(); savePairs([{ id: 'x1', key: 'ab'.repeat(24), name: 'Old', at: 1, admit: false }])")
+        r.evaluate("Main.onClickHome(); savePairs([{ id: 'x1', key: 'ab'.repeat(24), name: 'Old', at: 1, admit: false }]); Main.onClickSettings(); Main.onClickSettingsTab('trusted')")
         r.locator('.trust-back').click()
         ok('can be added later', r.evaluate('trustedPairs().length === 1 && trustedPairs()[0].admit') and r.locator('.trust-back').count() == 0)
         # the windows that hold the addresses are closed on both devices

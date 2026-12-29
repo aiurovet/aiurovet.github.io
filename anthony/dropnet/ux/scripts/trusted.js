@@ -3,7 +3,7 @@
   All rights reserved under MIT license (see LICENSE file)
 */
 
-// The list on the home screen. A trusted device is shown by its own name. Once it is given another name
+// The list in Settings. A trusted device is shown by its own name. Once it is given another name
 // here, it is shown as a trusted person.
 
 'use strict';
@@ -89,7 +89,7 @@ function pairPicture(pair) {
 }
 
 function renderTrusted() {
-  if (currentScreen() === 'home') {
+  if (currentScreen() === 'settings') {
     const list = $('trusted-list');
     const at = list.contains(document.activeElement) ? document.activeElement.dataset.key : '';
     list.replaceChildren(...sortedPairs().map(trustedRow));

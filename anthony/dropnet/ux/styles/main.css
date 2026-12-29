@@ -647,8 +647,7 @@ html .file-icon.has-thumb {
 .face.is-device .ui-icon { height: 1em; width: 1em; }
 #device-picture .face { font-size: 1.9em; }
 #device-note { margin: 0.5em 0 1em; }
-.home-trusted { margin: 1em 0; }
-.home-trusted .person-row { gap: 0.4em; }
+.trusted-card .person-row { gap: 0.4em; }
 #join-trust:not([hidden]) { margin: 0 0 1em; }
 #join-trust[hidden], #trusted-empty[hidden] { display: none; }
 .trust-mark { color: var(--primary); display: inline-flex; flex: none; font-size: 1em; }
