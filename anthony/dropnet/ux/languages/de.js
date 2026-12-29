@@ -694,5 +694,17 @@ I18N_DICT["de"] = {
  "Could not load this language - check your connection": "Diese Sprache konnte nicht geladen werden – prüfe deine Verbindung",
  "Resume": "Fortsetzen",
  "Make the QR code bigger": "QR-Code vergrößern",
- "Older versions": "Ältere Versionen"
+ "Older versions": "Ältere Versionen",
+ "{n} of {all} files": "{n} von {all} Dateien",
+ "Total progress": "Gesamtfortschritt",
+ "{n} items removed": "{n} Elemente entfernt",
+ "{name} removed": "{name} entfernt",
+ "Arrived perfectly": "Fehlerfrei angekommen",
+ "The copy of {file} is not the same as the original. Delete it and pick it up again.": "Die Kopie von {file} stimmt nicht mit dem Original überein. Lösche sie und hole die Datei noch einmal ab.",
+ "App icon menu": "Menü des App-Symbols",
+ "When DropNet is installed as an app, hold down its icon, or right-click it on a computer, to go straight to one of these.": "Wenn DropNet als App installiert ist, halte das Symbol gedrückt oder klicke am Computer mit der rechten Maustaste darauf, um direkt hierhin zu gelangen.",
+ "Your phone shows the first 3 that are on.": "Dein Handy zeigt die ersten 3 eingeschalteten.",
+ "It can take a day or more before your device shows a change.": "Es kann einen Tag oder länger dauern, bis dein Gerät eine Änderung zeigt.",
+ "Not shown, only the first 3 fit": "Nicht sichtbar, nur die ersten 3 passen",
+ "Move up": "Nach oben"
 };

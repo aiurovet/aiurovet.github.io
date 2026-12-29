@@ -177,6 +177,7 @@ function shareWith(id) {
   if (status !== 'online') { sendFailed(id, t('{name} is offline. Open DropNet there and keep it on the screen, then try again.', { name }), true); return; }
   closeDevice();
   // Whatever is still in the list was meant for someone else.
+  forgetUndo();
   state.files = [];
   state.texts = [];
   Main.onClickDrop();

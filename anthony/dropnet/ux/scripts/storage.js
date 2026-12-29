@@ -243,6 +243,7 @@ async function finishRxFile(act) {
   const source = rx.files.find((f) => f.uid === act.uid) || {};
   addHistory('in', act.name, act.size, (state.live && source.ownerId ? shownName(source.ownerId, source.from) : source.from) || (state.live ? '' : sendName(rx.conn)));
   rx.saves.set(act.uid, { url, diskName: act.diskName, blob, name: act.name });
+  checkArrival(act.uid); // before 'got', after which the sender may let go of the file
   notifyHidden('transfers', 'DropNet', t('{name} has arrived', { name: act.name }), 'file-' + act.uid, 'browse');
   if (source.once && rx.conn && rx.conn.open) rx.conn.send({ t: 'got', uid: act.uid });
   if (source.uid) thumbAfterPickup(source, blob);

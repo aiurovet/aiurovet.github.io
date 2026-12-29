@@ -694,5 +694,17 @@ I18N_DICT["zh-CN"] = {
  "Could not load this language - check your connection": "无法加载此语言，请检查网络连接",
  "Resume": "继续",
  "Make the QR code bigger": "放大二维码",
- "Older versions": "旧版本"
+ "Older versions": "旧版本",
+ "{n} of {all} files": "{n}/{all} 个文件",
+ "Total progress": "总进度",
+ "{n} items removed": "已移除 {n} 项",
+ "{name} removed": "已移除 {name}",
+ "Arrived perfectly": "完好送达",
+ "The copy of {file} is not the same as the original. Delete it and pick it up again.": "{file} 的副本与原文件不一致。请删除后重新接收。",
+ "App icon menu": "应用图标菜单",
+ "When DropNet is installed as an app, hold down its icon, or right-click it on a computer, to go straight to one of these.": "将 DropNet 安装为应用后，长按图标（在电脑上右键点击）即可直接前往以下功能。",
+ "Your phone shows the first 3 that are on.": "手机只显示前 3 个已开启的项目。",
+ "It can take a day or more before your device shows a change.": "设备可能需要一天或更久才会显示更改。",
+ "Not shown, only the first 3 fit": "未显示，只能放下前 3 个",
+ "Move up": "上移"
 };

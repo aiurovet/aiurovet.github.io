@@ -344,6 +344,7 @@ function renderSettings() {
   refreshSettingInfo();
   renderShortcuts();
   renderTrusted();
+  renderIconMenu();
 
   const sections = ['general', 'trusted', 'look', 'history', 'shortcuts', 'about'];
   let visibleCount = 0;

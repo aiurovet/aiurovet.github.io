@@ -694,5 +694,17 @@ I18N_DICT["nl"] = {
  "Could not load this language - check your connection": "Kan deze taal niet laden: controleer je verbinding",
  "Resume": "Hervatten",
  "Make the QR code bigger": "QR-code vergroten",
- "Older versions": "Oudere versies"
+ "Older versions": "Oudere versies",
+ "{n} of {all} files": "{n} van {all} bestanden",
+ "Total progress": "Totale voortgang",
+ "{n} items removed": "{n} items verwijderd",
+ "{name} removed": "{name} verwijderd",
+ "Arrived perfectly": "Perfect aangekomen",
+ "The copy of {file} is not the same as the original. Delete it and pick it up again.": "De kopie van {file} is niet gelijk aan het origineel. Verwijder die en haal het bestand opnieuw op.",
+ "App icon menu": "Menu van het app-pictogram",
+ "When DropNet is installed as an app, hold down its icon, or right-click it on a computer, to go straight to one of these.": "Als DropNet als app is geïnstalleerd, houd je het pictogram ingedrukt, of klik je er op een computer met rechts op, om direct hierheen te gaan.",
+ "Your phone shows the first 3 that are on.": "Je telefoon toont de eerste 3 die aan staan.",
+ "It can take a day or more before your device shows a change.": "Het kan een dag of langer duren voordat je apparaat een wijziging toont.",
+ "Not shown, only the first 3 fit": "Niet zichtbaar, alleen de eerste 3 passen",
+ "Move up": "Omhoog"
 };

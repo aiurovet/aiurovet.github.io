@@ -227,6 +227,8 @@ const hostRequests = {
     if (msg.t === 'get') queueFile(hostPort, msg.uid, msg.offset);
     if (msg.t === 'cancel') cancelJobs(hostPort, msg.uid);
     if (msg.t === 'got') onGot(hostPort, msg.uid);
+    if (msg.t === 'sum-get') answerSum(hostPort, msg.uid);
+    if (msg.t === 'sum-ok') noteSumOk(hostPort, msg);
   },
   close() {},
 };
@@ -238,6 +240,7 @@ function startHostReceiver() {
   hostPort._jobs = [];
   hostPort._serving = Promise.resolve();
   state.rx.conn = hostRequests;
+  state.rx.hostHasSums = true;
   refreshHostReceiver();
 }
 

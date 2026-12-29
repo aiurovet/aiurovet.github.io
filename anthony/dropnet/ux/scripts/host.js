@@ -374,6 +374,10 @@ function onHostConnection(conn) {
     if (msg.t === 'draw') hostDraw(conn, msg);
     if (msg.t === 'cancel') cancelJobs(conn, msg.uid);
     if (msg.t === 'held') noteHeld(conn, msg);
+    if (msg.t === 'total') noteTotal(conn, msg);
+    if (msg.t === 'sum-get') answerSum(conn, msg.uid);
+    if (msg.t === 'sum') passSum(conn, msg);
+    if (msg.t === 'sum-ok') noteSumOk(conn, msg);
   });
   const bye = () => {
     waiting = false;
@@ -439,7 +443,7 @@ function renderDevices() {
         ${canCancel && total >= PAUSE_FROM && supports(state.conns.get(peerId), '0.2.96') ? `<button class="file-btn live-device-pause">${t('Pause')}</button>` : ''}
         ${canCancel ? `<button class="file-btn live-device-cancel">${t('Cancel')}</button>` : ''}`;
     }
-    return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${status}</div>`;
+    return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${(state.conns.get(peerId) || {})._total ? totalBox() : ''}${status}</div>`;
   }).join('');
   const pills = el.querySelectorAll('.live-device-pill');
   entries.forEach(([peerId, name], i) => { if (pills[i]) showWho(pills[i], idOf(state.conns.get(peerId) || {}), name); });
@@ -458,6 +462,7 @@ function renderDevices() {
     const pause = card.querySelector('.live-device-pause');
     if (pause) pause.onclick = () => { pause.disabled = true; if (conn.open) conn.send({ t: 'hold', uid: st.uid }); };
     if (st) card._uid = st.uid;
+    if (conn && conn._total) paintTotal(card.querySelector('.total'), conn._total);
     for (const [uid, got] of (conn && conn._held) || []) {
       const file = shareByUid(uid) || state.guestFiles.find((f) => f.uid === uid);
       if (!file) continue;
@@ -499,8 +504,8 @@ function paintSendProgress(peerId) {
   if (!st || !text || card._uid !== st.uid) return false;
   const { pct, eta, speed, received, total } = transferStats({ received: st.sent, size: st.total, startedAt: st.startedAt, base: st.base });
   text.textContent = `${st.name} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${eta ? `${formatSpeed(speed)} \u00b7 ${formatEta(eta)}` : t('sending\u2026')}`;
-  card.querySelector('.progress').classList.toggle('is-indeterminate', pct < 2);
-  card.querySelector('.progress-fill').style.width = Math.max(pct, 2) + '%';
+  card.querySelector('.live-device-progress').classList.toggle('is-indeterminate', pct < 2);
+  card.querySelector('.live-device-progress .progress-fill').style.width = Math.max(pct, 2) + '%';
   return true;
 }
 

@@ -47,11 +47,13 @@ const state = {
     hostCanTake: false,       // the room is new enough to accept our files
     hostHasPreviews: false,
     hostHasSpeed: false,
+    hostHasSums: false,       // can tell whether a file arrived as it was sent
     hostHasExtras: false,     // chat photos, reactions and the drawing board
     hostHasVoice: false,      // also knows about disappearing files
     thumbs: new Map(),        // uid -> small preview picture
     selecting: false,
     selected: new Set(),
+    batch: null,              // everything being picked up, for the total (see total.js)
     zip: null,                // files being collected into one ZIP: { left, uids }
     files: [],                // received manifest entries
     texts: [],                // received text snippets
@@ -69,7 +71,7 @@ const state = {
     beat: null,
     lastSeen: 0,
     filter: 'all',
-    saves: new Map(),         // uid -> { url }
+    saves: new Map(),         // uid -> { url, diskName, blob, name, check }
     queue: [],                // uids waiting to be fetched
     active: null,             // { uid, name, mime, size, parts, received }
     deviceCount: 0,

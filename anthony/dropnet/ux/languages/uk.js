@@ -694,5 +694,17 @@ I18N_DICT["uk"] = {
  "Could not load this language - check your connection": "Не вдалося завантажити цю мову: перевірте з’єднання",
  "Resume": "Продовжити",
  "Make the QR code bigger": "Збільшити QR-код",
- "Older versions": "Попередні версії"
+ "Older versions": "Попередні версії",
+ "{n} of {all} files": "Файлів: {n} з {all}",
+ "Total progress": "Загальний хід",
+ "{n} items removed": "Прибрано: {n}",
+ "{name} removed": "Прибрано: {name}",
+ "Arrived perfectly": "Доставлено без помилок",
+ "The copy of {file} is not the same as the original. Delete it and pick it up again.": "Копія {file} відрізняється від оригіналу. Видаліть її та заберіть файл знову.",
+ "App icon menu": "Меню значка застосунку",
+ "When DropNet is installed as an app, hold down its icon, or right-click it on a computer, to go straight to one of these.": "Якщо DropNet встановлено як застосунок, утримуйте його значок або клацніть його правою кнопкою миші на комп’ютері, щоб одразу перейти сюди.",
+ "Your phone shows the first 3 that are on.": "Телефон показує перші 3 увімкнені пункти.",
+ "It can take a day or more before your device shows a change.": "Зміни можуть з’явитися на пристрої через день або пізніше.",
+ "Not shown, only the first 3 fit": "Не показується: вміщаються лише перші 3",
+ "Move up": "Вище"
 };

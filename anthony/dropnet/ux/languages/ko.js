@@ -694,5 +694,17 @@ I18N_DICT["ko"] = {
  "Could not load this language - check your connection": "이 언어를 불러올 수 없습니다. 연결을 확인하세요",
  "Resume": "계속",
  "Make the QR code bigger": "QR 코드 크게 보기",
- "Older versions": "이전 버전"
+ "Older versions": "이전 버전",
+ "{n} of {all} files": "파일 {all}개 중 {n}개",
+ "Total progress": "전체 진행률",
+ "{n} items removed": "{n}개 항목을 뺐습니다",
+ "{name} removed": "{name}을(를) 뺐습니다",
+ "Arrived perfectly": "완벽하게 도착함",
+ "The copy of {file} is not the same as the original. Delete it and pick it up again.": "{file} 사본이 원본과 다릅니다. 삭제한 뒤 다시 받으세요.",
+ "App icon menu": "앱 아이콘 메뉴",
+ "When DropNet is installed as an app, hold down its icon, or right-click it on a computer, to go straight to one of these.": "DropNet을 앱으로 설치했다면 아이콘을 길게 누르거나 컴퓨터에서 마우스 오른쪽 버튼으로 클릭해 바로 이동할 수 있습니다.",
+ "Your phone shows the first 3 that are on.": "휴대전화에는 켜진 항목 중 처음 3개가 표시됩니다.",
+ "It can take a day or more before your device shows a change.": "변경 사항이 기기에 표시되기까지 하루 이상 걸릴 수 있습니다.",
+ "Not shown, only the first 3 fit": "표시되지 않음, 처음 3개만 들어갑니다",
+ "Move up": "위로 이동"
 };

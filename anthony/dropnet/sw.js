@@ -5,9 +5,10 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.97';
+const VERSION = '0.2.98';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
+const MENU_CACHE = 'dropnet-menu'; // see ux/scripts/iconmenu.js
 const SHELL = [
   './',
   'index.html',
@@ -22,6 +23,7 @@ const SHELL = [
   'ux/scripts/host.js?v=' + VERSION,
   'ux/scripts/receiver.js?v=' + VERSION,
   'ux/scripts/storage.js?v=' + VERSION,
+  'ux/scripts/sums.js?v=' + VERSION,
   'ux/scripts/session.js?v=' + VERSION,
   'ux/scripts/sharing.js?v=' + VERSION,
   'ux/scripts/vanish.js?v=' + VERSION,
@@ -45,6 +47,7 @@ const SHELL = [
   'ux/scripts/voice.js?v=' + VERSION,
   'ux/scripts/notify.js?v=' + VERSION,
   'ux/scripts/speed.js?v=' + VERSION,
+  'ux/scripts/total.js?v=' + VERSION,
   'ux/scripts/receiver-list.js?v=' + VERSION,
   'ux/scripts/focus.js?v=' + VERSION,
   'ux/scripts/scanner.js?v=' + VERSION,
@@ -52,8 +55,10 @@ const SHELL = [
   'ux/scripts/effects.js?v=' + VERSION,
   'ux/scripts/tour.js?v=' + VERSION,
   'ux/scripts/theme.js?v=' + VERSION,
+  'ux/scripts/iconmenu.js?v=' + VERSION,
   'ux/scripts/settings.js?v=' + VERSION,
   'ux/scripts/utils.js?v=' + VERSION,
+  'ux/scripts/undo.js?v=' + VERSION,
   'ux/scripts/actions.js?v=' + VERSION,
   'ux/scripts/main.js?v=' + VERSION,
   'ux/older-versions.html?v=' + VERSION,
@@ -145,6 +150,17 @@ async function streamPart(req, url) {
   return new Response(body, { status: range ? 206 : 200, headers });
 }
 
+// manifest.json with the icon menu that was chosen on this device.
+async function ownManifest(req) {
+  const usual = (await caches.match(req)) || (await fetch(req));
+  try {
+    const chosen = await caches.match('icon-menu', { cacheName: MENU_CACHE });
+    if (!chosen || !usual.ok) return usual;
+    const made = { ...await usual.clone().json(), shortcuts: await chosen.json() };
+    return new Response(JSON.stringify(made), { headers: { 'Content-Type': 'application/manifest+json' } });
+  } catch (err) { return usual; }
+}
+
 // Parks shared items in a cache, then opens the Drop files screen, which collects them.
 async function receiveShare(req) {
   try {
@@ -187,6 +203,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(streamPart(req, url));
     return;
   }
+
+  if (url.pathname.endsWith('/manifest.json')) { event.respondWith(ownManifest(req)); return; }
 
   // Update checks must always reach the network.
   if (url.pathname.endsWith('/version.json')) return;

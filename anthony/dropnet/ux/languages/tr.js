@@ -694,5 +694,17 @@ I18N_DICT["tr"] = {
  "Could not load this language - check your connection": "Bu dil yüklenemedi: bağlantını kontrol et",
  "Resume": "Sürdür",
  "Make the QR code bigger": "QR kodunu büyüt",
- "Older versions": "Eski sürümler"
+ "Older versions": "Eski sürümler",
+ "{n} of {all} files": "{all} dosyadan {n} tanesi",
+ "Total progress": "Toplam ilerleme",
+ "{n} items removed": "{n} öğe kaldırıldı",
+ "{name} removed": "{name} kaldırıldı",
+ "Arrived perfectly": "Eksiksiz ulaştı",
+ "The copy of {file} is not the same as the original. Delete it and pick it up again.": "{file} kopyası aslıyla aynı değil. Kopyayı silip dosyayı yeniden alın.",
+ "App icon menu": "Uygulama simgesi menüsü",
+ "When DropNet is installed as an app, hold down its icon, or right-click it on a computer, to go straight to one of these.": "DropNet uygulama olarak yüklüyse bunlardan birine doğrudan gitmek için simgesine basılı tutun veya bilgisayarda sağ tıklayın.",
+ "Your phone shows the first 3 that are on.": "Telefonunuz açık olan ilk 3 tanesini gösterir.",
+ "It can take a day or more before your device shows a change.": "Cihazınızın bir değişikliği göstermesi bir gün veya daha uzun sürebilir.",
+ "Not shown, only the first 3 fit": "Gösterilmiyor, yalnızca ilk 3 tanesi sığıyor",
+ "Move up": "Yukarı taşı"
 };

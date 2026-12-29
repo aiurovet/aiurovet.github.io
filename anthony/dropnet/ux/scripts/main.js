@@ -74,7 +74,7 @@ function init() {
     const link = document.createElement('link');
     link.rel = 'manifest';
     link.href = 'manifest.json?v=' + VERSION;
-    document.head.appendChild(link);
+    saveIconMenu().then(() => document.head.appendChild(link));
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast(t('Opened as a local file - for pairing, serve the app over http or host it online')), 600);
   }
@@ -174,10 +174,14 @@ function init() {
   // Deep link ?room=CODE
   const params = new URLSearchParams(location.search);
   const room = params.get('room');
+  const start = params.get('go') || state.settings.startScreen; // 'go' comes from the shortcuts in manifest.json
+  if (params.has('go')) history.replaceState(null, '', location.pathname);
   if (params.has('shared')) {
     history.replaceState(null, '', location.pathname);
     Main.onClickDrop();
     takeSharedItems();
+  } else if (openFromIcon(params.get('go'))) {
+    // opened from the menu of the app icon
   } else if (room) {
     Main.onClickPick();
     $('code-input').value = room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
@@ -189,11 +193,13 @@ function init() {
       state.role = 'pick';
       if (code.length === CODE_LEN && state.settings.autoJoin && !state.peer) Main.onClickJoin();
     });
-  } else if (state.settings.startScreen === 'drop') {
+  } else if (start === 'drop') {
     Main.onClickDrop();
-    state.role = null;
-    returnToRoom().then((back) => { if (!back && !state.role) state.role = 'drop'; });
-  } else if (state.settings.startScreen === 'pick') {
+    if (!params.has('go')) { // asked for just now, so not back to an earlier room
+      state.role = null;
+      returnToRoom().then((back) => { if (!back && !state.role) state.role = 'drop'; });
+    }
+  } else if (start === 'pick') {
     Main.onClickPick();
     state.role = null;
     returnToRoom().then((back) => { if (!back && !state.role) state.role = 'pick'; });
@@ -206,7 +212,7 @@ function init() {
   keepLanguage();
   installRest();
   installLearn();
-  playIntro();
+  if (!params.has('go')) playIntro();
   offerTour();
   startNearby();
   document.addEventListener('visibilitychange', onNearbyReturn);

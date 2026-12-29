@@ -219,6 +219,7 @@ function onGlobalKeydown(e) {
 }
 
 function showScreen(name) {
+  forgetUndo();
   closeSettingInfo();
   if (scan.stream || !$('scan-overlay').hidden) stopScan();
   if (name !== 'settings') stopShortcutCapture();

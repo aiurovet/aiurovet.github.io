@@ -102,6 +102,7 @@ function buildDropList() {
       <button class="file-x" onclick="Main.onRemoveFile(${f.uid});" aria-label="${t('Remove')}">&#10005;</button>`;
     row.querySelector('.file-name').textContent = f.name;
     fillIcon(row, f);
+    if (f.goodFor) row.querySelector('.file-sub').after(goodMark([...f.goodFor].join(', ')));
     row.querySelector('.file-x').setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
     fileOptions(row, f, [['Name', nameBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
     list.appendChild(row);

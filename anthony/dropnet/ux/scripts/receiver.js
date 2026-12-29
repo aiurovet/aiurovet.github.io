@@ -141,6 +141,8 @@ function onRxData(msg) {
       rx.hostHasVoice = rx.hostCanTake && compareVersions(msg.version, '0.2.78') >= 0;
       rx.hostHasExtras = rx.hostCanTake && compareVersions(msg.version, EXTRAS_SINCE) >= 0;
       rx.hostHasSpeed = rx.hostCanTake && compareVersions(msg.version, '0.2.79') >= 0;
+      rx.hostHasSums = rx.hostCanTake && compareVersions(msg.version, SUMS_SINCE) >= 0;
+      askSumsAgain();
       $('btn-speed-rx').hidden = !rx.hostHasSpeed;
       $('rx-add').hidden = !rx.hostCanTake;
       $('btn-camera-rx').hidden = !canUseCamera();
@@ -180,6 +182,18 @@ function onRxData(msg) {
     }
     case 'go-on': {
       resumeRxFile(msg.uid);
+      break;
+    }
+    case 'sum-get': {
+      answerSum(rx.conn, msg.uid);
+      break;
+    }
+    case 'sum': {
+      takeSum(msg);
+      break;
+    }
+    case 'sum-ok': {
+      noteSumOk(rx.conn, msg);
       break;
     }
     case 'got': {

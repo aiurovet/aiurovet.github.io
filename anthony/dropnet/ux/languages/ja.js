@@ -694,5 +694,17 @@ I18N_DICT["ja"] = {
  "Could not load this language - check your connection": "この言語を読み込めませんでした。接続を確認してください",
  "Resume": "再開",
  "Make the QR code bigger": "QR コードを拡大",
- "Older versions": "以前のバージョン"
+ "Older versions": "以前のバージョン",
+ "{n} of {all} files": "{all} 件中 {n} 件",
+ "Total progress": "全体の進行状況",
+ "{n} items removed": "{n} 件を削除しました",
+ "{name} removed": "{name} を削除しました",
+ "Arrived perfectly": "正しく届きました",
+ "The copy of {file} is not the same as the original. Delete it and pick it up again.": "{file} のコピーが元のファイルと一致しません。削除して、もう一度受け取ってください。",
+ "App icon menu": "アプリアイコンのメニュー",
+ "When DropNet is installed as an app, hold down its icon, or right-click it on a computer, to go straight to one of these.": "DropNet をアプリとしてインストールしている場合、アイコンを長押し（パソコンでは右クリック）すると、ここにある項目をすぐに開けます。",
+ "Your phone shows the first 3 that are on.": "スマートフォンには、オンにした最初の 3 つが表示されます。",
+ "It can take a day or more before your device shows a change.": "変更が端末に表示されるまで 1 日以上かかることがあります。",
+ "Not shown, only the first 3 fit": "表示されません。入るのは最初の 3 つだけです",
+ "Move up": "上へ移動"
 };

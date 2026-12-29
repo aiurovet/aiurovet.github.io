@@ -280,8 +280,7 @@ const Main = {
   },
 
   onRemoveText(uid) {
-    state.texts = state.texts.filter((x) => x.uid !== uid);
-    onHostFilesChanged();
+    removeItem('texts', uid);
   },
 
   async onFilesChosen(fileList) {
@@ -337,8 +336,7 @@ const Main = {
   },
 
   onRemoveFile(uid) {
-    state.files = state.files.filter((f) => f.uid !== uid);
-    onHostFilesChanged();
+    removeItem('files', uid);
   },
 
   onClickFilter(catId) {
@@ -547,8 +545,7 @@ const Main = {
   },
 
   onRemoveOffer(ref) {
-    state.offers = state.offers.filter((f) => f.uid !== ref);
-    sendOffers();
+    removeItem('offers', ref);
   },
 
   onCancelFile(uid) {
