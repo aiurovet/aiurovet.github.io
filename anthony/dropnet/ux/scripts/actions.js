@@ -920,8 +920,10 @@ const Main = {
     toast(msg, true);
   },
 
-  onChangeLang(value) {
-    state.settings.lang = I18N_LANGS.some((l) => l.id === value) ? value : 'auto';
+  async onChangeLang(value) {
+    const lang = I18N_LANGS.some((l) => l.id === value) ? value : 'auto';
+    if (!await I18N.load(I18N.resolve(lang))) { toast(t('Could not load this language - check your connection'), true); renderSettings(); return; }
+    state.settings.lang = lang;
     saveSettings();
     applySettings();
     renderSettings();

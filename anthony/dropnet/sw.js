@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.93';
+const VERSION = '0.2.94';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const SHELL = [
@@ -13,7 +13,6 @@ const SHELL = [
   'index.html',
   'manifest.json?v=' + VERSION,
   'ux/styles/main.css?v=' + VERSION,
-  'ux/scripts/i18n.js?v=' + VERSION,
   'ux/scripts/i18n.js?v=' + VERSION,
   'ux/scripts/config.js?v=' + VERSION,
   'ux/scripts/state.js?v=' + VERSION,
@@ -31,6 +30,7 @@ const SHELL = [
   'ux/scripts/cards.js?v=' + VERSION,
   'ux/scripts/names.js?v=' + VERSION,
   'ux/scripts/trusted.js?v=' + VERSION,
+  'ux/scripts/pairing.js?v=' + VERSION,
   'ux/scripts/trust.js?v=' + VERSION,
   'ux/scripts/stream.js?v=' + VERSION,
   'ux/scripts/previews.js?v=' + VERSION,
@@ -75,6 +75,16 @@ self.addEventListener('install', (event) => {
       try { await cache.add(new Request(url, { cache: 'reload' })); }
       catch (err) { /* keep going if one asset is unavailable */ }
     }));
+    // Languages that were in use before this update.
+    const used = new Set();
+    for (const name of await caches.keys()) {
+      if (!name.startsWith('dropnet-shell-')) continue;
+      for (const req of await (await caches.open(name)).keys()) {
+        const found = /ux\/languages\/([\w-]+)\.js/.exec(req.url);
+        if (found) used.add(found[1]);
+      }
+    }
+    for (const id of used) await cache.add(new Request(`ux/languages/${id}.js?v=${VERSION}`, { cache: 'reload' })).catch(() => {});
     await self.skipWaiting();
   })());
 });

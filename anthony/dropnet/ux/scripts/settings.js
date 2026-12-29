@@ -371,8 +371,24 @@ function renderSettings() {
     const match = !q || settingCardText(activeInfoCard).replace(/\s+/g, ' ').includes(q);
     activeInfoCard.hidden = searching ? !match : false;
   }
+  showNews(searching);
   const empty = $('settings-search-empty');
   if (empty) empty.hidden = !(searching && visibleCount === 0);
+}
+
+const NEWS_SHOWN = 5;
+let allNews = false;
+
+function showNews(searching) {
+  const versions = document.querySelectorAll('.version-details');
+  versions.forEach((el, i) => { el.hidden = i >= NEWS_SHOWN && !allNews && !searching; });
+  $('btn-older').hidden = allNews || searching || versions.length <= NEWS_SHOWN;
+}
+
+function showOlderNews() {
+  allNews = true;
+  showNews(false);
+  document.querySelectorAll('.version-details')[NEWS_SHOWN].querySelector('summary').focus();
 }
 
 function saveSettings() {

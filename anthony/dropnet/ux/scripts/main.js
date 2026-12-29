@@ -120,7 +120,8 @@ function init() {
   $('btn-paste').hidden = !canPasteButton();
   showShrinkSwitches();
   installPhotoSwipe();
-  $('btn-scan').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  $('btn-scan').hidden = $('btn-scan-trust').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  $('btn-show-trust').hidden = !trustAvailable();
   document.addEventListener('paste', onGlobalPaste);
   document.addEventListener('visibilitychange', onReturn);
   window.addEventListener('online', onReturn);
@@ -200,12 +201,23 @@ function init() {
     showScreen('home');
     returnToRoom();
   }
+  takeTicketLink();
+  window.addEventListener('hashchange', takeTicketLink);
+  keepLanguage();
+  installRest();
+  installLearn();
   playIntro();
   offerTour();
   startNearby();
   document.addEventListener('visibilitychange', onNearbyReturn);
   window.addEventListener('online', () => { serviceAnswered(); onNearbyReturn(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) onNearbyReturn(); });
+}
+
+// On the first visit the page is loaded before there is a cache for it.
+function keepLanguage() {
+  if (I18N.current === 'en' || !('caches' in window) || location.protocol === 'file:') return;
+  caches.open('dropnet-shell-' + VERSION).then(async (c) => { const url = I18N.file(I18N.current); if (!await c.match(url)) await c.add(url); }).catch(() => {});
 }
 
 document.addEventListener('DOMContentLoaded', init);

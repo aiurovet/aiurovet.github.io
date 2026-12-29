@@ -302,9 +302,10 @@ function onRxData(msg) {
       if (act) discardDiskFile(act);
       endRxFile(msg.uid);
       if (!mine) {
-        const why = t(msg.reason === 'sender' ? 'The sender cancelled the transfer' : msg.reason === 'taken' ? 'Someone else is picking up this file' : 'Transfer failed - try again');
-        toast(why);
-        notifyHidden('transfers', why, nameOf(msg.uid), 'file-' + msg.uid, 'browse');
+        const plain = msg.reason === 'sender' ? t('The sender cancelled the transfer') : msg.reason === 'taken' ? t('Someone else is picking up this file') : '';
+        if (plain) toast(plain);
+        else pickUpFailed(msg.uid, t('The other device could not read the file. It may have been moved or deleted there.'));
+        notifyHidden('transfers', plain || t('Transfer failed - try again'), nameOf(msg.uid), 'file-' + msg.uid, 'browse');
       }
       break;
     }

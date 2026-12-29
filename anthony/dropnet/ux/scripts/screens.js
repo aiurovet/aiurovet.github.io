@@ -192,7 +192,7 @@ function onGlobalKeydown(e) {
     return;
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
-  for (const [id, close] of [['ask-overlay', () => answerCard('no')], ['device-overlay', closeDevice], ['blocked-overlay', () => closeCard('blocked-overlay')],
+  for (const [id, close] of [['ask-overlay', () => answerCard('no')], ['device-overlay', closeDevice], ['pairing-overlay', closePairing], ['blocked-overlay', () => closeCard('blocked-overlay')],
     ['check-overlay', closeCheck], ['backup-overlay', closeBackup]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }

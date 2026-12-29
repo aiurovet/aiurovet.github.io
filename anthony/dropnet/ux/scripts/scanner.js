@@ -72,12 +72,16 @@ async function startScan() {
       let text = '';
       try { if (video.videoWidth) text = await read(video); } catch (err) { /* try the next frame */ }
       if (run !== scan.run) return;
+      const ticket = ticketFrom(text);
       const code = codeFromQr(text);
-      if (code) {
+      if (ticket || code) {
         stopScan();
         haptic([18]);
-        $('code-input').value = code;
-        Main.onClickJoin();
+        if (ticket) useTicket(ticket);
+        else if (currentScreen() === 'pick') { // keeps the name typed there
+          $('code-input').value = code;
+          Main.onClickJoin();
+        } else joinByCode(code);
         return;
       }
       if (text) $('scan-status').textContent = t('That is not a DropNet QR code');
@@ -87,7 +91,8 @@ async function startScan() {
   } catch (err) {
     if (run !== scan.run) return;
     stopScan();
-    setPickStatus(t('Could not open the camera - check its permission in your browser'), true);
+    const why = t('Could not open the camera - check its permission in your browser');
+    if (currentScreen() === 'pick') setPickStatus(why, true); else toast(why, true);
   }
 }
 

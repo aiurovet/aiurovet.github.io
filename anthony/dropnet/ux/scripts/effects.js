@@ -144,3 +144,28 @@ function highlightPairedDevice(peerId) {
     setTimeout(() => card.classList.remove('just-paired'), 1800);
   });
 }
+
+/* REST */
+
+// The moving background keeps the whole screen busy, so it stands still while nobody is using DropNet.
+const REST_AFTER_MS = 20000;
+let restTimer = null;
+
+function wakeFlow() {
+  clearTimeout(restTimer);
+  delete document.documentElement.dataset.rest;
+  restTimer = setTimeout(() => { document.documentElement.dataset.rest = 'on'; }, REST_AFTER_MS);
+}
+
+function installRest() {
+  let last = 0;
+  const used = () => {
+    const now = Date.now();
+    if (now - last < 1000) return;
+    last = now;
+    wakeFlow();
+  };
+  for (const what of ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel']) window.addEventListener(what, used, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeFlow(); });
+  wakeFlow();
+}

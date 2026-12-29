@@ -174,7 +174,7 @@ function shareWith(id) {
   const name = pairName(pair);
   const status = pairStatus(pair);
   if (status === 'blocked') { showBlocked(name); return; }
-  if (status !== 'online') { toast(t('{name} is offline. They need to have DropNet open', { name }), true); return; }
+  if (status !== 'online') { sendFailed(id, t('{name} is offline. Open DropNet there and keep it on the screen, then try again.', { name }), true); return; }
   closeDevice();
   // Whatever is still in the list was meant for someone else.
   state.files = [];
@@ -213,7 +213,7 @@ async function deliverShare() {
     if (bestLink(id)) { sendToTrusted(id, true); asked++; }
   }
   if (asked) toast(t('Waiting for {name}\u2026', { name }));
-  else if (!pairs.some(pairInRoom) && !nearby.invited.size) toast(t('{name} is offline. They need to have DropNet open', { name }), true);
+  else if (!pairs.some(pairInRoom) && !nearby.invited.size) sendFailed(pairs[0], t('{name} is offline. Open DropNet there and keep it on the screen, then try again.', { name }));
 }
 
 function endShare() {

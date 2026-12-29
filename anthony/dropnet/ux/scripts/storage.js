@@ -92,11 +92,28 @@ function flushDisk(act) {
   act.disk.catch((err) => failDisk(act, err));
 }
 
+function whyNotKept(err) {
+  return err && err.name === 'QuotaExceededError' ? t('There is not enough storage on this device. Free up some space, then try again.')
+    : t('The transfer was interrupted. Check that both devices are still connected, then try again.');
+}
+
+function pickUpFailed(uid, why) {
+  const { rx } = state;
+  const file = rx.files.find((f) => f.uid === uid);
+  if (!file) { toast(why, true); return; } // taken out of the room meanwhile
+  failCard(t('Could not pick up {file}', { file: file.name }), why, () => {
+    if (rx !== state.rx || !rx.files.some((f) => f.uid === uid) || rx.waiting === uid || (rx.active && rx.active.uid === uid)) return;
+    if (!rx.queue.some((q) => q.uid === uid)) rx.queue.push({ uid, manual: true });
+    renderRxList();
+    pumpQueue();
+  });
+}
+
 function failDisk(act, err) {
   act.failed = true;
   if (act.cancelled || state.rx.active !== act) return;
   cancelRxFile(act.uid);
-  toast(t(err && err.name === 'QuotaExceededError' ? 'Not enough storage on this device' : 'Transfer failed - try again'));
+  pickUpFailed(act.uid, whyNotKept(err));
 }
 
 function discardDiskFile(act) {
@@ -149,7 +166,7 @@ async function finishRxFile(act) {
     discardDiskFile(act);
     if (rx.active !== act) return;
     endRxFile(act.uid);
-    toast(t('Transfer failed - try again'));
+    pickUpFailed(act.uid, whyNotKept(err));
     notifyHidden('transfers', t('Transfer failed - try again'), act.name, 'file-' + act.uid, 'browse');
     return;
   }

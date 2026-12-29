@@ -67,6 +67,12 @@ function answerCard(answer) {
   if (done) done(answer);
 }
 
+// Something went wrong: says what, and can try it once more. Never pushes another question aside.
+async function failCard(title, text, again) {
+  if (!$('ask-overlay').hidden) { toast(title, true); return; }
+  if (await askCard({ title, text, yes: t('Try again'), no: t('Close') }) === 'yes') again();
+}
+
 /* LEARN */
 
 let learnFrom = '';                         // the screen it was opened from
@@ -77,4 +83,16 @@ function openLearn(part) {
   showScreen('learn');
   for (const el of document.querySelectorAll('#screen-learn details')) el.open = el.id === 'learn-' + part;
   if (part) $('learn-' + part).scrollIntoView({ block: 'start' });
+}
+
+// One topic at a time, and the one that was tapped stays in view.
+function installLearn() {
+  const topics = [...document.querySelectorAll('#screen-learn details')];
+  for (const el of topics) {
+    el.addEventListener('toggle', () => {
+      if (!el.open) return;
+      for (const other of topics) if (other !== el) other.open = false;
+      if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+    });
+  }
 }

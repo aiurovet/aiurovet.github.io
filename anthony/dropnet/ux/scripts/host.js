@@ -271,7 +271,7 @@ function onDeviceLost(conn, file) {
     if (!state.live || member.conn !== conn || state.members.get(conn._token) !== member) return;
     member.away = true;
     const text = t('{name} has disconnected', { name: shownName(member.id, member.name) });
-    toast(text);
+    toast(member.file ? t('{name} has disconnected. The transfer carries on when it is back.', { name: shownName(member.id, member.name) }) : text);
     notifyHidden('transfers', text, member.file ? `${member.file} \u00b7 ${t('Paused')}` : t('Disconnected'), 'device-' + conn._token.slice(0, 12), 'drop');
     if (!supports(conn, '0.2.61')) state.members.delete(conn._token); // older versions cannot come back by themselves
     renderDevices();

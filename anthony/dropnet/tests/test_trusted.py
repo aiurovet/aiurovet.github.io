@@ -28,7 +28,7 @@ def main():
         h, m = lab.page('Computer'), lab.page('Phone')
         ok('not on the home screen', h.is_hidden('#trusted-list') and h.is_hidden('#trusted-empty') and h.locator('#screen-home .card').count() == 2)
         trusted(h)
-        ok('empty at first, and says what to do', h.is_visible('#trusted-empty') and 'Trust this device' in h.inner_text('#trusted-empty'))
+        ok('empty at first, and says what to do', h.is_visible('#trusted-empty') and 'Show QR code' in h.inner_text('#trusted-empty'))
         ok('nothing about people is left', not any(x in h.inner_text('body') for x in ('Invite', 'Your profile', 'Group', 'clipboard card')) and h.evaluate("['call-bar', 'person-overlay', 'home-me', 'clip-card', 'dm-actions', 'video-stage'].every((x) => !$(x))"))
 
         # the switch when someone joins
@@ -74,7 +74,8 @@ def main():
         h.wait_for_timeout(300)
         h.screenshot(path=WORK + '/trusted3.png', full_page=True)
         row(h, 'Aunt PC').locator('.person-share').click()
-        ok('offline: says so', h.evaluate(TOAST, 'Aunt PC is offline') and h.evaluate('currentScreen()') == 'settings')
+        ok('offline: says so', 'Aunt PC is offline' in h.inner_text('#ask-text') and h.evaluate('currentScreen()') == 'settings')
+        h.click('#btn-ask-no')
 
         # share with one tap: straight to her, nobody else sees it
         row(h, 'Mum').locator('.person-share').click()

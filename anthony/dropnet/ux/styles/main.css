@@ -2776,3 +2776,7 @@ html[data-wallpaper="on"] .version-tag { opacity: 1; }
 html[data-wallpaper="on"] .link-button { color: color-mix(in srgb, var(--primary) 75%, var(--on-surface)); }
 html[data-wallpaper="on"] .live-label:not(.card *) { width: fit-content; }
 html[data-wallpaper="on"] .btn.outlined:not(.card *) { background: var(--on-wall); }
+:root[data-rest] body::before, :root[data-rest] body::after, :root[data-rest] .dropzone-icon { animation-play-state: paused; }
+.pairing-qr { background: #ffffff; border-radius: var(--shape-s); display: block; height: auto; margin: 0.8em auto; max-width: 100%; }
+#trusted-list:empty + .share-actions { margin-top: 0.8em; }
+#btn-older { margin-top: 0.8em; }

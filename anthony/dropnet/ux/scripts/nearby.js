@@ -294,7 +294,7 @@ function onLinkMessage(link, msg) {
   if (msg.t === 'got-invite') { const x = nearby.invited.get(link.pair.id); if (x) clearTimeout(x.timer); }
   if (msg.t === 'busy') {
     forgetInvite(link.pair.id);
-    toast(t('{name} is busy right now', { name: linkName(link) }));
+    sendFailed(link.pair.id, t('{name} is busy or said no. Try again in a moment.', { name: linkName(link) }));
   }
 }
 
@@ -320,6 +320,32 @@ function forgetInvite(pairId) {
 
 /* Sending */
 
+// `choose`: no files were chosen yet, so go on to choosing them.
+function sendFailed(pairId, why, choose) {
+  const pair = trustedPairs().find((p) => p.id === pairId);
+  if (pair) failCard(t('Could not send to {name}', { name: pairName(pair) }), why, () => trySending(pairId, choose));
+}
+
+// Looks for the device once more, for a short while, and then sends what is in the list.
+async function trySending(pairId, choose) {
+  const pair = trustedPairs().find((p) => p.id === pairId);
+  if (!pair) return;
+  toast(t('Trying again\u2026'), true);
+  serviceAnswered();
+  for (let i = 0; i < 20 && !bestLink(pairId); i++) {
+    if (i % 4 === 0) {
+      nearby.dialedAt = 0;
+      nearby.meetWaits.clear();
+      startNearby();
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  if (pairStatus(pair) === 'blocked') { showBlocked(pairName(pair)); return; }
+  if (!bestLink(pairId)) { sendFailed(pairId, t('{name} is offline. Open DropNet there and keep it on the screen, then try again.', { name: pairName(pair) }), choose); return; }
+  if (choose) shareWith(pairId);
+  else sendToTrusted(pairId);
+}
+
 function onlineTrusted() {
   return sortedPairs().filter((p) => p.admit && linksOf(p.id).length);
 }
@@ -335,7 +361,7 @@ async function sendToTrusted(pairId, quiet) {
   const timer = setTimeout(() => {
     closeLink(link);
     forgetInvite(pairId);
-    toast(t('{name} did not answer - open DropNet on it and try again', { name }), true);
+    sendFailed(pairId, t('{name} did not answer. Open DropNet there and keep it on the screen, then try again.', { name }));
   }, INVITE_WAIT_MS);
   nearby.invited.set(pairId, { code: state.code, timer });
   link.conn.send({ t: 'invite', code: state.code });
