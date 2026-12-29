@@ -69,15 +69,34 @@ function makePin() {
 }
 
 function joinInfoFromConn(conn) {
-  const meta = (conn && conn.metadata) || {};
+  const meta = (conn && (conn._intro || conn.metadata)) || {}; // before 0.2.93 it came with the call
   const plat = platformInfo();
   return {
     name: String(meta.name || t('A device')).slice(0, 40),
     platform: String(meta.platform || plat.label).slice(0, 40),
     browser: meta.browser === 'Installed app' ? 'Installed app' : 'Web page',
-    icon: meta.icon || plat.icon,
+    icon: ['phone', 'monitor'].includes(meta.icon) ? meta.icon : plat.icon,
     at: new Date(),
   };
+}
+
+// A device says its name once it is connected. Nobody is asked about it before that.
+function whenNamed(conn, then) {
+  if (conn._intro || !supports(conn, '0.2.93')) { then(); return; }
+  const once = () => {
+    if (conn._named !== once) return;
+    conn._named = null;
+    if (state.live && conn.open) then();
+  };
+  conn._named = once;
+  const wait = () => setTimeout(once, 4000);
+  if (conn.open) wait(); else conn.on('open', wait);
+}
+
+function takeIntro(conn, msg) {
+  const text = (x) => (typeof x === 'string' ? x.trim().slice(0, 40) : '');
+  conn._intro = { name: text(msg.name), platform: text(msg.plat), icon: msg.icon, browser: msg.browser };
+  if (conn._named) conn._named();
 }
 
 function enqueueJoinRequest(conn, token) {
@@ -308,8 +327,8 @@ function onHostConnection(conn) {
   const ask = () => { if (waiting) { waiting = false; if (state.live) newcomer(); } };
   const newcomer = () => {
     if (state.locked) { refuse(conn, supports(conn, '0.2.65') ? 'locked' : 'declined'); return; }
-    if (conn.metadata && conn.metadata.trust && trustAvailable()) challengeDevice(conn, () => enqueueJoinRequest(conn));
-    else enqueueJoinRequest(conn);
+    if (conn.metadata && conn.metadata.trust && trustAvailable()) challengeDevice(conn, () => whenNamed(conn, () => enqueueJoinRequest(conn)));
+    else whenNamed(conn, () => enqueueJoinRequest(conn));
   };
   if (waiting) setTimeout(ask, 10000);
   else newcomer();
@@ -330,7 +349,11 @@ function onHostConnection(conn) {
     conn._seen = Date.now();
     if (conn._relay && onRelayData(conn, msg)) return;
     if (msg && msg.t === 'proof' && conn._onProof) { conn._onProof(msg); conn._onProof = null; }
-    if (msg && msg.t === 'profile') { takeProfile(conn, msg); return; }
+    if (msg && msg.t === 'profile') {
+      takeProfile(conn, msg);
+      if (!conn._intro) takeIntro(conn, msg);
+      return;
+    }
     if (msg && msg.t === 'ping' && conn.open) conn.send({ t: 'pong' });
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);

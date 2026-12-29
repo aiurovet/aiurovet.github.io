@@ -53,11 +53,8 @@ function attemptJoin(code, name, onStatus, rejoin, timeout = JOIN_TIMEOUTS_MS[1]
       if (settled || state.peer !== peer) return;
       const plat = platformInfo();
       const conn = peer.connect(PEER_PREFIX + code, {
-        metadata: {
-          name, device: myDevice(), platform: plat.label, icon: plat.icon,
-          browser: openedIn(), version: VERSION, rejoin: !!rejoin,
-          trust: trustAvailable() && trustedPairs().length > 0,
-        },
+        // The service that introduces devices can read this, so there is no name in it.
+        metadata: { version: VERSION, rejoin: !!rejoin, trust: trustAvailable() && trustedPairs().length > 0 },
         reliable: true,
         serialization: 'binary',
       });
@@ -66,7 +63,7 @@ function attemptJoin(code, name, onStatus, rejoin, timeout = JOIN_TIMEOUTS_MS[1]
         if (settled) return;
         settled = true;
         clearTimers();
-        conn.send(myProfile());
+        conn.send({ ...myProfile(), name, icon: plat.icon, browser: openedIn() });
         if (rejoin) conn.send({ t: 'rejoin', token: state.rx.token, fresh: state.rx.fresh });
         else {
           if (onStatus) onStatus(t('Waiting for the sender to accept\u2026'));
@@ -138,6 +135,7 @@ function onRxData(msg) {
       rx.asking = false;
       rx.fresh = false;
       rx.pair = null;
+      if (compareVersions(/^\d+(\.\d+)*$/.test(msg.version) ? msg.version : '0', '0.2.93') < 0) rx.conn.send(myProfile()); // it did not wait for the name
       rx.hostCanTake = /^\d+(\.\d+)*$/.test(msg.version) && compareVersions(msg.version, '0.2.66') >= 0;
       rx.hostHasPreviews = rx.hostCanTake && compareVersions(msg.version, '0.2.68') >= 0;
       rx.hostHasVoice = rx.hostCanTake && compareVersions(msg.version, '0.2.78') >= 0;
