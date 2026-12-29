@@ -32,6 +32,7 @@ function textBox(title, sub) {
 /* CARDS */
 
 function openCard(id) {
+  if (id !== 'qr-overlay') closeBigQr(); // it would cover the new one
   const ov = $(id);
   ov.hidden = false;
   void ov.offsetWidth;

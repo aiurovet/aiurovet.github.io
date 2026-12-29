@@ -103,7 +103,7 @@ function buildDropList() {
     row.querySelector('.file-name').textContent = f.name;
     fillIcon(row, f);
     row.querySelector('.file-x').setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
-    fileOptions(row, f, [['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
+    fileOptions(row, f, [['Name', nameBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
     list.appendChild(row);
   }
   renderDropTexts();
@@ -115,6 +115,37 @@ function buildDropList() {
   refreshBoard();
   $('shrink-row').hidden = !(state.settings.shrinkPhotos || !state.files.length || state.files.some((f) => f.category === 'images'));
   $('btn-go-live').textContent = t(hasItems ? 'Drop on the network' : 'Open an empty room');
+}
+
+// The ending stays, because the other device needs it to know what the file is.
+function endingOf(name) {
+  const found = /[^.]\.([A-Za-z0-9]{1,8})$/.exec(name);
+  return found ? '.' + found[1] : '';
+}
+
+function cleanName(text, before) {
+  const ending = endingOf(before);
+  let name = String(text).replace(/[\\/:*?"<>|\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').trim();
+  if (ending && name.toLowerCase().endsWith(ending.toLowerCase())) name = name.slice(0, -ending.length).trim();
+  return name ? name.slice(0, 150) + ending : before;
+}
+
+function nameBox(file) {
+  const el = document.createElement('input');
+  el.className = 'text-input';
+  el.maxLength = 150;
+  el.autocomplete = 'off';
+  el.spellcheck = false;
+  const ending = endingOf(file.name);
+  el.value = ending ? file.name.slice(0, -ending.length) : file.name;
+  el.onkeydown = (e) => { if (e.key === 'Enter') el.blur(); };
+  el.onchange = () => {
+    file.name = cleanName(el.value, file.name);
+    if (!isGuest()) renderDropList();
+    onSharesChanged();
+    renderRxList();
+  };
+  return el;
 }
 
 function categoryPicker(file) {

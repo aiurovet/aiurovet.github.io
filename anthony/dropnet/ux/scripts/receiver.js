@@ -111,7 +111,7 @@ function onRxData(msg) {
 
   if (msg instanceof ArrayBuffer || ArrayBuffer.isView(msg)) {
     const act = rx.active;
-    if (!act) return;
+    if (!act || act.held) return; // paused: this was still on its way
     const buf = msg instanceof ArrayBuffer ? msg : msg.buffer.slice(msg.byteOffset, msg.byteOffset + msg.byteLength);
     act.received += buf.byteLength;
     if (act.cancelled) return;
@@ -155,6 +155,7 @@ function onRxData(msg) {
       refreshBoard();
       noteRoomNetwork(rx.conn);
       verifySender(rx.conn).catch(() => {});
+      for (const uid of rx.held.keys()) tellHeld(uid);
       break;
     }
     case 'pull':
@@ -171,6 +172,14 @@ function onRxData(msg) {
     case 'speed':
     case 'speed-back': {
       onSpeed(rx.conn, msg);
+      break;
+    }
+    case 'hold': {
+      pauseRxFile(msg.uid);
+      break;
+    }
+    case 'go-on': {
+      resumeRxFile(msg.uid);
       break;
     }
     case 'got': {
@@ -245,7 +254,8 @@ function onRxData(msg) {
       rx.texts = (Array.isArray(msg.texts) ? msg.texts : []).filter((x) => x && typeof x.text === 'string');
       rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));
       if (rx.waiting !== null && !rx.files.some((f) => f.uid === rx.waiting)) rx.waiting = null;
-      if (rx.partial && !rx.files.some((f) => f.uid === rx.partial.uid && f.size === rx.partial.size && f.name === rx.partial.name)) dropPartial();
+      if (rx.partial && !rx.files.some((f) => f.uid === rx.partial.uid && f.size === rx.partial.size)) dropPartial(); // it may have been renamed
+      for (const [uid, act] of [...rx.held]) if (!rx.files.some((f) => f.uid === uid && f.size === act.size)) dropHeld(uid);
       const firstDrop = !rx.dropAnimated && prevCount === 0 && others() > 0;
       if (state.settings.notifyFiles && prevCount > 0 && others() > prevCount) {
         const added = others() - prevCount;
@@ -273,9 +283,12 @@ function onRxData(msg) {
       const manual = !!(rx.pendingManual && rx.pendingManual.has(msg.uid));
       if (rx.pendingManual) rx.pendingManual.delete(msg.uid);
       rx.waiting = null;
-      const part = rx.partial;
-      if (part && part.uid === msg.uid && part.size === msg.size && msg.offset === part.received && !part.failed) {
-        rx.partial = null;
+      const part = partialOf(msg.uid);
+      if (part && part.size === msg.size && msg.offset === part.received) {
+        if (rx.partial === part) rx.partial = null;
+        rx.held.delete(msg.uid);
+        part.held = false;
+        part.name = msg.name;
         rx.active = part;
         part.startedAt = Date.now();
         part.base = part.received;
@@ -283,6 +296,7 @@ function onRxData(msg) {
         if (part.cancelled) discardDiskFile(part);
       } else {
         dropPartial();
+        dropHeld(msg.uid);
         rx.active = { uid: msg.uid, name: msg.name, mime: msg.mime, size: msg.size, parts: [], received: 0, startedAt: Date.now(), manual,
           cancelled: rx.cancelling === msg.uid };
         if (!rx.active.cancelled) openDiskFile(rx.active);
@@ -292,12 +306,13 @@ function onRxData(msg) {
       break;
     }
     case 'file-end': {
-      if (rx.active) finishRxFile(rx.active);
+      if (rx.active && rx.active.held) { holdRxFile(rx.active); pumpQueue(); } else if (rx.active) finishRxFile(rx.active);
       break;
     }
     case 'file-cancel': {
       const act = rx.active && rx.active.uid === msg.uid ? rx.active : null;
       if (!act && rx.waiting !== msg.uid) break;
+      if (act && act.held && !act.cancelled) { holdRxFile(act); pumpQueue(); break; }
       const mine = rx.cancelling === msg.uid;
       if (act) discardDiskFile(act);
       endRxFile(msg.uid);

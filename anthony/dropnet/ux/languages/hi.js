@@ -728,5 +728,7 @@ I18N_DICT["hi"] = {
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "ट्रांसफ़र रुक गया। देखें कि दोनों डिवाइस अब भी जुड़े हैं, फिर से कोशिश करें।",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} डिस्कनेक्ट हो गया। उसके लौटने पर ट्रांसफ़र जारी रहेगा।",
  "Could not load this language - check your connection": "यह भाषा लोड नहीं हो सकी। अपना कनेक्शन जाँचें",
- "Hide older versions": "पुराने संस्करण छिपाएँ"
+ "Hide older versions": "पुराने संस्करण छिपाएँ",
+ "Resume": "जारी रखें",
+ "Make the QR code bigger": "QR कोड बड़ा करें"
 };

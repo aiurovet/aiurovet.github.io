@@ -142,6 +142,7 @@ function showNextJoinRequest() {
   const ov = $('join-request-overlay');
   if (!ov) return;
   state.activeJoinRequest = req;
+  closeBigQr();
   const back = !!req.token;
   if (back) {
     notifyHidden('transfers', t('Keep sharing with {name}?', { name: req.info.name }), t('This device was disconnected and is back'), 'join', 'drop', {
@@ -372,6 +373,7 @@ function onHostConnection(conn) {
     if (msg.t === 'react' && memberOf(conn)) hostReact(idOf(conn), msg.id, msg.e);
     if (msg.t === 'draw') hostDraw(conn, msg);
     if (msg.t === 'cancel') cancelJobs(conn, msg.uid);
+    if (msg.t === 'held') noteHeld(conn, msg);
   });
   const bye = () => {
     waiting = false;
@@ -434,6 +436,7 @@ function renderDevices() {
       const indeterminate = !st.done && pct < 2;
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
         <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="${t('sending…')}"><div class="progress-fill" style="width:${width}%"></div></div>
+        ${canCancel && total >= PAUSE_FROM && supports(state.conns.get(peerId), '0.2.96') ? `<button class="file-btn live-device-pause">${t('Pause')}</button>` : ''}
         ${canCancel ? `<button class="file-btn live-device-cancel">${t('Cancel')}</button>` : ''}`;
     }
     return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${status}</div>`;
@@ -450,6 +453,26 @@ function renderDevices() {
   el.querySelectorAll('.live-device-card').forEach((card, i) => {
     const btn = card.querySelector('.live-device-cancel');
     if (btn) btn.onclick = () => { btn.disabled = true; Main.onCancelSend(entries[i][0]); };
+    const conn = state.conns.get(entries[i][0]);
+    const st = state.sendStatus.get(entries[i][0]);
+    const pause = card.querySelector('.live-device-pause');
+    if (pause) pause.onclick = () => { pause.disabled = true; if (conn.open) conn.send({ t: 'hold', uid: st.uid }); };
+    if (st) card._uid = st.uid;
+    for (const [uid, got] of (conn && conn._held) || []) {
+      const file = shareByUid(uid) || state.guestFiles.find((f) => f.uid === uid);
+      if (!file) continue;
+      const line = document.createElement('div');
+      line.className = 'live-device-held';
+      const text = document.createElement('span');
+      text.textContent = `${file.name} \u00b7 ${t('Paused')} \u00b7 ${formatSize(got)} / ${formatSize(file.size)}`;
+      const go = document.createElement('button');
+      go.className = 'file-btn';
+      go.textContent = t('Resume');
+      go.setAttribute('aria-label', `${t('Resume')}: ${file.name}`);
+      go.onclick = () => { go.disabled = true; if (conn.open) conn.send({ t: 'go-on', uid }); };
+      line.append(text, go);
+      card.appendChild(line);
+    }
   });
   for (const [token, member] of away) {
     const card = document.createElement('div');
@@ -516,6 +539,7 @@ function updateSendProgress(conn, uid, sent, total, startedAt) {
 // One file at a time per device: chunks carry no file id, so they must never interleave.
 function queueFile(conn, uid, offset, windowed) {
   conn._jobs = conn._jobs || [];
+  if (conn._held && conn._held.delete(uid) && !isGuest()) renderDevices(); // it goes on
   const job = { uid, cancelled: false, offset: Number.isSafeInteger(offset) && offset > 0 ? offset : 0, windowed: !!windowed };
   job.acked = job.offset;
   conn._jobs.push(job);
@@ -523,6 +547,15 @@ function queueFile(conn, uid, offset, windowed) {
     .then(() => serveFile(conn, job))
     .catch(() => { stopFile(conn, uid, 'error'); })
     .then(() => { conn._jobs = conn._jobs.filter((j) => j !== job); });
+}
+
+// The other side paused one of the files, or let go of it (got is -1).
+function noteHeld(conn, { uid, got }) {
+  conn._held = conn._held || new Map();
+  const file = shareByUid(uid) || state.guestFiles.find((f) => f.uid === uid);
+  if (file && Number.isFinite(got) && got >= 0) conn._held.set(uid, got);
+  else conn._held.delete(uid);
+  renderDevices();
 }
 
 function stopFile(conn, uid, reason) {

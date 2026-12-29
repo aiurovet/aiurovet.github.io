@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.2.95';
+const VERSION = '0.2.96';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -54,6 +54,7 @@ const SHARE_CACHE = 'dropnet-share';          // filled by sw.js for the Android
 const CODE_LEN = 5;
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no look-alikes
 const SETTINGS_KEY = 'dropnet-settings';
+const PAUSE_FROM = 5 * 1024 * 1024;       // smaller files are there before anyone could pause them
 
 const ACCENTS = [
   { id: 'green',   name: 'Green',   hue: 150 },

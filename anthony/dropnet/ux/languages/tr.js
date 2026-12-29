@@ -728,5 +728,7 @@ I18N_DICT["tr"] = {
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "Aktarım kesildi. İki cihazın da hâlâ bağlı olduğunu kontrol et ve yeniden dene.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} bağlantısı kesildi. Geri geldiğinde aktarım sürer.",
  "Could not load this language - check your connection": "Bu dil yüklenemedi: bağlantını kontrol et",
- "Hide older versions": "Eski sürümleri gizle"
+ "Hide older versions": "Eski sürümleri gizle",
+ "Resume": "Sürdür",
+ "Make the QR code bigger": "QR kodunu büyüt"
 };

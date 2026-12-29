@@ -728,5 +728,7 @@ I18N_DICT["zh-CN"] = {
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "传输中断。请确认两台设备仍然连接，然后重试。",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} 已断开连接。它回来后传输会继续。",
  "Could not load this language - check your connection": "无法加载此语言，请检查网络连接",
- "Hide older versions": "隐藏旧版本"
+ "Hide older versions": "隐藏旧版本",
+ "Resume": "继续",
+ "Make the QR code bigger": "放大二维码"
 };

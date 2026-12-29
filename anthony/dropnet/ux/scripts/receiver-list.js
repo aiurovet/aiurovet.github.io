@@ -28,7 +28,7 @@ function pumpQueue() {
   }
   const file = rx.files.find((f) => f.uid === uid);
   if (!file) { pumpQueue(); return; }
-  const part = rx.partial && rx.partial.uid === uid && !rx.partial.failed ? rx.partial : null;
+  const part = partialOf(uid);
   if (!part && file.size >= MEMORY_WARN_SIZE && !canStream() && !window.confirm(
     t('{name} is {size}. This browser has to hold the whole file in memory, so it may fail. Continue?', { name: file.name, size: formatSize(file.size) }))) {
     renderRxList();
@@ -125,7 +125,8 @@ function buildRxList() {
     const saved = rx.saves.get(f.uid);
     const active = rx.active && rx.active.uid === f.uid ? rx.active : null;
     const queued = rx.queue.some((q) => (q && q.uid ? q.uid : q) === f.uid);
-    const paused = rx.partial && rx.partial.uid === f.uid ? rx.partial : null;
+    const held = !queued && rx.waiting !== f.uid && !active ? rx.held.get(f.uid) : null; // paused by someone, not by the connection
+    const paused = held || (active ? null : partialOf(f.uid));
     const requested = rx.waiting === f.uid;
     const cancelling = rx.cancelling === f.uid;
     const busy = !!active || queued || requested || !!paused;
@@ -154,7 +155,7 @@ function buildRxList() {
       const mine = state.offers.find((x) => x.uid === f.ref);
       btn.className = 'file-x';
       if (mine) {
-        fileOptions(row, mine, [['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
+        fileOptions(row, mine, [['Name', nameBox(mine)], ['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
       }
       btn.textContent = '\u2715';
       btn.setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
@@ -171,6 +172,18 @@ function buildRxList() {
     } else if (saved) {
       btn.textContent = t('Save again');
       btn.onclick = () => Main.onSaveFile(f.uid);
+    } else if (held || (active && !cancelling && !active.finishing && active.size >= PAUSE_FROM)) {
+      btn.textContent = t(held ? 'Resume' : active.held ? 'Paused' : 'Pause');
+      btn.disabled = !held && !!active.held;
+      btn.dataset.part = 'pause';
+      btn.setAttribute('aria-label', `${btn.textContent}: ${f.name}`);
+      btn.onclick = () => (held ? resumeRxFile(f.uid) : pauseRxFile(f.uid));
+      const x = document.createElement('button');
+      x.className = 'file-x';
+      x.textContent = '\u2715';
+      x.setAttribute('aria-label', `${t('Cancel')}: ${f.name}`);
+      x.onclick = () => Main.onCancelFile(f.uid);
+      btn.after(x);
     } else if (busy) {
       btn.textContent = t(cancelling ? 'Cancelling…' : 'Cancel');
       btn.disabled = !!isLast;
@@ -234,6 +247,8 @@ function resetReceiver() {
   }
   if (rx.active) discardDiskFile(rx.active);
   dropPartial();
+  for (const act of rx.held.values()) discardDiskFile(act);
+  rx.held = new Map();
   stopHeartbeat();
   $('btn-reconnect').hidden = true;
   $('trust-offer').hidden = true;

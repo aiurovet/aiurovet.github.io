@@ -72,6 +72,7 @@ function stopPairing() {
 }
 
 function closePairing() {
+  closeBigQr();
   stopPairing();
   closeCard('pairing-overlay');
 }

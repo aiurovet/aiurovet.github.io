@@ -11,6 +11,15 @@
 
 function cancelRxFile(uid) {
   const rx = state.rx;
+  if (rx.held.has(uid)) {
+    dropHeld(uid);
+    rx.queue = rx.queue.filter((q) => q.uid !== uid);
+    saveRoom();
+    settleZip(uid);
+    toast(t('Transfer cancelled'));
+    renderRxList();
+    return;
+  }
   if (rx.queue.some((q) => q.uid === uid)) {
     rx.queue = rx.queue.filter((q) => q.uid !== uid);
     if (rx.partial && rx.partial.uid === uid) dropPartial();
@@ -28,6 +37,65 @@ function cancelRxFile(uid) {
   if (rx.conn && rx.conn.open) rx.conn.send({ t: 'cancel', uid });
   toast(t('Transfer cancelled'));
   renderRxList();
+}
+
+// Everything that has arrived is kept. The sender stops, and is later asked for the rest.
+function pauseRxFile(uid) {
+  const rx = state.rx;
+  const act = rx.active && rx.active.uid === uid ? rx.active : null;
+  if (!act || act.finishing || act.cancelled || act.held) return;
+  act.held = true;
+  closeNote('file-' + uid);
+  if (act.disk) { // what is on its way to the disk is closed properly, so it is still there after a restart
+    if (act.batchSize) flushDisk(act);
+    act.disk = act.disk.then(() => closeSegment(act));
+    act.disk.catch((err) => failDisk(act, err));
+  }
+  if (rx.conn && rx.conn.open) rx.conn.send({ t: 'cancel', uid });
+  renderRxList();
+}
+
+// The sender has stopped, or is gone.
+function holdRxFile(act) {
+  const rx = state.rx;
+  rx.held.set(act.uid, act);
+  rx.active = null;
+  if (rx.waiting === act.uid) rx.waiting = null;
+  tellHeld(act.uid);
+  saveRoom();
+  renderRxList();
+}
+
+function resumeRxFile(uid) {
+  const rx = state.rx;
+  const act = rx.held.get(uid);
+  if (!act || rx.queue.some((q) => q.uid === uid) || rx.waiting === uid) return;
+  unlockAudio();
+  rx.queue.push({ uid, manual: act.manual });
+  renderRxList();
+  pumpQueue();
+}
+
+// The sender's screen shows it as paused too, with a button to go on.
+function tellHeld(uid) {
+  const { conn, held } = state.rx;
+  const act = held.get(uid);
+  if (conn && conn.open) conn.send({ t: 'held', uid, got: act ? act.received : -1 });
+}
+
+function dropHeld(uid) {
+  const { held } = state.rx;
+  const act = held.get(uid);
+  if (!act) return;
+  held.delete(uid);
+  discardDiskFile(act);
+  tellHeld(uid);
+}
+
+function partialOf(uid) {
+  const { partial, held } = state.rx;
+  const act = partial && partial.uid === uid ? partial : held.get(uid);
+  return act && !act.failed ? act : null;
 }
 
 function endRxFile(uid) {
@@ -203,7 +271,9 @@ function onRxLost(message) {
   if (act && !act.finishing) {
     act.step = undefined;
     rx.active = null;
-    if (canReturn && !act.cancelled) {
+    if (canReturn && act.held) {
+      rx.held.set(act.uid, act);
+    } else if (canReturn && !act.cancelled) {
       dropPartial();
       rx.partial = act;
       rx.queue.unshift({ uid: act.uid, manual: act.manual });

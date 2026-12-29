@@ -109,14 +109,14 @@ function renderQr() {
   drawQr($('live-qr'), shareUrl());
 }
 
-function drawQr(canvas, link) {
+function drawQr(canvas, link, most = 240) {
   try {
     const qr = window.qrcode(0, 'M');
     qr.addData(link);
     qr.make();
     const n = qr.getModuleCount();
     const quiet = 4; // white margin that scanners need
-    const scale = Math.floor(240 / (n + quiet * 2));
+    const scale = Math.floor(most / (n + quiet * 2));
     const size = (n + quiet * 2) * scale;
     canvas.width = size;
     canvas.height = size;
@@ -130,6 +130,17 @@ function drawQr(canvas, link) {
       }
     }
   } catch (err) { /* QR is optional */ }
+}
+
+// Fills the screen, so it can be scanned from further away.
+function openBigQr(link, text) {
+  drawQr($('qr-big'), link, 1000);
+  $('qr-big-text').textContent = text;
+  openCard('qr-overlay');
+}
+
+function closeBigQr() {
+  if (!$('qr-overlay').hidden) closeCard('qr-overlay');
 }
 
 function toast(text, force) {

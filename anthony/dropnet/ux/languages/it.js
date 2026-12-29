@@ -728,5 +728,7 @@ I18N_DICT["it"] = {
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "Il trasferimento è stato interrotto. Controlla che i due dispositivi siano ancora collegati e riprova.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} si è disconnesso. Il trasferimento riprende quando torna.",
  "Could not load this language - check your connection": "Impossibile caricare questa lingua: controlla la connessione",
- "Hide older versions": "Nascondi versioni precedenti"
+ "Hide older versions": "Nascondi versioni precedenti",
+ "Resume": "Riprendi",
+ "Make the QR code bigger": "Ingrandisci il codice QR"
 };

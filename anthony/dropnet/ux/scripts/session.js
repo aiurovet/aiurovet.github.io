@@ -23,13 +23,15 @@ function claimRoom() {
 function saveRoom() {
   const rx = state.rx;
   if (!rx.token || !rx.release) return;
-  const act = rx.active && !rx.active.cancelled ? rx.active : rx.partial;
+  const act = rx.active && !rx.active.cancelled && !rx.active.held ? rx.active : rx.partial;
+  const onDisk = (x) => ({ uid: x.uid, name: x.name, mime: x.mime, size: x.size, manual: x.manual, diskName: x.diskName, count: x.segs.length, saved: x.saved });
+  const kept = (x) => !!(x && x.segs && x.segs.length && !x.failed);
   const want = [act && act.uid, rx.waiting === rx.cancelling ? null : rx.waiting, ...rx.queue.map((q) => q.uid)];
-  const part = act && act.segs && act.segs.length && !act.failed
-    ? { uid: act.uid, name: act.name, mime: act.mime, size: act.size, manual: act.manual, diskName: act.diskName, count: act.segs.length, saved: act.saved } : null;
+  const part = kept(act) ? onDisk(act) : null;
+  const held = [...rx.held.values(), ...(rx.active && rx.active.held ? [rx.active] : [])].filter(kept).map(onDisk);
   try {
     localStorage.setItem(ROOM_KEY, JSON.stringify({
-      code: state.code, token: rx.token, at: Date.now(), part, seen: [...rx.seen],
+      code: state.code, token: rx.token, at: Date.now(), part, held, seen: [...rx.seen],
       want: [...new Set(want)].filter((x) => x !== null && x !== undefined),
     }));
   } catch (err) { /* storage full or blocked: joining again still works */ }
@@ -61,7 +63,9 @@ async function returnToRoom(onlyCode) {
   // The user may have started something else while we checked.
   if (Date.now() - saved.at > ROOM_MAX_AGE_MS || state.live || state.peer || state.role) { forgetRoom(); return false; }
   rx.partial = await loadPartial(saved.part);
-  if (state.live || state.peer || state.role) { dropPartial(); forgetRoom(); return false; }
+  const held = (await Promise.all((Array.isArray(saved.held) ? saved.held : []).map(loadPartial))).filter(Boolean);
+  if (state.live || state.peer || state.role) { dropPartial(); held.forEach(discardDiskFile); forgetRoom(); return false; }
+  for (const act of held) rx.held.set(act.uid, act);
   state.role = 'pick';
   state.code = saved.code;
   rx.token = saved.token;

@@ -728,5 +728,7 @@ I18N_DICT["uk"] = {
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "Передачу перервано. Перевірте, що обидва пристрої ще під’єднані, і спробуйте ще раз.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name}: з’єднання втрачено. Передача продовжиться, коли пристрій повернеться.",
  "Could not load this language - check your connection": "Не вдалося завантажити цю мову: перевірте з’єднання",
- "Hide older versions": "Приховати старіші версії"
+ "Hide older versions": "Приховати старіші версії",
+ "Resume": "Продовжити",
+ "Make the QR code bigger": "Збільшити QR-код"
 };

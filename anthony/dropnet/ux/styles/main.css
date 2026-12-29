@@ -2780,3 +2780,15 @@ html[data-wallpaper="on"] .btn.outlined:not(.card *) { background: var(--on-wall
 .pairing-qr { background: #ffffff; border-radius: var(--shape-s); display: block; height: auto; margin: 0.8em auto; max-width: 100%; }
 #trusted-list:empty + .share-actions { margin-top: 0.8em; }
 #btn-older { margin-top: 0.8em; }
+.file-options .text-input { margin: 0; max-width: 60%; min-width: 0; }
+.file-options { grid-template-columns: minmax(0, 1fr); }
+.file-options select { min-width: 0; }
+.live-device-held { align-items: center; display: flex; flex-basis: 100%; gap: 0.6em; margin-top: 0.5em; width: 100%; }
+.live-device-held span { color: var(--on-surface-variant); flex: 1; font-size: 0.85em; min-width: 0; overflow-wrap: anywhere; text-align: start; }
+.qr-button { background: none; border: none; border-radius: var(--shape-m); cursor: zoom-in; display: block; margin: 0 auto; max-width: 100%; padding: 0; }
+.qr-overlay { background: #ffffff; z-index: 135; }
+.qr-full { align-items: center; color: #111111; display: flex; flex-direction: column; gap: 1em; justify-content: center; }
+.qr-full canvas { height: auto; width: min(94vw, 78vh); }
+.qr-full b { font-size: 1.8em; letter-spacing: 0.15em; }
+.qr-full b:empty { display: none; }
+.qr-full .btn { background: #ffffff; border-color: #555555; color: #111111; flex: none; }

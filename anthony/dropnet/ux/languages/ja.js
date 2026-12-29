@@ -728,5 +728,7 @@ I18N_DICT["ja"] = {
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "転送が中断されました。両方のデバイスがまだ接続されているか確認して、もう一度お試しください。",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} の接続が切れました。戻ると転送が再開されます。",
  "Could not load this language - check your connection": "この言語を読み込めませんでした。接続を確認してください",
- "Hide older versions": "以前のバージョンを隠す"
+ "Hide older versions": "以前のバージョンを隠す",
+ "Resume": "再開",
+ "Make the QR code bigger": "QR コードを拡大"
 };

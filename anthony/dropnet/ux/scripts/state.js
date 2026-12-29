@@ -58,6 +58,7 @@ const state = {
     waiting: null,            // uid requested but not started yet
     cancelling: null,         // uid being cancelled
     partial: null,            // interrupted transfer waiting to resume
+    held: new Map(),          // uid -> transfer paused by someone
     token: '',                // lets this device rejoin the same room without a new PIN
     reconnecting: false,
     fresh: false,             // the app was closed and opened again

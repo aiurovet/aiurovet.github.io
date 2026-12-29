@@ -728,5 +728,7 @@ I18N_DICT["ko"] = {
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "전송이 중단되었습니다. 두 기기가 아직 연결되어 있는지 확인한 다음 다시 시도하세요.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name}의 연결이 끊겼습니다. 돌아오면 전송이 계속됩니다.",
  "Could not load this language - check your connection": "이 언어를 불러올 수 없습니다. 연결을 확인하세요",
- "Hide older versions": "이전 버전 숨기기"
+ "Hide older versions": "이전 버전 숨기기",
+ "Resume": "계속",
+ "Make the QR code bigger": "QR 코드 크게 보기"
 };
