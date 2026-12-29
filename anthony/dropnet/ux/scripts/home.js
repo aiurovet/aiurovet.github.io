@@ -74,6 +74,7 @@ function renderHome() {
   const at = document.activeElement && $('screen-home').contains(document.activeElement) ? focusKey(document.activeElement) : '';
   $('home-me').replaceChildren(faceEl(cleanFace(state.settings.face), myName()), textBox(myName(), t('Your profile')));
   showNotices();
+  renderClip();
   const list = $('people-list');
   list.replaceChildren();
   for (const person of sortedPeople()) list.appendChild(personRow(person));
@@ -181,6 +182,7 @@ function openPerson(id) {
   $('person-name').placeholder = me ? myDevice() : '';
   $('person-note').hidden = !me;
   $('btn-person-pin').hidden = $('btn-person-remove').hidden = $('person-actions').hidden = me;
+  $('btn-person-call').hidden = $('btn-person-video').hidden = !canCall();
   $('btn-my-device').hidden = !me;
   $('btn-person-device').hidden = me;
   $('person-devices').open = me;

@@ -191,10 +191,12 @@ function onGlobalKeydown(e) {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (stepPhoto(e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault(); }
     return;
   }
+  if (!$('call-overlay').hidden) return;
+  if (!$('video-stage').hidden) { if (e.key === 'Escape') { shrinkVideo(true); e.preventDefault(); } return; }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
   for (const [id, close] of [['add-overlay', () => closeCard('add-overlay')], ['offer-overlay', () => answerInviteLink(false)],
     ['ask-overlay', () => answerCard('no')], ['device-overlay', () => closeCard('device-overlay')], ['blocked-overlay', () => closeCard('blocked-overlay')],
-    ['sync-overlay', () => answerPin(false)], ['backup-overlay', closeBackup]]) {
+    ['check-overlay', closeCheck], ['clip-overlay', () => closeCard('clip-overlay')], ['sync-overlay', () => answerPin(false)], ['backup-overlay', closeBackup]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }
   if (!$('newcomer-overlay').hidden) return; // needs a yes or a no

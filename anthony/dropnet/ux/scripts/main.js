@@ -132,6 +132,8 @@ function init() {
       if (e.data.t === 'dropnet-answer') answerFromNotification(e.data.request, e.data.action);
     });
   }
+  $('chat-input').addEventListener('input', onTyping);
+  document.addEventListener('visibilitychange', () => { tellSeen(); if (call.step === 'talking') stayAwake(); });
   $('chat-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
   });
@@ -206,7 +208,7 @@ function init() {
   offerTour();
   startNearby();
   document.addEventListener('visibilitychange', onNearbyReturn);
-  window.addEventListener('online', onNearbyReturn);
+  window.addEventListener('online', () => { serviceAnswered(); onNearbyReturn(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) onNearbyReturn(); });
 }
 

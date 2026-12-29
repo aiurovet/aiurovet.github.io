@@ -18,7 +18,7 @@ const DIAL_EVERY_MS = 20000;
 const INVITE_WAIT_MS = 8000;
 
 // A device may have DropNet open more than once, so links are kept per connection, not per device.
-const nearby = { peer: null, door: null, doorAt: 0, links: new Map(), dialing: new Set(), dialedAt: 0, meets: new Map(), timer: null, invited: new Map(), invite: null, blocked: new Map() };
+const nearby = { peer: null, door: null, doorAt: 0, doorWait: DIAL_EVERY_MS, meetWaits: new Map(), fails: 0, calmUntil: 0, links: new Map(), dialing: new Set(), dialedAt: 0, meets: new Map(), timer: null, invited: new Map(), invite: null, blocked: new Map() };
 
 function myInbox() {
   try {
@@ -42,22 +42,43 @@ function rememberInbox(pair, inbox) {
   startNearby();
 }
 
+// The free service that introduces devices is shared by many. When it does not answer, all of this waits
+// longer and longer, or DropNet itself would add to the trouble. What the user asks for is always tried.
+function serviceFailed(err) {
+  if (err && !['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) return;
+  if (Date.now() < nearby.calmUntil) return; // several connections notice the same trouble
+  nearby.fails++;
+  nearby.calmUntil = Date.now() + Math.min(120000, 5000 * 2 ** Math.min(nearby.fails, 5)) * (0.8 + Math.random() * 0.4);
+}
+
+function serviceAnswered() {
+  if (nearby.fails) nearby.meetWaits.clear();
+  nearby.fails = 0;
+  nearby.calmUntil = 0;
+}
+
+function serviceBusy() {
+  return Date.now() < nearby.calmUntil;
+}
+
 function startNearby(id = myInbox()) {
   if (!nearbyWanted()) { stopNearby(); return; }
   if (!nearby.timer) nearby.timer = setInterval(nearbyTick, 5000);
   if (document.hidden) return;
   const peer = nearby.peer;
   if (peer && !peer.destroyed) {
-    if (peer.disconnected) { try { peer.reconnect(); } catch (err) { /* the next tick tries again */ } }
+    if (peer.disconnected && !serviceBusy()) { try { peer.reconnect(); } catch (err) { /* the next tick tries again */ } }
     dialTrusted();
     return;
   }
+  if (serviceBusy()) return;
   const options = { debug: 0, config: PEER_CONFIG };
   const fresh = id ? new Peer(id, options) : new Peer(options);
   nearby.peer = fresh;
-  fresh.on('open', () => { nearby.dialedAt = 0; dialTrusted(); });
+  fresh.on('open', () => { serviceAnswered(); nearby.dialedAt = 0; dialTrusted(); });
   fresh.on('connection', (conn) => setUpLink(conn, null));
   fresh.on('error', (err) => {
+    serviceFailed(err);
     // An offline device gives 'peer-unavailable', which is normal here.
     if (err.type !== 'unavailable-id' || nearby.peer !== fresh) return;
     // Another DropNet window here already has our address (or it was closed a moment ago).
@@ -77,23 +98,28 @@ function onNearbyReturn() {
     else sendPing(link);
   }
   nearby.dialedAt = 0;
+  nearby.meetWaits.clear();
   startNearby();
 }
 
 // A window without our address cannot be called. The one that has it may close or fall asleep, and the
 // room service remembers an address for a while after that, so keep asking for it at the side.
 function claimAddress() {
+  if (serviceBusy()) return;
   const { door, peer } = nearby;
   if (door && !door.destroyed) {
     if (door.disconnected) { try { door.reconnect(); } catch (err) { dropDoor(); } }
     return;
   }
-  if (!peer || !peer.open || peer.id === myInbox() || Date.now() - nearby.doorAt < DIAL_EVERY_MS) return;
+  if (!peer || !peer.open || peer.id === myInbox() || Date.now() - nearby.doorAt < nearby.doorWait) return;
   nearby.doorAt = Date.now();
+  nearby.doorWait = Math.min(120000, nearby.doorWait * 2); // the other window is probably still there
   const fresh = new Peer(myInbox(), { debug: 0, config: PEER_CONFIG });
   nearby.door = fresh;
+  fresh.on('open', () => { nearby.doorWait = DIAL_EVERY_MS; });
   fresh.on('connection', (conn) => setUpLink(conn, null));
   fresh.on('error', (err) => {
+    serviceFailed(err);
     if (nearby.door === fresh && ['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) dropDoor();
   });
 }
@@ -163,7 +189,12 @@ function dial(pair, address) {
 // Two devices that trust each other but never swapped addresses can both work out the same meeting
 // place from their secret. The first to arrive waits there, and the second calls it.
 async function meetPair(pair) {
-  if (nearby.meets.has(pair.id)) return;
+  if (nearby.meets.has(pair.id) || serviceBusy()) return;
+  // Someone who is not there is looked for less and less often. An invitation is always urgent.
+  const again = nearby.meetWaits.get(pair.id) || { at: 0, wait: DIAL_EVERY_MS / 2 };
+  if (!pair.role && Date.now() < again.at) return;
+  const wait = Math.min(120000, again.wait * 2);
+  nearby.meetWaits.set(pair.id, { at: Date.now() + wait - 1000, wait });
   nearby.meets.set(pair.id, null);
   const place = 'dropnet-in-' + (await keyedHash(pair.key, 'meeting place')).slice(0, 32);
   if (!nearby.peer || !nearby.meets.has(pair.id)) { nearby.meets.delete(pair.id); return; }
@@ -172,6 +203,7 @@ async function meetPair(pair) {
   waiting.on('connection', (conn) => setUpLink(conn, null));
   waiting.on('disconnected', () => stopMeeting(pair.id));
   waiting.on('error', (err) => {
+    serviceFailed(err);
     stopMeeting(pair.id);
     if (err.type === 'unavailable-id') dial(pair, place);
   });
@@ -229,6 +261,7 @@ function setUpLink(conn, pair) {
       conn.send({ t: 'inbox', inbox: myInbox() });
       conn.send(myProfile());
       nearby.blocked.delete(pair.id);
+      nearby.meetWaits.delete(pair.id);
       if (pair.intro) changePair(pair.id, { intro: false }, true);
       noteLinkNetwork(link);
       renderNearby();
@@ -258,12 +291,17 @@ function onLinkMessage(link, msg) {
     const profile = cleanProfile(msg);
     link.version = profile.v;
     rememberProfile(link.pair, profile);
-    flushDms((trustedPairs().find((p) => p.id === link.pair.id) || {}).person);
+    const { person, admit } = trustedPairs().find((p) => p.id === link.pair.id) || {};
+    flushDms(person);
+    if (admit && person) sendDmBoard(link, person);
+    if (person && state.dm === person) tellSeen(true); else seenTold.delete(person);
     flushVouches(link.pair.id);
     introduceAll(link);
     renderPeople();
   }
-  if (['dm', 'dm-got', 'dm-react', 'dm-react-got'].includes(msg.t)) onDm(link, msg);
+  if (['dm', 'dm-got', 'dm-react', 'dm-react-got', 'dm-typing', 'dm-seen', 'dm-draw', 'dm-board'].includes(msg.t)) onDm(link, msg);
+  if (msg.t === 'clip') onClip(link, msg);
+  if (msg.t === 'call') onCallMessage(link, msg);
   if (msg.t === 'sync') onSync(link, msg).catch(() => {});
   if (msg.t === 'mine') onMine(link, msg);
   if (msg.t === 'mine-ok') onMineOk(link, msg);

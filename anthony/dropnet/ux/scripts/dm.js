@@ -20,7 +20,7 @@ function dmLogs() {
   dm.logs = new Map();
   try {
     for (const [id, list] of Object.entries(JSON.parse(localStorage.getItem(DM_KEY) || '{}'))) {
-      dm.logs.set(id, (Array.isArray(list) ? list : []).map((x) => ({ ...cleanChat(x), mine: !!(x && x.mine), sent: !!(x && x.sent), reacts: cleanReacts(x && x.reacts), reactNews: !!(x && x.reactNews) })).filter((x) => x.id));
+      dm.logs.set(id, (Array.isArray(list) ? list : []).map((x) => ({ ...cleanChat(x), mine: !!(x && x.mine), sent: !!(x && x.sent), reacts: cleanReacts(x && x.reacts), reactNews: !!(x && x.reactNews), seen: !!(x && x.seen), note: !!(x && x.note) })).filter((x) => x.id));
     }
   } catch (err) { /* start with an empty one */ }
   return dm.logs;
@@ -34,7 +34,7 @@ function dmLog(personId) {
 function saveDms() {
   const out = {};
   for (const [id, list] of dmLogs()) {
-    if (list.length) out[id] = list.map((x) => ({ id: x.id, text: x.text, at: x.at, mine: x.mine, sent: x.sent, ...(x.quote ? { quote: x.quote } : {}), ...(x.reacts && x.reacts.length ? { reacts: x.reacts } : {}), ...(x.reactNews ? { reactNews: true } : {}), ...(x.photo ? { photo: wirePhoto(x.photo) } : {}), ...(x.voice ? { voice: { type: x.voice.type, secs: x.voice.secs } } : {}) }));
+    if (list.length) out[id] = list.map((x) => ({ id: x.id, text: x.text, at: x.at, mine: x.mine, sent: x.sent, ...(x.quote ? { quote: x.quote } : {}), ...(x.reacts && x.reacts.length ? { reacts: x.reacts } : {}), ...(x.reactNews ? { reactNews: true } : {}), ...(x.seen ? { seen: true } : {}), ...(x.note ? { note: true } : {}), ...(x.photo ? { photo: wirePhoto(x.photo) } : {}), ...(x.voice ? { voice: { type: x.voice.type, secs: x.voice.secs } } : {}) }));
   }
   try { localStorage.setItem(DM_KEY, JSON.stringify(out)); } catch (err) { /* storage full or blocked */ }
 }
@@ -64,6 +64,7 @@ function openDm(personId) {
   closePerson();
   state.dm = personId;
   checkVoiceChat();
+  if (typing.told !== personId) stopTyping();
   state.chatQuote = '';
   dm.unread.delete(personId);
   closeNote('dm-' + personId);
@@ -87,6 +88,7 @@ function dmStatus(personId) {
 function postDm(text, more) {
   const entry = { ...more, id: secureToken(), text, quote: state.chatQuote, at: Date.now(), mine: true, sent: false, name: myName(), who: '' };
   state.chatQuote = '';
+  stopTyping();
   pushDm(state.dm, entry);
   sendDm(state.dm, entry);
   renderChat();
@@ -116,6 +118,9 @@ function onDm(link, msg) {
   const pair = trustedPairs().find((p) => p.id === link.pair.id);
   if (!pair || !pair.admit || !personOf(pair.person)) return;
   if (msg.t === 'dm-react' || msg.t === 'dm-react-got') { onDmReact(link, pair.person, msg); return; }
+  if (msg.t === 'dm-typing') { onTheyType(pair.person, msg.on === true); return; }
+  if (msg.t === 'dm-seen') { onTheySaw(pair.person, String(msg.id)); return; }
+  if (msg.t === 'dm-draw' || msg.t === 'dm-board') { onDmDraw(link, pair.person, msg); return; }
   const list = dmLog(pair.person);
   if (msg.t === 'dm-got') {
     const mine = list.find((x) => x.mine && x.id === msg.id);
@@ -129,6 +134,7 @@ function onDm(link, msg) {
   if (!entry) return;
   if (link.conn.open) link.conn.send({ t: 'dm-got', id: entry.id });
   if (list.some((x) => x.id === entry.id)) return;
+  typing.from.delete(pair.person);
   const person = personOf(pair.person);
   entry.at = Math.min(entry.at, Date.now());
   pushDm(pair.person, { ...entry, mine: false, sent: true });
@@ -158,6 +164,7 @@ function forgetDms(personId) {
   dmLog(personId).forEach(stopVoicePlayer);
   forgetDmPhotos(dmLog(personId));
   dmLogs().delete(personId);
+  dmBoards.delete(personId);
   dm.unread.delete(personId);
   saveDms();
 }

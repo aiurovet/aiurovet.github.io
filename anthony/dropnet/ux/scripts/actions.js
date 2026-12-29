@@ -27,6 +27,10 @@ const Main = {
       showScreen(under || 'home');
       return;
     }
+    if (currentScreen() === 'board' && shownBoard.person) { // back to the chat it was opened from
+      openDm(shownBoard.person);
+      return;
+    }
     if (currentScreen() === 'learn' && home.learnFrom === 'settings') { Main.onClickSettings(); return; }
     // Settings and Chat sit on top of an open room, so closing them must not close the room.
     const back = sessionScreen();
@@ -441,8 +445,15 @@ const Main = {
       toast(t('Network library failed to load - check the connection'));
       return;
     }
+    if (state.opening) return; // tapped twice
+    state.opening = true;
+    try { await Main.openRoom(); } finally { state.opening = false; }
+  },
+
+  async openRoom() {
     askNotifications();
-    for (let attempt = 0; attempt < 5; attempt++) {
+    const waits = [1500, 4000, 8000];
+    for (let attempt = 0; attempt < 8; attempt++) {
       const code = makeCode();
       try {
         await openHostPeer(code);
@@ -476,7 +487,17 @@ const Main = {
         return;
       } catch (err) {
         if (err && err.type === 'unavailable-id') continue; // code taken, retry
-        toast(describePeerError(err));
+        if (serviceTrouble(err) && waits.length) {
+          toast(t('Connecting\u2026'));
+          await new Promise((r) => setTimeout(r, waits.shift()));
+          if (currentScreen() !== 'drop') return; // they went on to something else
+          continue;
+        }
+        if (serviceTrouble(err)) {
+          askCard({ title: t('The room could not be opened'), text: describePeerError(err), yes: t('Check connection'), no: t('Close') }).then((answer) => { if (answer === 'yes') openCheck(); });
+          return;
+        }
+        toast(describePeerError(err), true);
         return;
       }
     }
@@ -855,6 +876,13 @@ const Main = {
 
   onClosePreview() {
     closePreview();
+  },
+
+  onChangeReceipts(on) {
+    if (!on) stopTyping();
+    state.settings.receipts = on;
+    typing.from.clear();
+    saveSettings();
   },
 
   onChangeFindable(on) {

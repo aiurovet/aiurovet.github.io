@@ -69,8 +69,14 @@ function guessDeviceName() {
   return `${base} ${Math.floor(100 + Math.random() * 900)}`;
 }
 
+// The service that introduces devices is down, too busy, or cut off from here.
+function serviceTrouble(err) {
+  return !!err && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type) && !err.retryable;
+}
+
 function describePeerError(err) {
   const type = err && err.type;
+  if (serviceTrouble(err)) return t('The service that connects devices is not answering. Check your internet, then try again in a minute');
   switch (type) {
     case 'peer-unavailable': return t('Room not found - check the code and make sure the sender is still sharing');
     case 'network': return err.message === t('Timed out connecting')

@@ -296,6 +296,7 @@ function renderSettings() {
   $('set-autodl').checked = sset.autoDownload;
   $('set-autotrusted').checked = sset.autoTrusted;
   $('set-findable').checked = sset.findable;
+  $('set-receipts').checked = sset.receipts;
   $('set-history').checked = sset.keepHistory;
   renderHistory();
   $('set-autocopy').checked = sset.autoCopyCode;

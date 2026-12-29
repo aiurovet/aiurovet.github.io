@@ -85,6 +85,7 @@ function showBlocked(name) {
 function retryBlocked() {
   closeCard('blocked-overlay');
   nearby.blocked.clear();
+  serviceAnswered();
   nearby.dialedAt = 0;
   startNearby();
   renderPeople();

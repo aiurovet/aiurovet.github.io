@@ -232,7 +232,7 @@ def main():
         # learn and about
         h.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('about')")
         h.click('#btn-learn')
-        ok('Learn has eight parts', h.locator('#screen-learn details').count() == 8 and h.inner_text('#app-bar-title') == 'Learn')
+        ok('Learn has nine parts', h.locator('#screen-learn details').count() == 9 and h.inner_text('#app-bar-title') == 'Learn')
         h.locator('#learn-dots summary').click()
         h.wait_for_timeout(300)
         h.screenshot(path=WORK + '/home10.png', full_page=True)

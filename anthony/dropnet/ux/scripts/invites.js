@@ -53,6 +53,8 @@ function linkPairs() {
 }
 
 function lookForInvited() {
+  serviceAnswered(); // someone is waiting for this
+  nearby.meetWaits.clear();
   nearby.dialedAt = 0;
   startNearby();
 }

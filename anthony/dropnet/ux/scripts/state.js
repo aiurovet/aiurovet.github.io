@@ -30,6 +30,7 @@ const state = {
   dm: '',                     // the person whose chat is open, or '' for the chat of the room
   share: null,                // { name, pairs } while sharing with someone in particular
   codeShown: false,
+  opening: false,             // a room is being opened
   chat: [],                   // { id, name, text, quote, at, mine, sent }
   chatUnread: 0,
   chatQuote: '',

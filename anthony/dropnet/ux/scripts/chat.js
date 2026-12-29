@@ -180,6 +180,8 @@ function refreshChatButtons() {
   $('btn-chat-photo').hidden = !chatHasExtras();
   $('btn-chat-photo').disabled = !online;
   showVoice();
+  showDmButtons();
+  showTyping();
   const status = $('chat-status');
   status.hidden = online;
   status.textContent = online ? '' : state.dm ? dmStatus(state.dm) : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');
@@ -216,12 +218,14 @@ function renderChat() {
       if (reacts) el.appendChild(reacts);
       list.appendChild(el);
     };
-    if (extras) tools.append(chatTool(t('React'), () => { reacting.id = reacting.id === x.id ? '' : x.id; renderChat(); }));
+    if (extras && !x.note) tools.append(chatTool(t('React'), () => { reacting.id = reacting.id === x.id ? '' : x.id; renderChat(); }));
     tools.append(chatTool(t('Reply'), () => replyTo(x)));
     if (x.mine) el.querySelector('b').textContent = t('You');
     else if (person) el.querySelector('b').replaceChildren(faceEl(personFace(person), person.name), person.id === ME ? t('My devices') : person.name);
     else showWho(el.querySelector('b'), x.who, x.name);
     el.querySelector('.chat-head > span').textContent = x.mine && !x.sent ? t('sending\u2026') : chatTime(x.at);
+    const seen = seenMark(x);
+    if (seen) el.querySelector('.chat-head > span').appendChild(seen);
     if (x.quote) el.querySelector('.chat-quoted').textContent = x.quote;
     else el.querySelector('.chat-quoted').remove();
     if (x.voice) {
@@ -256,6 +260,7 @@ function renderChat() {
   const grew = chatLog().length > count && last && last.mine; // my own message is always shown
   list.dataset.count = chatLog().length;
   list.scrollTop = atEnd || grew ? list.scrollHeight : was;
+  tellSeen();
 }
 
 function clearChat() {

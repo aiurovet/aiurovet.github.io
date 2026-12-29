@@ -2749,6 +2749,61 @@ html[data-wallpaper="on"] .app-bar {
 .board-size i { background: currentColor; border-radius: 50%; display: block; }
 .board-color[aria-pressed="true"], .board-size[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--surface-container), 0 0 0 5px var(--primary); }
 
+.clip-card { margin-bottom: 0.8em; }
+.clip-row { align-items: center; display: flex; gap: 0.7em; }
+.clip-row .btn { flex: none; }
+.clip-row .is-off { opacity: 0.55; }
+.clip-in { border-top: 1px solid var(--outline-variant); margin-top: 0.7em; padding-top: 0.7em; }
+.clip-text { margin: 0.3em 0 0.6em; max-height: 7em; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
+.clip-in .share-actions { margin: 0; }
+#dm-actions { margin: 0.5em 0; }
+#call-title { margin-bottom: 0.8em; }
+.chat-typing { color: var(--on-surface-variant); font-size: 0.9em; font-style: italic; margin: 0.3em 0.4em; }
+.chat-typing:empty { display: none; }
+.seen-mark { letter-spacing: -0.2em; margin-inline: 0.15em 0.2em; opacity: 0.75; }
+.seen-mark.is-seen { color: var(--primary); font-weight: 700; opacity: 1; }
+.check-list { margin: 0.8em 0; }
+.check-row { align-items: center; display: flex; gap: 0.8em; padding: 0.45em 0; }
+.check-row i { align-items: center; border-radius: 50%; color: #fff; display: flex; flex: none; font-size: 0.95em; font-style: normal; font-weight: 700; height: 1.7em; justify-content: center; width: 1.7em; }
+.check-row[data-mood="good"] i { background: #17803d; }
+.check-row[data-mood="fair"] i { background: #9a6700; }
+.check-row[data-mood="bad"] i { background: #c02626; }
+.check-row[data-mood="off"] i, .check-row[data-mood="wait"] i { background: #6b7280; }
+.check-advice { font-weight: 600; }
+#check-overlay .join-request-actions { flex-wrap: wrap; }
+#check-overlay .join-request-card { max-height: calc(100dvh - 2em); overflow-y: auto; }
+.call-bar { align-items: center; background: #14532d; border-radius: 999px; color: #fff; display: flex; gap: 0.5em; margin-top: 0.5em; padding: 0.4em 0.5em 0.4em 1.1em; position: sticky; top: 4.6em; z-index: 9; }
+.call-bar[hidden] { display: none; }
+.call-info { display: flex; flex: 1; gap: 0.4em; min-width: 0; white-space: nowrap; }
+.call-info b { overflow: hidden; text-overflow: ellipsis; }
+.call-info span { flex: none; font-variant-numeric: tabular-nums; }
+.call-bar .btn { flex: none; min-width: 0; padding-inline: 0.9em; }
+#btn-call-end { background: #c02626; color: #fff; }
+#btn-call-mute.is-off { background: #fff; color: #111827; position: relative; }
+#btn-call-mute.is-off::after { background: currentColor; border-radius: 1px; content: ''; height: 2px; left: calc(50% - 0.85em); position: absolute; top: calc(50% - 1px); transform: rotate(45deg); width: 1.7em; }
+:is(#btn-call-mute, #btn-call-video) .ui-icon { display: block; height: 1.4em; width: 1.4em; }
+#call-overlay .join-request-actions { flex-wrap: wrap; }
+.no-scroll, .no-scroll body { overflow: hidden; }
+html.no-scroll .toast { bottom: auto; top: calc(5em + env(safe-area-inset-top)); }
+.video-stage { background: #0b0f14; color: #fff; inset: 0; position: fixed; z-index: 45; }
+.video-stage[hidden], .video-stage [hidden] { display: none; }
+.video-theirs { height: 100%; inset: 0; object-fit: contain; position: absolute; width: 100%; }
+.video-away { align-items: center; display: flex; flex-direction: column; inset: 0; justify-content: center; position: absolute; }
+.video-away .call-face { font-size: 4em; }
+.video-mine { background: #1f2937; border: 2px solid rgba(255, 255, 255, 0.7); border-radius: 1em; bottom: calc(6.2em + env(safe-area-inset-bottom)); height: auto; inset-inline-end: 1em; max-height: 30vh; max-width: 32vw; position: absolute; }
+.video-mine.mirrored { transform: scaleX(-1); }
+.video-top { align-items: center; background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.55) 60%, transparent); display: flex; gap: 0.6em; inset: 0 0 auto; padding: calc(0.8em + env(safe-area-inset-top)) 1em 1.6em; position: absolute; }
+.video-tools { align-items: center; bottom: calc(1.2em + env(safe-area-inset-bottom)); display: flex; gap: 0.8em; inset-inline: 0; justify-content: center; position: absolute; }
+.video-button { align-items: center; background: rgba(31, 41, 55, 0.92); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; color: #fff; cursor: pointer; display: inline-flex; flex: none; font-size: 1.1rem; height: 3.1em; justify-content: center; padding: 0; position: relative; width: 3.1em; }
+.video-button .ui-icon { height: 1.5em; width: 1.5em; }
+.video-button.is-off { background: #fff; color: #111827; }
+.video-button.is-off::after { background: currentColor; border-radius: 1px; content: ''; height: 2px; position: absolute; transform: rotate(45deg); width: 1.8em; }
+.video-button:disabled { opacity: 0.5; }
+.video-button:focus-visible, .video-end:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#btn-video-end { background: #c02626; color: #fff; flex: none; min-width: 0; }
+.call-card { text-align: center; }
+.call-face { display: flex; font-size: 2.6em; justify-content: center; margin-bottom: 0.3em; }
+
 /* TEXT ON WALLPAPERS
    A wallpaper can be anything from black to white, so whatever holds text needs a background of its
    own. It stays a little see-through, and secondary text is stronger than on a plain page. */

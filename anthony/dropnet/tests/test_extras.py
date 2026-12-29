@@ -9,6 +9,7 @@ INK = """([x, y]) => { const c = $('board'); const k = c.width / BOARD_SIDE; ret
 
 
 def draw(g, points):
+    g.wait_for_timeout(700)  # the screen may still be sliding in
     g.locator('#board').scroll_into_view_if_needed()
     b = g.locator('#board').bounding_box()
     at = [(b['x'] + x / 1200 * b['width'], b['y'] + y / 1200 * b['height']) for x, y in points]
