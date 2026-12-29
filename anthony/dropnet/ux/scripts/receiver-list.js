@@ -253,6 +253,7 @@ function resetReceiver() {
   rx.zip = null;
   state.offers = [];
   $('rx-add').hidden = true;
+  $('net-note').hidden = true;
   rx.token = '';
   rx.texts = [];
   clearChat();

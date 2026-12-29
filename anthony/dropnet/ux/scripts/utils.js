@@ -362,6 +362,7 @@ function stopPeer() {
   state.devices = new Map();
   state.sendStatus = new Map();
   if (wasLive) {
+    endShare();
     state.guestFiles = [];
     resetReceiver();
     $('guest-files').hidden = true;

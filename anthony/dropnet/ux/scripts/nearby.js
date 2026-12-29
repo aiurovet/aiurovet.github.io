@@ -18,7 +18,7 @@ const DIAL_EVERY_MS = 20000;
 const INVITE_WAIT_MS = 8000;
 
 // A device may have DropNet open more than once, so links are kept per connection, not per device.
-const nearby = { peer: null, links: new Map(), dialing: new Set(), dialedAt: 0, meets: new Map(), timer: null, invited: new Map(), invite: null };
+const nearby = { peer: null, links: new Map(), dialing: new Set(), dialedAt: 0, meets: new Map(), timer: null, invited: new Map(), invite: null, blocked: new Map() };
 
 function myInbox() {
   try {
@@ -173,9 +173,11 @@ function setUpLink(conn, pair) {
   let link = null;
   let theirNonce = '';
   let work = Promise.resolve();
+  let opened = false;
+  conn.on('open', () => { opened = true; });
   if (dialed) nearby.dialing.add(target);
   const settled = () => { clearTimeout(giveUp); if (dialed) nearby.dialing.delete(target); };
-  const giveUp = setTimeout(() => { settled(); if (!link) { try { conn.close(); } catch (err) { /* never opened */ } } }, 12000);
+  const giveUp = setTimeout(() => { settled(); if (!link) { noteFailedCall(conn, target, opened || conn.open); try { conn.close(); } catch (err) { /* never opened */ } } }, 12000);
   const hello = () => conn.send({ t: 'hi', nonce });
   if (conn.open) hello(); else conn.on('open', hello);
 
@@ -199,8 +201,10 @@ function setUpLink(conn, pair) {
       nearby.links.set(conn.connectionId, link);
       conn.send({ t: 'inbox', inbox: myInbox() });
       conn.send(myProfile());
+      nearby.blocked.delete(pair.id);
+      if (pair.intro) changePair(pair.id, { intro: false }, true);
+      noteLinkNetwork(link);
       renderNearby();
-      if (currentScreen() === 'settings') renderPeople();
     }
   };
   // Strictly one after another: checking a proof takes a moment, and an invitation may follow at once.
@@ -218,7 +222,20 @@ function onLinkMessage(link, msg) {
   }
   if (link.pair.role) { onInviteMessage(link, msg); return; }
   if (msg.t === 'inbox') onLinkAddress(link, msg.inbox);
-  if (msg.t === 'profile') rememberProfile(link.pair, cleanProfile(msg));
+  if (msg.t === 'profile') {
+    const profile = cleanProfile(msg);
+    link.version = profile.v;
+    rememberProfile(link.pair, profile);
+    flushDms((trustedPairs().find((p) => p.id === link.pair.id) || {}).person);
+    flushVouches(link.pair.id);
+    introduceAll(link);
+    renderPeople();
+  }
+  if (msg.t === 'dm' || msg.t === 'dm-got') onDm(link, msg);
+  if (msg.t === 'mine') onMine(link, msg);
+  if (msg.t === 'mine-ok') onMineOk(link, msg);
+  if (msg.t === 'vouch') onVouch(link, msg);
+  if (msg.t === 'vouch-got') onVouchGot(msg);
   if (msg.t === 'invite') onInvite(link, String(msg.code || ''));
   if (msg.t === 'got-invite') { const x = nearby.invited.get(link.pair.id); if (x) clearTimeout(x.timer); }
   if (msg.t === 'busy') {
@@ -279,9 +296,10 @@ function pairInRoom(pairId) {
 }
 
 function renderNearby() {
+  renderPeople();
   const box = $('nearby');
   const has = state.settings.findable && trustedPairs().some((p) => p.admit);
-  box.hidden = !trustAvailable() || !window.Peer;
+  box.hidden = !!state.share || !trustAvailable() || !window.Peer;
   if (box.hidden) return;
   const list = $('nearby-list');
   list.innerHTML = '';
@@ -335,7 +353,7 @@ function onInvite(link, code) {
   if (isGuest() && state.rx.token && state.code === code) return; // already there
   const pair = trustedPairs().find((p) => p.id === link.pair.id);
   if (!pair) return;
-  const idle = !state.live && !state.peer && !sessionScreen() && ['home', 'pick'].includes(currentScreen());
+  const idle = !state.live && !state.peer && !sessionScreen() && ['home', 'pick', 'learn'].includes(currentScreen());
   const text = t(pair.admit && idle ? '{name} is sharing with you' : '{name} wants to send you files', { name: pairName(pair) });
   notifyHidden('transfers', 'DropNet', text, 'invite', 'browse');
   if (pair.admit && idle) {

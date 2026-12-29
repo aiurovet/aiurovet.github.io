@@ -53,6 +53,7 @@ function answerFromNotification(request, action) {
 }
 
 function openFromNotification(screen) {
+  if (String(screen).startsWith('dm:')) { openDm(String(screen).slice(3)); return; }
   const room = sessionScreen();
   if (!room) return;
   if (screen === 'chat') Main.onClickChat();

@@ -13,8 +13,11 @@ function addText(value) {
   const text = String(value || '').trim();
   if (!text) return false;
   if (text.length > MAX_TEXT_LEN) { toast(t('That text is too long')); return false; }
-  state.texts.push({ uid: ++state.uidSeq, text });
+  const entry = { uid: ++state.uidSeq, text };
+  markShare([entry]);
+  state.texts.push(entry);
   onHostFilesChanged();
+  deliverShare();
   return true;
 }
 

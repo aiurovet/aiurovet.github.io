@@ -20,9 +20,16 @@ const Main = {
   },
 
   onClickBack() {
+    if (state.dm && currentScreen() === 'chat') { // a chat with one person sits on top of whatever was there
+      const under = sessionScreen();
+      if (under === 'drop') renderDropList();
+      if (under === 'browse') renderRxList();
+      showScreen(under || 'home');
+      return;
+    }
     // Settings and Chat sit on top of an open room, so closing them must not close the room.
     const back = sessionScreen();
-    if (back && ['settings', 'chat'].includes(currentScreen())) {
+    if (back && ['settings', 'chat', 'learn'].includes(currentScreen())) {
       if (back === 'drop') renderDropList();
       else renderRxList();
       showScreen(back);
@@ -35,6 +42,8 @@ const Main = {
 
   onClickChat() {
     if (!sessionScreen()) return;
+    state.dm = '';
+    checkVoiceChat();
     state.chatUnread = 0;
     showScreen('chat');
     renderChat();
@@ -54,14 +63,13 @@ const Main = {
   onChangeProfileName(value) {
     state.settings.profileName = value.trim();
     onProfileChanged();
-    $('btn-my-face').replaceChildren(faceEl(cleanFace(state.settings.face), myName()));
   },
 
   onClickMyFace() {
     editFace(myName(), state.settings.face, (face) => {
       state.settings.face = face;
       onProfileChanged();
-      renderPeople();
+      showPersonFace();
     });
   },
 
@@ -73,16 +81,40 @@ const Main = {
     closeFaceEdit(save);
   },
 
-  onClickAddPerson() {
-    newPerson();
-  },
-
   onClickAddGroup() {
     addGroup();
   },
 
-  onClickInvite() {
-    makeInvite();
+  onClickInvite(person) {
+    closePerson();
+    makeInvite(person || '');
+  },
+
+  onClickMyDevice() {
+    closePerson();
+    makeInvite(ME, true);
+  },
+
+  onClickLearn(part) {
+    openLearn(part || '');
+  },
+
+  // From About: the home screen, unless that would close an open room.
+  onClickPeople() {
+    if (sessionScreen()) { openLearn(''); return; }
+    showScreen('home');
+    $('btn-learn').scrollIntoView({ block: 'center' });
+  },
+
+  onClickShowCode() {
+    state.codeShown = true;
+    showShareBar();
+  },
+
+  onPinPerson() {
+    const person = personOf(home.person);
+    if (person) changePerson(person.id, { pin: !person.pin });
+    showPersonFace();
   },
 
   onShareInvite() {
@@ -138,8 +170,8 @@ const Main = {
   },
 
   onCopyChat() {
-    if (!state.chat.length) { toast(t('No messages yet')); return; }
-    copyText(state.chat.map((x) => (x.voice ? { ...x, text: `(${t('Voice message')} ${minutes(x.voice.secs)})` } : x)).map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
+    if (!chatLog().length) { toast(t('No messages yet')); return; }
+    copyText(chatLog().map((x) => (x.voice ? { ...x, text: `(${t('Voice message')} ${minutes(x.voice.secs)})` } : x)).map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
   },
 
   onClickReconnect() {
@@ -353,8 +385,10 @@ const Main = {
     if (added > 0) {
       toast(added === 1 ? t('Added 1 file') : t('Added {n} files', { n: added }));
       if (!isGuest()) state.filter = 'all';
+      markShare(entries);
       onSharesChanged();
       makeThumbs(entries);
+      deliverShare();
     }
   },
 

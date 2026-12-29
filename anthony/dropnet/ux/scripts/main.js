@@ -60,6 +60,7 @@ function installDropAnywhere() {
 
 function init() {
   noteNewcomer();
+  sortOldPairs();
   hydrateStaticIcons();
   addShortcutHints();
   loadSettings();
@@ -136,7 +137,6 @@ function init() {
   });
   installVoiceButton();
   installDialogFocus();
-  installPeopleTab();
   sweepDiskFiles();
 
   // Join approval overlay

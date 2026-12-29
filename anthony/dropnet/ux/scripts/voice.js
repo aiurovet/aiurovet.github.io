@@ -15,7 +15,7 @@ const VOICE_MAX = 3 * 1024 * 1024;
 const VOICE_LOG_MAX = 24 * 1024 * 1024;     // older messages lose their sound after this
 const VOICE_HOLD_MS = 500;
 
-const voice = { run: 0, step: '', down: null, recorder: null, stream: null, chunks: [], began: 0, timer: null, made: null, playing: null };
+const voice = { run: 0, step: '', dm: '', down: null, recorder: null, stream: null, chunks: [], began: 0, timer: null, made: null, playing: null };
 
 function canRecordVoice() {
   return canUseCamera() && !!window.MediaRecorder;
@@ -63,6 +63,7 @@ async function startVoice() {
   if (!chatOnline()) { toast(t('Not connected')); return; }
   const run = ++voice.run;
   voice.step = 'opening';
+  voice.dm = state.dm;
   stopVoicePlayer(voice.playing);
   showVoice();
   let stream = null;
@@ -125,6 +126,11 @@ function sendVoice() {
   const { made } = voice;
   cancelVoice();
   postChat('Voice message', { voice: made });
+}
+
+// A recording belongs to the chat it was made in, and must never end up in another one.
+function checkVoiceChat() {
+  if (voice.step && voice.dm !== state.dm) cancelVoice();
 }
 
 function cancelVoice() {

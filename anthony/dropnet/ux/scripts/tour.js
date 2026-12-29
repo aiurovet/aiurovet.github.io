@@ -18,7 +18,7 @@ const TOUR = [
   { topic: 'pick', icon: 'phone', title: 'Join on the other device', text: 'Tap Pick up files, then type the code or scan the QR code. The sender checks the PIN and taps Accept.' },
   { topic: 'pick', icon: 'eye', title: 'Look first, then keep', text: 'Tap a photo or video to look at it. Tap Pick up file to save it on your device.' },
   { topic: 'chat', icon: 'mic', title: 'Chat in the room', text: 'Write messages, or hold the microphone to send a voice message. The chat is cleared when the room closes.' },
-  { topic: 'trust', icon: 'lock', title: 'Trust your own devices', text: 'Trusted devices can join without a PIN, and you can send to them without typing a code.' },
+  { topic: 'trust', icon: 'lock', title: 'Your people', text: 'Invite someone once, and you can chat and share with one tap. No code or PIN needed.' },
   { topic: 'vanish', icon: 'tag', title: 'Files that disappear', text: 'Choose for each file whether it goes after one pick-up or after some time. Copies that were already picked up stay.' },
   { topic: 'end', icon: 'check', title: 'You are ready', text: 'You can take this tour again in Settings, under About.' },
 ];

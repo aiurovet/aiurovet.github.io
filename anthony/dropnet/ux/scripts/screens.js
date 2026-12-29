@@ -11,7 +11,7 @@
 
 const SCREEN_TITLES = {
   home: null, drop: null, pick: 'Pick up files', browse: 'Pick up files', chat: 'Chat',
-  settings: 'Settings',
+  settings: 'Settings', learn: 'Learn',
 };
 
 function currentScreen() {
@@ -191,11 +191,14 @@ function onGlobalKeydown(e) {
     return;
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
-  for (const [id, close] of [['add-overlay', () => closeCard('add-overlay')], ['offer-overlay', () => answerInviteLink(false)]]) {
+  for (const [id, close] of [['add-overlay', () => closeCard('add-overlay')], ['offer-overlay', () => answerInviteLink(false)],
+    ['ask-overlay', () => answerCard('no')], ['device-overlay', () => closeCard('device-overlay')], ['blocked-overlay', () => closeCard('blocked-overlay')]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }
   if (!$('newcomer-overlay').hidden) return; // needs a yes or a no
   if (!$('face-overlay').hidden) { if (e.key === 'Escape') { closeFaceEdit(false); e.preventDefault(); } return; }
+  if (!$('group-overlay').hidden) { if (e.key === 'Escape') { closeGroup(); e.preventDefault(); } return; }
+  if (!$('person-overlay').hidden) { if (e.key === 'Escape') { closePerson(); e.preventDefault(); } return; }
   if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }
   if (!$('camera-overlay').hidden) { if (e.key === 'Escape') { closeCamera(); e.preventDefault(); } return; }
   if (!$('scan-overlay').hidden) { if (e.key === 'Escape') { stopScan(); e.preventDefault(); } return; }
@@ -230,6 +233,8 @@ function showScreen(name) {
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
     : `<img class="app-bar-logo" src="ux/images/dropnet.svg?v=${VERSION}" alt=""><span>DropNet</span>`;
+  if (name !== 'chat') state.dm = '';
+  if (name === 'home') { endShare(); renderHome(); }
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();

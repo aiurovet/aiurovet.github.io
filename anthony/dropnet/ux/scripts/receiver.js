@@ -152,6 +152,7 @@ function onRxData(msg) {
       startHeartbeat();
       requestWakeLock();
       refreshChatButtons();
+      noteRoomNetwork(rx.conn);
       verifySender(rx.conn).catch(() => {});
       break;
     }
@@ -168,6 +169,12 @@ function onRxData(msg) {
     }
     case 'face': {
       takeFace(msg);
+      break;
+    }
+    case 'met':
+    case 'met-new':
+    case 'met-count': {
+      onMet(rx.conn, msg).catch(() => {});
       break;
     }
     case 'speed':

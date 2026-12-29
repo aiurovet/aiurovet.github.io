@@ -80,11 +80,12 @@ function myName() {
 }
 
 function myProfile() {
-  return { t: 'profile', name: myName(), device: myDevice(), face: cleanFace(state.settings.face) };
+  return { t: 'profile', name: myName(), device: myDevice(), plat: platformInfo().label, v: VERSION, face: cleanFace(state.settings.face) };
 }
 
 function onProfileChanged() {
   saveSettings();
+  renderPeople();
   for (const link of nearby.links.values()) if (link.conn.open) link.conn.send(myProfile());
   if (state.live) {
     state.hostName = myName();
@@ -100,7 +101,7 @@ function onProfileChanged() {
 function cleanProfile(msg) {
   const text = (x) => String(typeof x === 'string' ? x : '').trim().slice(0, 40);
   const device = text(msg.device);
-  return { name: text(msg.name) || device || t('A device'), device, face: cleanFace(msg.face) };
+  return { name: text(msg.name) || device || t('A device'), device, plat: text(msg.plat), v: text(msg.v), face: cleanFace(msg.face) };
 }
 
 // Room: two devices with the same name can still be told apart.
@@ -161,7 +162,7 @@ function pairOfId(id) {
   let pair = null;
   if (state.live) {
     const member = [...state.members.values()].find((x) => x.id === id);
-    pair = member && member.conn && member.conn._pair;
+    pair = member && ((member.conn && member.conn._pair) || (member.pairId && { id: member.pairId }));
   } else if (id === HOST_ID) pair = state.rx.pair;
   return pair ? trustedPairs().find((p) => p.id === pair.id) || null : null;
 }
@@ -186,9 +187,9 @@ function showWho(el, id, publicName) {
     const mark = document.createElement('span');
     mark.className = 'trust-mark';
     mark.innerHTML = icon('check');
-    mark.title = t('Trusted device');
+    mark.title = t('One of your people');
     mark.setAttribute('role', 'img');
-    mark.setAttribute('aria-label', t('Trusted device'));
+    mark.setAttribute('aria-label', t('One of your people'));
     el.appendChild(mark);
   }
 }

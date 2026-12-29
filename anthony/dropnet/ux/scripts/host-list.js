@@ -75,7 +75,7 @@ function fileOptions(row, file, controls) {
 
 // Whatever differs from the usual, so it is seen without opening Options.
 function optionsText(file) {
-  const to = file.to ? '\u2192 ' + ((knownPeople().find((p) => p.id === file.to) || {}).name || t('Device that left')) : '';
+  const to = file.toPairs ? `\u2192 ${file.toName}` : file.to ? '\u2192 ' + ((knownPeople().find((p) => p.id === file.to) || {}).name || t('Device that left')) : '';
   const life = lifeText(file) || (file.life ? t(LIVES.find((x) => x[0] === file.life)[1]) : '');
   return [to, life].filter(Boolean);
 }
@@ -110,6 +110,7 @@ function buildDropList() {
   const hasItems = state.files.length > 0 || state.texts.length > 0;
   $('drop-empty').hidden = hasItems;
   $('drop-actions').hidden = state.live;
+  showShareBar();
   $('shrink-row').hidden = !(state.settings.shrinkPhotos || !state.files.length || state.files.some((f) => f.category === 'images'));
   $('btn-go-live').textContent = t(hasItems ? 'Drop on the network' : 'Open an empty room');
 }

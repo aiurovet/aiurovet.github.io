@@ -136,9 +136,6 @@ function showNextJoinRequest() {
   $('join-request-title').textContent = back ? t('Keep sharing with {name}?', { name: req.info.name }) : t('Device wants to join');
   $('join-request-note').hidden = back;
   $('join-info-pin').parentElement.hidden = back && supports(req.conn, '0.2.62');
-  $('join-trust').hidden = back || !!(req.conn._pair && req.conn._pair.admit) || !trustAvailable() || !supports(req.conn, '0.2.65');
-  $('join-trust-check').checked = false;
-  showTrustChoice(req);
   $('btn-join-accept').textContent = t(back ? 'Keep sharing' : 'Accept');
   $('btn-join-decline').textContent = t(back ? 'Stop sharing' : 'Decline');
   clearTimeout(ov._hideTimer);
@@ -181,21 +178,9 @@ function acceptJoinRequest() {
   playChime('pair');
   haptic([18, 40, 26]);
   const back = !!req.token && state.members.has(req.token);
-  const person = $('join-person').value;
-  const trust = !$('join-trust').hidden && $('join-trust-check').checked;
   admit(conn, info.name, back ? req.token : '');
-  if (trust && conn.open) offerTrust(conn, info.name, person);
   highlightPairedDevice(conn.peer);
   toast(t(back ? '{name} reconnected' : '{name} joined', { name: shownName(conn._memberId, info.name) }));
-}
-
-// Whose device is it? Asked only when it is going to be trusted.
-function showTrustChoice(req) {
-  const { name, device } = req.conn._profile || req.conn.metadata || {};
-  fillPersonPicker($('join-person'), name && device && name !== device ? 'new' : '', req.info.name);
-  const show = () => { $('join-person-row').hidden = $('join-trust').hidden || !$('join-trust-check').checked; };
-  $('join-trust-check').onchange = show;
-  show();
 }
 
 function declineJoinRequest() {
@@ -235,6 +220,7 @@ function admit(conn, name, oldToken) {
   }
   conn._token = token;
   conn._memberId = member.id;
+  if (conn._pair) member.pairId = conn._pair.id;
   state.conns.set(conn.peer, conn);
   state.devices.set(conn.peer, member.name);
   if (face) state.faces.set(member.id, face);
@@ -249,6 +235,8 @@ function admit(conn, name, oldToken) {
   if (supports(conn, '0.2.81')) conn.send(myProfile());
   shareFaces();
   shareThumbs();
+  noteRoomNetwork(conn);
+  startMet(conn);
 }
 
 // The device dropped out without leaving. Short hiccups pass silently; after that the sender is told.
@@ -344,6 +332,8 @@ function onHostConnection(conn) {
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
     if (msg.t === 'got') onGot(conn, msg.uid);
+    if (msg.t === 'trust-yes' || msg.t === 'trust-no') onTrustAnswer(conn, msg.t === 'trust-yes');
+    if (msg.t === 'met-is') onMetIs(conn, msg).catch(() => {});
     if (msg.t === 'speed' || msg.t === 'speed-back') onSpeed(conn, msg);
     if (msg.t === 'voice-get') sendVoiceTo(conn, msg.id);
     if (msg.t === 'inbox' && conn._pair) rememberInbox(conn._pair, msg.inbox);
@@ -376,7 +366,7 @@ function onHostConnection(conn) {
 }
 
 function manifestMessage(conn) {
-  return { t: 'manifest', files: manifestFor(conn), texts: state.texts, devices: state.devices.size, people: peopleFor(conn) };
+  return { t: 'manifest', files: manifestFor(conn), texts: state.texts.filter((x) => meantFor(x, idOf(conn))).map((x) => ({ uid: x.uid, text: x.text })), devices: state.devices.size, people: peopleFor(conn) };
 }
 
 function broadcastManifest(except) {
@@ -423,6 +413,13 @@ function renderDevices() {
   }).join('');
   const pills = el.querySelectorAll('.live-device-pill');
   entries.forEach(([peerId, name], i) => { if (pills[i]) showWho(pills[i], idOf(state.conns.get(peerId) || {}), name); });
+  entries.forEach(([peerId], i) => {
+    if ((state.conns.get(peerId) || {})._network !== 'other' || !pills[i]) return;
+    const note = document.createElement('span');
+    note.className = 'footnote net-label';
+    note.textContent = t('Another network');
+    pills[i].after(note);
+  });
   el.querySelectorAll('.live-device-card').forEach((card, i) => {
     const btn = card.querySelector('.live-device-cancel');
     if (btn) btn.onclick = () => { btn.disabled = true; Main.onCancelSend(entries[i][0]); };
@@ -516,6 +513,7 @@ function sendName(conn) {
 
 function finishSendStatus(conn, uid, entry, startedAt, who) {
   if (entry.file) addHistory('out', entry.name, entry.size, who || sendName(conn)); // not files we only pass on
+  if (state.live && entry.file) countShare(conn);
   updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
   notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: sendName(conn) }), `sent-${conn.peer}-${uid}`, 'drop');
   setTimeout(() => {

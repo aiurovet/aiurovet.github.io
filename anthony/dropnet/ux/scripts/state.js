@@ -27,6 +27,9 @@ const state = {
   members: new Map(),         // host: rejoin token -> { name, joinedAt, conn }
   hostName: '',
   faces: new Map(),           // id in the room -> the picture they chose
+  dm: '',                     // the person whose chat is open, or '' for the chat of the room
+  share: null,                // { name, pairs } while sharing with someone in particular
+  codeShown: false,
   chat: [],                   // { id, name, text, quote, at, mine, sent }
   chatUnread: 0,
   chatQuote: '',

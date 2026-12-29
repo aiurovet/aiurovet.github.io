@@ -18,6 +18,7 @@
 const INVITES_KEY = 'dropnet-invites';
 const INVITES_MAX = 10;
 const INVITE_DAYS = 7;
+const MINE_MINUTES = 15;                    // an invitation for my own device
 const ADD_WAIT_MS = 10000;
 
 const adding = { shown: null, link: null, offer: null };
@@ -25,13 +26,13 @@ const adding = { shown: null, link: null, offer: null };
 function readInvites() {
   try {
     const list = JSON.parse(localStorage.getItem(INVITES_KEY) || '[]');
-    return Array.isArray(list) ? list.filter((x) => x && /^[0-9a-f]{48}$/.test(x.key) && Date.now() - x.at < INVITE_DAYS * 86400000) : [];
+    return Array.isArray(list) ? list.filter((x) => x && /^[0-9a-f]{48}$/.test(x.key) && Date.now() - x.at < (x.mine ? MINE_MINUTES * 60000 : INVITE_DAYS * 86400000)) : [];
   } catch (err) { return []; }
 }
 
 function saveInvites(list) {
   try { localStorage.setItem(INVITES_KEY, JSON.stringify(list.slice(-INVITES_MAX))); } catch (err) { /* storage blocked */ }
-  if (currentScreen() === 'settings') renderPeople();
+  renderPeople();
 }
 
 function removeInvite(id) {
@@ -54,12 +55,12 @@ function lookForInvited() {
 
 function inviteLink(invite) {
   // After the #, so it never reaches the web server.
-  return `${location.origin}${location.pathname}#add=${invite.key}&from=${encodeURIComponent(myName())}`;
+  return `${location.origin}${location.pathname}#${invite.mine ? 'mine' : 'add'}=${invite.key}&from=${encodeURIComponent(myName())}`;
 }
 
-function makeInvite(person = '') {
+function makeInvite(person = '', mine = false) {
   if (!trustAvailable() || !window.Peer) { toast(t('This only works on a secure (https) page')); return; }
-  const invite = { id: secureToken(), key: secureToken(), role: 'host', at: Date.now(), person };
+  const invite = { id: secureToken(), key: secureToken(), role: 'host', at: Date.now(), person, ...(mine ? { mine: true } : {}) };
   saveInvites([...readInvites(), invite]);
   showInvite(invite);
   lookForInvited();
@@ -68,6 +69,9 @@ function makeInvite(person = '') {
 function showInvite(invite) {
   adding.shown = invite;
   drawQr($('add-qr'), inviteLink(invite));
+  $('add-title').textContent = t(invite.mine ? 'Add my device' : 'Invite someone');
+  $('add-text').textContent = t(invite.mine ? 'Open DropNet on your other device by scanning this code or opening the link.' : 'Send them this link, or let them scan the code. When they accept, you are asked to add them.');
+  $('add-note').textContent = t(invite.mine ? 'It works once, for 15 minutes. Do not show it to anyone else.' : 'It works once, for one person, for 7 days. Keep DropNet open on both devices while you connect.');
   $('btn-add-share').hidden = !navigator.share;
   openCard('add-overlay');
 }
@@ -102,14 +106,12 @@ function onInvited(link) {
   if (adding.link || link.asked) return; // one at a time; the others are asked about afterwards
   const { name, device } = link.profile;
   link.asked = true;
-  adding.link = link;
   closeCard('add-overlay');
+  if (link.pair.mine) { finishNewcomer(link, ME); return; } // I hold both devices, and the code was shown to nobody
+  adding.link = link;
   $('newcomer-face').replaceChildren(faceEl(link.profile.face, name));
   $('newcomer-title').textContent = t('Add {name}?', { name });
   $('newcomer-text').textContent = t('Someone opened your invitation on “{device}”. Add them only if this is who you sent it to.', { device: device || name });
-  const known = trustedPairs().find((p) => p.inbox && p.inbox === link.inbox);
-  fillPersonPicker($('newcomer-person'), link.pair.person || (known && known.person) || 'new', name);
-  if (!$('newcomer-person').value) $('newcomer-person').value = 'new';
   openCard('newcomer-overlay');
   playChime('pair');
   notifyHidden('transfers', 'DropNet', t('{name} accepted your invitation', { name }), 'newcomer', 'home');
@@ -121,8 +123,6 @@ async function answerNewcomer(yes) {
   closeNote('newcomer');
   if (!link) return;
   const invite = link.pair;
-  const { name } = link.profile;
-  const person = $('newcomer-person').value;
   adding.link = null;
   if (!yes) {
     if (link.conn.open) link.conn.send({ t: 'not-added' });
@@ -130,6 +130,12 @@ async function answerNewcomer(yes) {
     askNext();
     return;
   }
+  const known = trustedPairs().find((p) => p.inbox && p.inbox === link.inbox);
+  await finishNewcomer(link, invite.person || (known && known.person) || 'new');
+}
+
+async function finishNewcomer(link, person) {
+  const { name } = link.profile;
   const key = secureToken();
   const heard = new Promise((resolve) => {
     link.onAdded = resolve;
@@ -156,21 +162,23 @@ function askNext() {
 // Both sides: from now on this is a trusted device like any other.
 function addInvited(link, key, person) {
   const invite = link.pair;
-  const { name, device, face } = link.profile || { name: invite.from || t('A device'), device: '', face: null };
+  const { name, device, plat, face, v } = link.profile || { name: invite.from || t('A device'), device: '', plat: '', face: null, v: '' };
   const known = link.inbox ? trustedPairs().find((p) => p.inbox === link.inbox) : null; // the same device, added before
   let who = person || '';
-  if (person === 'new') who = known && personOf(known.person) ? known.person : addPerson(name).id;
-  const pair = { id: secureToken(), key, name, device, face, at: Date.now(), admit: true, person: who, ...(link.inbox ? { inbox: link.inbox } : {}), ...(known && known.label ? { label: known.label } : {}) };
+  if (who && who !== 'new' && !personOf(who)) who = 'new'; // removed meanwhile
+  if (who === 'new') who = known && personOf(known.person) ? known.person : addPerson(name).id;
+  const pair = { id: secureToken(), key, name, device, plat, face, at: Date.now(), admit: true, person: who, ...(link.inbox ? { inbox: link.inbox } : {}), ...(known && known.label ? { label: known.label } : {}) };
   link.pair = pair;
+  link.version = v;
   savePairs([...trustedPairs().filter((p) => !known || p.id !== known.id), pair]);
   if (known) for (const x of linksOf(known.id)) closeLink(x);
   saveInvites(readInvites().filter((x) => x.id !== invite.id));
   // The meeting place is no longer needed; the link moves to the usual address.
   setTimeout(() => { stopMeeting(invite.id); lookForInvited(); }, 2500);
   haptic([18, 40, 26]);
-  toast(t('{name} is added. You can send to each other now', { name: pairName(pair) }), true);
+  setTimeout(tellMyDevices, 800); // when the other side is ready for it too
+  toast(invite.mine ? t('{name} is now one of your devices', { name: deviceLabel(pair) }) : t('{name} is added. You can send to each other now', { name: pairName(pair) }), true);
   renderNearby();
-  if (currentScreen() === 'settings') renderPeople();
 }
 
 /* The one who was invited */
@@ -178,7 +186,8 @@ function addInvited(link, key, person) {
 // Opened with a link: #add=<secret>&from=<name>
 function takeInviteLink() {
   const params = new URLSearchParams(location.hash.slice(1));
-  const key = params.get('add') || '';
+  const mine = !!params.get('mine');
+  const key = params.get('mine') || params.get('add') || '';
   if (!key) return;
   history.replaceState(null, '', location.pathname + location.search); // not kept in the address bar
   if (!/^[0-9a-f]{48}$/.test(key)) { toast(t('This invitation link is not complete'), true); return; }
@@ -187,8 +196,10 @@ function takeInviteLink() {
   if (known && known.role === 'host') { toast(t('This is your own invitation. Send it to someone else'), true); return; }
   if (known) { toast(t('Waiting for {name}\u2026', { name: from })); lookForInvited(); return; }
   if (!trustAvailable() || !window.Peer) { toast(t('This only works on a secure (https) page'), true); return; }
-  adding.offer = { key, from };
-  $('offer-title').textContent = t('{name} invites you', { name: from });
+  adding.offer = { key, from, mine };
+  $('offer-title').textContent = mine ? t('Is this your device too?') : t('{name} invites you', { name: from });
+  $('offer-text').textContent = mine ? t('Accept to use DropNet as {name} on this device. Your people appear here, and this device appears for them.', { name: from }) : t('Accept to chat and share with each other in DropNet, without a code or PIN.');
+  $('offer-name-box').hidden = mine;
   $('offer-name').value = state.settings.profileName;
   $('offer-name').placeholder = myDevice();
   openCard('offer-overlay');
@@ -200,12 +211,12 @@ function answerInviteLink(yes) {
   closeCard('offer-overlay');
   if (!yes || !offer) return;
   const name = $('offer-name').value.trim();
-  if (name !== state.settings.profileName) {
+  if (!offer.mine && name !== state.settings.profileName) {
     state.settings.profileName = name;
     onProfileChanged();
   }
   unlockAudio();
-  saveInvites([...readInvites(), { id: secureToken(), key: offer.key, role: 'guest', at: Date.now(), from: offer.from }]);
+  saveInvites([...readInvites(), { id: secureToken(), key: offer.key, role: 'guest', at: Date.now(), from: offer.from, ...(offer.mine ? { mine: true } : {}) }]);
   toast(t('Waiting for {name}\u2026', { name: offer.from }), true);
   lookForInvited();
 }
@@ -222,7 +233,7 @@ function onInviteMessage(link, msg) {
   if (role === 'host' && msg.t === 'got-added' && link.onAdded) link.onAdded(true);
   if (role === 'guest' && msg.t === 'added' && /^[0-9a-f]{48}$/.test(msg.key)) {
     link.conn.send({ t: 'got-added' });
-    addInvited(link, msg.key, 'new');
+    addInvited(link, msg.key, link.pair.mine ? ME : 'new');
   }
   if (role === 'guest' && msg.t === 'not-added') {
     toast(t('{name} did not add you', { name: from }), true);
@@ -243,7 +254,7 @@ function onInviteLinkGone(link) {
 function showInvites() {
   const list = $('invite-list');
   list.replaceChildren();
-  for (const invite of readInvites()) {
+  for (const invite of readInvites().filter((x) => !x.mine)) {
     const row = document.createElement('div');
     row.className = 'person-row';
     const main = document.createElement('div');

@@ -13,10 +13,7 @@ def main():
         cc = h.context
         # trust each other once
         lab.join(h, r, accept=False)
-        h.wait_for_selector('#join-request-overlay.open')
-        h.locator('#join-trust').click()
-        h.click('#btn-join-accept')
-        r.locator('#trust-offer .btn.filled').click()
+        add_each_other(h, r)
         h.wait_for_function('!!trustedPairs()[0].inbox')
         ok('addresses exchanged', r.evaluate('trustedPairs()[0].inbox') == h.evaluate('myInbox()'))
         r.evaluate('Main.onClickHome()')
@@ -134,14 +131,18 @@ def main():
         h.evaluate('Main.onClickHome(); Main.onClickDrop(); Main.onClickGoLive()')
         h.wait_for_function('state.live')
         lab.join(h, r, accept=False)
-        h.wait_for_selector('#join-request-overlay.open')
-        h.locator('#join-trust').click()
-        h.click('#btn-join-accept')
+        h.wait_for_function('!!state.activeJoinRequest')
+        h.evaluate('Main.onAcceptJoin()')
+        r.wait_for_function('!!state.rx.token')
+        people = h.evaluate('readPeople().length')
+        h.evaluate("offerTrust([...state.conns.values()][0], 'Phone', 'new')")
         r.locator('#trust-offer .btn.outlined').click()
-        ok('Not now is respected', not r.evaluate('trustedPairs()[0].admit'))
-        r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('people')")
+        h.wait_for_function("document.getElementById('toast').textContent.includes('did not add you')")
+        ok('after Not now neither has the other', r.evaluate('trustedPairs().length') == 0 and h.evaluate('trustedPairs().length') == 0 and h.evaluate('readPeople().length') == people)
+        # an older version left one side waiting
+        r.evaluate("Main.onClickHome(); savePairs([{ id: 'x1', key: 'ab'.repeat(24), name: 'Old', at: 1, admit: false }])")
         r.locator('.trust-back').click()
-        ok('trusted later from Settings', r.evaluate('trustedPairs().length === 1 && trustedPairs()[0].admit') and r.locator('.trust-back').count() == 0)
+        ok('can be added later', r.evaluate('trustedPairs().length === 1 && trustedPairs()[0].admit') and r.locator('.trust-back').count() == 0)
         return finish(lab)
 
 

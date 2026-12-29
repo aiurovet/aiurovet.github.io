@@ -73,7 +73,7 @@ function idOf(conn) {
 }
 
 function canSee(file, id) {
-  return !!id && (!file.to || file.to === id || file.ownerId === id);
+  return !!id && (!file.to || file.to === id || file.ownerId === id) && meantFor(file, id);
 }
 
 function takeOffers(conn, list) {
@@ -263,7 +263,7 @@ function knownPeople() {
 // Returns a picker for one of our own files, or null when there is nobody to choose from.
 function recipientPicker(file) {
   const people = knownPeople();
-  if (!people.length && !file.to) return null;
+  if (!people.length && !file.to && !file.toPairs) return null;
   const el = document.createElement('select');
   el.className = 'file-cat file-to';
   el.setAttribute('aria-label', t('Send to'));
@@ -273,11 +273,12 @@ function recipientPicker(file) {
     o.textContent = label;
     el.appendChild(o);
   };
+  if (file.toPairs) add('share', file.toName);
   add('', t('Everyone'));
   for (const p of people) add(p.id, p.name);
   if (file.to && !people.some((p) => p.id === file.to)) add(file.to, t('Device that left')); // stays private
-  el.value = file.to || '';
-  el.onchange = () => { file.to = el.value; onSharesChanged(); };
+  el.value = file.toPairs ? 'share' : file.to || '';
+  el.onchange = () => { file.to = el.value; file.toPairs = null; onSharesChanged(); };
   return el;
 }
 

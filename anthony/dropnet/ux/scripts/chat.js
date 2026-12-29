@@ -9,7 +9,13 @@
 
 /* CHAT - everyone in the room, relayed by the sender, never stored */
 
+// The messages on the screen: of the room, or of one person (see dm.js).
+function chatLog() {
+  return state.dm ? dmLog(state.dm) : state.chat;
+}
+
 function chatOnline() {
+  if (state.dm) return !dmStatus(state.dm);
   if (state.live) return true;
   return !!(state.rx.token && state.rx.conn && state.rx.conn.open && !state.rx.reconnecting && !state.rx.asking);
 }
@@ -56,6 +62,7 @@ function sendChat() {
 }
 
 function postChat(text, more = {}) {
+  if (state.dm) { postDm(text, more); return; }
   const entry = {
     ...more, id: secureToken(), text, quote: state.chatQuote, at: Date.now(), mine: true, sent: state.live,
     name: state.live ? state.hostName : myName(), who: state.live ? HOST_ID : '',
@@ -125,7 +132,7 @@ function sendVoiceTo(conn, id) {
 }
 
 function onNewChat(fresh) {
-  const open = currentScreen() === 'chat';
+  const open = currentScreen() === 'chat' && !state.dm;
   if (fresh.length) {
     const last = fresh[fresh.length - 1];
     const name = shownName(last.who, last.name);
@@ -155,12 +162,12 @@ function refreshChatButtons() {
   $('btn-chat-rx').hidden = !(state.rx.token || state.chat.length);
   const online = chatOnline();
   $('btn-chat-send').disabled = !online;
-  $('btn-voice').hidden = !canRecordVoice() || !(state.live || state.rx.hostHasVoice);
+  $('btn-voice').hidden = !canRecordVoice() || !(state.dm || state.live || state.rx.hostHasVoice);
   $('btn-voice').disabled = !online && !voice.step;
   showVoice();
   const status = $('chat-status');
   status.hidden = online;
-  status.textContent = online ? '' : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');
+  status.textContent = online ? '' : state.dm ? dmStatus(state.dm) : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');
 }
 
 function renderChatQuote() {
@@ -171,13 +178,18 @@ function renderChatQuote() {
 function renderChat() {
   const list = $('chat-list');
   list.innerHTML = '';
-  for (const x of state.chat) {
+  const person = state.dm ? personOf(state.dm) : null;
+  $('chat-note').hidden = !!person;
+  $('dm-note').hidden = !person;
+  $('btn-dm-clear').hidden = !person || !chatLog().length;
+  for (const x of chatLog()) {
     const el = document.createElement('div');
     el.className = 'chat-msg' + (x.mine ? ' mine' : '') + (x.mine && !x.sent ? ' pending' : '');
     el.innerHTML = `<div class="chat-head"><b></b><span></span></div>
       <div class="chat-quoted"></div><div class="chat-text"></div>
       <div class="chat-tools"><button class="chat-tool">${t('Copy')}</button></div>`;
     if (x.mine) el.querySelector('b').textContent = t('You');
+    else if (person) el.querySelector('b').replaceChildren(faceEl(personFace(person), person.name), person.id === ME ? t('My devices') : person.name);
     else showWho(el.querySelector('b'), x.who, x.name);
     el.querySelector('.chat-head > span').textContent = x.mine && !x.sent ? t('sending\u2026') : chatTime(x.at);
     if (x.quote) el.querySelector('.chat-quoted').textContent = x.quote;
@@ -202,7 +214,7 @@ function renderChat() {
     }
     list.appendChild(el);
   }
-  $('chat-empty').hidden = state.chat.length > 0;
+  $('chat-empty').hidden = chatLog().length > 0;
   renderChatQuote();
   refreshChatButtons();
   list.scrollTop = list.scrollHeight;
