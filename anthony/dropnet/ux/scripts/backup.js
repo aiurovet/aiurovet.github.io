@@ -252,7 +252,12 @@ function syncLinks() {
 function renderSync() {
   const box = $('sync-list');
   box.replaceChildren();
-  for (const link of syncLinks()) box.appendChild(smallButton('btn small tonal sync-to', t('Sync to {name}', { name: linkName(link) }), t('Sync to {name}', { name: linkName(link) }), () => openBackup('send', { link })));
+  const links = syncLinks();
+  const mine = pairsOf(ME).length;
+  $('sync-none').hidden = links.length > 0;
+  $('sync-none-text').textContent = t(mine ? 'To sync, open DropNet on your other device too. Both need the newest version.' : 'To sync, add your other device first.');
+  $('btn-sync-add').hidden = mine > 0;
+  for (const link of links) box.appendChild(smallButton('btn small tonal sync-to', t('Sync to {name}', { name: linkName(link) }), t('Sync to {name}', { name: linkName(link) }), () => openBackup('send', { link })));
 }
 
 async function onSync(link, msg) {

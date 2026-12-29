@@ -143,6 +143,23 @@ def main():
         r.evaluate("Main.onClickHome(); savePairs([{ id: 'x1', key: 'ab'.repeat(24), name: 'Old', at: 1, admit: false }])")
         r.locator('.trust-back').click()
         ok('can be added later', r.evaluate('trustedPairs().length === 1 && trustedPairs()[0].admit') and r.locator('.trust-back').count() == 0)
+        # the windows that hold the addresses are closed on both devices
+        h.evaluate('Main.onClickHome()')
+        r.evaluate('Main.onClickHome()')
+        cc, pc = h.context, r.context
+        for g, name in ((h, 'Phone'), (r, 'Computer')):
+            g.evaluate("(name) => { savePairs([{ id: 'y1', key: 'ba'.repeat(24), name, at: 1, admit: true }]); lookForInvited(); }", name)
+        for g in (h, r):
+            g.wait_for_function('!!trustedPairs()[0].inbox && onlineTrusted().length === 1', timeout=45000)
+        h2, r2 = lab.page('', cc), lab.page('', pc)
+        ok('a second window has no address', h2.evaluate('!!nearby.peer && nearby.peer.id !== myInbox()') and r2.evaluate('!!nearby.peer && nearby.peer.id !== myInbox()'))
+        for g in [*cc.pages, *pc.pages]:
+            if g not in (h2, r2):
+                g.close()
+        h2.wait_for_timeout(28000)
+        h2.wait_for_function('onlineTrusted().length === 1', timeout=40000)
+        r2.wait_for_function('nearby.links.size > 0', timeout=5000)
+        ok('the ones that are left still find each other', True)
         return finish(lab)
 
 

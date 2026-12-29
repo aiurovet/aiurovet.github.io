@@ -2717,6 +2717,7 @@ html[data-wallpaper="on"] .app-bar {
 .backup-how { border: none; border-top: 1px solid var(--outline-variant); margin: 0.6em 0; min-width: 0; padding: 0.6em 0 0; }
 .backup-how legend { float: left; padding: 0; width: 100%; }
 .backup-how legend + .backup-part { clear: both; }
+#btn-sync-add { margin-top: 0.7em; }
 .sync-pin { font-size: 2.2em; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: 0.08em; margin: 0.4em 0 0.6em; text-align: center; }
 #backup-overlay .join-request-card { max-height: calc(100dvh - 2em); overflow-y: auto; }
 

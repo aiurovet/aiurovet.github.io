@@ -18,7 +18,7 @@ const DIAL_EVERY_MS = 20000;
 const INVITE_WAIT_MS = 8000;
 
 // A device may have DropNet open more than once, so links are kept per connection, not per device.
-const nearby = { peer: null, links: new Map(), dialing: new Set(), dialedAt: 0, meets: new Map(), timer: null, invited: new Map(), invite: null, blocked: new Map() };
+const nearby = { peer: null, door: null, doorAt: 0, links: new Map(), dialing: new Set(), dialedAt: 0, meets: new Map(), timer: null, invited: new Map(), invite: null, blocked: new Map() };
 
 function myInbox() {
   try {
@@ -61,7 +61,7 @@ function startNearby(id = myInbox()) {
     // An offline device gives 'peer-unavailable', which is normal here.
     if (err.type !== 'unavailable-id' || nearby.peer !== fresh) return;
     // Another DropNet window here already has our address (or it was closed a moment ago).
-    // This one can still call others, so go on without an address.
+    // This one can still call others, so go on without an address, and ask for it again later.
     fresh.destroy();
     nearby.peer = null;
     startNearby('');
@@ -80,11 +80,36 @@ function onNearbyReturn() {
   startNearby();
 }
 
+// A window without our address cannot be called. The one that has it may close or fall asleep, and the
+// room service remembers an address for a while after that, so keep asking for it at the side.
+function claimAddress() {
+  const { door, peer } = nearby;
+  if (door && !door.destroyed) {
+    if (door.disconnected) { try { door.reconnect(); } catch (err) { dropDoor(); } }
+    return;
+  }
+  if (!peer || !peer.open || peer.id === myInbox() || Date.now() - nearby.doorAt < DIAL_EVERY_MS) return;
+  nearby.doorAt = Date.now();
+  const fresh = new Peer(myInbox(), { debug: 0, config: PEER_CONFIG });
+  nearby.door = fresh;
+  fresh.on('connection', (conn) => setUpLink(conn, null));
+  fresh.on('error', (err) => {
+    if (nearby.door === fresh && ['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) dropDoor();
+  });
+}
+
+function dropDoor() {
+  const { door } = nearby;
+  nearby.door = null;
+  if (door && !door.destroyed) door.destroy();
+}
+
 function stopNearby() {
   clearInterval(nearby.timer);
   nearby.timer = null;
   for (const link of [...nearby.links.values()]) closeLink(link);
   for (const id of [...nearby.meets.keys()]) stopMeeting(id);
+  dropDoor();
   if (nearby.peer) nearby.peer.destroy();
   nearby.peer = null;
   renderNearby();
@@ -100,7 +125,7 @@ function nearbyTick() {
     else sendPing(link);
   }
   if (!nearby.peer || nearby.peer.destroyed || nearby.peer.disconnected) startNearby();
-  else if (!document.hidden) dialTrusted();
+  else if (!document.hidden) { claimAddress(); dialTrusted(); }
 }
 
 function sendPing(link) {
