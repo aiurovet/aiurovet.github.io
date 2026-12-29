@@ -298,7 +298,6 @@ function renderSettings() {
   $('set-findable').checked = sset.findable;
   $('set-history').checked = sset.keepHistory;
   renderHistory();
-  renderTrusted();
   $('set-autocopy').checked = sset.autoCopyCode;
   $('set-compact').checked = sset.compactList;
   if (document.activeElement !== $('set-name')) $('set-name').value = sset.deviceName || guessDeviceName();
@@ -345,7 +344,8 @@ function renderSettings() {
   refreshSettingInfo();
   renderShortcuts();
 
-  const sections = ['general', 'look', 'history', 'shortcuts', 'about'];
+  if (tab === 'people' || searching) renderPeople();
+  const sections = ['general', 'people', 'look', 'history', 'shortcuts', 'about'];
   let visibleCount = 0;
   for (const id of sections) {
     const sec = $('settings-' + id);

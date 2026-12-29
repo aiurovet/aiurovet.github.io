@@ -51,6 +51,36 @@ const Main = {
     renderChatQuote();
   },
 
+  onChangeProfileName(value) {
+    state.settings.profileName = value.trim();
+    onProfileChanged();
+    $('btn-my-face').replaceChildren(faceEl(cleanFace(state.settings.face), myName()));
+  },
+
+  onClickMyFace() {
+    editFace(myName(), state.settings.face, (face) => {
+      state.settings.face = face;
+      onProfileChanged();
+      renderPeople();
+    });
+  },
+
+  onFaceNone() {
+    pickFace(null);
+  },
+
+  onFaceDone(save) {
+    closeFaceEdit(save);
+  },
+
+  onClickAddPerson() {
+    newPerson();
+  },
+
+  onClickAddGroup() {
+    addGroup();
+  },
+
   onClickTour() {
     startTour();
   },
@@ -113,7 +143,7 @@ const Main = {
         if (last) $('code-input').value = last;
       } catch (err) { /* ignore */ }
     }
-    $('name-input').value = state.settings.deviceName || guessDeviceName();
+    $('name-input').value = myName();
     setPickStatus('');
   },
 
@@ -359,7 +389,7 @@ const Main = {
         startLives();
         refreshLock();
         startHostReceiver();
-        state.hostName = state.settings.deviceName || guessDeviceName();
+        state.hostName = myName();
         watchLast = Date.now();
         clearInterval(state.watch);
         state.watch = setInterval(watchDevices, PING_MS);
@@ -430,8 +460,9 @@ const Main = {
   async onClickJoin() {
     unlockAudio();
     const code = $('code-input').value.trim().toUpperCase();
-    const name = $('name-input').value.trim() || guessDeviceName();
-    state.settings.deviceName = name;
+    const name = $('name-input').value.trim() || myDevice();
+    if (state.settings.profileName) state.settings.profileName = name;
+    else state.settings.deviceName = name;
     saveSettings();
     if (!/^[A-Z0-9]{5}$/.test(code)) {
       setPickStatus(t('Enter the 5-character room code'), true);
@@ -808,7 +839,7 @@ const Main = {
 
   onChangeName(value) {
     state.settings.deviceName = value.trim();
-    saveSettings();
+    onProfileChanged();
   },
 
   async onClickCheckUpdates() {
@@ -896,7 +927,8 @@ const Main = {
   },
 
   onClickResetSettings() {
-    state.settings = { ...DEFAULT_SETTINGS };
+    const { profileName, face } = state.settings; // who you are is not a setting to reset
+    state.settings = { ...DEFAULT_SETTINGS, profileName, face };
     saveSettings();
     applySettings();
     renderSettings();

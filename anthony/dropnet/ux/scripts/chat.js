@@ -16,7 +16,7 @@ function chatOnline() {
 
 function wireChat(x, sound = true) {
   const { voice: v } = x;
-  return { id: x.id, name: x.name, text: x.text, quote: x.quote, at: x.at, ...(v ? { voice: { type: v.type, secs: v.secs, ...(sound && v.data ? { data: v.data } : {}) } } : {}) };
+  return { id: x.id, name: x.name, text: x.text, quote: x.quote, at: x.at, who: x.who || '', ...(v ? { voice: { type: v.type, secs: v.secs, ...(sound && v.data ? { data: v.data } : {}) } } : {}) };
 }
 
 // Older versions show only this text.
@@ -30,7 +30,8 @@ function cleanChat(x) {
   if (!text) return null;
   return {
     id: x.id.slice(0, 64), text,
-    name: String(x.name || '').slice(0, 40),
+    name: String(x.name || '').slice(0, 60),
+    who: typeof x.who === 'string' ? x.who.slice(0, 40) : '',
     quote: typeof x.quote === 'string' ? x.quote.slice(0, 200) : '',
     at: Number.isFinite(x.at) ? x.at : Date.now(),
     voice: cleanVoice(x.voice),
@@ -57,7 +58,7 @@ function sendChat() {
 function postChat(text, more = {}) {
   const entry = {
     ...more, id: secureToken(), text, quote: state.chatQuote, at: Date.now(), mine: true, sent: state.live,
-    name: state.live ? state.hostName : (state.settings.deviceName || guessDeviceName()),
+    name: state.live ? state.hostName : myName(), who: state.live ? HOST_ID : '',
   };
   pushChat(entry);
   if (state.live) relayChat(entry);
@@ -80,6 +81,7 @@ function hostChat(conn, raw) {
   const known = state.chat.find((x) => x.id === msg.id);
   if (known) { conn.send({ t: 'chat', msg: wireChat(known, false) }); return; }
   msg.name = state.devices.get(conn.peer) || '';
+  msg.who = idOf(conn);
   msg.at = Date.now();
   msg.by = conn._token;
   pushChat(msg);
@@ -126,12 +128,13 @@ function onNewChat(fresh) {
   const open = currentScreen() === 'chat';
   if (fresh.length) {
     const last = fresh[fresh.length - 1];
+    const name = shownName(last.who, last.name);
     const text = last.voice ? t('Voice message') : last.text;
     if (!open || document.hidden) {
       if (!open) state.chatUnread += fresh.length;
-      if (!open) toast(`${last.name}: ${text.slice(0, 80)}`);
+      if (!open) toast(`${name}: ${text.slice(0, 80)}`);
       haptic([12]);
-      notifyHidden('chat', last.name || 'DropNet', text.slice(0, 160), 'chat', 'chat');
+      notifyHidden('chat', name || 'DropNet', text.slice(0, 160), 'chat', 'chat');
     }
   }
   if (open) renderChat();
@@ -174,8 +177,9 @@ function renderChat() {
     el.innerHTML = `<div class="chat-head"><b></b><span></span></div>
       <div class="chat-quoted"></div><div class="chat-text"></div>
       <div class="chat-tools"><button class="chat-tool">${t('Copy')}</button></div>`;
-    el.querySelector('b').textContent = x.mine ? t('You') : x.name;
-    el.querySelector('.chat-head span').textContent = x.mine && !x.sent ? t('sending\u2026') : chatTime(x.at);
+    if (x.mine) el.querySelector('b').textContent = t('You');
+    else showWho(el.querySelector('b'), x.who, x.name);
+    el.querySelector('.chat-head > span').textContent = x.mine && !x.sent ? t('sending\u2026') : chatTime(x.at);
     if (x.quote) el.querySelector('.chat-quoted').textContent = x.quote;
     else el.querySelector('.chat-quoted').remove();
     if (x.voice) {

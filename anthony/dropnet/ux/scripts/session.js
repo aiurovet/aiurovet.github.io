@@ -109,7 +109,7 @@ async function reconnect() {
   $('btn-reconnect').hidden = true;
   setBrowseStatus(t('Connection lost - reconnecting\u2026'), true);
   refreshChatButtons();
-  const name = state.settings.deviceName || guessDeviceName();
+  const name = myName();
   let missing = 0;
   for (let i = 0; i < RECONNECT_TRIES && active(); i++) {
     if (i) await sleep(Math.min(1000 * 2 ** i, 15000));

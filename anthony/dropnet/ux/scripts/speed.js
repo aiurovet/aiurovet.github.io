@@ -24,7 +24,7 @@ const SPEED_LEVELS = [                      // bytes per second in the slower di
 const speed = { run: 0, next: 0, waiting: new Map() };
 
 function speedTargets() {
-  if (state.live) return [...state.conns.values()].filter((c) => c.open).map((conn) => ({ conn, name: state.devices.get(conn.peer) || '', able: supports(conn, '0.2.79') }));
+  if (state.live) return [...state.conns.values()].filter((c) => c.open).map((conn) => ({ conn, name: sendName(conn), able: supports(conn, '0.2.79') }));
   const { rx } = state;
   return rx.token && rx.conn && rx.conn.open ? [{ conn: rx.conn, name: sendName(rx.conn), able: rx.hostHasSpeed }] : [];
 }

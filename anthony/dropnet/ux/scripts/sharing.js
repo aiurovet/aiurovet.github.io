@@ -100,7 +100,7 @@ function takeOffers(conn, list) {
   state.guestFiles = [...state.guestFiles.filter((f) => f.ownerId !== member.id), ...now];
   const fresh = now.filter((f) => !before.has(f.uid) && canSee(f, HOST_ID));
   if (fresh.length) {
-    const text = `${member.name}: ${fresh.length === 1 ? fresh[0].name : t('{n} new files in the room', { n: fresh.length })}`;
+    const text = `${shownName(member.id, member.name)}: ${fresh.length === 1 ? fresh[0].name : t('{n} new files in the room', { n: fresh.length })}`;
     toast(text);
     if (state.settings.notifyFiles) notifyHidden('files', t('New files in DropNet'), text, 'new-files', 'drop');
   }
@@ -159,7 +159,7 @@ function relayFile(conn, job, file) {
       }
     }, 200);
     src._relay = relay;
-    src.send({ t: 'pull', uid: file.ref, offset: job.offset, who: conn === hostPort ? state.hostName : sendName(conn) });
+    src.send({ t: 'pull', uid: file.ref, offset: job.offset, who: conn === hostPort ? state.hostName : state.devices.get(conn.peer) || '' }); // not our own name for them
   }));
   src._pulling = run;
   return run;
@@ -256,8 +256,8 @@ function cancelJobs(conn, uid) {
 /* Choosing who gets a file */
 
 function knownPeople() {
-  if (isGuest()) return state.rx.people;
-  return [...state.members.values()].map((x) => ({ id: x.id, name: x.name }));
+  if (isGuest()) return state.rx.people.map((p) => ({ id: p.id, name: shownName(p.id, p.name) }));
+  return [...state.members.values()].map((x) => ({ id: x.id, name: shownName(x.id, x.name) }));
 }
 
 // Returns a picker for one of our own files, or null when there is nobody to choose from.

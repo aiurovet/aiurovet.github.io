@@ -136,7 +136,7 @@ function buildRxList() {
       : paused ? `${t('Paused')} \u00b7 ${formatSize(paused.received)} / ${formatSize(f.size)}`
       : requested ? t('Starting transfer\u2026')
       : f.own ? offerStatus(f)
-      : [formatSize(f.size), f.from ? t('from {name}', { name: f.from }) : '', f.forYou || (state.live && f.to) ? t('Only for you') : '', lifeText(f)].filter(Boolean).join(' \u00b7 ');
+      : [formatSize(f.size), f.from ? t('from {name}', { name: state.live ? shownName(f.ownerId, f.from) : f.from }) : '', f.forYou || (state.live && f.to) ? t('Only for you') : '', lifeText(f)].filter(Boolean).join(' \u00b7 ');
     const isLast = cancelling || (active && active.finishing);
     row.innerHTML = `
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
@@ -246,6 +246,7 @@ function resetReceiver() {
   $('btn-speed-rx').hidden = true;
   closeSpeedTest();
   rx.thumbs = new Map();
+  state.faces = new Map();
   closePreview();
   rx.selecting = false;
   rx.selected = new Set();

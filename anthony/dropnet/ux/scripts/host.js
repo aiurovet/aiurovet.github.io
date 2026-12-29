@@ -138,11 +138,12 @@ function showNextJoinRequest() {
   $('join-info-pin').parentElement.hidden = back && supports(req.conn, '0.2.62');
   $('join-trust').hidden = back || !!(req.conn._pair && req.conn._pair.admit) || !trustAvailable() || !supports(req.conn, '0.2.65');
   $('join-trust-check').checked = false;
+  showTrustChoice(req);
   $('btn-join-accept').textContent = t(back ? 'Keep sharing' : 'Accept');
   $('btn-join-decline').textContent = t(back ? 'Stop sharing' : 'Decline');
   clearTimeout(ov._hideTimer);
   ov.classList.remove('accepting');
-  $('join-request-icon').innerHTML = icon(req.info.icon);
+  paintJoinFace(req);
   $('join-request-name').textContent = req.info.name;
   $('join-request-sub').textContent = t(back ? 'This device was disconnected and is back' : 'Wants to join this room and see your files');
   $('join-request-time').textContent = req.info.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -180,11 +181,21 @@ function acceptJoinRequest() {
   playChime('pair');
   haptic([18, 40, 26]);
   const back = !!req.token && state.members.has(req.token);
+  const person = $('join-person').value;
   const trust = !$('join-trust').hidden && $('join-trust-check').checked;
   admit(conn, info.name, back ? req.token : '');
-  if (trust && conn.open) offerTrust(conn, info.name);
+  if (trust && conn.open) offerTrust(conn, info.name, person);
   highlightPairedDevice(conn.peer);
-  toast(t(back ? '{name} reconnected' : '{name} joined', { name: info.name }));
+  toast(t(back ? '{name} reconnected' : '{name} joined', { name: shownName(conn._memberId, info.name) }));
+}
+
+// Whose device is it? Asked only when it is going to be trusted.
+function showTrustChoice(req) {
+  const { name, device } = req.conn._profile || req.conn.metadata || {};
+  fillPersonPicker($('join-person'), name && device && name !== device ? 'new' : '', req.info.name);
+  const show = () => { $('join-person-row').hidden = $('join-trust').hidden || !$('join-trust-check').checked; };
+  $('join-trust-check').onchange = show;
+  show();
 }
 
 function declineJoinRequest() {
@@ -208,7 +219,8 @@ function refreshLock() {
 // Lets a device into the room. A returning device keeps its token, name and chat history.
 function admit(conn, name, oldToken) {
   const token = oldToken || secureToken();
-  const member = state.members.get(token) || { name, joinedAt: Date.now(), id: secureToken().slice(0, 12) };
+  const { device, face } = conn._profile || { device: String((conn.metadata || {}).device || '').slice(0, 40), face: null };
+  const member = state.members.get(token) || { name: freeName(name, device, token), joinedAt: Date.now(), id: secureToken().slice(0, 12) };
   const previous = member.conn;
   member.conn = conn;
   member.away = false;
@@ -225,6 +237,7 @@ function admit(conn, name, oldToken) {
   conn._memberId = member.id;
   state.conns.set(conn.peer, conn);
   state.devices.set(conn.peer, member.name);
+  if (face) state.faces.set(member.id, face);
   renderDevices();
   broadcastManifest(conn);
   if (!conn.open) return;
@@ -233,6 +246,8 @@ function admit(conn, name, oldToken) {
   if (supports(conn, '0.2.61')) {
     conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...(supports(conn, '0.2.78') ? wireChat(x, false) : chatFor(conn, x)), own: x.by === token })) });
   }
+  if (supports(conn, '0.2.81')) conn.send(myProfile());
+  shareFaces();
   shareThumbs();
 }
 
@@ -245,7 +260,7 @@ function onDeviceLost(conn, file) {
   const tell = () => {
     if (!state.live || member.conn !== conn || state.members.get(conn._token) !== member) return;
     member.away = true;
-    const text = t('{name} has disconnected', { name: member.name });
+    const text = t('{name} has disconnected', { name: shownName(member.id, member.name) });
     toast(text);
     notifyHidden('transfers', text, member.file ? `${member.file} \u00b7 ${t('Paused')}` : t('Disconnected'), 'device-' + conn._token.slice(0, 12), 'drop');
     if (!supports(conn, '0.2.61')) state.members.delete(conn._token); // older versions cannot come back by themselves
@@ -318,12 +333,13 @@ function onHostConnection(conn) {
         return;
       }
       admit(conn, member.name, msg.token);
-      toast(t('{name} reconnected', { name: member.name }));
+      toast(t('{name} reconnected', { name: shownName(member.id, member.name) }));
       return;
     }
     conn._seen = Date.now();
     if (conn._relay && onRelayData(conn, msg)) return;
     if (msg && msg.t === 'proof' && conn._onProof) { conn._onProof(msg); conn._onProof = null; }
+    if (msg && msg.t === 'profile') { takeProfile(conn, msg); return; }
     if (msg && msg.t === 'ping' && conn.open) conn.send({ t: 'pong' });
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
@@ -406,7 +422,7 @@ function renderDevices() {
     return `<div class="live-device-card" data-peer="${escapeHtml(peerId)}"><span class="live-device-pill"></span>${status}</div>`;
   }).join('');
   const pills = el.querySelectorAll('.live-device-pill');
-  entries.forEach(([, name], i) => { if (pills[i]) pills[i].textContent = name; });
+  entries.forEach(([peerId, name], i) => { if (pills[i]) showWho(pills[i], idOf(state.conns.get(peerId) || {}), name); });
   el.querySelectorAll('.live-device-card').forEach((card, i) => {
     const btn = card.querySelector('.live-device-cancel');
     if (btn) btn.onclick = () => { btn.disabled = true; Main.onCancelSend(entries[i][0]); };
@@ -416,7 +432,7 @@ function renderDevices() {
     card.className = 'live-device-card away';
     card.innerHTML = `<span class="live-device-pill"></span><div class="live-device-status"></div>
       <button class="file-btn live-device-cancel">${t('Remove')}</button>`;
-    card.querySelector('.live-device-pill').textContent = member.name;
+    showWho(card.querySelector('.live-device-pill'), member.id, member.name);
     card.querySelector('.live-device-status').textContent = t('Disconnected') + (member.file ? ` \u00b7 ${member.file} \u00b7 ${t('Paused')}` : '');
     card.querySelector('button').onclick = () => {
       const req = state.activeJoinRequest;
@@ -494,8 +510,8 @@ function stopFile(conn, uid, reason) {
 }
 
 function sendName(conn) {
-  if (isGuest()) return (state.rx.people.find((p) => p.id === HOST_ID) || {}).name || '';
-  return state.devices.get(conn.peer) || '';
+  if (isGuest()) return shownName(HOST_ID, (state.rx.people.find((p) => p.id === HOST_ID) || {}).name || '');
+  return shownName(idOf(conn), state.devices.get(conn.peer) || '');
 }
 
 function finishSendStatus(conn, uid, entry, startedAt, who) {

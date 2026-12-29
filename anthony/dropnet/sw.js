@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.80';
+const VERSION = '0.2.81';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const SHELL = [
@@ -26,6 +26,8 @@ const SHELL = [
   'ux/scripts/session.js?v=' + VERSION,
   'ux/scripts/sharing.js?v=' + VERSION,
   'ux/scripts/vanish.js?v=' + VERSION,
+  'ux/scripts/faces.js?v=' + VERSION,
+  'ux/scripts/people.js?v=' + VERSION,
   'ux/scripts/trust.js?v=' + VERSION,
   'ux/scripts/stream.js?v=' + VERSION,
   'ux/scripts/previews.js?v=' + VERSION,

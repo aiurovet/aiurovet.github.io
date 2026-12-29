@@ -26,6 +26,7 @@ const state = {
   locked: false,              // host: nobody new may join
   members: new Map(),         // host: rejoin token -> { name, joinedAt, conn }
   hostName: '',
+  faces: new Map(),           // id in the room -> the picture they chose
   chat: [],                   // { id, name, text, quote, at, mine, sent }
   chatUnread: 0,
   chatQuote: '',

@@ -139,7 +139,7 @@ def main():
         h.click('#btn-join-accept')
         r.locator('#trust-offer .btn.outlined').click()
         ok('Not now is respected', not r.evaluate('trustedPairs()[0].admit'))
-        r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('general')")
+        r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('people')")
         r.locator('.trust-back').click()
         ok('trusted later from Settings', r.evaluate('trustedPairs().length === 1 && trustedPairs()[0].admit') and r.locator('.trust-back').count() == 0)
         return finish(lab)

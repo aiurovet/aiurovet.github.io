@@ -156,7 +156,7 @@ async function finishRxFile(act) {
   if (rx.active !== act) { if (act.diskName) removeDiskFile(act.diskName); return; } // left the room meanwhile
   const url = URL.createObjectURL(blob);
   const source = rx.files.find((f) => f.uid === act.uid) || {};
-  addHistory('in', act.name, act.size, source.from || (state.live ? '' : sendName(rx.conn)));
+  addHistory('in', act.name, act.size, (state.live && source.ownerId ? shownName(source.ownerId, source.from) : source.from) || (state.live ? '' : sendName(rx.conn)));
   rx.saves.set(act.uid, { url, diskName: act.diskName, blob, name: act.name });
   notifyHidden('transfers', 'DropNet', t('{name} has arrived', { name: act.name }), 'file-' + act.uid, 'browse');
   if (source.once && rx.conn && rx.conn.open) rx.conn.send({ t: 'got', uid: act.uid });

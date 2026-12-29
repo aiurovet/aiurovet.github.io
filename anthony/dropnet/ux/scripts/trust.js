@@ -28,7 +28,7 @@ function trustedPairs() {
 
 function savePairs(list) {
   try { localStorage.setItem(TRUST_KEY, JSON.stringify(list.slice(-TRUST_MAX))); } catch (err) { /* storage blocked */ }
-  if (currentScreen() === 'settings') renderTrusted();
+  if (currentScreen() === 'settings') renderPeople();
   renderNearby();
 }
 
@@ -82,12 +82,13 @@ function challengeDevice(conn, otherwise) {
     if (settled) return;
     settled = true;
     conn._pair = pair;
+    if (pair && conn._profile) rememberProfile(pair, conn._profile);
     if (!state.live || !conn.open) return;
     if (pair && pair.admit) {
-      admit(conn, pair.name);
+      admit(conn, joinInfoFromConn(conn).name);
       highlightPairedDevice(conn.peer);
       playChime('pair');
-      const text = t('{name} joined', { name: pair.name });
+      const text = t('{name} joined', { name: pairName(pair) });
       toast(text);
       notifyHidden('transfers', text, t('Trusted device'), 'device-' + conn._token.slice(0, 12), 'drop');
     } else {
@@ -107,6 +108,8 @@ async function answerVerify(conn, msg) {
   const pair = await findPair(msg.macs, 'who', msg.nonce, conn);
   if (!pair) return;
   conn._pair = pair;
+  if (conn._profile) rememberProfile(pair, conn._profile);
+  renderDevices();
   const id = conn._memberId;
   if (pair.admit && state.guestFiles.some((f) => f.ownerId === id && !f.trusted)) {
     for (const f of state.guestFiles) if (f.ownerId === id) f.trusted = true;
@@ -116,23 +119,27 @@ async function answerVerify(conn, msg) {
   renderNearby();
 }
 
-function offerTrust(conn, name) {
-  if (conn._pair) { trustPair(conn._pair.id); return; } // it already trusts us, so the secret exists
-  const pair = { id: secureToken(), key: secureToken(), name, at: Date.now(), admit: true };
+function offerTrust(conn, name, person) {
+  if (conn._pair) { trustPair(conn._pair.id, person); return; } // it already trusts us, so the secret exists
+  const { device, face } = conn._profile || { device: '', face: null };
+  const pair = { id: secureToken(), key: secureToken(), name, device, face, at: Date.now(), admit: true };
   conn._pair = pair;
   savePairs([...trustedPairs(), pair]);
   conn.send({ t: 'trust', key: pair.key, name: state.hostName, inbox: myInbox() });
-  toast(t('{name} is now trusted', { name }));
+  sortNewPair(pair.id, person);
+  renderDevices();
+  toast(t('{name} is now trusted', { name: pairName(trustedPairs().find((p) => p.id === pair.id) || pair) }));
 }
 
 // Trust back a device that already trusts this one.
-function trustPair(id) {
+function trustPair(id, person) {
   const pair = trustedPairs().find((p) => p.id === id);
   if (!pair) return;
   savePairs(trustedPairs().map((p) => (p.id === id ? { ...p, admit: true } : p)));
   if (state.rx.pair && state.rx.pair.id === id) state.rx.pair = { ...state.rx.pair, admit: true };
   for (const conn of state.conns.values()) if (conn._pair && conn._pair.id === id) conn._pair = { ...conn._pair, admit: true };
-  toast(t('{name} is now trusted', { name: pair.name }));
+  sortNewPair(id, person);
+  toast(t('{name} is now trusted', { name: pairName(trustedPairs().find((p) => p.id === id) || pair) }));
   startNearby();
   autoSaveTrusted();
 }
@@ -159,6 +166,7 @@ async function onSenderProof(conn, msg) {
   const pair = await findPair([msg.mac], 'host', nonce, conn);
   if (!pair || state.rx.conn !== conn) return;
   state.rx.pair = pair;
+  if (conn._profile) rememberProfile(pair, conn._profile);
   conn.send({ t: 'inbox', inbox: myInbox() });
   rememberInbox(pair, msg.inbox);
   if (!pair.admit && !pair.asked) showTrustOffer(pair);
@@ -167,7 +175,8 @@ async function onSenderProof(conn, msg) {
 
 function onTrustOffer(msg) {
   if (!trustAvailable() || !/^[0-9a-f]{48}$/.test(msg.key)) return;
-  const pair = { id: secureToken(), key: msg.key, name: String(msg.name || t('A device')).slice(0, 40), at: Date.now(), admit: false };
+  const { device, face } = state.rx.conn._profile || { device: '', face: null };
+  const pair = { id: secureToken(), key: msg.key, name: String(msg.name || t('A device')).slice(0, 40), device, face, at: Date.now(), admit: false };
   savePairs([...trustedPairs(), pair]);
   state.rx.pair = pair;
   state.rx.conn.send({ t: 'inbox', inbox: myInbox() });
@@ -176,7 +185,7 @@ function onTrustOffer(msg) {
 }
 
 function showTrustOffer(pair) {
-  $('trust-offer-text').textContent = t('{name} trusts this device. Trust it too?', { name: pair.name });
+  $('trust-offer-text').textContent = t('{name} trusts this device. Trust it too?', { name: pairName(pair) });
   $('trust-offer').hidden = false;
 }
 
@@ -205,24 +214,4 @@ function autoSaveTrusted() {
   if (!any) return;
   renderRxList();
   pumpQueue();
-}
-
-/* Settings */
-
-function renderTrusted() {
-  const list = $('trusted-list');
-  list.innerHTML = '';
-  for (const pair of trustedPairs()) {
-    const row = document.createElement('div');
-    row.className = 'trusted-row';
-    row.innerHTML = `<span class="settings-row-text"><span class="settings-title"></span><span class="settings-desc"></span></span>
-      <span class="trusted-buttons">${pair.admit ? '' : `<button class="btn small filled trust-back">${t('Trust')}</button>`}
-      <button class="btn small outlined danger">${t('Remove')}</button></span>`;
-    row.querySelector('.settings-title').textContent = pair.name;
-    row.querySelector('.settings-desc').textContent = new Date(pair.at).toLocaleDateString() + (pair.admit ? '' : ` \u00b7 ${t('Trusts this device')}`);
-    row.querySelector('.danger').onclick = () => removePair(pair.id);
-    if (!pair.admit) row.querySelector('.trust-back').onclick = () => trustPair(pair.id);
-    list.appendChild(row);
-  }
-  $('trusted-empty').hidden = list.childElementCount > 0;
 }

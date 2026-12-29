@@ -54,7 +54,7 @@ function attemptJoin(code, name, onStatus, rejoin, timeout = JOIN_TIMEOUTS_MS[1]
       const plat = platformInfo();
       const conn = peer.connect(PEER_PREFIX + code, {
         metadata: {
-          name, platform: plat.label, icon: plat.icon,
+          name, device: myDevice(), platform: plat.label, icon: plat.icon,
           browser: openedIn(), version: VERSION, rejoin: !!rejoin,
           trust: trustAvailable() && trustedPairs().length > 0,
         },
@@ -66,6 +66,7 @@ function attemptJoin(code, name, onStatus, rejoin, timeout = JOIN_TIMEOUTS_MS[1]
         if (settled) return;
         settled = true;
         clearTimers();
+        conn.send(myProfile());
         if (rejoin) conn.send({ t: 'rejoin', token: state.rx.token, fresh: state.rx.fresh });
         else {
           if (onStatus) onStatus(t('Waiting for the sender to accept\u2026'));
@@ -158,6 +159,15 @@ function onRxData(msg) {
     case 'pull-ack':
     case 'pull-cancel': {
       onPull(rx.conn, msg);
+      break;
+    }
+    case 'profile': {
+      takeProfile(rx.conn, msg);
+      if (currentScreen() === 'chat') renderChat();
+      break;
+    }
+    case 'face': {
+      takeFace(msg);
       break;
     }
     case 'speed':

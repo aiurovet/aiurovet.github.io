@@ -136,6 +136,7 @@ function init() {
   });
   installVoiceButton();
   installDialogFocus();
+  installPeopleTab();
   sweepDiskFiles();
 
   // Join approval overlay

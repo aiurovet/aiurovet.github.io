@@ -191,6 +191,7 @@ function onGlobalKeydown(e) {
     return;
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
+  if (!$('face-overlay').hidden) { if (e.key === 'Escape') { closeFaceEdit(false); e.preventDefault(); } return; }
   if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }
   if (!$('camera-overlay').hidden) { if (e.key === 'Escape') { closeCamera(); e.preventDefault(); } return; }
   if (!$('scan-overlay').hidden) { if (e.key === 'Escape') { stopScan(); e.preventDefault(); } return; }
