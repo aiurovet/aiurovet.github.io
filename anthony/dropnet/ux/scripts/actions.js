@@ -81,6 +81,30 @@ const Main = {
     addGroup();
   },
 
+  onClickInvite() {
+    makeInvite();
+  },
+
+  onShareInvite() {
+    shareInvite();
+  },
+
+  onCopyInvite() {
+    copyInvite();
+  },
+
+  onCloseAdd() {
+    closeCard('add-overlay');
+  },
+
+  onAnswerNewcomer(yes) {
+    answerNewcomer(yes);
+  },
+
+  onAnswerInviteLink(yes) {
+    answerInviteLink(yes);
+  },
+
   onClickTour() {
     startTour();
   },

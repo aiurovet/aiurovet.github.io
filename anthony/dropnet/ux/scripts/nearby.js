@@ -32,7 +32,7 @@ function myInbox() {
 }
 
 function nearbyWanted() {
-  return state.settings.findable && trustAvailable() && !!window.Peer && trustedPairs().length > 0 && !!myInbox();
+  return trustAvailable() && !!window.Peer && linkPairs().length > 0 && !!myInbox();
 }
 
 function rememberInbox(pair, inbox) {
@@ -121,7 +121,7 @@ function dialTrusted() {
   const now = Date.now();
   if (!peer || peer.destroyed || peer.disconnected || !peer.open || now - nearby.dialedAt < DIAL_EVERY_MS) return;
   nearby.dialedAt = now;
-  for (const pair of trustedPairs()) {
+  for (const pair of linkPairs()) {
     if (linksOf(pair.id).length || nearby.dialing.has(pair.id)) continue;
     if (pair.inbox) dial(pair, pair.inbox);
     else meetPair(pair).catch(() => {});
@@ -161,6 +161,7 @@ function stopMeeting(id) {
 function closeLink(link) {
   nearby.links.delete(link.conn.connectionId);
   try { link.conn.close(); } catch (err) { /* already gone */ }
+  onInviteLinkGone(link);
   renderNearby();
 }
 
@@ -215,6 +216,7 @@ function onLinkMessage(link, msg) {
     link.onScreen = msg.seen !== false;
     if (link.conn.open) link.conn.send({ t: 'pong' });
   }
+  if (link.pair.role) { onInviteMessage(link, msg); return; }
   if (msg.t === 'inbox') onLinkAddress(link, msg.inbox);
   if (msg.t === 'profile') rememberProfile(link.pair, cleanProfile(msg));
   if (msg.t === 'invite') onInvite(link, String(msg.code || ''));
@@ -278,12 +280,12 @@ function pairInRoom(pairId) {
 
 function renderNearby() {
   const box = $('nearby');
-  const has = nearbyWanted() && trustedPairs().some((p) => p.admit);
-  box.hidden = !has;
-  if (!has) return;
+  const has = state.settings.findable && trustedPairs().some((p) => p.admit);
+  box.hidden = !trustAvailable() || !window.Peer;
+  if (box.hidden) return;
   const list = $('nearby-list');
   list.innerHTML = '';
-  const online = onlineTrusted();
+  const online = has ? onlineTrusted() : [];
   const chip = (cls, face, name, note, onclick, off) => {
     const btn = document.createElement('button');
     btn.className = 'chip ' + cls + (off ? ' selected' : '');
@@ -317,7 +319,12 @@ function renderNearby() {
     if (open) for (const pair of pairs) device(pair, deviceLabel(pair), ' nearby-choice');
   }
   for (const pair of online.filter((p) => !personOf(p.person))) device(pair, pairName(pair));
-  $('nearby-empty').hidden = online.length > 0;
+  const invite = document.createElement('button');
+  invite.className = 'chip invite-chip';
+  invite.textContent = t('+ Invite someone');
+  invite.onclick = () => makeInvite();
+  list.appendChild(invite);
+  $('nearby-empty').hidden = !has || online.length > 0;
 }
 
 /* Receiving */

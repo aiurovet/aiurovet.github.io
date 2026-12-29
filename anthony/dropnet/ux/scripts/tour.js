@@ -47,7 +47,7 @@ function offerTour() {
   if (tourFlag() !== 'new') return;
   const timer = setInterval(() => {
     if (tourFlag() !== 'new') { clearInterval(timer); return; }
-    const busy = document.hidden || state.live || state.rx.token || currentScreen() !== 'home' || !$('intro').hidden
+    const busy = document.hidden || state.live || state.rx.token || currentScreen() !== 'home' || !$('intro').hidden || readInvites().some((x) => x.role === 'guest')
       || document.querySelector('.join-request-overlay:not([hidden])');
     if (busy) return;
     clearInterval(timer);

@@ -163,6 +163,7 @@ function renderPeople() {
   peopleTab.later = null;
   showProfile();
   showPeople();
+  showInvites();
   renderTrusted();
   showGroups();
 }
@@ -229,6 +230,7 @@ function showPeople() {
       main.append(nameBox(person.name, t('Name'), (v) => { person.name = v; changePerson(person.id, { name: v }, true); }), sub);
       const pin = smallButton('file-x person-pin', t(person.pin ? 'Remove from favorites' : 'Add to favorites') + ': ' + person.name, person.pin ? '\u2605' : '\u2606', () => changePerson(person.id, { pin: !person.pin }));
       pin.setAttribute('aria-pressed', String(!!person.pin));
+      if (!devices.length) main.append(smallButton('btn small tonal person-invite', t('Invite') + ': ' + person.name, t('Invite'), () => makeInvite(person.id)));
       row.append(face, main, pin, smallButton('file-x', t('Remove') + ': ' + person.name, '\u2715', () => removePerson(person.id)));
     }
     list.appendChild(row);

@@ -62,7 +62,7 @@ function proofFor(key, side, nonce, conn, room = state.code) {
 async function findPair(macs, side, nonce, conn, room) {
   if (!Array.isArray(macs) || !connectionId(conn)) return null;
   const given = new Set(macs.slice(0, TRUST_MAX));
-  for (const pair of trustedPairs()) {
+  for (const pair of room === 'link' ? linkPairs() : trustedPairs()) {
     if (given.has(await proofFor(pair.key, side, nonce, conn, room))) return pair;
   }
   return null;

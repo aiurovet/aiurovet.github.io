@@ -200,6 +200,8 @@ function init() {
     returnToRoom();
   }
   playIntro();
+  takeInviteLink();
+  window.addEventListener('hashchange', takeInviteLink);
   offerTour();
   startNearby();
   document.addEventListener('visibilitychange', onNearbyReturn);

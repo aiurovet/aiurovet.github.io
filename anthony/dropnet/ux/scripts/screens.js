@@ -191,6 +191,10 @@ function onGlobalKeydown(e) {
     return;
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
+  for (const [id, close] of [['add-overlay', () => closeCard('add-overlay')], ['offer-overlay', () => answerInviteLink(false)]]) {
+    if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
+  }
+  if (!$('newcomer-overlay').hidden) return; // needs a yes or a no
   if (!$('face-overlay').hidden) { if (e.key === 'Escape') { closeFaceEdit(false); e.preventDefault(); } return; }
   if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }
   if (!$('camera-overlay').hidden) { if (e.key === 'Escape') { closeCamera(); e.preventDefault(); } return; }

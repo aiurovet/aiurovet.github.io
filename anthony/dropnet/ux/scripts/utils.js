@@ -100,8 +100,11 @@ function copyText(text, okMsg, fallbackMsg) {
 }
 
 function renderQr() {
+  drawQr($('live-qr'), shareUrl());
+}
+
+function drawQr(canvas, link) {
   try {
-    const link = shareUrl();
     const qr = window.qrcode(0, 'M');
     qr.addData(link);
     qr.make();
@@ -109,7 +112,6 @@ function renderQr() {
     const quiet = 4; // white margin that scanners need
     const scale = Math.floor(240 / (n + quiet * 2));
     const size = (n + quiet * 2) * scale;
-    const canvas = $('live-qr');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
