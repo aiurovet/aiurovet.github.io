@@ -23,10 +23,16 @@ const ADD_WAIT_MS = 10000;
 
 const adding = { shown: null, link: null, offer: null };
 
+// A ticket is in the file of a backup, see backup.js.
+function lifeOfInvite(x) {
+  if (x.ticket && x.role === 'host') return TICKET_DAYS * 86400000;
+  return x.mine ? MINE_MINUTES * 60000 : INVITE_DAYS * 86400000;
+}
+
 function readInvites() {
   try {
     const list = JSON.parse(localStorage.getItem(INVITES_KEY) || '[]');
-    return Array.isArray(list) ? list.filter((x) => x && /^[0-9a-f]{48}$/.test(x.key) && Date.now() - x.at < (x.mine ? MINE_MINUTES * 60000 : INVITE_DAYS * 86400000)) : [];
+    return Array.isArray(list) ? list.filter((x) => x && /^[0-9a-f]{48}$/.test(x.key) && Date.now() - x.at < lifeOfInvite(x)) : [];
   } catch (err) { return []; }
 }
 
@@ -103,6 +109,7 @@ function closeCard(id) {
 
 // Someone came with our link and has told us who they are.
 function onInvited(link) {
+  if (link.pair.ticket) { onTicket(link).catch(() => {}); return; }
   if (adding.link || link.asked) return; // one at a time; the others are asked about afterwards
   const { name, device } = link.profile;
   link.asked = true;
@@ -134,12 +141,12 @@ async function answerNewcomer(yes) {
   await finishNewcomer(link, invite.person || (known && known.person) || 'new');
 }
 
-async function finishNewcomer(link, person) {
+async function finishNewcomer(link, person, wait = ADD_WAIT_MS) {
   const { name } = link.profile;
   const key = secureToken();
   const heard = new Promise((resolve) => {
     link.onAdded = resolve;
-    setTimeout(resolve, ADD_WAIT_MS, false);
+    setTimeout(resolve, wait, false);
   });
   if (link.conn.open) link.conn.send({ t: 'added', key });
   // Not before they have it, or only one side would know the other.
@@ -172,7 +179,7 @@ function addInvited(link, key, person) {
   link.version = v;
   savePairs([...trustedPairs().filter((p) => !known || p.id !== known.id), pair]);
   if (known) for (const x of linksOf(known.id)) closeLink(x);
-  saveInvites(readInvites().filter((x) => x.id !== invite.id));
+  if (!invite.ticket || invite.role === 'guest') saveInvites(readInvites().filter((x) => x.id !== invite.id));
   // The meeting place is no longer needed; the link moves to the usual address.
   setTimeout(() => { stopMeeting(invite.id); lookForInvited(); }, 2500);
   haptic([18, 40, 26]);
@@ -228,9 +235,11 @@ function onInviteMessage(link, msg) {
   if (msg.t === 'inbox' && INBOX_FORMAT.test(msg.inbox || '') && msg.inbox !== myInbox()) link.inbox = msg.inbox;
   if (msg.t === 'profile') {
     link.profile = cleanProfile(msg);
-    if (role === 'host') onInvited(link);
+    if (role === 'host' || link.pair.ticket) onInvited(link);
   }
   if (role === 'host' && msg.t === 'got-added' && link.onAdded) link.onAdded(true);
+  if (role === 'guest' && msg.t === 'added' && link.pair.ticket && KEY_FORMAT.test(msg.key)) { onTicketKey(link, msg.key); return; }
+  if (role === 'guest' && msg.t === 'not-added' && link.pair.ticket) { onTicketRefused(link); return; }
   if (role === 'guest' && msg.t === 'added' && /^[0-9a-f]{48}$/.test(msg.key)) {
     link.conn.send({ t: 'got-added' });
     addInvited(link, msg.key, link.pair.mine ? ME : 'new');
@@ -242,6 +251,7 @@ function onInviteMessage(link, msg) {
 }
 
 function onInviteLinkGone(link) {
+  onTicketLinkGone(link);
   if (adding.link !== link) return;
   adding.link = null;
   closeCard('newcomer-overlay');

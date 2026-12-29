@@ -318,6 +318,7 @@ function renderSettings() {
   const clearWall = $('btn-clear-wallpaper');
   if (clearWall) clearWall.hidden = !state.wallpaperData;
 
+  renderSync();
   const flowCard = $('flow-card');
   if (flowCard) flowCard.classList.toggle('disabled', wallOn);
   const flowNote = $('flow-note');

@@ -70,6 +70,9 @@ function onMine(link, msg) {
     let person = ME;
     if (x.person.id !== ME) {
       person = x.person.id.slice(0, 40);
+      // Restored from a backup, the same person may have another number here.
+      const same = readPeople().filter((p) => p.name.toLowerCase() === String(x.person.name || '').toLowerCase() && !pairsOf(p.id).length);
+      if (!personOf(person) && same.length === 1) person = same[0].id;
       if (!personOf(person)) writeList(PEOPLE_KEY, [...readPeople(), { id: person, name: String(x.person.name || profile.name).slice(0, 40), face: cleanFace(x.person.face), pin: x.person.pin === true }], true);
     }
     savePairs([...trustedPairs(), { id: secureToken(), key: x.key, ...profile, label: String(d.label || '').slice(0, 40), inbox: x.inbox, at: Date.now(), admit: true, intro: true, person }]);

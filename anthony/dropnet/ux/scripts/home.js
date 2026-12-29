@@ -63,6 +63,7 @@ function renderPeople() {
   if (currentScreen() === 'home') renderHome();
   if (!$('person-overlay').hidden) showPersonDevices();
   if (state.dm && currentScreen() === 'chat') refreshChatButtons();
+  if (currentScreen() === 'settings') renderSync();
 }
 
 function focusKey(el) {

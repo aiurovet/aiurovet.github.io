@@ -176,6 +176,7 @@ function editableTarget(target) {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
   const tag = target.tagName;
+  if (tag === 'INPUT' && ['checkbox', 'radio'].includes(target.type)) return false; // nothing to type there
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
@@ -192,7 +193,8 @@ function onGlobalKeydown(e) {
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
   for (const [id, close] of [['add-overlay', () => closeCard('add-overlay')], ['offer-overlay', () => answerInviteLink(false)],
-    ['ask-overlay', () => answerCard('no')], ['device-overlay', () => closeCard('device-overlay')], ['blocked-overlay', () => closeCard('blocked-overlay')]]) {
+    ['ask-overlay', () => answerCard('no')], ['device-overlay', () => closeCard('device-overlay')], ['blocked-overlay', () => closeCard('blocked-overlay')],
+    ['sync-overlay', () => answerPin(false)], ['backup-overlay', closeBackup]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }
   if (!$('newcomer-overlay').hidden) return; // needs a yes or a no

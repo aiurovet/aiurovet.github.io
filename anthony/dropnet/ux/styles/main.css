@@ -2712,6 +2712,14 @@ html[data-wallpaper="on"] .app-bar {
   white-space: nowrap;
 }
 
+.backup-part { align-items: center; cursor: pointer; display: flex; gap: 0.8em; min-height: 2.8em; padding: 0.35em 0; }
+.backup-part .file-check { flex: none; margin: 0; }
+.backup-how { border: none; border-top: 1px solid var(--outline-variant); margin: 0.6em 0; min-width: 0; padding: 0.6em 0 0; }
+.backup-how legend { float: left; padding: 0; width: 100%; }
+.backup-how legend + .backup-part { clear: both; }
+.sync-pin { font-size: 2.2em; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: 0.08em; margin: 0.4em 0 0.6em; text-align: center; }
+#backup-overlay .join-request-card { max-height: calc(100dvh - 2em); overflow-y: auto; }
+
 /* TEXT ON WALLPAPERS
    A wallpaper can be anything from black to white, so whatever holds text needs a background of its
    own. It stays a little see-through, and secondary text is stronger than on a plain page. */
