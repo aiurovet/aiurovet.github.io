@@ -12,13 +12,17 @@
 function renderChips(containerId, files, filter) {
   const el = $(containerId);
   el.innerHTML = '';
+  // One kind of file needs no filter.
+  el.hidden = filter === 'all' && new Set(files.map((f) => f.category)).size < 2;
   const counts = { all: files.length };
   for (const f of files) counts[f.category] = (counts[f.category] || 0) + 1;
   const chips = [{ id: 'all', icon: 'all', name: t('All') }, ...CATEGORIES];
   for (const cat of chips) {
     const count = counts[cat.id] || 0;
+    if (!count && filter !== cat.id) continue;
     const btn = document.createElement('button');
     btn.className = 'chip' + (filter === cat.id ? ' selected' : '');
+    btn.setAttribute('aria-pressed', String(filter === cat.id));
     btn.onclick = () => Main.onClickFilter(cat.id);
     btn.innerHTML = `<span class="icon">${icon(cat.icon)}</span>${t(cat.name)}` + (count ? ` &middot; ${count}` : '');
     el.appendChild(btn);
@@ -35,7 +39,52 @@ function sortFiles(files) {
   return list;
 }
 
+/* What can be set for a file sits behind its Options button */
+
+const openOptions = new Set();              // uids
+
+function fileOptions(row, file, controls) {
+  const btn = document.createElement('button');
+  btn.className = 'file-btn file-more';
+  btn.textContent = t('Options');
+  btn.dataset.part = 'options';
+  const box = document.createElement('div');
+  box.className = 'file-options';
+  for (const [name, el] of controls) {
+    if (!el) continue;
+    const label = document.createElement('label');
+    const text = document.createElement('span');
+    text.textContent = t(name);
+    el.removeAttribute('aria-label');
+    el.dataset.part = name;
+    label.append(text, el);
+    box.appendChild(label);
+  }
+  const show = () => {
+    const on = openOptions.has(file.uid);
+    box.hidden = !on;
+    btn.setAttribute('aria-expanded', String(on));
+    btn.classList.toggle('saved', on);
+  };
+  btn.onclick = () => { if (!openOptions.delete(file.uid)) openOptions.add(file.uid); show(); };
+  show();
+  row.classList.add('has-options');
+  row.insertBefore(btn, row.querySelector('.file-x'));
+  row.appendChild(box);
+}
+
+// Whatever differs from the usual, so it is seen without opening Options.
+function optionsText(file) {
+  const to = file.to ? '\u2192 ' + ((knownPeople().find((p) => p.id === file.to) || {}).name || t('Device that left')) : '';
+  const life = lifeText(file) || (file.life ? t(LIVES.find((x) => x[0] === file.life)[1]) : '');
+  return [to, life].filter(Boolean);
+}
+
 function renderDropList() {
+  keepFocus($('drop-file-list'), buildDropList);
+}
+
+function buildDropList() {
   const list = $('drop-file-list');
   const visible = sortFiles(state.files.filter((f) => state.filter === 'all' || f.category === state.filter));
   list.innerHTML = '';
@@ -48,25 +97,35 @@ function renderDropList() {
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
       <div class="file-main">
         <div class="file-name"></div>
-        <div class="file-sub">${[formatSize(f.size), f.goesAt ? lifeText(f) : ''].filter(Boolean).join(' \u00b7 ')}</div>
+        <div class="file-sub">${escapeHtml([formatSize(f.size), ...optionsText(f)].join(' \u00b7 '))}</div>
       </div>
-      <select class="file-cat" onchange="Main.onFileCategoryChange(${f.uid}, this.value);"
-        aria-label="${t('Categories')}">
-        ${CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === f.category ? 'selected' : ''}>${t(c.name)}</option>`).join('')}
-      </select>
       <button class="file-x" onclick="Main.onRemoveFile(${f.uid});" aria-label="${t('Remove')}">&#10005;</button>`;
     row.querySelector('.file-name').textContent = f.name;
     fillIcon(row, f);
-    const to = state.live ? recipientPicker(f) : null;
-    if (to) row.querySelector('.file-main').appendChild(to);
-    row.classList.add('has-life');
-    row.appendChild(lifePicker(f));
+    row.querySelector('.file-x').setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
+    fileOptions(row, f, [['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
     list.appendChild(row);
   }
   renderDropTexts();
   const hasItems = state.files.length > 0 || state.texts.length > 0;
   $('drop-empty').hidden = hasItems;
-  $('btn-go-live').textContent = state.live ? t('Room is open \u2193') : t(hasItems ? 'Drop on the network' : 'Open an empty room');
+  $('drop-actions').hidden = state.live;
+  $('shrink-row').hidden = !(state.settings.shrinkPhotos || !state.files.length || state.files.some((f) => f.category === 'images'));
+  $('btn-go-live').textContent = t(hasItems ? 'Drop on the network' : 'Open an empty room');
+}
+
+function categoryPicker(file) {
+  const el = document.createElement('select');
+  el.className = 'file-cat';
+  for (const c of CATEGORIES) {
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = t(c.name);
+    el.appendChild(o);
+  }
+  el.value = file.category;
+  el.onchange = () => Main.onFileCategoryChange(file.uid, el.value);
+  return el;
 }
 
 function onHostFilesChanged() {

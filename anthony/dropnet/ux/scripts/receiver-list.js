@@ -85,7 +85,8 @@ function paintOfferProgress(uid) {
 function offerStatus(f) {
   const st = state.sendStatus.get(state.rx.conn && state.rx.conn.peer);
   if (st && st.uid === f.ref && !st.done) return `${t('sending\u2026')} ${Math.floor(st.sent / Math.max(1, st.total) * 100)}%`;
-  return `${t('You')} \u00b7 ${formatSize(f.size)}`;
+  const mine = state.offers.find((x) => x.uid === f.ref);
+  return [t('You'), formatSize(f.size), ...(mine ? optionsText(mine) : [])].join(' \u00b7 ');
 }
 
 function updateRxProgress(act) {
@@ -109,6 +110,10 @@ function nameOf(uid) {
 }
 
 function renderRxList() {
+  keepFocus(rxListEl(), buildRxList);
+}
+
+function buildRxList() {
   const rx = state.rx;
   const list = rxListEl();
   const filter = state.live ? 'all' : rx.filter;
@@ -146,12 +151,12 @@ function renderRxList() {
     const btn = row.querySelector('.file-btn');
     if (f.own) {
       const mine = state.offers.find((x) => x.uid === f.ref);
-      const to = mine && recipientPicker(mine);
-      if (to) row.querySelector('.file-main').appendChild(to);
-      if (mine) { row.classList.add('has-life'); row.appendChild(lifePicker(mine)); }
       btn.className = 'file-x';
+      if (mine) {
+        fileOptions(row, mine, [['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
+      }
       btn.textContent = '\u2715';
-      btn.setAttribute('aria-label', t('Remove'));
+      btn.setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
       btn.onclick = () => Main.onRemoveOffer(f.ref);
     } else if (rx.selecting && !state.live) {
       const box = document.createElement('input');
@@ -171,6 +176,7 @@ function renderRxList() {
       btn.onclick = () => Main.onCancelFile(f.uid);
     } else {
       btn.textContent = t('Pick up file');
+      btn.setAttribute('aria-label', `${t('Pick up file')}: ${f.name}`);
       btn.onclick = () => Main.onSaveFile(f.uid);
     }
     list.appendChild(row);
@@ -245,7 +251,7 @@ function resetReceiver() {
   rx.selected = new Set();
   rx.zip = null;
   state.offers = [];
-  $('btn-offer').hidden = $('btn-camera-rx').hidden = $('btn-paste-rx').hidden = true;
+  $('rx-add').hidden = true;
   rx.token = '';
   rx.texts = [];
   clearChat();

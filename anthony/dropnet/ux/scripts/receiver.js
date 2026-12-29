@@ -142,9 +142,9 @@ function onRxData(msg) {
       rx.hostHasVoice = rx.hostCanTake && compareVersions(msg.version, '0.2.78') >= 0;
       rx.hostHasSpeed = rx.hostCanTake && compareVersions(msg.version, '0.2.79') >= 0;
       $('btn-speed-rx').hidden = !rx.hostHasSpeed;
-      $('btn-offer').hidden = !rx.hostCanTake;
-      $('btn-camera-rx').hidden = !rx.hostCanTake || !canUseCamera();
-      $('btn-paste-rx').hidden = !rx.hostCanTake || !canPasteButton();
+      $('rx-add').hidden = !rx.hostCanTake;
+      $('btn-camera-rx').hidden = !canUseCamera();
+      $('btn-paste-rx').hidden = !canPasteButton();
       sendOffers();
       shareThumbs();
       claimRoom();

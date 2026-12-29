@@ -177,7 +177,7 @@ function onRelayData(src, msg) {
     if (relay.got > file.size) { relay.stopping = true; job.cancelled = 'error'; src.send({ t: 'pull-cancel', uid: file.ref }); return true; }
     relay.chain = relay.chain.then(async () => {
       const dc = conn.dataChannel;
-      while (conn.open && ((dc && dc.bufferedAmount > HIGH_WATER) || conn.bufferSize > 0)) await new Promise((r) => setTimeout(r, 15));
+      while (conn.open && ((dc && dc.bufferedAmount > warmth(conn, HIGH_WATER)) || conn.bufferSize > 0)) await new Promise((r) => setTimeout(r, 15));
       if (!conn.open || relay.stopping || relay.dead) return;
       conn.send(msg);
       relay.sent += size;
@@ -298,7 +298,7 @@ function refreshSelection() {
   rx.selected = new Set([...rx.selected].filter((u) => live.has(u)));
   $('btn-select').hidden = !has || rx.selecting;
   $('select-bar').hidden = !rx.selecting;
-  $('btn-pick-all').hidden = rx.selecting;
+  $('btn-pick-all').hidden = rx.selecting || !rx.files.some((f) => !f.own);
   $('btn-pick-selected').textContent = `${t('Pick up selected')} \u00b7 ${rx.selected.size}`;
   $('btn-pick-selected').disabled = $('btn-zip-selected').disabled = !rx.selected.size;
 }

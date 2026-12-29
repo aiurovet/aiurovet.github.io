@@ -25,7 +25,7 @@ const CHECK_BLOCKS = 48;                    // most that is fetched for it
 const PICTURE_STREAM_MAX = 40 * 1024 * 1024;
 const PAGE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0, came: [], busyAt: 0, ready: new Set() };
+const ranges = { waiting: new Map(), blocks: new Map(), next: 0, serving: new Map(), servedAt: 0, queue: [], active: 0, cameAt: 0, came: [], busyAt: 0, warmFrom: 0, ready: new Set() };
 
 function canStreamFile(f) {
   return couldStreamFile(f) && !!navigator.serviceWorker.controller;
@@ -163,8 +163,15 @@ function streamBlock(f, n, urgent = false) {
   return wanted;
 }
 
+// A connection that has just been made, or has rested, starts with one question at a time.
+function asksNow() {
+  const now = Date.now();
+  if (now - Math.max(ranges.cameAt, ranges.warmFrom) > WARM_REST_MS) ranges.warmFrom = now;
+  return Math.min(ASKS_MAX, 1 + Math.floor((now - ranges.warmFrom) / 150));
+}
+
 function nextAsk() {
-  while (ranges.active < ASKS_MAX && ranges.queue.length) {
+  while (ranges.active < asksNow() && ranges.queue.length) {
     const job = ranges.queue.reduce((a, b) => (b.urgent > a.urgent ? b : a)); // else the oldest
     ranges.queue.splice(ranges.queue.indexOf(job), 1);
     if (!ranges.active++) ranges.busyAt = Date.now();

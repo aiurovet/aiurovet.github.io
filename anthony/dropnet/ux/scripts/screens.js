@@ -228,6 +228,7 @@ function showScreen(name) {
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = name === 'settings';
   if (name === 'home' && prev && prev !== 'home') playMorph();
+  if (prev && prev !== name) focusTitle();
   state.firstShow = false;
   window.scrollTo(0, 0);
 }

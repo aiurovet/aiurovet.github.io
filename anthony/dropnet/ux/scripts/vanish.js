@@ -26,7 +26,6 @@ function isOnce(f) {
 function lifePicker(file) {
   const el = document.createElement('select');
   el.className = 'file-cat file-life';
-  el.setAttribute('aria-label', t('How long this file is available'));
   for (const [value, label] of LIVES) {
     const o = document.createElement('option');
     o.value = value;

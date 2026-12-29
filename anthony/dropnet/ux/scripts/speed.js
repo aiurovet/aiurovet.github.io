@@ -77,7 +77,9 @@ async function speedOneWay(conn, down, going) {
   let counted = 0;
   let from = 0;
   let last = 0;
-  const lane = async () => {
+  // All at once would choke a connection that has just been made.
+  const lane = async (_, k) => {
+    await new Promise((r) => setTimeout(r, k * 80));
     while (going() && performance.now() - began < SPEED_MS_EACH) {
       await speedAsk(conn, down ? SPEED_BLOCK : 0, data);
       last = performance.now();

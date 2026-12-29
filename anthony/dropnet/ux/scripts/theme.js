@@ -17,6 +17,18 @@ function hsla(h, s, l, a) {
   return `hsl(${h} ${s}% ${l}% / ${a})`;
 }
 
+// The lightest shade, up to "l", on which white text is easy to read (WCAG AA with a little to spare).
+function readable(h, s, l) {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const part = (n) => {
+    const k = (n + h / 30) % 12;
+    const c = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const light = 0.2126 * part(0) + 0.7152 * part(8) + 0.0722 * part(4);
+  return 1.05 / (light + 0.05) >= 5.2 || l <= 10 ? l : readable(h, s, l - 1);
+}
+
 function buildPalette(accent, dark) {
   const h = accent.hue;
   const c = accent.chroma == null ? 1 : accent.chroma;
@@ -56,7 +68,7 @@ function buildPalette(accent, dark) {
     };
   }
   return {
-    '--primary': hsl(h, s(60), 34), '--on-primary': '#ffffff',
+    '--primary': hsl(h, s(60), readable(h, s(60), 34)), '--on-primary': '#ffffff',
     '--primary-container': hsl(h, s(65), 88), '--primary-container-hover': hsl(h, s(65), 83),
     '--on-primary-container': hsl(h, s(75), 14),
     '--primary-shadow': `hsl(${h} 60% 34% / 0.35)`,

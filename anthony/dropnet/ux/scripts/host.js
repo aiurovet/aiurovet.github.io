@@ -372,8 +372,17 @@ function broadcastManifest(except) {
   renderDropList();
 }
 
+// The QR code is there until someone has joined, or as the person last chose.
+function refreshQr() {
+  const open = state.qrOpen === null ? !state.members.size : state.qrOpen;
+  $('live-qr-box').hidden = !open;
+  $('btn-qr').textContent = t(open ? 'Hide QR code' : 'Show QR code');
+  $('btn-qr').setAttribute('aria-expanded', String(open));
+}
+
 function renderDevices() {
   renderNearby();
+  refreshQr();
   const el = $('live-devices');
   const entries = [...state.devices.entries()];
   const away = [...state.members.entries()].filter(([, x]) => x.away);
@@ -525,7 +534,11 @@ async function serveFile(conn, job) {
   while (offset < entry.size) {
     if (!conn.open) break;
     const most = () => (Date.now() - ranges.servedAt < 3000 ? LOW_WATER : HIGH_WATER); // leave room for a film being watched
-    while (conn.open && dc && dc.bufferedAmount > most()) await drain(dc);
+    for (;;) {
+      const room = warmth(conn, most());
+      if (!conn.open || !dc || dc.bufferedAmount <= room) break;
+      await drain(dc, Math.min(LOW_WATER, room / 2));
+    }
     while (conn.open && job.windowed && !job.cancelled && offset - job.acked > RELAY_WINDOW) await new Promise((r) => setTimeout(r, 20));
     while (conn.open && conn.bufferSize > 0) await new Promise((r) => setTimeout(r, 20));
     const end = Math.min(offset + CHUNK_SIZE, entry.size);
@@ -554,10 +567,18 @@ async function serveFile(conn, job) {
   finishOnce(conn, uid, entry);
 }
 
-function drain(dc) {
+// How much may wait in this connection before more is added.
+function warmth(conn, most) {
+  const now = Date.now();
+  if (!conn._bulkAt || now - conn._bulkAt > WARM_REST_MS) conn._warmFrom = now;
+  conn._bulkAt = now;
+  return now - conn._warmFrom < WARM_MS ? 0 : most;
+}
+
+function drain(dc, low = LOW_WATER) {
   return new Promise((resolve) => {
-    if (!dc || dc.bufferedAmount <= LOW_WATER) { resolve(); return; }
-    try { dc.bufferedAmountLowThreshold = LOW_WATER; } catch (err) { /* ignore */ }
+    if (!dc || dc.bufferedAmount <= low) { resolve(); return; }
+    try { dc.bufferedAmountLowThreshold = low; } catch (err) { /* ignore */ }
     const done = () => {
       dc.removeEventListener?.('bufferedamountlow', done);
       if (dc.onbufferedamountlow === done) dc.onbufferedamountlow = null;
@@ -568,7 +589,7 @@ function drain(dc) {
       // Safety in case event is missed.
       setTimeout(done, 500);
     } else {
-      const check = () => (dc.bufferedAmount <= LOW_WATER ? resolve() : setTimeout(check, 10));
+      const check = () => (dc.bufferedAmount <= low ? resolve() : setTimeout(check, 10));
       check();
     }
   });

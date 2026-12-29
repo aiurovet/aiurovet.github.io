@@ -135,6 +135,7 @@ function init() {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
   });
   installVoiceButton();
+  installDialogFocus();
   sweepDiskFiles();
 
   // Join approval overlay

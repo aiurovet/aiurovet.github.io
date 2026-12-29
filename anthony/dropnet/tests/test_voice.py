@@ -87,6 +87,7 @@ def main():
         # one pick-up
         for g in (h, r, q):
             g.evaluate("showScreen(state.live ? 'drop' : 'browse')")
+        h.locator('.file-more').first.click()
         h.locator('.file-life').first.select_option('once')
         r.wait_for_function('state.rx.files[0].once === true')
         ok('others see it', 'Gone after one pick-up' in r.inner_text('#rx-file-list') and r.evaluate('!state.rx.files[0].play && state.rx.files[1].play'))

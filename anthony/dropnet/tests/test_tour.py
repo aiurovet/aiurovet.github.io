@@ -80,7 +80,7 @@ def main():
         lab.join(h, q)
         # a slow link, and an old version
         h.evaluate("""() => { const [a, b] = [...state.conns.values()]; let free = 0; const s = a.send.bind(a);
-          a.send = (m, ...x) => { if (!m || !m.data) return s(m, ...x); free = Math.max(free, Date.now()) + m.data.byteLength / 1000; setTimeout(() => a.open && s(m, ...x), free - Date.now()); };
+          a.send = (m, ...x) => { if (!m || !m.data || m.__peerData) return s(m, ...x); free = Math.max(free, Date.now()) + m.data.byteLength / 1000; setTimeout(() => a.open && s(m, ...x), free - Date.now()); };
           Object.defineProperty(b, 'metadata', { value: { version: '0.2.70' } }); }""")
         h.evaluate('Main.onClickSpeed()')
         h.wait_for_function("!document.getElementById('btn-speed-again').disabled", timeout=40000)

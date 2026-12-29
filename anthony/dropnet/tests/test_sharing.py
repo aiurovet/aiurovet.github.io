@@ -39,6 +39,7 @@ def main():
         # one device only
         h.set_input_files('#file-input', [b])
         q.wait_for_function('state.rx.files.length === 3')
+        h.click('#drop-file-list .file-more')
         h.locator('#drop-file-list .file-to').select_option(label='Phone A')
         q.wait_for_function('state.rx.files.length === 2')
         r.wait_for_function('state.rx.files.length === 3')
@@ -49,6 +50,7 @@ def main():
         ok('asking for it anyway fails', q.evaluate('!state.rx.active'))
         ok('tokens never reach others', not q.evaluate("JSON.stringify([state.rx.people, state.rx.files])").count(h.evaluate("[...state.members.keys()][0]")))
         q.set_input_files('#file-input', [b])
+        q.click('#rx-file-list .file-more')
         q.locator('#rx-file-list .file-to').select_option(label='Phone A')
         h.wait_for_function('state.rx.files.length === 2')
         ok('guest shares with one guest', r.evaluate('state.rx.files.filter((f) => f.forYou).length') == 2)

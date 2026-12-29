@@ -179,6 +179,11 @@ const Main = {
     $('file-input').click();
   },
 
+  onClickQr() {
+    state.qrOpen = $('live-qr-box').hidden;
+    refreshQr();
+  },
+
   onClickCamera() {
     openCamera();
   },
@@ -240,6 +245,7 @@ const Main = {
   onClickAddText() {
     const box = $('text-composer');
     box.hidden = !box.hidden;
+    $('btn-add-text').setAttribute('aria-expanded', String(!box.hidden));
     if (!box.hidden) $('text-draft').focus();
   },
 
@@ -247,6 +253,7 @@ const Main = {
     if (addText($('text-draft').value)) {
       $('text-draft').value = '';
       $('text-composer').hidden = true;
+      $('btn-add-text').setAttribute('aria-expanded', 'false');
     }
   },
 
@@ -348,6 +355,7 @@ const Main = {
         state.code = code;
         state.live = true;
         state.locked = false;
+        state.qrOpen = null;
         startLives();
         refreshLock();
         startHostReceiver();
@@ -357,7 +365,9 @@ const Main = {
         state.watch = setInterval(watchDevices, PING_MS);
         renderDropList();
         refreshChatButtons();
+        refreshQr();
         $('live-panel').hidden = false;
+        window.scrollTo({ top: 0, behavior: state.settings.bounce ? 'smooth' : 'auto' });
         $('live-code').textContent = code.split('').join(' ');
         $('live-link').textContent = shareUrl();
         renderQr();

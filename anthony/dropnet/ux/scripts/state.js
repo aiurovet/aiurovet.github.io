@@ -22,6 +22,7 @@ const state = {
   offers: [],                 // guest: our own files, offered in someone else's room
   guestFiles: [],             // host: files offered by guests
   live: false,
+  qrOpen: null,               // host: null until the person opens or folds the QR code
   locked: false,              // host: nobody new may join
   members: new Map(),         // host: rejoin token -> { name, joinedAt, conn }
   hostName: '',
