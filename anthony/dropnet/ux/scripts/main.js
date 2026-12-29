@@ -31,8 +31,8 @@ function installDropAnywhere() {
   const veil = $('drop-veil');
   const wanted = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
   const allowed = () => (state.role !== 'pick' && ['home', 'drop'].includes(currentScreen()))
-    || (state.live && currentScreen() === 'chat')
-    || (guestCanShare() && ['browse', 'chat'].includes(currentScreen()));
+    || (state.live && ['chat', 'album'].includes(currentScreen()))
+    || (guestCanShare() && ['browse', 'chat', 'album'].includes(currentScreen()));
   let depth = 0;
   const hide = () => { depth = 0; veil.hidden = true; };
   document.addEventListener('dragenter', (e) => {
@@ -136,6 +136,7 @@ function init() {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
   });
   installVoiceButton();
+  installBoard();
   installDialogFocus();
   sweepDiskFiles();
 

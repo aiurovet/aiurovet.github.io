@@ -115,6 +115,7 @@ function renderRxList() {
 
 function buildRxList() {
   const rx = state.rx;
+  refreshAlbum();
   const list = rxListEl();
   const filter = state.live ? 'all' : rx.filter;
   const visible = sortFiles(rx.files.filter((f) => filter === 'all' || f.category === filter));
@@ -242,6 +243,7 @@ function resetReceiver() {
   rx.hostCanTake = false;
   rx.hostHasPreviews = false;
   rx.hostHasVoice = false;
+  rx.hostHasExtras = false;
   rx.hostHasSpeed = false;
   $('btn-speed-rx').hidden = true;
   closeSpeedTest();

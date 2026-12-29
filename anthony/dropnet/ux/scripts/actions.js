@@ -30,7 +30,7 @@ const Main = {
     if (currentScreen() === 'learn' && home.learnFrom === 'settings') { Main.onClickSettings(); return; }
     // Settings and Chat sit on top of an open room, so closing them must not close the room.
     const back = sessionScreen();
-    if (back && ['settings', 'chat', 'learn'].includes(currentScreen())) {
+    if (back && ['settings', 'chat', 'learn', 'album', 'board'].includes(currentScreen())) {
       if (back === 'drop') renderDropList();
       else renderRxList();
       showScreen(back);
@@ -163,9 +163,21 @@ const Main = {
     sendChat();
   },
 
+  onClickChatPhoto() {
+    $('chat-photo-input').click();
+  },
+
+  onClickAlbum() {
+    openAlbum();
+  },
+
+  onClickBoard() {
+    openBoard();
+  },
+
   onCopyChat() {
     if (!chatLog().length) { toast(t('No messages yet')); return; }
-    copyText(chatLog().map((x) => (x.voice ? { ...x, text: `(${t('Voice message')} ${minutes(x.voice.secs)})` } : x)).map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
+    copyText(chatLog().map((x) => (x.voice ? { ...x, text: `(${t('Voice message')} ${minutes(x.voice.secs)})` } : x.photo ? { ...x, text: `(${t('Photo')})` } : x)).map((x) => `[${chatTime(x.at)}] ${x.name}: ${x.quote ? '"' + x.quote + '" - ' : ''}${x.text}`).join('\n'), t('Chat copied'));
   },
 
   onClickReconnect() {

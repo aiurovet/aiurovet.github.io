@@ -141,6 +141,7 @@ function onRxData(msg) {
       rx.hostCanTake = /^\d+(\.\d+)*$/.test(msg.version) && compareVersions(msg.version, '0.2.66') >= 0;
       rx.hostHasPreviews = rx.hostCanTake && compareVersions(msg.version, '0.2.68') >= 0;
       rx.hostHasVoice = rx.hostCanTake && compareVersions(msg.version, '0.2.78') >= 0;
+      rx.hostHasExtras = rx.hostCanTake && compareVersions(msg.version, EXTRAS_SINCE) >= 0;
       rx.hostHasSpeed = rx.hostCanTake && compareVersions(msg.version, '0.2.79') >= 0;
       $('btn-speed-rx').hidden = !rx.hostHasSpeed;
       $('rx-add').hidden = !rx.hostCanTake;
@@ -152,6 +153,8 @@ function onRxData(msg) {
       startHeartbeat();
       requestWakeLock();
       refreshChatButtons();
+      refreshAlbum();
+      refreshBoard();
       noteRoomNetwork(rx.conn);
       verifySender(rx.conn).catch(() => {});
       break;
@@ -225,6 +228,18 @@ function onRxData(msg) {
     }
     case 'chat': {
       receiveChat(Array.isArray(msg.list) ? msg.list : [msg.msg], Array.isArray(msg.list));
+      break;
+    }
+    case 'reacts': {
+      takeReacts(msg);
+      break;
+    }
+    case 'draw': {
+      takeDraw(msg);
+      break;
+    }
+    case 'board': {
+      takeBoard(msg);
       break;
     }
     case 'join-pin': {

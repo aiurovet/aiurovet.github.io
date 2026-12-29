@@ -240,6 +240,7 @@ function paintThumb(uid) {
     const f = list.find((x) => x.uid === id);
     if (f && (f.uid === uid || (f.own && f.ref === uid))) fillIcon(row, f);
   }
+  refreshAlbum();
 }
 
 // The whole file, if this device has it.
@@ -269,7 +270,7 @@ function rowFile(row) {
 // The photos as they are listed now, so sorting, filters and new files are respected.
 function albumRows() {
   const list = album.list && $(album.list);
-  return list ? [...list.querySelectorAll('.file-row[data-uid]')].filter((row) => { const f = rowFile(row); return f && isPhoto(f); }) : [];
+  return list ? [...list.querySelectorAll('.file-row[data-uid], .album-tile[data-uid]')].filter((row) => { const f = rowFile(row); return f && isPhoto(f); }) : [];
 }
 
 function showSteps() {

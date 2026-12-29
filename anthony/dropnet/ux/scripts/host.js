@@ -230,7 +230,9 @@ function admit(conn, name, oldToken) {
   if (supports(conn, '0.2.61')) conn.send({ t: 'welcome', token, version: VERSION });
   conn.send(manifestMessage(conn));
   if (supports(conn, '0.2.61')) {
-    conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...(supports(conn, '0.2.78') ? wireChat(x, false) : chatFor(conn, x)), own: x.by === token })) });
+    conn.send({ t: 'chat', list: state.chat.filter((x) => x.at >= member.joinedAt).map((x) => ({ ...chatFor(conn, x, false), own: x.by === token })) });
+    for (const x of state.chat) if (x.reacts && x.reacts.length) sendReacts(conn, x);
+    sendBoard(conn);
   }
   if (supports(conn, '0.2.81')) conn.send(myProfile());
   shareFaces();
@@ -344,6 +346,8 @@ function onHostConnection(conn) {
     if (msg.t === 'thumb') takeGuestThumb(conn, msg);
     if (msg.t === 'leave') state.members.delete(conn._token);
     if (msg.t === 'chat') hostChat(conn, msg.msg);
+    if (msg.t === 'react' && memberOf(conn)) hostReact(idOf(conn), msg.id, msg.e);
+    if (msg.t === 'draw') hostDraw(conn, msg);
     if (msg.t === 'cancel') cancelJobs(conn, msg.uid);
   });
   const bye = () => {

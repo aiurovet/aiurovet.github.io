@@ -20,7 +20,7 @@ function dmLogs() {
   dm.logs = new Map();
   try {
     for (const [id, list] of Object.entries(JSON.parse(localStorage.getItem(DM_KEY) || '{}'))) {
-      dm.logs.set(id, (Array.isArray(list) ? list : []).map((x) => ({ ...cleanChat(x), mine: !!(x && x.mine), sent: !!(x && x.sent) })).filter((x) => x.id));
+      dm.logs.set(id, (Array.isArray(list) ? list : []).map((x) => ({ ...cleanChat(x), mine: !!(x && x.mine), sent: !!(x && x.sent), reacts: cleanReacts(x && x.reacts), reactNews: !!(x && x.reactNews) })).filter((x) => x.id));
     }
   } catch (err) { /* start with an empty one */ }
   return dm.logs;
@@ -34,7 +34,7 @@ function dmLog(personId) {
 function saveDms() {
   const out = {};
   for (const [id, list] of dmLogs()) {
-    if (list.length) out[id] = list.map((x) => ({ id: x.id, text: x.text, at: x.at, mine: x.mine, sent: x.sent, ...(x.voice ? { voice: { type: x.voice.type, secs: x.voice.secs } } : {}) }));
+    if (list.length) out[id] = list.map((x) => ({ id: x.id, text: x.text, at: x.at, mine: x.mine, sent: x.sent, ...(x.quote ? { quote: x.quote } : {}), ...(x.reacts && x.reacts.length ? { reacts: x.reacts } : {}), ...(x.reactNews ? { reactNews: true } : {}), ...(x.photo ? { photo: wirePhoto(x.photo) } : {}), ...(x.voice ? { voice: { type: x.voice.type, secs: x.voice.secs } } : {}) }));
   }
   try { localStorage.setItem(DM_KEY, JSON.stringify(out)); } catch (err) { /* storage full or blocked */ }
 }
@@ -42,7 +42,12 @@ function saveDms() {
 function pushDm(personId, entry) {
   const list = dmLog(personId);
   list.push(entry);
-  if (list.length > DM_MAX) stopVoicePlayer(list.shift());
+  keepDmPhoto(entry);
+  if (list.length > DM_MAX) {
+    const old = list.shift();
+    stopVoicePlayer(old);
+    forgetDmPhotos([old]);
+  }
   const voices = list.filter((x) => x.voice && x.voice.data);
   for (const x of voices.slice(0, -DM_VOICES)) { stopVoicePlayer(x); x.voice.data = null; }
   saveDms();
@@ -80,7 +85,8 @@ function dmStatus(personId) {
 }
 
 function postDm(text, more) {
-  const entry = { ...more, id: secureToken(), text, quote: '', at: Date.now(), mine: true, sent: false, name: myName(), who: '' };
+  const entry = { ...more, id: secureToken(), text, quote: state.chatQuote, at: Date.now(), mine: true, sent: false, name: myName(), who: '' };
+  state.chatQuote = '';
   pushDm(state.dm, entry);
   sendDm(state.dm, entry);
   renderChat();
@@ -89,17 +95,27 @@ function postDm(text, more) {
 function sendDm(personId, entry) {
   const { voice: v } = entry;
   if (v && !v.data) return;
-  for (const link of dmLinks(personId)) link.conn.send({ t: 'dm', msg: { id: entry.id, text: entry.text, at: entry.at, ...(v ? { voice: { type: v.type, secs: v.secs, data: v.data } } : {}) } });
+  if (entry.photo && !entry.photo.data) { // written before DropNet was closed
+    if (!entry.photo.looked) readDmPhoto(entry).then((found) => { if (found) sendDm(personId, entry); });
+    return;
+  }
+  const { photo } = entry;
+  for (const link of dmLinks(personId)) link.conn.send({ t: 'dm', msg: { id: entry.id, text: photo && !linkHasExtras(link) ? 'Photo. Update DropNet to see it.' : entry.text, at: entry.at, ...(entry.quote ? { quote: entry.quote } : {}), ...(photo && linkHasExtras(link) ? { photo: wirePhoto(photo, true) } : {}), ...(v ? { voice: { type: v.type, secs: v.secs, data: v.data } } : {}) } });
 }
 
 // After a break, whatever did not arrive goes out again. The other side skips what it has.
 function flushDms(personId) {
-  if (personId) for (const x of dmLog(personId)) if (x.mine && !x.sent) sendDm(personId, x);
+  if (!personId) return;
+  for (const x of dmLog(personId)) {
+    if (x.mine && !x.sent) sendDm(personId, x);
+    if (x.reactNews) sendDmReact(personId, x);
+  }
 }
 
 function onDm(link, msg) {
   const pair = trustedPairs().find((p) => p.id === link.pair.id);
   if (!pair || !pair.admit || !personOf(pair.person)) return;
+  if (msg.t === 'dm-react' || msg.t === 'dm-react-got') { onDmReact(link, pair.person, msg); return; }
   const list = dmLog(pair.person);
   if (msg.t === 'dm-got') {
     const mine = list.find((x) => x.mine && x.id === msg.id);
@@ -117,7 +133,7 @@ function onDm(link, msg) {
   entry.at = Math.min(entry.at, Date.now());
   pushDm(pair.person, { ...entry, mine: false, sent: true });
   const open = state.dm === pair.person && currentScreen() === 'chat';
-  const text = entry.voice ? t('Voice message') : entry.text;
+  const text = entry.voice ? t('Voice message') : entry.photo ? t('Photo') : entry.text;
   if (!open) {
     dm.unread.set(pair.person, (dm.unread.get(pair.person) || 0) + 1);
     toast(`${person.name}: ${text.slice(0, 80)}`);
@@ -140,6 +156,7 @@ async function clearDm() {
 
 function forgetDms(personId) {
   dmLog(personId).forEach(stopVoicePlayer);
+  forgetDmPhotos(dmLog(personId));
   dmLogs().delete(personId);
   dm.unread.delete(personId);
   saveDms();

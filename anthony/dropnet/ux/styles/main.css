@@ -2721,6 +2721,34 @@ html[data-wallpaper="on"] .app-bar {
 .sync-pin { font-size: 2.2em; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: 0.08em; margin: 0.4em 0 0.6em; text-align: center; }
 #backup-overlay .join-request-card { max-height: calc(100dvh - 2em); overflow-y: auto; }
 
+.chat-photo { background: color-mix(in srgb, var(--on-surface) 8%, transparent); border: none; border-radius: 1em; color: inherit; cursor: pointer; display: block; font: inherit; font-size: 0.85em; margin: 0.35em 0; max-width: 100%; overflow: hidden; padding: 0; width: min(18em, 62vw, calc(20em * var(--ratio, 1))); }
+.chat-photo img { display: block; height: 100%; object-fit: cover; width: 100%; }
+.chat-tools { flex-wrap: wrap; row-gap: 0; }
+.chat-compose { gap: 0.4em; }
+.chat-compose .btn.tonal { flex: none; min-width: 0; padding-inline: 0.85em; }
+.chat-compose .btn.filled { flex: none; min-width: 0; padding-inline: 1.1em; }
+.chat-compose .text-input { min-width: 0; padding-inline: 0.9em; }
+.chat-reacts { display: flex; flex-wrap: wrap; gap: 0.35em; margin-top: 0.45em; }
+.react-chip, .react-choice { background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 999px; color: var(--on-surface); cursor: pointer; font: inherit; font-size: 0.95em; line-height: 1.2; min-height: 2em; padding: 0.15em 0.6em; }
+.react-chip.mine { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.react-pick { display: flex; flex-wrap: wrap; gap: 0.2em; }
+.chat-compose .text-input::placeholder { white-space: nowrap; }
+.react-choice { font-size: 1.15em; min-width: 1.9em; padding: 0.1em 0.2em; }
+.album-grid { display: grid; gap: 0.5em; grid-template-columns: repeat(auto-fill, minmax(6.4em, 1fr)); margin-top: 0.8em; }
+.album-tile { align-items: center; aspect-ratio: 1; background: var(--surface-container); border: none; border-radius: 1em; color: var(--on-surface); cursor: pointer; display: flex; font: inherit; justify-content: center; overflow: hidden; padding: 0; position: relative; }
+.album-tile img { height: 100%; object-fit: cover; width: 100%; }
+.album-tile .icon { font-size: 1.8em; }
+.album-tile.is-film::before { background: rgba(0, 0, 0, 0.6); border-radius: 50%; color: #fff; content: '\25B6\FE0E'; font-size: 0.9em; height: 2.2em; line-height: 2.2em; position: absolute; text-align: center; width: 2.2em; }
+.album-by { background: rgba(0, 0, 0, 0.66); bottom: 0; color: #fff; font-size: 0.75em; inset-inline: 0; overflow: hidden; padding: 0.25em 0.5em; position: absolute; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+.board { background: #fff; border: 1px solid var(--outline-variant); border-radius: 1em; cursor: crosshair; display: block; height: auto; margin: 0.6em auto; max-width: min(100%, 56dvh); touch-action: none; user-select: none; -webkit-user-select: none; width: 100%; }
+.board.is-off { cursor: not-allowed; opacity: 0.6; }
+.board-tools { display: grid; gap: 0.7em; }
+.board-row { align-items: center; display: flex; flex-wrap: wrap; gap: 0.6em; }
+.board-color, .board-size { align-items: center; border: 2px solid var(--outline-variant); border-radius: 50%; cursor: pointer; display: inline-flex; height: 2.4em; justify-content: center; padding: 0; width: 2.4em; }
+.board-size { background: var(--surface); color: var(--on-surface); }
+.board-size i { background: currentColor; border-radius: 50%; display: block; }
+.board-color[aria-pressed="true"], .board-size[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--surface-container), 0 0 0 5px var(--primary); }
+
 /* TEXT ON WALLPAPERS
    A wallpaper can be anything from black to white, so whatever holds text needs a background of its
    own. It stays a little see-through, and secondary text is stronger than on a plain page. */

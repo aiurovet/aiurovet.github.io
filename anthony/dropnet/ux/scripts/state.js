@@ -48,6 +48,7 @@ const state = {
     hostCanTake: false,       // the room is new enough to accept our files
     hostHasPreviews: false,
     hostHasSpeed: false,
+    hostHasExtras: false,     // chat photos, reactions and the drawing board
     hostHasVoice: false,      // also knows about disappearing files
     thumbs: new Map(),        // uid -> small preview picture
     selecting: false,

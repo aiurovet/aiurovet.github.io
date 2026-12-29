@@ -26,7 +26,7 @@ const BACKUP_PARTS = [
   { id: 'people', title: 'People and groups', text: 'Names, pictures and favorites, without their devices' },
   { id: 'wallpaper', title: 'Your own wallpaper', text: 'The picture you chose yourself' },
   { id: 'history', title: 'Transfer history', text: 'What you sent and received' },
-  { id: 'chats', title: 'Chats with people', text: 'Text only, without voice messages', off: true },
+  { id: 'chats', title: 'Chats with people', text: 'Text only, without voice messages and photos', off: true },
 ];
 
 const backup = { step: '', data: null, link: null, asked: null, pin: null };
@@ -45,7 +45,7 @@ function backupParts(chosen) {
   if (chosen.includes('wallpaper') && state.wallpaperData) parts.wallpaper = state.wallpaperData;
   if (chosen.includes('history')) parts.history = readHistory();
   if (chosen.includes('chats')) {
-    parts.chats = [...dmLogs()].map(([id, list]) => ({ id, name: (personOf(id) || { name: '' }).name, list: list.filter((x) => !x.voice).map((x) => ({ id: x.id, text: x.text, at: x.at, mine: x.mine })) })).filter((x) => x.list.length);
+    parts.chats = [...dmLogs()].map(([id, list]) => ({ id, name: (personOf(id) || { name: '' }).name, list: list.filter((x) => !x.voice && !x.photo).map((x) => ({ id: x.id, text: x.text, at: x.at, mine: x.mine })) })).filter((x) => x.list.length);
   }
   return parts;
 }

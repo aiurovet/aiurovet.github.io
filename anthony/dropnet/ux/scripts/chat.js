@@ -21,13 +21,14 @@ function chatOnline() {
 }
 
 function wireChat(x, sound = true) {
-  const { voice: v } = x;
-  return { id: x.id, name: x.name, text: x.text, quote: x.quote, at: x.at, who: x.who || '', ...(v ? { voice: { type: v.type, secs: v.secs, ...(sound && v.data ? { data: v.data } : {}) } } : {}) };
+  const { voice: v, photo } = x;
+  return { id: x.id, name: x.name, text: x.text, quote: x.quote, at: x.at, who: x.who || '', ...(v ? { voice: { type: v.type, secs: v.secs, ...(sound && v.data ? { data: v.data } : {}) } } : {}), ...(photo ? { photo: wirePhoto(photo, sound) } : {}) };
 }
 
 // Older versions show only this text.
-function chatFor(conn, x) {
-  return x.voice && !supports(conn, '0.2.78') ? { ...wireChat({ ...x, voice: null }), text: 'Voice message. Update DropNet to hear it.' } : wireChat(x);
+function chatFor(conn, x, sound = true) {
+  if (x.photo && !supports(conn, EXTRAS_SINCE)) return { ...wireChat({ ...x, photo: null }), text: 'Photo. Update DropNet to see it.' };
+  return x.voice && !supports(conn, '0.2.78') ? { ...wireChat({ ...x, voice: null }), text: 'Voice message. Update DropNet to hear it.' } : wireChat(x, sound);
 }
 
 function cleanChat(x) {
@@ -41,13 +42,19 @@ function cleanChat(x) {
     quote: typeof x.quote === 'string' ? x.quote.slice(0, 200) : '',
     at: Number.isFinite(x.at) ? x.at : Date.now(),
     voice: cleanVoice(x.voice),
+    photo: cleanPhoto(x.photo),
   };
 }
 
 function pushChat(entry) {
   state.chat.push(entry);
-  if (state.chat.length > MAX_CHAT_LOG) stopVoicePlayer(state.chat.shift());
+  if (state.chat.length > MAX_CHAT_LOG) {
+    const old = state.chat.shift();
+    stopVoicePlayer(old);
+    dropPhotoUrl(old);
+  }
   trimVoices();
+  trimPhotos();
 }
 
 function sendChat() {
@@ -106,10 +113,15 @@ function receiveChat(list, isLog) {
       known.sent = true;
       known.at = msg.at;
       if (msg.voice && msg.voice.data && known.voice && !known.voice.data) known.voice = msg.voice;
+      if (msg.photo && msg.photo.data && known.photo && !known.photo.data) known.photo = msg.photo;
       continue;
     }
     if (msg.voice && !msg.voice.data) { // the log lists it without the sound
       msg.voice.asked = true;
+      state.rx.conn.send({ t: 'voice-get', id: msg.id });
+    }
+    if (msg.photo && !msg.photo.data) {
+      msg.photo.asked = true;
       state.rx.conn.send({ t: 'voice-get', id: msg.id });
     }
     if (raw.own === true) { msg.mine = true; msg.sent = true; } // written here before the app was closed
@@ -124,11 +136,12 @@ function receiveChat(list, isLog) {
   onNewChat(fresh);
 }
 
-// Room: a returning device asks for the sound of an older message.
+// Room: a returning device asks for the sound or the photo of an older message.
 function sendVoiceTo(conn, id) {
   const member = memberOf(conn);
   const x = state.chat.find((y) => y.id === id);
-  if (member && x && x.voice && x.voice.data && x.at >= member.joinedAt) conn.send({ t: 'chat', msg: wireChat(x) });
+  const media = x && (x.voice || x.photo);
+  if (member && media && media.data && x.at >= member.joinedAt) conn.send({ t: 'chat', msg: wireChat(x) });
 }
 
 function onNewChat(fresh) {
@@ -136,7 +149,7 @@ function onNewChat(fresh) {
   if (fresh.length) {
     const last = fresh[fresh.length - 1];
     const name = shownName(last.who, last.name);
-    const text = last.voice ? t('Voice message') : last.text;
+    const text = last.voice ? t('Voice message') : last.photo ? t('Photo') : last.text;
     if (!open || document.hidden) {
       if (!open) state.chatUnread += fresh.length;
       if (!open) toast(`${name}: ${text.slice(0, 80)}`);
@@ -164,6 +177,8 @@ function refreshChatButtons() {
   $('btn-chat-send').disabled = !online;
   $('btn-voice').hidden = !canRecordVoice() || !(state.dm || state.live || state.rx.hostHasVoice);
   $('btn-voice').disabled = !online && !voice.step;
+  $('btn-chat-photo').hidden = !chatHasExtras();
+  $('btn-chat-photo').disabled = !online;
   showVoice();
   const status = $('chat-status');
   status.hidden = online;
@@ -177,6 +192,12 @@ function renderChatQuote() {
 
 function renderChat() {
   const list = $('chat-list');
+  const extras = chatHasExtras();
+  // Someone who is reading further up stays there.
+  const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60 || list.dataset.of !== (state.dm || 'room') || !list.childElementCount;
+  const was = list.scrollTop;
+  const count = Number(list.dataset.count || 0);
+  list.dataset.of = state.dm || 'room';
   list.innerHTML = '';
   const person = state.dm ? personOf(state.dm) : null;
   $('chat-note').hidden = !!person;
@@ -187,7 +208,16 @@ function renderChat() {
     el.className = 'chat-msg' + (x.mine ? ' mine' : '') + (x.mine && !x.sent ? ' pending' : '');
     el.innerHTML = `<div class="chat-head"><b></b><span></span></div>
       <div class="chat-quoted"></div><div class="chat-text"></div>
-      <div class="chat-tools"><button class="chat-tool">${t('Copy')}</button></div>`;
+      <div class="chat-tools"></div>`;
+    el.dataset.id = x.id;
+    const tools = el.querySelector('.chat-tools');
+    const end = () => {
+      const reacts = reactRow(x);
+      if (reacts) el.appendChild(reacts);
+      list.appendChild(el);
+    };
+    if (extras) tools.append(chatTool(t('React'), () => { reacting.id = reacting.id === x.id ? '' : x.id; renderChat(); }));
+    tools.append(chatTool(t('Reply'), () => replyTo(x)));
     if (x.mine) el.querySelector('b').textContent = t('You');
     else if (person) el.querySelector('b').replaceChildren(faceEl(personFace(person), person.name), person.id === ME ? t('My devices') : person.name);
     else showWho(el.querySelector('b'), x.who, x.name);
@@ -196,12 +226,17 @@ function renderChat() {
     else el.querySelector('.chat-quoted').remove();
     if (x.voice) {
       el.querySelector('.chat-text').replaceWith(voiceBox(x));
-      el.querySelector('.chat-tools').remove();
-      list.appendChild(el);
+      end();
+      continue;
+    }
+    if (x.photo) {
+      el.querySelector('.chat-text').replaceWith(photoBox(x));
+      if (x.photo.data) tools.append(chatTool(t('Save'), () => saveChatPhoto(x)));
+      end();
       continue;
     }
     el.querySelector('.chat-text').textContent = x.text;
-    el.querySelector('button').onclick = () => copyText(x.text, t('Text copied'));
+    tools.append(chatTool(t('Copy'), () => copyText(x.text, t('Text copied'))));
     const link = linkOf(x.text);
     if (link) {
       const a = document.createElement('a');
@@ -210,19 +245,24 @@ function renderChat() {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       a.textContent = t('Open link');
-      el.querySelector('.chat-tools').appendChild(a);
+      tools.appendChild(a);
     }
-    list.appendChild(el);
+    end();
   }
   $('chat-empty').hidden = chatLog().length > 0;
   renderChatQuote();
   refreshChatButtons();
-  list.scrollTop = list.scrollHeight;
+  const last = chatLog()[chatLog().length - 1];
+  const grew = chatLog().length > count && last && last.mine; // my own message is always shown
+  list.dataset.count = chatLog().length;
+  list.scrollTop = atEnd || grew ? list.scrollHeight : was;
 }
 
 function clearChat() {
   cancelVoice();
   state.chat.forEach(stopVoicePlayer);
+  state.chat.forEach(dropPhotoUrl);
+  clearBoard();
   state.chat = [];
   state.chatUnread = 0;
   state.chatQuote = '';

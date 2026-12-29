@@ -111,6 +111,8 @@ function buildDropList() {
   $('drop-empty').hidden = hasItems;
   $('drop-actions').hidden = state.live;
   showShareBar();
+  refreshAlbum();
+  refreshBoard();
   $('shrink-row').hidden = !(state.settings.shrinkPhotos || !state.files.length || state.files.some((f) => f.category === 'images'));
   $('btn-go-live').textContent = t(hasItems ? 'Drop on the network' : 'Open an empty room');
 }

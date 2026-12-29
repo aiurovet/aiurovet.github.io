@@ -11,7 +11,7 @@
 
 const SCREEN_TITLES = {
   home: null, drop: null, pick: 'Pick up files', browse: 'Pick up files', chat: 'Chat',
-  settings: 'Settings', learn: 'Learn',
+  settings: 'Settings', learn: 'Learn', album: 'Album', board: 'Drawing board',
 };
 
 function currentScreen() {

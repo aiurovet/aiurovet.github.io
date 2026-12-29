@@ -263,7 +263,7 @@ function onLinkMessage(link, msg) {
     introduceAll(link);
     renderPeople();
   }
-  if (msg.t === 'dm' || msg.t === 'dm-got') onDm(link, msg);
+  if (['dm', 'dm-got', 'dm-react', 'dm-react-got'].includes(msg.t)) onDm(link, msg);
   if (msg.t === 'sync') onSync(link, msg).catch(() => {});
   if (msg.t === 'mine') onMine(link, msg);
   if (msg.t === 'mine-ok') onMineOk(link, msg);
