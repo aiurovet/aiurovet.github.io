@@ -2711,3 +2711,38 @@ html[data-wallpaper="on"] .app-bar {
   min-width: 7em;
   white-space: nowrap;
 }
+
+/* TEXT ON WALLPAPERS
+   A wallpaper can be anything from black to white, so whatever holds text needs a background of its
+   own. It stays a little see-through, and secondary text is stronger than on a plain page. */
+
+html[data-wallpaper="on"] body {
+  --on-surface-variant: color-mix(in srgb, var(--on-surface) 88%, var(--surface));
+  --on-wall: color-mix(in srgb, var(--surface) 86%, transparent);
+}
+html[data-wallpaper="on"] :is(.card, .dropzone, .file-row, .segmented, .settings-tabs .chip, .chip:not(.selected), .app-bar-action),
+html[data-wallpaper="on"] .app-bar {
+  background: var(--on-wall) !important; /* over the see-through glass */
+}
+/* Inside a card there is a background already. */
+html[data-wallpaper="on"] .card :is(.file-row, .chip:not(.selected)) { background: color-mix(in srgb, var(--surface) 45%, transparent) !important; }
+html[data-wallpaper="on"] .card .footnote {
+  background: none !important;
+  border: none;
+  display: block;
+  padding: 0;
+}
+/* Text and see-through buttons that lie directly on the wallpaper */
+html[data-wallpaper="on"] :is(.section-label, .home-foot p, .footnote, #screen-home .version-tag) { background: var(--on-wall); border-radius: 1em; }
+html[data-wallpaper="on"] :is(.live-label, .status, .empty, .shrink-row, .browse-bar, .screen > .field-label):not(.card *) {
+  background: var(--on-wall);
+  border-radius: 1em;
+  padding: 0.45em 0.9em;
+}
+/* Switched off by the wallpaper: only its controls fade, not the reason why. */
+html[data-wallpaper="on"] #flow-card { filter: none; opacity: 1; }
+html[data-wallpaper="on"] #flow-card .flow-control { opacity: 0.45; }
+html[data-wallpaper="on"] .version-tag { opacity: 1; }
+html[data-wallpaper="on"] .link-button { color: color-mix(in srgb, var(--primary) 75%, var(--on-surface)); }
+html[data-wallpaper="on"] .live-label:not(.card *) { width: fit-content; }
+html[data-wallpaper="on"] .btn.outlined:not(.card *) { background: var(--on-wall); }
