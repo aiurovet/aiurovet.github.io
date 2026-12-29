@@ -116,7 +116,11 @@ def main():
         h.locator('summary', has_text='What’s new').click()
         ok('five versions, then a button', h.locator('.version-details:visible').count() == 5)
         h.click('#btn-older')
-        ok('  all of them', h.locator('.version-details:visible').count() > 50 and h.is_hidden('#btn-older'))
+        ok('  all of them', h.locator('.version-details:visible').count() > 50 and h.inner_text('#btn-older') == 'Hide older versions')
+        h.click('#btn-older')
+        h.wait_for_timeout(300)
+        b = h.locator('#btn-older').bounding_box()
+        ok('  and hidden again, with the button still in view', h.locator('.version-details:visible').count() == 5 and h.inner_text('#btn-older') == 'Show older versions' and 0 < b['y'] < 860)
 
         # languages
         ok('English loads no other language', h.evaluate("performance.getEntriesByType('resource').filter((r) => r.name.includes('languages/')).length") == 0)

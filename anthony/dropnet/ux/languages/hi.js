@@ -727,5 +727,6 @@ I18N_DICT["hi"] = {
  "The other device could not read the file. It may have been moved or deleted there.": "दूसरा डिवाइस फ़ाइल नहीं पढ़ सका। हो सकता है कि वहाँ उसे हटा दिया गया हो या कहीं और रखा गया हो।",
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "ट्रांसफ़र रुक गया। देखें कि दोनों डिवाइस अब भी जुड़े हैं, फिर से कोशिश करें।",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} डिस्कनेक्ट हो गया। उसके लौटने पर ट्रांसफ़र जारी रहेगा।",
- "Could not load this language - check your connection": "यह भाषा लोड नहीं हो सकी। अपना कनेक्शन जाँचें"
+ "Could not load this language - check your connection": "यह भाषा लोड नहीं हो सकी। अपना कनेक्शन जाँचें",
+ "Hide older versions": "पुराने संस्करण छिपाएँ"
 };

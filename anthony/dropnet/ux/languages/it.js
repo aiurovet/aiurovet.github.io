@@ -727,5 +727,6 @@ I18N_DICT["it"] = {
  "The other device could not read the file. It may have been moved or deleted there.": "L’altro dispositivo non è riuscito a leggere il file. Forse lì è stato spostato o eliminato.",
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "Il trasferimento è stato interrotto. Controlla che i due dispositivi siano ancora collegati e riprova.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} si è disconnesso. Il trasferimento riprende quando torna.",
- "Could not load this language - check your connection": "Impossibile caricare questa lingua: controlla la connessione"
+ "Could not load this language - check your connection": "Impossibile caricare questa lingua: controlla la connessione",
+ "Hide older versions": "Nascondi versioni precedenti"
 };

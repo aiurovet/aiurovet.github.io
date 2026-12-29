@@ -727,5 +727,6 @@ I18N_DICT["uk"] = {
  "The other device could not read the file. It may have been moved or deleted there.": "Інший пристрій не зміг прочитати файл. Можливо, його там перемістили або видалили.",
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "Передачу перервано. Перевірте, що обидва пристрої ще під’єднані, і спробуйте ще раз.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name}: з’єднання втрачено. Передача продовжиться, коли пристрій повернеться.",
- "Could not load this language - check your connection": "Не вдалося завантажити цю мову: перевірте з’єднання"
+ "Could not load this language - check your connection": "Не вдалося завантажити цю мову: перевірте з’єднання",
+ "Hide older versions": "Приховати старіші версії"
 };

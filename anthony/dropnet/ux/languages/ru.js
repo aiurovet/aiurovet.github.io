@@ -727,5 +727,6 @@ I18N_DICT["ru"] = {
  "The other device could not read the file. It may have been moved or deleted there.": "Другое устройство не смогло прочитать файл. Возможно, его там переместили или удалили.",
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "Передача прервалась. Проверьте, что оба устройства ещё подключены, и попробуйте ещё раз.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name}: соединение потеряно. Передача продолжится, когда устройство вернётся.",
- "Could not load this language - check your connection": "Не удалось загрузить этот язык: проверьте подключение"
+ "Could not load this language - check your connection": "Не удалось загрузить этот язык: проверьте подключение",
+ "Hide older versions": "Скрыть старые версии"
 };

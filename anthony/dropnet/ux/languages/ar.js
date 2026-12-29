@@ -727,5 +727,6 @@ I18N_DICT["ar"] = {
  "The other device could not read the file. It may have been moved or deleted there.": "تعذّر على الجهاز الآخر قراءة الملف. ربما نُقل أو حُذف هناك.",
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "انقطع النقل. تأكد من أن الجهازين لا يزالان متصلين، ثم حاول مرة أخرى.",
  "{name} has disconnected. The transfer carries on when it is back.": "انقطع اتصال {name}. يستمر النقل عند عودته.",
- "Could not load this language - check your connection": "تعذّر تحميل هذه اللغة. تحقق من اتصالك"
+ "Could not load this language - check your connection": "تعذّر تحميل هذه اللغة. تحقق من اتصالك",
+ "Hide older versions": "إخفاء الإصدارات الأقدم"
 };

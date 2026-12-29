@@ -727,5 +727,6 @@ I18N_DICT["zh-CN"] = {
  "The other device could not read the file. It may have been moved or deleted there.": "另一台设备无法读取该文件。它可能在那里被移动或删除了。",
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "传输中断。请确认两台设备仍然连接，然后重试。",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} 已断开连接。它回来后传输会继续。",
- "Could not load this language - check your connection": "无法加载此语言，请检查网络连接"
+ "Could not load this language - check your connection": "无法加载此语言，请检查网络连接",
+ "Hide older versions": "隐藏旧版本"
 };

@@ -382,13 +382,17 @@ let allNews = false;
 function showNews(searching) {
   const versions = document.querySelectorAll('.version-details');
   versions.forEach((el, i) => { el.hidden = i >= NEWS_SHOWN && !allNews && !searching; });
-  $('btn-older').hidden = allNews || searching || versions.length <= NEWS_SHOWN;
+  $('btn-older').hidden = searching || versions.length <= NEWS_SHOWN;
+  $('btn-older').textContent = t(allNews ? 'Hide older versions' : 'Show older versions');
+  $('btn-older').setAttribute('aria-expanded', String(allNews));
 }
 
-function showOlderNews() {
-  allNews = true;
+function toggleOlderNews() {
+  allNews = !allNews;
   showNews(false);
-  document.querySelectorAll('.version-details')[NEWS_SHOWN].querySelector('summary').focus();
+  // Showing: on to the first older one. Hiding: the list gets much shorter, so stay with the button.
+  if (allNews) document.querySelectorAll('.version-details')[NEWS_SHOWN].querySelector('summary').focus();
+  else $('btn-older').scrollIntoView({ block: 'center' });
 }
 
 function saveSettings() {

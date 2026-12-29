@@ -727,5 +727,6 @@ I18N_DICT["nl"] = {
  "The other device could not read the file. It may have been moved or deleted there.": "Het andere apparaat kon het bestand niet lezen. Misschien is het daar verplaatst of verwijderd.",
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "De overdracht is onderbroken. Controleer of beide apparaten nog verbonden zijn en probeer het opnieuw.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} is losgekoppeld. De overdracht gaat verder zodra het terug is.",
- "Could not load this language - check your connection": "Kan deze taal niet laden: controleer je verbinding"
+ "Could not load this language - check your connection": "Kan deze taal niet laden: controleer je verbinding",
+ "Hide older versions": "Oudere versies verbergen"
 };

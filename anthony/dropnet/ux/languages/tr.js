@@ -727,5 +727,6 @@ I18N_DICT["tr"] = {
  "The other device could not read the file. It may have been moved or deleted there.": "Diğer cihaz dosyayı okuyamadı. Orada taşınmış veya silinmiş olabilir.",
  "The transfer was interrupted. Check that both devices are still connected, then try again.": "Aktarım kesildi. İki cihazın da hâlâ bağlı olduğunu kontrol et ve yeniden dene.",
  "{name} has disconnected. The transfer carries on when it is back.": "{name} bağlantısı kesildi. Geri geldiğinde aktarım sürer.",
- "Could not load this language - check your connection": "Bu dil yüklenemedi: bağlantını kontrol et"
+ "Could not load this language - check your connection": "Bu dil yüklenemedi: bağlantını kontrol et",
+ "Hide older versions": "Eski sürümleri gizle"
 };
