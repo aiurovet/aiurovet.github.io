@@ -17,6 +17,7 @@ const ICON_MENU = [
   { id: 'camera',   label: 'Take photo or video' },
   { id: 'trusted',  label: 'Trusted devices' },
   { id: 'history',  label: 'Transfer history' },
+  { id: 'wifi',     label: 'Share Wi-Fi' },
 ];
 const ICON_MENU_CACHE = 'dropnet-menu';     // sw.js puts what is in here into manifest.json
 const ICON_MENU_PHONE = 3;                  // Android shows no more than this
@@ -101,6 +102,7 @@ function renderIconMenu() {
 function openFromIcon(id) {
   if (id === 'scan') { Main.onClickPick(); startScan(); return true; }
   if (id === 'camera') { Main.onClickDrop(); openCamera(); return true; }
+  if (id === 'wifi') { openWifi(); return true; }
   if (!['settings', 'trusted', 'history'].includes(id)) return false;
   Main.onClickSettings();
   if (id !== 'settings') Main.onClickSettingsTab(id);

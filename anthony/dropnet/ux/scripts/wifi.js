@@ -214,9 +214,9 @@ function showWifiQr(on) {
   wifi.letters = false;
   wifi.until = Date.now() + WIFI_SHOWN_MS;
   wifi.timer = setInterval(tickWifi, 1000);
-  $('btn-wifi-step2').hidden = !state.live;
+  $('btn-wifi-step1').parentElement.hidden = !state.live; // without a room there is only one step
   stepWifi(1);
-  $('wifi-show').querySelector('button').focus({ preventScroll: true });
+  $(state.live ? 'btn-wifi-step1' : 'wifi-qr-button').focus({ preventScroll: true });
 }
 
 function stepWifi(step) {

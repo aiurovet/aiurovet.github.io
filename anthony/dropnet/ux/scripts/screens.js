@@ -193,7 +193,7 @@ function onGlobalKeydown(e) {
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
   for (const [id, close] of [['qr-overlay', closeBigQr], ['ask-overlay', () => answerCard('no')], ['device-overlay', closeDevice], ['pairing-overlay', closePairing], ['blocked-overlay', () => closeCard('blocked-overlay')],
-    ['check-overlay', closeCheck], ['wifi-overlay', closeWifi], ['crop-overlay', closeCrop], ['trim-overlay', closeTrim], ['backup-overlay', closeBackup]]) {
+    ['check-overlay', closeCheck], ['wifi-overlay', closeWifi], ['stats-overlay', closeStatsPicture], ['crop-overlay', closeCrop], ['trim-overlay', closeTrim], ['backup-overlay', closeBackup]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }
   if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }

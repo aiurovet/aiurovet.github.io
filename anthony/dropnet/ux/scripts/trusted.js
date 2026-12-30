@@ -150,6 +150,7 @@ function showDevice() {
   $('device-picture').replaceChildren(pairPicture(pair));
   $('device-title').textContent = pairName(pair);
   $('device-status').textContent = [isPerson(pair) ? deviceName(pair) : '', pair.plat, statusText(pair)].filter(Boolean).join(' \u00b7 ');
+  showPairStats(pair.id);
   $('btn-device-help').hidden = pairStatus(pair) !== 'blocked';
 }
 

@@ -50,6 +50,7 @@ function onPull(conn, msg) {
     if (state.offers.some((f) => f.uid === msg.uid)) {
       queueFile(conn, msg.uid, msg.offset, true);
       conn._jobs[conn._jobs.length - 1].who = String(msg.who || '').slice(0, 40);
+      conn._jobs[conn._jobs.length - 1].passed = msg.here !== true; // the room only hands it on
     } else conn.send({ t: 'file-cancel', uid: msg.uid, reason: 'gone' });
     return;
   }
@@ -162,7 +163,7 @@ function relayFile(conn, job, file) {
       }
     }, 200);
     src._relay = relay;
-    src.send({ t: 'pull', uid: file.ref, offset: job.offset, who: conn === hostPort ? state.hostName : state.devices.get(conn.peer) || '' }); // not our own name for them
+    src.send({ t: 'pull', uid: file.ref, offset: job.offset, who: conn === hostPort ? state.hostName : state.devices.get(conn.peer) || '', here: conn === hostPort }); // not our own name for them
   }));
   src._pulling = run;
   return run;

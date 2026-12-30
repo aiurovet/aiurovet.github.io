@@ -829,5 +829,16 @@ I18N_DICT["nl"] = {
  "Add it twice?": "Twee keer toevoegen?",
  "Leave out": "Weglaten",
  "Add again": "Nog eens toevoegen",
- "Date taken": "Opnamedatum"
+ "Date taken": "Opnamedatum",
+ "Your fastest pick-up yet": "Je snelste keer ophalen tot nu toe",
+ "Your biggest file yet": "Je grootste bestand tot nu toe",
+ "Last time": "Laatste keer",
+ "Share as a picture": "Delen als afbeelding",
+ "Your stats as a picture": "Je statistieken als afbeelding",
+ "Only these numbers are in it: no names of files or people.": "Alleen deze cijfers staan erin: geen namen van bestanden of mensen.",
+ "Copy picture": "Afbeelding kopiëren",
+ "Picture copied": "Afbeelding gekopieerd",
+ "Files straight from device to device": "Bestanden rechtstreeks van apparaat naar apparaat",
+ "Could not share. Save the picture instead.": "Delen lukte niet. Sla de afbeelding op.",
+ "Could not copy. Save the picture instead.": "Kopiëren lukte niet. Sla de afbeelding op."
 };

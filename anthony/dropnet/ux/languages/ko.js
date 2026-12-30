@@ -829,5 +829,16 @@ I18N_DICT["ko"] = {
  "Add it twice?": "두 번 추가할까요?",
  "Leave out": "빼기",
  "Add again": "다시 추가",
- "Date taken": "촬영 날짜"
+ "Date taken": "촬영 날짜",
+ "Your fastest pick-up yet": "지금까지 가장 빠른 받기",
+ "Your biggest file yet": "지금까지 가장 큰 파일",
+ "Last time": "마지막",
+ "Share as a picture": "그림으로 공유",
+ "Your stats as a picture": "내 통계 그림",
+ "Only these numbers are in it: no names of files or people.": "이 숫자들만 들어 있습니다. 파일이나 사람의 이름은 없습니다.",
+ "Copy picture": "그림 복사",
+ "Picture copied": "그림을 복사했습니다",
+ "Files straight from device to device": "파일을 기기에서 기기로 바로",
+ "Could not share. Save the picture instead.": "공유할 수 없습니다. 대신 그림을 저장하세요.",
+ "Could not copy. Save the picture instead.": "복사할 수 없습니다. 대신 그림을 저장하세요."
 };

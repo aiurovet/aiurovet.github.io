@@ -577,9 +577,10 @@ function sendName(conn) {
   return shownName(idOf(conn), state.devices.get(conn.peer) || '');
 }
 
-function finishSendStatus(conn, uid, entry, startedAt, who) {
+function finishSendStatus(conn, uid, entry, startedAt, who, passed) {
   noteSent(conn, entry, startedAt, who);
   if (entry.file) addHistory('out', entry.name, entry.size, who || sendName(conn)); // not files we only pass on
+  if (entry.file && !passed) countWith(pairOf(conn), 'out', entry.size);
   updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
   notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: sendName(conn) }), `sent-${conn.peer}-${uid}`, 'drop');
   setTimeout(() => {
@@ -643,7 +644,7 @@ async function serveFile(conn, job) {
   }
   if (!conn.open) { entry.takenBy = ''; return; } // the device left, and its status went with it
   conn.send({ t: 'file-end', uid });
-  finishSendStatus(conn, uid, entry, startedAt, job.who);
+  finishSendStatus(conn, uid, entry, startedAt, job.who, job.passed);
   finishOnce(conn, uid, entry);
 }
 

@@ -829,5 +829,16 @@ I18N_DICT["ja"] = {
  "Add it twice?": "もう一度追加しますか？",
  "Leave out": "追加しない",
  "Add again": "もう一度追加",
- "Date taken": "撮影日"
+ "Date taken": "撮影日",
+ "Your fastest pick-up yet": "これまでで最速の受け取り",
+ "Your biggest file yet": "これまでで最大のファイル",
+ "Last time": "前回",
+ "Share as a picture": "画像として共有",
+ "Your stats as a picture": "統計の画像",
+ "Only these numbers are in it: no names of files or people.": "含まれるのはこれらの数字だけです。ファイル名や人の名前は入りません。",
+ "Copy picture": "画像をコピー",
+ "Picture copied": "画像をコピーしました",
+ "Files straight from device to device": "ファイルを端末から端末へ直接",
+ "Could not share. Save the picture instead.": "共有できませんでした。画像を保存してください。",
+ "Could not copy. Save the picture instead.": "コピーできませんでした。画像を保存してください。"
 };

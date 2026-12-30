@@ -3282,3 +3282,16 @@ html[data-code-tiles="on"] .code-letter { background: var(--surface-container-hi
 /* Many files at once: everything else holds still, so that the list stays smooth. */
 html[data-glass="on"] body.is-rushing :is(.app-bar, .dock-bar) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
 body.is-rushing::before, body.is-rushing::after, body.is-rushing .total .progress-fill, body.is-rushing .total .progress-fill::after { animation: none; }
+
+/* STATS TO SHARE, AND WI-FI FROM THE START (see best.js) */
+.home-wifi { align-items: center; display: flex; gap: 0.6em; margin: 1.2em auto 0; }
+.home-wifi .icon { font-size: 1.25em; line-height: 0; }
+.stats-buttons { display: flex; flex-wrap: wrap; gap: 0.6em; }
+#screens .stats-buttons .btn { margin: 0; }
+#stats-picture { border-radius: 1.6em; box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); display: block; height: auto; margin: 0.9em auto; max-height: 56vh; max-width: 100%; }
+#stats-overlay .join-request-actions { flex-wrap: wrap; }
+#device-stats { grid-template-columns: 1fr 1fr; }
+#device-stats .stat { grid-column: auto; min-width: 0; padding: 0.7em 0.9em; }
+#device-stats .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#device-stats .stat b { font-size: 1.25em; }
+.egg-sign.is-best .egg-code { letter-spacing: 0; }

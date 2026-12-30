@@ -829,5 +829,16 @@ I18N_DICT["tr"] = {
  "Add it twice?": "İki kez eklensin mi?",
  "Leave out": "Ekleme",
  "Add again": "Yeniden ekle",
- "Date taken": "Çekim tarihi"
+ "Date taken": "Çekim tarihi",
+ "Your fastest pick-up yet": "Şimdiye kadarki en hızlı alışınız",
+ "Your biggest file yet": "Şimdiye kadarki en büyük dosyanız",
+ "Last time": "Son kez",
+ "Share as a picture": "Resim olarak paylaş",
+ "Your stats as a picture": "İstatistikleriniz bir resimde",
+ "Only these numbers are in it: no names of files or people.": "İçinde yalnızca bu sayılar var: dosya veya kişi adı yok.",
+ "Copy picture": "Resmi kopyala",
+ "Picture copied": "Resim kopyalandı",
+ "Files straight from device to device": "Dosyalar doğrudan cihazdan cihaza",
+ "Could not share. Save the picture instead.": "Paylaşılamadı. Bunun yerine resmi kaydedin.",
+ "Could not copy. Save the picture instead.": "Kopyalanamadı. Bunun yerine resmi kaydedin."
 };

@@ -142,9 +142,11 @@ function saveStats(stats) {
 
 function countTransfer(dir, size, speed = 0) {
   const stats = readStats();
+  const was = { ...stats };
   tally(stats, dir, countOf(size), Date.now());
   if (size >= SPEED_FROM) stats.fast = Math.max(stats.fast, countOf(speed));
   saveStats(stats);
+  noteBest(was, stats);
 }
 
 function countRoom() {
@@ -154,24 +156,14 @@ function countRoom() {
 }
 
 async function resetStats() {
-  if (await askCard({ title: t('Reset stats?'), text: t('All numbers start at zero again.'), yes: t('Reset'), no: t('Cancel'), danger: true }) === 'yes') saveStats(emptyStats());
+  if (await askCard({ title: t('Reset stats?'), text: t('All numbers start at zero again.'), yes: t('Reset'), no: t('Cancel'), danger: true }) === 'yes') { savePairStats({}); saveStats(emptyStats()); }
 }
 
 function renderStats() {
   const s = readStats();
   const cells = [['Sent', s.out, formatSize(s.outBytes)], ['Received', s.in, formatSize(s.inBytes)], ['Rooms opened', s.rooms],
     ['Biggest file', s.big ? formatSize(s.big) : '\u2013'], ['Fastest pick-up', s.fast ? formatSpeed(s.fast) : '\u2013']];
-  $('stats-cells').replaceChildren(...cells.map(([name, value, more]) => {
-    const el = document.createElement('div');
-    el.className = 'stat';
-    const n = document.createElement('b');
-    n.textContent = typeof value === 'number' ? value.toLocaleString(I18N.current) : value;
-    const label = document.createElement('span');
-    label.textContent = t(name);
-    el.append(label, n);
-    if (more) el.append(Object.assign(document.createElement('small'), { textContent: more }));
-    return el;
-  }));
+  $('stats-cells').replaceChildren(...cells.map((x) => statBox(...x)));
   $('stats-since').textContent = t('Since {date}', { date: new Date(s.since).toLocaleDateString(I18N.current, { day: 'numeric', month: 'long', year: 'numeric' }) });
   // The last seven days
   const now = new Date();

@@ -829,5 +829,16 @@ I18N_DICT["ru"] = {
  "Add it twice?": "Добавить дважды?",
  "Leave out": "Не добавлять",
  "Add again": "Добавить ещё раз",
- "Date taken": "Дата съёмки"
+ "Date taken": "Дата съёмки",
+ "Your fastest pick-up yet": "Ваше самое быстрое получение",
+ "Your biggest file yet": "Ваш самый большой файл",
+ "Last time": "Последний раз",
+ "Share as a picture": "Поделиться картинкой",
+ "Your stats as a picture": "Ваша статистика на картинке",
+ "Only these numbers are in it: no names of files or people.": "В ней только эти числа: никаких имён файлов или людей.",
+ "Copy picture": "Копировать картинку",
+ "Picture copied": "Картинка скопирована",
+ "Files straight from device to device": "Файлы напрямую с устройства на устройство",
+ "Could not share. Save the picture instead.": "Не удалось поделиться. Сохраните картинку.",
+ "Could not copy. Save the picture instead.": "Не удалось скопировать. Сохраните картинку."
 };

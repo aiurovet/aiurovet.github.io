@@ -829,5 +829,16 @@ I18N_DICT["zh-CN"] = {
  "Add it twice?": "要添加两次吗？",
  "Leave out": "不添加",
  "Add again": "再次添加",
- "Date taken": "拍摄日期"
+ "Date taken": "拍摄日期",
+ "Your fastest pick-up yet": "您迄今最快的一次领取",
+ "Your biggest file yet": "您迄今最大的文件",
+ "Last time": "上次",
+ "Share as a picture": "以图片分享",
+ "Your stats as a picture": "您的统计图片",
+ "Only these numbers are in it: no names of files or people.": "图片里只有这些数字：没有文件名或人名。",
+ "Copy picture": "复制图片",
+ "Picture copied": "图片已复制",
+ "Files straight from device to device": "文件在设备之间直接传送",
+ "Could not share. Save the picture instead.": "无法分享。请改为保存图片。",
+ "Could not copy. Save the picture instead.": "无法复制。请改为保存图片。"
 };

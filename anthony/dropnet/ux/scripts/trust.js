@@ -28,6 +28,7 @@ function trustedPairs() {
 
 function savePairs(list) {
   try { localStorage.setItem(TRUST_KEY, JSON.stringify(list.slice(-TRUST_MAX))); } catch (err) { /* storage blocked */ }
+  savePairStats(readPairStats()); // only of those that are left
   renderTrusted();
   renderNearby();
 }

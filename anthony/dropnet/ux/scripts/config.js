@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '1.2';
+const VERSION = '1.3';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -266,7 +266,7 @@ const DEFAULT_SETTINGS = {
   compactList: false,
   wallpaper: 'none',
   deviceName: '',
-  iconMenu: 'drop,pick,settings,-scan,-camera,-trusted,-history', // see iconmenu.js
+  iconMenu: 'drop,pick,settings,-scan,-camera,-trusted,-history,-wifi', // see iconmenu.js
   shortcuts: { drop: 'D', pick: 'P', settings: 'S', back: 'Escape', shortcuts: '?', share: 'Ctrl+Enter' },
 };
 

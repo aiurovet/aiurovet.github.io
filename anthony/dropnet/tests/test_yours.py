@@ -123,7 +123,7 @@ def main():
         r.wait_for_timeout(300)
         cells = r.inner_text('#stats-cells')
         ok('shown in the settings', 'Received\n2\n6.0 MB' in cells and r.locator('.stat-day').count() == 7 and r.locator('.stat-day i:not(.is-empty)').count() == 1)
-        r.locator('#stats-card .btn').click()
+        r.locator('#stats-card .btn.danger').click()
         r.click('#btn-ask-yes')
         r.wait_for_timeout(200)
         ok('can start again, without the history', r.evaluate("readStats().in === 0 && readHistory().length === 2") and r.is_hidden('#stats-week'))

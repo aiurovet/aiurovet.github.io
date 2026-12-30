@@ -829,5 +829,16 @@ I18N_DICT["fr"] = {
  "Add it twice?": "L’ajouter deux fois ?",
  "Leave out": "Laisser de côté",
  "Add again": "Ajouter encore",
- "Date taken": "Date de prise de vue"
+ "Date taken": "Date de prise de vue",
+ "Your fastest pick-up yet": "Votre récupération la plus rapide",
+ "Your biggest file yet": "Votre plus gros fichier",
+ "Last time": "Dernière fois",
+ "Share as a picture": "Partager en image",
+ "Your stats as a picture": "Vos statistiques en image",
+ "Only these numbers are in it: no names of files or people.": "Elle ne contient que ces chiffres : aucun nom de fichier ni de personne.",
+ "Copy picture": "Copier l’image",
+ "Picture copied": "Image copiée",
+ "Files straight from device to device": "Des fichiers directement d’un appareil à l’autre",
+ "Could not share. Save the picture instead.": "Impossible de partager. Enregistrez plutôt l’image.",
+ "Could not copy. Save the picture instead.": "Impossible de copier. Enregistrez plutôt l’image."
 };

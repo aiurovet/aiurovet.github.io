@@ -829,5 +829,16 @@ I18N_DICT["ar"] = {
  "Add it twice?": "هل تريد إضافته مرتين؟",
  "Leave out": "عدم الإضافة",
  "Add again": "إضافة مجددًا",
- "Date taken": "تاريخ الالتقاط"
+ "Date taken": "تاريخ الالتقاط",
+ "Your fastest pick-up yet": "أسرع استلام لك حتى الآن",
+ "Your biggest file yet": "أكبر ملف لك حتى الآن",
+ "Last time": "آخر مرة",
+ "Share as a picture": "مشاركة كصورة",
+ "Your stats as a picture": "إحصاءاتك في صورة",
+ "Only these numbers are in it: no names of files or people.": "فيها هذه الأرقام فقط: لا أسماء ملفات أو أشخاص.",
+ "Copy picture": "نسخ الصورة",
+ "Picture copied": "تم نسخ الصورة",
+ "Files straight from device to device": "ملفات مباشرة من جهاز إلى جهاز",
+ "Could not share. Save the picture instead.": "تعذّرت المشاركة. احفظ الصورة بدلًا من ذلك.",
+ "Could not copy. Save the picture instead.": "تعذّر النسخ. احفظ الصورة بدلًا من ذلك."
 };

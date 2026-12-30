@@ -1,6 +1,16 @@
 {
- "version": "1.2",
+ "version": "1.3",
  "news": [
+  [
+   "1.3",
+   [
+    "A small celebration when you beat your fastest pick-up or biggest file",
+    "Stats for each trusted device: tap one to see what you sent and received. They stay on this device and go when you remove it",
+    "Your stats as a picture, to share, copy or save",
+    "Share Wi-Fi is on the start screen too, without opening a room",
+    "Share Wi-Fi can also be in the menu of the app icon. Turn it on in Settings, General"
+   ]
+  ],
   [
    "1.2",
    [
@@ -41,18 +51,6 @@
     "The Wi-Fi code hides by itself after a minute",
     "DropNet offers to share your Wi-Fi when someone is on another network or cannot get in",
     "Tips for typing mistakes, and a switch for hidden networks"
-   ]
-  ],
-  [
-   "0.8",
-   [
-    "DropNet tells you when there is a new version, with a small list of what is new. It waits until no room is open",
-    "Send a file to a few people: tap Options, then choose who gets it",
-    "Add a note to a file, and everyone sees it under the name",
-    "Share Wi-Fi: a QR code that puts someone on your network. It is in the More menu of a room",
-    "Open your last room again with one tap, with a new code. Files that were only for some people are left out",
-    "The browser tab shows how far a transfer is",
-    "A summary after picking up a lot: how many files, how long it took and how fast it was"
    ]
   ]
  ]

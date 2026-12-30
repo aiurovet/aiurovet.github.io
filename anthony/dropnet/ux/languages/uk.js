@@ -829,5 +829,16 @@ I18N_DICT["uk"] = {
  "Add it twice?": "Додати двічі?",
  "Leave out": "Не додавати",
  "Add again": "Додати ще раз",
- "Date taken": "Дата зйомки"
+ "Date taken": "Дата зйомки",
+ "Your fastest pick-up yet": "Ваше найшвидше отримання",
+ "Your biggest file yet": "Ваш найбільший файл",
+ "Last time": "Востаннє",
+ "Share as a picture": "Поділитися зображенням",
+ "Your stats as a picture": "Ваша статистика на зображенні",
+ "Only these numbers are in it: no names of files or people.": "У ньому лише ці числа: жодних назв файлів чи імен людей.",
+ "Copy picture": "Копіювати зображення",
+ "Picture copied": "Зображення скопійовано",
+ "Files straight from device to device": "Файли напряму з пристрою на пристрій",
+ "Could not share. Save the picture instead.": "Не вдалося поділитися. Збережіть зображення.",
+ "Could not copy. Save the picture instead.": "Не вдалося скопіювати. Збережіть зображення."
 };
