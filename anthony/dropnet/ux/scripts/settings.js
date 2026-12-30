@@ -269,9 +269,12 @@ function renderSettings() {
   if (note) {
     if (sset.accentSource === 'device') note.textContent = t('Using your device colors (when the browser exposes them).');
     else if (sset.accentSource === 'wallpaper') note.textContent = t('Accent is matched to the selected site wallpaper.');
-    else note.textContent = t('Using a manual accent color.');
+    else note.textContent = t(sset.accentSource === 'own' ? 'Using your own color.' : 'Using a manual accent color.');
   }
-  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow' };
+  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow', 'codefont-seg': 'codeFont', 'codecolor-seg': 'codeColor' };
+  renderOwnColor();
+  renderCodeStyle();
+  renderSounds();
   for (const seg of document.querySelectorAll('.segmented')) {
     const key = segKeys[seg.id];
     if (!key) continue;
@@ -420,10 +423,9 @@ function loadSettings() {
   if (!['off', 'soft', 'deep', 'ultra'].includes(state.settings.glass)) state.settings.glass = 'soft';
   if (!I18N_LANGS.some((l) => l.id === state.settings.lang)) state.settings.lang = 'auto';
   delete state.settings.mode; // 0.2.x mode selector removed
-  if (!['manual', 'device', 'wallpaper'].includes(state.settings.accentSource)) state.settings.accentSource = 'manual';
+  cleanYours(state.settings);
   if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;
   state.settings.customAccentHue = ((Number(state.settings.customAccentHue) % 360) + 360) % 360;
-  if (!['manual', 'device', 'wallpaper'].includes(state.settings.accentSource)) state.settings.accentSource = 'manual';
   if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;
   state.settings.customAccentHue = ((Number(state.settings.customAccentHue) % 360) + 360) % 360;
   if (!['slow', 'normal', 'fast'].includes(state.settings.flowSpeed)) state.settings.flowSpeed = 'normal';

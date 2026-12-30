@@ -87,7 +87,7 @@ def main():
         s = lab.page('Tablet')
         s.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('general')")
         groups = '.settings-group:visible'
-        ok('groups are closed', s.locator(groups).count() == 5 and s.locator(groups + '[open]').count() == 0)
+        ok('groups are closed', s.locator(groups).count() == 6 and s.locator(groups + '[open]').count() == 0)
         s.locator(groups).nth(1).locator('summary').click()
         s.fill('#settings-search', 'screen awake')
         s.wait_for_timeout(200)

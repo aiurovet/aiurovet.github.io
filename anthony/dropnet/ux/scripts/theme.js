@@ -63,8 +63,8 @@ function buildPalette(accent, dark) {
   if (dark) {
     return {
       '--primary': hsl(h, s(70), 72), '--on-primary': hsl(h, s(85), 16),
-      '--primary-container': hsl(h, s(55), 30), '--primary-container-hover': hsl(h, s(55), 36),
-      '--on-primary-container': hsl(h, s(80), 88),
+      '--primary-container': hsl(h, s(55), h > 35 && h < 110 ? 26 : 30), '--primary-container-hover': hsl(h, s(55), 36),
+      '--on-primary-container': hsl(h, s(80), 90),
       '--primary-shadow': 'rgba(0,0,0,0.4)',
       '--secondary-container': hsl(h, s(25), 32), '--on-secondary-container': hsl(h, s(60), 88),
       '--surface': hsl(h, S, 7), '--surface-container': hsl(h, S + 2, 11),
@@ -109,6 +109,10 @@ function introStyleDetail(style) {
 
 function getActiveAccent() {
   const sset = state.settings;
+  if (sset.accentSource === 'own') {
+    const chroma = sset.ownStrength / 100;
+    return { id: 'own', name: t('Your own color'), hue: sset.ownHue, chroma, swatch: [sset.ownHue, Math.round(60 * chroma), 45] };
+  }
   if (sset.accentSource === 'device' || sset.accentSource === 'wallpaper') {
     const hue = Number(sset.customAccentHue);
     return { id: 'custom', name: t('Custom'), hue: Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, chroma: 1, swatch: [Number.isFinite(hue) ? ((hue % 360) + 360) % 360 : 120, 60, 45] };
@@ -166,4 +170,5 @@ function applySettings(onlyLook) {
   rootStyle.setProperty('--flow-dur', (FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) + 's');
   rootStyle.setProperty('--flow-dur2', Math.round((FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) * 1.25) + 's');
   rootStyle.setProperty('--font-body', FONT_FAMILIES[sset.font] || FONT_FAMILIES.system);
+  applyCodeStyle(dark);
 }

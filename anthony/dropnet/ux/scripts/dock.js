@@ -157,6 +157,8 @@ function growFrom(from, menu, back) {
 }
 
 function installDock() {
+  // The words get longer or shorter in another language
+  if (window.ResizeObserver) new ResizeObserver(() => placePill(false)).observe(document.querySelector('.dock-nav'));
   document.addEventListener('pointerdown', (e) => {
     if (dock.open && !e.target.closest('#dock-menu, #btn-dock-more')) closeDockMenu();
   });

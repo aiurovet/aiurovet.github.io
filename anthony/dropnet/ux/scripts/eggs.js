@@ -231,7 +231,7 @@ function celebrateCode(code) {
     setTimeout(() => sky.remove(), 6500);
     eggFireworks(5);
   }
-  playChime('arrival');
+  playSound('bells');
   haptic([20, 50, 20, 50, 60]);
   return true;
 }
@@ -277,7 +277,7 @@ function showTicket(word) {
     const animal = eggAdd('egg-walk is-' + word.toLowerCase(), `<i>${walks}</i>`);
     setTimeout(() => animal.remove(), 6500);
   } else if (!walks) eggRain(rain, 42, golden ? 'is-coins' : '');
-  playChime('arrival');
+  playSound('bells');
   haptic([30, 60, 30, 60, 90]);
 }
 

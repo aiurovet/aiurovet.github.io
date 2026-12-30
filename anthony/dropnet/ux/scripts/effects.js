@@ -45,40 +45,7 @@ function haptic(pattern) {
 }
 
 function playChime(kind) {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    audioCtx = audioCtx || new Ctx();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    const t = audioCtx.currentTime + 0.015;
-    // Soft bell tones: fundamental + quiet octave harmonic
-    const tones = kind === 'pair'
-      ? [
-          { f: 659.25, at: 0.00, dur: 0.22, vol: 0.055 }, // E5
-          { f: 987.77, at: 0.075, dur: 0.30, vol: 0.075 }, // B5
-        ]
-      : [
-          { f: 523.25, at: 0.00, dur: 0.36, vol: 0.055 }, // C5
-          { f: 659.25, at: 0.06, dur: 0.40, vol: 0.065 }, // E5
-          { f: 783.99, at: 0.12, dur: 0.44, vol: 0.070 }, // G5
-          { f: 1046.5, at: 0.20, dur: 0.55, vol: 0.060 }, // C6 shimmer
-        ];
-    for (const tone of tones) {
-      const start = t + tone.at;
-      for (const [mult, level] of [[1, 1], [2, 0.22]]) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = mult === 1 ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(tone.f * mult, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(tone.vol * level, start + 0.014);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + tone.dur);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + tone.dur + 0.02);
-      }
-    }
-  } catch (err) { /* ignore */ }
+  playEvent(kind === 'pair' ? 'soundJoin' : 'soundFiles');
 }
 
 function playArrivalSound() {

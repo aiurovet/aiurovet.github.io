@@ -405,7 +405,7 @@ const Main = {
         refreshQr();
         $('live-panel').hidden = false;
         window.scrollTo({ top: 0, behavior: state.settings.bounce ? 'smooth' : 'auto' });
-        $('live-code').textContent = code.split('').join(' ');
+        showCode($('live-code'), code);
         fitCode();
         $('live-link').textContent = shareUrl();
         renderQr();
@@ -413,6 +413,7 @@ const Main = {
         requestWakeLock();
         roomOpened(code);
         lastRoom.stored = null;
+        countRoom();
         keepRoom();
         if (state.settings.autoCopyCode) {
           try { await navigator.clipboard.writeText(state.code); toast(t('Room is open - code copied')); }

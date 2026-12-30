@@ -19,7 +19,8 @@ function readHistory() {
   } catch (err) { return []; }
 }
 
-function addHistory(dir, name, size, who) {
+function addHistory(dir, name, size, who, speed) {
+  countTransfer(dir, size, speed);
   if (!state.settings.keepHistory) return;
   const list = [{ dir, name, size, who: who || '', at: Date.now() }, ...readHistory()].slice(0, HISTORY_MAX);
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (err) { /* storage full or blocked */ }
@@ -32,6 +33,7 @@ function clearHistory() {
 }
 
 function renderHistory() {
+  renderStats();
   const box = $('history-list');
   const list = readHistory();
   box.innerHTML = '';

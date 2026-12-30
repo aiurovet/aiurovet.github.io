@@ -143,6 +143,7 @@ function onNewChat(fresh) {
     const last = fresh[fresh.length - 1];
     const name = shownName(last.who, last.name);
     const text = last.voice ? t('Voice message') : last.photo ? t('Photo') : last.text;
+    if (Date.now() - last.at < 60000) playEvent('soundChat'); // not for the older ones that come on joining
     if (!open || document.hidden) {
       if (!open) state.chatUnread += fresh.length;
       if (!open) toast(`${name}: ${text.slice(0, 80)}`);

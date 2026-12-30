@@ -1,6 +1,16 @@
 {
- "version": "1.0",
+ "version": "1.1",
  "news": [
+  [
+   "1.1",
+   [
+    "Your own accent color: slide to any color you like. Text always stays easy to read",
+    "Room code style: four kinds of letters, four ways to color them, and tiles",
+    "Choose the sounds for new files, for someone joining and for chat messages",
+    "Record a sound of your own, up to 3 seconds. Only you hear it",
+    "Your stats: how much you have sent and received, your biggest file, your fastest pick-up and the last 7 days"
+   ]
+  ],
   [
    "1.0",
    [
@@ -39,15 +49,6 @@
    [
     "Smoother again: opening Settings, going back, changing colors and picking up many files at once",
     "The DropNet logo is green again, whatever accent color you choose"
-   ]
-  ],
-  [
-   "0.6",
-   [
-    "Much smoother: the glass and the glow behind it no longer slow your phone down",
-    "The glass bar is in more places: the start screen, Settings, Learn, Pick up files, the album, the drawing board and the chat",
-    "More movement: screens slide, files glide to their new place, messages pop in, and new colors spread from where you tap",
-    "The bars, the logo and your phone’s status bar follow the accent color"
    ]
   ]
  ]

@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '1.0';
+const VERSION = '1.1';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -226,6 +226,14 @@ const DEFAULT_SETTINGS = {
   accent: 'green',
   accentSource: 'manual', // manual | device | wallpaper
   customAccentHue: 120,
+  ownHue: 150,
+  ownStrength: 100,
+  codeFont: 'round',
+  codeColor: 'fade',
+  codeTiles: false,
+  soundFiles: 'bells',
+  soundJoin: 'two',
+  soundChat: 'none',
   theme: 'system',
   font: 'system',
   textSize: 'medium',
