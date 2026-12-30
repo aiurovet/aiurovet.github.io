@@ -193,7 +193,7 @@ function onGlobalKeydown(e) {
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
   for (const [id, close] of [['qr-overlay', closeBigQr], ['ask-overlay', () => answerCard('no')], ['device-overlay', closeDevice], ['pairing-overlay', closePairing], ['blocked-overlay', () => closeCard('blocked-overlay')],
-    ['check-overlay', closeCheck], ['backup-overlay', closeBackup]]) {
+    ['check-overlay', closeCheck], ['wifi-overlay', closeWifi], ['backup-overlay', closeBackup]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }
   if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }
@@ -241,6 +241,7 @@ function showScreen(name) {
   }
   if (prev && prev !== name) focusTitle();
   state.firstShow = false;
+  if (name === 'home') refreshLastRoom();
   refreshDock();
   window.scrollTo(0, 0);
 }

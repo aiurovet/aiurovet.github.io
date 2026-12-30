@@ -32,7 +32,7 @@ def main():
         ok('a photo from someone else: a dot', r.locator('.has-news').count() == 0)
         h.click('#btn-dock-more')
         h.wait_for_timeout(450)
-        ok('the menu', h.locator('#dock-menu button:visible').count() == 5 and h.evaluate("document.activeElement.id === 'btn-copy-code'"))
+        ok('the menu', h.locator('#dock-menu button:visible').count() == 6 and h.evaluate("document.activeElement.id === 'btn-copy-code'"))
         h.keyboard.press('Escape')
         h.wait_for_selector('#dock-menu', state='hidden', timeout=3000)
         ok('  Escape closes only the menu', h.is_hidden('#dock-menu') and h.evaluate("currentScreen() === 'drop' && document.activeElement.id === 'btn-dock-more'"))

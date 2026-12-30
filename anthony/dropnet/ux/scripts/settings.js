@@ -289,6 +289,7 @@ function renderSettings() {
   $('set-autojoin').checked = sset.autoJoin;
   $('set-toasts').checked = sset.toasts;
   $('set-remcode').checked = sset.rememberCode;
+  $('set-remroom').checked = sset.rememberRoom;
   $('set-wake').checked = sset.wakeLock;
   if (!knowsMobileData()) $('data-row')?.remove();
   else $('set-data').checked = sset.dataWarning;
@@ -440,6 +441,7 @@ function loadSettings() {
   if (state.settings.wallpaper === 'custom' && !state.wallpaperData) state.settings.wallpaper = 'none';
   if (typeof state.settings.bounce !== 'boolean') state.settings.bounce = true;
   if (typeof state.settings.rememberCode !== 'boolean') state.settings.rememberCode = false;
+  if (typeof state.settings.rememberRoom !== 'boolean') state.settings.rememberRoom = true;
   if (!['home', 'drop', 'pick'].includes(state.settings.startScreen)) state.settings.startScreen = 'home';
   const sc = { ...DEFAULT_SHORTCUTS, ...(state.settings.shortcuts || {}) };
   for (const a of SHORTCUT_ACTIONS) sc[a.id] = normalizeShortcutKey(sc[a.id]) || DEFAULT_SHORTCUTS[a.id];

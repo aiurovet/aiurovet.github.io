@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '0.7';
+const VERSION = '0.8';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -151,6 +151,7 @@ const ICON_PATHS = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   home: '<path d="M4 11.5 12 4.5l8 7V19a1.5 1.5 0 0 1-1.5 1.5h-4V15h-5v5.5h-4A1.5 1.5 0 0 1 4 19z"/>',
+  wifi: '<path d="M3 9.500a13.500 13.500 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 16.500a4.500 4.500 0 0 1 6 0"/><circle cx="12" cy="19.500" r="0.800"/>',
   book: '<path d="M12 6.5C10 5 7.500 4.500 4 4.500v13.500c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2V4.500c-3.500 0-6 .5-8 2zM12 6.500V20"/>',
   undo: '<path d="M9 7 4.500 11.500 9 16M5 11.500h9a5 5 0 0 1 0 10h-2"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
@@ -241,6 +242,7 @@ const DEFAULT_SETTINGS = {
   autoJoin: true,
   toasts: true,
   rememberCode: false,
+  rememberRoom: true,
   wakeLock: true,
   dataWarning: true,
   shrinkPhotos: false,

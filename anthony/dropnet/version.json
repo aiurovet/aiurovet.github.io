@@ -1,1 +1,53 @@
-{"version": "0.7"}
+{
+ "version": "0.8",
+ "news": [
+  [
+   "0.8",
+   [
+    "DropNet tells you when there is a new version, with a small list of what is new. It waits until no room is open",
+    "Send a file to a few people: tap Options, then choose who gets it",
+    "Add a note to a file, and everyone sees it under the name",
+    "Share Wi-Fi: a QR code that puts someone on your network. It is in the More menu of a room",
+    "Open your last room again with one tap, with a new code. Files that were only for some people are left out",
+    "The browser tab shows how far a transfer is",
+    "A summary after picking up a lot: how many files, how long it took and how fast it was"
+   ]
+  ],
+  [
+   "0.7",
+   [
+    "Smoother again: opening Settings, going back, changing colors and picking up many files at once",
+    "The DropNet logo is green again, whatever accent color you choose"
+   ]
+  ],
+  [
+   "0.6",
+   [
+    "Much smoother: the glass and the glow behind it no longer slow your phone down",
+    "The glass bar is in more places: the start screen, Settings, Learn, Pick up files, the album, the drawing board and the chat",
+    "More movement: screens slide, files glide to their new place, messages pop in, and new colors spread from where you tap",
+    "The bars, the logo and your phone’s status bar follow the accent color"
+   ]
+  ],
+  [
+   "0.5",
+   [
+    "A bolder look: bigger room codes and titles, and a second color for what matters",
+    "Buttons change their shape when you press them, and the chosen one in a group grows",
+    "A blob that turns from flower to star while DropNet is connecting",
+    "Real glass for what floats, and calm, plain cards below it. Phones have less to blur, too",
+    "Corner style in Settings works again"
+   ]
+  ],
+  [
+   "0.4",
+   [
+    "A tidier DropNet: a glass bar at the bottom of a room has Add files, Chat and More, so your files are higher up",
+    "More opens the album, the drawing board, Lock room and Test connection. A dot shows when there is something new",
+    "Settings are in groups that open with a tap, and searching opens the right one",
+    "Tap the room code to copy it",
+    "The filter for kinds of files shows only for longer lists"
+   ]
+  ]
+ ]
+}

@@ -41,7 +41,7 @@ function onSharesChanged() {
 function sendOffers() {
   const conn = state.rx.conn;
   if (!guestCanShare() || !conn || !conn.open) return;
-  conn.send({ t: 'offer', files: state.offers.map((f) => ({ uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category, to: f.to || '', play: !isOnce(f), ...lifeFor(f) })) });
+  conn.send({ t: 'offer', files: state.offers.map((f) => ({ uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category, to: f.to || '', note: f.note || '', play: !isOnce(f), ...lifeFor(f) })) });
 }
 
 // The room asks for one of our files, for itself or for another guest.
@@ -73,7 +73,7 @@ function idOf(conn) {
 }
 
 function canSee(file, id) {
-  return !!id && (!file.to || file.to === id || file.ownerId === id) && meantFor(file, id);
+  return !!id && (!file.to || toList(file).includes(id) || file.ownerId === id) && meantFor(file, id);
 }
 
 function takeOffers(conn, list) {
@@ -89,7 +89,8 @@ function takeOffers(conn, list) {
     now.push({
       uid: member.map.get(raw.uid), ref: raw.uid, ownerId: member.id, from: member.name, size: raw.size,
       name: raw.name.slice(0, 255) || 'unnamed', mime: String(raw.mime || '').slice(0, 100),
-      category: byCat(raw.category).id, to: typeof raw.to === 'string' ? raw.to.slice(0, 40) : '',
+      category: byCat(raw.category).id, to: typeof raw.to === 'string' ? raw.to.slice(0, 1000) : '',
+      note: cleanNote(raw.note),
       trusted: !!(conn._pair && conn._pair.admit),
       play: raw.play === true && raw.once !== true,
       ...takeLife(raw),
@@ -123,7 +124,8 @@ function manifestFor(conn) {
     ...((f.file || f.play) && !isOnce(f) ? { play: true } : {}),
     ...lifeFor(f),
     ...(f.ownerId === id ? { own: true, ref: f.ref } : {}),
-    ...(f.to && f.to === id ? { forYou: true } : {}),
+    ...(toList(f).includes(id) ? (toList(f).length > 1 ? { some: true } : { forYou: true }) : {}),
+    ...(f.note ? { note: f.note } : {}),
   }));
 }
 
@@ -263,26 +265,85 @@ function knownPeople() {
   return [...state.members.values()].map((x) => ({ id: x.id, name: shownName(x.id, x.name) }));
 }
 
+// Everyone, or one or more people: the ids in "to" have a comma between them.
+function toList(file) {
+  return file.to ? file.to.split(',') : [];
+}
+
+function toNames(file) {
+  if (file.toPairs) return file.toName;
+  const people = knownPeople();
+  const names = toList(file).map((id) => (people.find((p) => p.id === id) || {}).name || t('Device that left'));
+  return names.length > 3 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ');
+}
+
 // Returns a picker for one of our own files, or null when there is nobody to choose from.
 function recipientPicker(file) {
   const people = knownPeople();
   if (!people.length && !file.to && !file.toPairs) return null;
-  const el = document.createElement('select');
-  el.className = 'file-cat file-to';
-  el.setAttribute('aria-label', t('Send to'));
-  const add = (value, label) => {
-    const o = document.createElement('option');
-    o.value = value;
-    o.textContent = label;
-    el.appendChild(o);
+  const several = !isGuest() || state.rx.hostHasSeveral; // an older room knows one or everyone
+  const el = document.createElement('div');
+  el.className = 'file-to';
+  const paint = () => {
+    const at = el.contains(document.activeElement) ? document.activeElement.dataset.part : '';
+    const chosen = toList(file);
+    const add = (id, label, on, pick) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (on ? ' selected' : '');
+      btn.dataset.part = 'to-' + id;
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.onclick = () => { if (!pick()) return; file.toPairs = null; paint(); onSharesChanged(); };
+      el.appendChild(btn);
+    };
+    el.replaceChildren();
+    if (file.toPairs) add('share', file.toName, true, () => false);
+    add('all', t('Everyone'), !file.to && !file.toPairs, () => { file.to = ''; return true; });
+    const known = people.map((p) => [p.id, p.name]);
+    for (const id of chosen) if (!people.some((p) => p.id === id)) known.push([id, t('Device that left')]); // stays private
+    for (const [id, name] of known) {
+      const on = chosen.includes(id);
+      add(id, name, on, () => {
+        // Taking away the last one must not show the file to everyone: that takes a tap on Everyone.
+        if (on && chosen.length === 1) return false;
+        file.to = (on ? chosen.filter((x) => x !== id) : several ? [...chosen, id] : [id]).join(',');
+        return true;
+      });
+    }
+    if (at) el.querySelector(`[data-part="${at}"]`)?.focus({ preventScroll: true });
   };
-  if (file.toPairs) add('share', file.toName);
-  add('', t('Everyone'));
-  for (const p of people) add(p.id, p.name);
-  if (file.to && !people.some((p) => p.id === file.to)) add(file.to, t('Device that left')); // stays private
-  el.value = file.toPairs ? 'share' : file.to || '';
-  el.onchange = () => { file.to = el.value; file.toPairs = null; onSharesChanged(); };
+  paint();
   return el;
+}
+
+/* A note that is shown under the name */
+
+const NOTE_MAX = 120;
+
+function cleanNote(text) {
+  return typeof text === 'string' ? text.replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX) : '';
+}
+
+function noteBox(file) {
+  const el = document.createElement('input');
+  el.className = 'text-input';
+  el.maxLength = NOTE_MAX;
+  el.autocomplete = 'off';
+  el.placeholder = t('Add a short note');
+  el.value = file.note || '';
+  el.onkeydown = (e) => { if (e.key === 'Enter') el.blur(); };
+  el.onchange = () => { file.note = cleanNote(el.value); onSharesChanged(); };
+  return el;
+}
+
+function showNote(row, note) {
+  if (!note) return;
+  const el = document.createElement('div');
+  el.className = 'file-note';
+  el.dir = 'auto';
+  el.textContent = note;
+  row.querySelector('.file-name').after(el);
 }
 
 /* Picking several files */

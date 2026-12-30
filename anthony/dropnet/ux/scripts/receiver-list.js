@@ -159,7 +159,7 @@ function buildRxList() {
       : paused ? `${t('Paused')} \u00b7 ${formatSize(paused.received)} / ${formatSize(f.size)}`
       : requested ? t('Starting transfer\u2026')
       : f.own ? offerStatus(f)
-      : [formatSize(f.size), f.from ? t('from {name}', { name: state.live ? shownName(f.ownerId, f.from) : f.from }) : '', f.forYou || (state.live && f.to) ? t('Only for you') : '', lifeText(f)].filter(Boolean).join(' \u00b7 ');
+      : [formatSize(f.size), f.from ? t('from {name}', { name: state.live ? shownName(f.ownerId, f.from) : f.from }) : '', f.some || toList(f).length > 1 ? t('Not for everyone in the room') : f.forYou || (state.live && f.to) ? t('Only for you') : '', lifeText(f)].filter(Boolean).join(' \u00b7 ');
     const isLast = cancelling || (active && active.finishing);
     row.innerHTML = `
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
@@ -170,6 +170,7 @@ function buildRxList() {
       </div>
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;
+    showNote(row, f.note);
     fillIcon(row, f);
     const sent = f.own && state.offers.find((x) => x.uid === f.ref);
     if (sent && sent.goodFor) row.querySelector('.file-sub').after(goodMark([...sent.goodFor].join(', ')));
@@ -180,7 +181,7 @@ function buildRxList() {
       const mine = state.offers.find((x) => x.uid === f.ref);
       btn.className = 'file-x';
       if (mine) {
-        fileOptions(row, mine, () => [['Name', nameBox(mine)], ['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
+        fileOptions(row, mine, () => [['Name', nameBox(mine)], ['Note', noteBox(mine)], ['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
       }
       btn.textContent = '\u2715';
       btn.setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
@@ -281,6 +282,7 @@ function resetReceiver() {
   rx.seen = new Set();
   rx.people = [];
   rx.hostCanTake = false;
+  rx.hostHasSeveral = false;
   rx.hostHasPreviews = false;
   rx.hostHasVoice = false;
   rx.hostHasExtras = false;

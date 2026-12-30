@@ -19,7 +19,8 @@ function countTotal() {
   const known = rx.files.filter((f) => busy.has(f.uid));
   const batch = rx.batch || (rx.batch = { uids: new Set(), samples: [], told: 0, over: 0 });
   const running = [...busy].some((x) => x !== null && x !== undefined);
-  if (running && batch.over) { batch.uids.clear(); batch.over = 0; } // the next batch
+  if (running && batch.over) { batch.uids.clear(); batch.over = batch.start = 0; } // the next batch
+  if (running && !batch.start) batch.start = Date.now();
   for (const f of known) batch.uids.add(f.uid);
   if (!batch.over) for (const uid of batch.uids) if (!busy.has(uid) && !rx.saves.has(uid)) batch.uids.delete(uid); // cancelled, paused or failed
   const files = rx.files.filter((f) => batch.uids.has(f.uid));
@@ -46,8 +47,10 @@ function refreshTotal() {
   const { rx } = state;
   const sum = countTotal();
   const { batch } = rx;
+  batch.sum = sum;
   if (!sum.running && !batch.over) {
     batch.over = Date.now();
+    if (batch.start) showDone(sum, batch.over - batch.start);
     if (sum.all > 1) setTimeout(refreshTotal, TOTAL_STAYS_MS + 50);
   }
   const show = sum.all > 1 && (sum.running || Date.now() - batch.over < TOTAL_STAYS_MS);

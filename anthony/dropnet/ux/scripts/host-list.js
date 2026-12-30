@@ -55,10 +55,16 @@ function fileOptions(row, file, controls) {
   const fill = () => {
     for (const [name, el] of controls()) {
       if (!el) continue;
-      const label = document.createElement('label');
+      const group = el.tagName === 'DIV'; // several buttons, so not a label
+      const label = document.createElement(group ? 'div' : 'label');
+      if (group) {
+        label.className = 'file-option';
+        el.setAttribute('role', 'group');
+        el.setAttribute('aria-label', t(name));
+      }
       const text = document.createElement('span');
       text.textContent = t(name);
-      el.removeAttribute('aria-label');
+      if (!group) el.removeAttribute('aria-label');
       el.dataset.part = name;
       label.append(text, el);
       box.appendChild(label);
@@ -80,7 +86,7 @@ function fileOptions(row, file, controls) {
 
 // Whatever differs from the usual, so it is seen without opening Options.
 function optionsText(file) {
-  const to = file.toPairs ? `\u2192 ${file.toName}` : file.to ? '\u2192 ' + ((knownPeople().find((p) => p.id === file.to) || {}).name || t('Device that left')) : '';
+  const to = file.toPairs || file.to ? `\u2192 ${toNames(file)}` : '';
   const life = lifeText(file) || (file.life ? t(LIVES.find((x) => x[0] === file.life)[1]) : '');
   return [to, life].filter(Boolean);
 }
@@ -106,10 +112,11 @@ function buildDropList() {
       </div>
       <button class="file-x" onclick="Main.onRemoveFile(${f.uid});" aria-label="${t('Remove')}">&#10005;</button>`;
     row.querySelector('.file-name').textContent = f.name;
+    showNote(row, f.note);
     fillIcon(row, f);
     if (f.goodFor) row.querySelector('.file-sub').after(goodMark([...f.goodFor].join(', ')));
     row.querySelector('.file-x').setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
-    fileOptions(row, f, () => [['Name', nameBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
+    fileOptions(row, f, () => [['Name', nameBox(f)], ['Note', noteBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
     list.appendChild(row);
   }
   renderDropTexts();
@@ -173,6 +180,7 @@ function onHostFilesChanged() {
   renderChips('drop-chips', state.files, state.filter);
   renderDropList();
   if (state.live) broadcastManifest();
+  keepRoom();
 }
 
 function renderDropTexts() {

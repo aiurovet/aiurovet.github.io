@@ -139,6 +139,7 @@ function onRxData(msg) {
       rx.pair = null;
       if (compareVersions(/^\d+(\.\d+)*$/.test(msg.version) ? msg.version : '0', '0.2.93') < 0) rx.conn.send(myProfile()); // it did not wait for the name
       rx.hostCanTake = /^\d+(\.\d+)*$/.test(msg.version) && compareVersions(msg.version, '0.2.66') >= 0;
+      rx.hostHasSeveral = rx.hostCanTake && compareVersions(msg.version, '0.8') >= 0;
       rx.hostHasPreviews = rx.hostCanTake && compareVersions(msg.version, '0.2.68') >= 0;
       rx.hostHasVoice = rx.hostCanTake && compareVersions(msg.version, '0.2.78') >= 0;
       rx.hostHasExtras = rx.hostCanTake && compareVersions(msg.version, EXTRAS_SINCE) >= 0;
@@ -265,7 +266,7 @@ function onRxData(msg) {
       setBrowseStatus('');
       const others = () => rx.files.filter((f) => !f.own).length;
       const prevCount = others();
-      rx.files = keepPicked(rx.files, (Array.isArray(msg.files) ? msg.files : []).map((f) => ({ ...f, ...takeLife(f) })));
+      rx.files = keepPicked(rx.files, (Array.isArray(msg.files) ? msg.files : []).map((f) => ({ ...f, note: cleanNote(f.note), ...takeLife(f) })));
       rx.people = (Array.isArray(msg.people) ? msg.people : []).filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string');
       rx.texts = (Array.isArray(msg.texts) ? msg.texts : []).filter((x) => x && typeof x.text === 'string');
       rx.queue = rx.queue.filter((q) => rx.files.some((f) => f.uid === q.uid));

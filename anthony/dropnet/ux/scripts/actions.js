@@ -412,6 +412,8 @@ const Main = {
         try { localStorage.setItem('dropnet-last-code', state.code); } catch (err) { /* ignore */ }
         requestWakeLock();
         roomOpened(code);
+        lastRoom.stored = null;
+        keepRoom();
         if (state.settings.autoCopyCode) {
           try { await navigator.clipboard.writeText(state.code); toast(t('Room is open - code copied')); }
           catch (err) { toast(t('Room is open - share the code or link')); }
@@ -772,6 +774,12 @@ const Main = {
   onChangeRememberCode(on) {
     state.settings.rememberCode = on;
     saveSettings();
+  },
+
+  onChangeRememberRoom(on) {
+    state.settings.rememberRoom = on;
+    saveSettings();
+    if (on) keepRoom(); else forgetLastRoom();
   },
 
   onChangeDataWarning(on) {

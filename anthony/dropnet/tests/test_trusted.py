@@ -26,7 +26,7 @@ def main():
     with Lab() as lab:
         ok = lab.check
         h, m = lab.page('Computer'), lab.page('Phone')
-        ok('not on the home screen', h.is_hidden('#trusted-list') and h.is_hidden('#trusted-empty') and h.locator('#screen-home .card').count() == 2)
+        ok('not on the home screen', h.is_hidden('#trusted-list') and h.is_hidden('#trusted-empty') and h.locator('#screen-home .card:visible').count() == 2)
         trusted(h)
         ok('empty at first, and says what to do', h.is_visible('#trusted-empty') and 'Show QR code' in h.inner_text('#trusted-empty'))
         ok('nothing about people is left', not any(x in h.inner_text('body') for x in ('Invite', 'Your profile', 'Group', 'clipboard card')) and h.evaluate("['call-bar', 'person-overlay', 'home-me', 'clip-card', 'dm-actions', 'video-stage'].every((x) => !$(x))"))

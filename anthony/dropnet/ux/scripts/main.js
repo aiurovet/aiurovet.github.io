@@ -214,6 +214,8 @@ function init() {
   installLearn();
   installShapes();
   installMotion();
+  installUpdates();
+  setInterval(refreshTitle, 1000);
   installDock();
   installLaunch();
   $('app-bar-title').addEventListener('click', tapIcon);
