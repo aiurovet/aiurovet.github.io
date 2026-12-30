@@ -322,6 +322,7 @@ function refuse(conn, how) {
 }
 
 function onHostConnection(conn) {
+  watchJoin(conn);
   // A returning device proves itself over the encrypted channel; everyone else needs approval.
   let waiting = !!(conn.metadata && conn.metadata.rejoin);
   const ask = () => { if (waiting) { waiting = false; if (state.live) newcomer(); } };

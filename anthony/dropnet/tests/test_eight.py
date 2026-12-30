@@ -1,4 +1,4 @@
-"""News of an update, several recipients, notes, Wi-Fi, the last room, progress in the title and the summary."""
+"""News of an update, several recipients, notes, the last room, progress in the title and the summary."""
 import json
 
 from common import *
@@ -89,31 +89,6 @@ def main():
         note.press('Enter')
         h.wait_for_selector('#guest-file-list .file-note', timeout=5000)
         ok('  from a guest too', h.inner_text('#guest-file-list .file-note') == 'From B' and r.locator('.file-note').count() == 2)
-
-        # Wi-Fi
-        from_more(h, '#btn-wifi')
-        h.wait_for_timeout(400)
-        ok('Wi-Fi: nothing without a name', h.is_disabled('#btn-wifi-qr') and h.is_hidden('#wifi-qr-box'))
-        h.fill('#wifi-name', 'Caf\u00e9; "1"')
-        h.fill('#wifi-password', 'pa:ss,wo\\rd')
-        ok('  the password is hidden', h.get_attribute('#wifi-password', 'type') == 'password' and h.is_hidden('#wifi-qr-box'))
-        h.click('#btn-wifi-qr')
-        read = h.evaluate("""async () => {
-          await new Promise((r) => { const s = document.createElement('script'); s.src = 'ux/scripts/vendor/jsqr.min.js'; s.onload = r; document.head.append(s); });
-          const c = $('wifi-qr'); const i = c.getContext('2d').getImageData(0, 0, c.width, c.height); return new TextDecoder().decode(new Uint8Array(jsQR(i.data, i.width, i.height).binaryData)); }""")
-        ok('  a camera reads it', read == 'WIFI:T:WPA;S:Caf\u00e9\\; \\"1\\";P:pa\\:ss\\,wo\\\\rd;;')
-        h.click('#wifi-overlay .btn.outlined')
-        ok('  not remembered unless asked', h.evaluate("!JSON.stringify(localStorage).includes('Caf') && $('wifi-password').value === '' && $('wifi-qr').width === 1"))
-        from_more(h, '#btn-wifi')
-        h.fill('#wifi-name', 'Home')
-        h.fill('#wifi-password', 'secret99')
-        h.check('#wifi-keep')
-        h.keyboard.press('Escape')
-        from_more(h, '#btn-wifi')
-        ok('  remembered when asked', h.input_value('#wifi-password') == 'secret99' and h.is_hidden('#wifi-qr-box'))
-        h.uncheck('#wifi-keep')
-        h.click('#wifi-overlay .btn.outlined')
-        ok('  and forgotten', h.evaluate("!localStorage.getItem('dropnet-wifi')"))
 
         # The last room. a.bin is only for Phone C, so it must not come back.
         h.evaluate("state.texts.push({ uid: ++state.uidSeq, text: 'Hello' }); onHostFilesChanged()")

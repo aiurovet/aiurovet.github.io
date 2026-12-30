@@ -3125,3 +3125,46 @@ html:not([data-glass="on"]) .done-card { background: var(--bar); }
 .done-text span { display: block; font-variant-numeric: tabular-nums; }
 .done-text span + span { color: var(--on-surface-variant); font-size: 0.9em; }
 body:has(.done-card:not([hidden])) .toast { bottom: 13.5em; }
+
+/* EASY WI-FI (see wifi.js) */
+#scan-overlay { z-index: 132; }
+#wifi-overlay .text-input { margin: 0; }
+#btn-wifi-list::after { content: '\25BE' !important; display: inline-block; position: static; transition: transform 320ms var(--spring); }
+html[data-glass] #btn-wifi-list.btn::after { background: none; border: none; opacity: 1; }
+#btn-wifi-list[aria-expanded="true"]::after { transform: rotate(180deg); }
+.wifi-line .btn { margin: 0; min-width: 3.4em; padding-inline: 1em; }
+.wifi-saved { background: var(--surface-container-highest); border-radius: 1.4em; margin-top: 0.4em; overflow: hidden; }
+.wifi-row { align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent); display: flex; padding-inline-end: 0.4em; }
+.wifi-pick { background: none; border: none; color: inherit; cursor: pointer; flex: 1; font: inherit; min-height: 3em; min-width: 0; overflow-wrap: anywhere; padding: 0.7em 1.1em; text-align: start; }
+.wifi-pick:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.wifi-add { color: var(--primary); font-weight: 600; width: 100%; }
+.wifi-fill { display: flex; flex-wrap: wrap; gap: 0.5em; }
+#wifi-overlay .wifi-fill .btn { flex: 1 1 9em; margin: 0; }
+.wifi-warn { background: var(--tertiary-container); border-radius: 1em; color: var(--on-tertiary-container); margin: 0.6em 0 0; padding: 0.7em 1em; }
+#wifi-overlay .wifi-keep { margin: 0.9em 0 0; }
+#wifi-overlay .join-request-actions { margin-top: 1.2em; }
+#wifi-show { text-align: center; }
+#wifi-show .segmented { margin: 0.9em 0; }
+#wifi-qr { display: block; margin: 0 auto; }
+#wifi-shown { display: block; font-size: 1.25em; margin-top: 0.6em; overflow-wrap: anywhere; }
+#wifi-shown.is-code { letter-spacing: 0.2em; }
+#btn-wifi-letters { margin-top: 0.8em; }
+.wifi-spelled { display: flex; flex-wrap: wrap; font-family: ui-monospace, 'Roboto Mono', Consolas, monospace; font-size: 1.7em; gap: 0.18em; margin: 0.3em 0 0.8em; text-align: center; }
+.wifi-spelled span { background: var(--surface-container-highest); border-radius: 0.25em; min-width: 1.15em; padding: 0.1em 0.12em; }
+.wifi-spelled .is-digit { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
+.wifi-spelled .is-mark { color: var(--tertiary); font-weight: 700; }
+#wifi-letters { text-align: start; }
+.wifi-hint { align-items: start; background: var(--tertiary-container); border-radius: 1.6em; color: var(--on-tertiary-container); display: flex; gap: 0.6em; margin: 0.4em 0 1em; padding: 1em; }
+.wifi-hint[hidden] { display: none; }
+.wifi-hint > div { flex: 1; min-width: 0; }
+.wifi-hint p { font-size: 0.92em; margin: 0.25em 0 0.7em; }
+.wifi-hint .file-x { color: inherit; }
+html[data-glass="on"] .join-request-overlay .join-request-card.card { background-color: color-mix(in srgb, var(--surface) 80%, transparent) !important; }
+html[data-glass] #wifi-show .segmented { background: none; border: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-glass] #wifi-show .segmented::before, html[data-glass] #wifi-show .segmented::after { content: none; }
+html[data-glass] #wifi-show .segmented button::before { background: color-mix(in srgb, currentColor 18%, transparent); border: none; border-radius: 50%; display: inline-block; height: 1.5em; inset: auto; line-height: 1.5; margin-inline-end: 0.5em; opacity: 1; position: static; width: 1.5em; }
+html[data-glass] #wifi-show #btn-wifi-step1::before { content: '1' !important; }
+html[data-glass] #wifi-show #btn-wifi-step2::before { content: '2' !important; }
+html[data-glass] #wifi-show .segmented { flex-wrap: nowrap; }
+html[data-glass] #wifi-show .segmented button { flex: 1 1 0; line-height: 1.25; padding: 0.7em 0.5em; }
+html[data-glass="on"] .join-request-card .text-input { background: color-mix(in srgb, var(--surface-container-highest) 75%, transparent); border: 1px solid color-mix(in srgb, var(--outline) 55%, transparent); }

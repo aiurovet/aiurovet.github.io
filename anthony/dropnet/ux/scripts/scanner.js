@@ -10,6 +10,7 @@
 /* RECEIVER: QR SCANNER */
 
 const scan = { stream: null, timer: null, run: 0 };
+const QR_TRIES = [1000, 1600, 600];         // the longest side at which a picture is searched
 
 function loadScript(src) {
   return new Promise((resolve, reject) => {
@@ -52,7 +53,30 @@ async function makeQrReader() {
   };
 }
 
-async function startScan() {
+// The text of the QR code in a photo or a screenshot, or '' when there is none.
+async function qrInPicture(file) {
+  if (!window.jsQR) await loadScript('ux/scripts/vendor/jsqr.min.js?v=' + VERSION);
+  const pic = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  try {
+    for (const side of QR_TRIES) {
+      const k = Math.min(1, side / Math.max(pic.width, pic.height));
+      canvas.width = Math.max(1, Math.round(pic.width * k));
+      canvas.height = Math.max(1, Math.round(pic.height * k));
+      ctx.fillStyle = '#ffffff'; // behind a see-through picture
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(pic, 0, 0, canvas.width, canvas.height);
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const hit = window.jsQR(img.data, img.width, img.height);
+      if (hit && hit.data) return hit.data;
+    }
+  } finally { pic.close(); }
+  return '';
+}
+
+// "take" gets the text of another kind of code. It returns '' when it could use it, or else what to say.
+async function startScan(take) {
   stopScan();
   const run = scan.run;
   const ov = $('scan-overlay');
@@ -72,6 +96,13 @@ async function startScan() {
       let text = '';
       try { if (video.videoWidth) text = await read(video); } catch (err) { /* try the next frame */ }
       if (run !== scan.run) return;
+      if (typeof take === 'function') {
+        const why = text ? take(text) : null;
+        if (why === '') { stopScan(); return; }
+        if (why) $('scan-status').textContent = why;
+        scan.timer = setTimeout(tick, 150);
+        return;
+      }
       const ticket = ticketFrom(text);
       const code = codeFromQr(text);
       if (ticket || code) {

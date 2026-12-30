@@ -508,7 +508,8 @@ const Main = {
       renderRxList();
     } catch (err) {
       hideJoinWaitOverlay();
-      setPickStatus(describePeerError(err), true);
+      const apart = err && err.type === 'network' && !serviceTrouble(err);
+      setPickStatus(describePeerError(err) + (apart ? '. ' + t('Ask the other person to tap More, then Share Wi-Fi') : ''), true);
     } finally {
       $('btn-join').disabled = false;
       showBlob('pick-blob', false);

@@ -56,6 +56,7 @@ function noteRoomNetwork(conn) {
     if (conn._network === kind) return;
     conn._network = kind;
     if (kind === 'other') toast(t('{name} is on another network. Sharing may be slower', { name: sendName(conn) }), true);
+    if (state.live && kind === 'other') offerWifi();
     if (state.live) renderDevices();
     else $('net-note').hidden = kind !== 'other';
   });
