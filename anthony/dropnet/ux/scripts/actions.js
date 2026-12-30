@@ -605,7 +605,7 @@ const Main = {
     state.settings.accentSource = 'manual';
     saveSettings();
     spreadColors(() => {
-      applySettings();
+      applySettings(true);
       renderSettings();
     });
   },
@@ -618,7 +618,7 @@ const Main = {
     state.settings[prop] = value;
     saveSettings();
     const show = () => {
-      applySettings();
+      applySettings(prop !== 'lang');
       renderSettings();
     };
     if (prop === 'theme') spreadColors(show); else show();

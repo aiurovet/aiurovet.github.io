@@ -356,8 +356,7 @@ function renderSettings() {
     if (!sec) continue;
     let sectionHas = false;
     sec.querySelectorAll('.settings-card').forEach((card) => {
-      const text = settingCardText(card).replace(/\s+/g, ' ');
-      const match = !q || text.includes(q);
+      const match = !q || settingCardText(card).replace(/\s+/g, ' ').includes(q);
       card.hidden = searching ? !match : false;
       if (card.classList.contains('settings-group')) openGroup(card, searching && match, searching);
       if (match) { visibleCount++; sectionHas = true; }
@@ -365,8 +364,7 @@ function renderSettings() {
     // also include non-card about/help blocks in search
     sec.querySelectorAll('.about-card, details.collapsible').forEach((el) => {
       if (el.classList.contains('settings-card')) return;
-      const text = settingCardText(el).replace(/\s+/g, ' ');
-      const match = !q || text.includes(q);
+      const match = !q || settingCardText(el).replace(/\s+/g, ' ').includes(q);
       el.hidden = searching ? !match : false;
       if (match) { visibleCount++; sectionHas = true; }
     });

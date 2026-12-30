@@ -52,18 +52,21 @@ function fileOptions(row, file, controls) {
   btn.dataset.part = 'options';
   const box = document.createElement('div');
   box.className = 'file-options';
-  for (const [name, el] of controls) {
-    if (!el) continue;
-    const label = document.createElement('label');
-    const text = document.createElement('span');
-    text.textContent = t(name);
-    el.removeAttribute('aria-label');
-    el.dataset.part = name;
-    label.append(text, el);
-    box.appendChild(label);
-  }
+  const fill = () => {
+    for (const [name, el] of controls()) {
+      if (!el) continue;
+      const label = document.createElement('label');
+      const text = document.createElement('span');
+      text.textContent = t(name);
+      el.removeAttribute('aria-label');
+      el.dataset.part = name;
+      label.append(text, el);
+      box.appendChild(label);
+    }
+  };
   const show = () => {
     const on = openOptions.has(file.uid);
+    if (on && !box.childElementCount) fill();
     box.hidden = !on;
     btn.setAttribute('aria-expanded', String(on));
     btn.classList.toggle('saved', on);
@@ -106,7 +109,7 @@ function buildDropList() {
     fillIcon(row, f);
     if (f.goodFor) row.querySelector('.file-sub').after(goodMark([...f.goodFor].join(', ')));
     row.querySelector('.file-x').setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
-    fileOptions(row, f, [['Name', nameBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
+    fileOptions(row, f, () => [['Name', nameBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
     list.appendChild(row);
   }
   renderDropTexts();

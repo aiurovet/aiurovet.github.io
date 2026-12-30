@@ -231,7 +231,7 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : `<img class="app-bar-logo" src="${logoSrc()}" alt=""><span>DropNet</span>`;
+    : `<img class="app-bar-logo" src="ux/images/dropnet.svg?v=${VERSION}" alt=""><span>DropNet</span>`;
   if (name === 'home') endShare();
   $('btn-close').hidden = name === 'home';
   $('btn-settings').hidden = ['home', 'learn', 'settings'].includes(name); // there it is in the bar

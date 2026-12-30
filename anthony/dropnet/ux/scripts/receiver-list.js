@@ -93,7 +93,11 @@ function offerStatus(f) {
 }
 
 function updateRxProgress(act) {
-  refreshTotal();
+  const now = performance.now();
+  if (now - rxDraw.total > 120) {
+    rxDraw.total = now;
+    refreshTotal();
+  }
   const row = rxListEl().querySelector(`[data-uid="${act.uid}"]`);
   if (!row || !act) return;
   const fill = row.querySelector('.progress-fill');
@@ -114,11 +118,11 @@ function nameOf(uid) {
 }
 
 // Many small files arrive faster than anyone can read: then the list is made anew a few times a second, not for each.
-const rxDraw = { at: 0, timer: 0 };
+const rxDraw = { at: 0, timer: 0, total: 0 };
 
 function renderRxList() {
   if (rxDraw.timer) return;
-  const wait = state.rx.queue.length > 5 ? 160 - (performance.now() - rxDraw.at) : 0;
+  const wait = state.rx.queue.length > 5 ? 300 - (performance.now() - rxDraw.at) : 0;
   if (wait > 0) rxDraw.timer = setTimeout(drawRxList, wait); else drawRxList();
 }
 
@@ -176,7 +180,7 @@ function buildRxList() {
       const mine = state.offers.find((x) => x.uid === f.ref);
       btn.className = 'file-x';
       if (mine) {
-        fileOptions(row, mine, [['Name', nameBox(mine)], ['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
+        fileOptions(row, mine, () => [['Name', nameBox(mine)], ['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
       }
       btn.textContent = '\u2715';
       btn.setAttribute('aria-label', `${t('Remove')}: ${f.name}`);

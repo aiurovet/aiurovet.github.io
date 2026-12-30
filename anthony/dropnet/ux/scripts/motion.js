@@ -43,7 +43,7 @@ function slideScreen(name, prev) {
 
 function rowPlaces(list) {
   const rows = list.children;
-  if (!motionOn() || !list.offsetParent || rows.length > 80) return null;
+  if (!motionOn() || rows.length > 80 || (list !== $('drop-file-list') && state.rx.queue.length > 5) || !list.offsetParent) return null;
   return new Map([...rows].map((x) => [x.dataset.uid, x.getBoundingClientRect().top]));
 }
 
@@ -93,21 +93,6 @@ function spreadColors(change) {
   document.startViewTransition(change).ready.then(() => {
     document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 560, easing: 'cubic-bezier(0.3, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' });
   }).catch(() => {}); // another tap came first
-}
-
-// The logo in the app and on the tab wears the chosen color.
-function logoSrc() {
-  const { hue, chroma } = getActiveAccent();
-  const c = chroma == null ? 1 : chroma;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect x="4" y="4" width="88" height="88" rx="24" fill="hsl(${hue},${100 * c}%,${c ? 25 : 30}%)"/><path d="M48 23v26M35 40l13 13 13-13" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M26 73h44" stroke="hsl(${hue},${70 * c}%,80%)" stroke-width="9" stroke-linecap="round"/></svg>`;
-  return 'data:image/svg+xml,' + encodeURIComponent(svg);
-}
-
-function tintLogo(surface) {
-  const src = logoSrc();
-  for (const x of document.querySelectorAll('.app-bar-logo, .intro-logo img')) x.src = src;
-  document.querySelector('link[rel="shortcut icon"]').href = src;
-  document.querySelector('meta[name="theme-color"]').content = surface;
 }
 
 /* START */

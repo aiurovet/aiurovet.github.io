@@ -116,9 +116,9 @@ function getActiveAccent() {
   return ACCENTS.find((a) => a.id === sset.accent) || ACCENTS[0];
 }
 
-function applySettings() {
+function applySettings(onlyLook) {
   const sset = state.settings;
-  I18N.apply(sset.lang);
+  if (!onlyLook) I18N.apply(sset.lang);
   if (sset.wallpaper === 'custom' && !state.wallpaperData) sset.wallpaper = 'none';
   const accent = getActiveAccent();
   const h = accent.hue;
@@ -138,7 +138,7 @@ function applySettings() {
   html.dataset.compact = sset.compactList ? 'on' : 'off';
   const rootStyle = html.style;
   const palette = buildPalette(accent, dark);
-  tintLogo(palette['--surface-container']);
+  document.querySelector('meta[name="theme-color"]').content = palette['--surface-container'];
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
   rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
   const [frost, body] = { soft: ['14px', '68%'], deep: ['24px', '56%'], ultra: ['38px', '44%'] }[sset.glass] || ['14px', '68%'];

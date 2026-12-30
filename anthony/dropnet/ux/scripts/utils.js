@@ -146,11 +146,13 @@ function closeBigQr() {
 function toast(text, force) {
   if (!state.settings.toasts && !force) return;
   const el = $('toast');
-  el.textContent = text;
-  el.hidden = false;
-  el.style.animation = 'none';
-  void el.offsetWidth; // restart animation
-  el.style.animation = '';
+  const same = !el.hidden && el.textContent === text;
+  if (!same) {
+    el.textContent = text;
+    if (!el.hidden) for (const x of el.getAnimations()) x.cancel();
+    if (!el.hidden && motionOn()) el.animate([{ opacity: 0.4, transform: 'translateX(-50%) scale(0.94)' }, { opacity: 1, transform: 'translateX(-50%)' }], 200);
+    el.hidden = false;
+  }
   clearTimeout(state.toastTimer);
   state.toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
 }
