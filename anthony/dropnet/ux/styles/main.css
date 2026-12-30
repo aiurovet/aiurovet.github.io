@@ -3303,7 +3303,8 @@ html { overflow-x: clip; } /* so that body cuts off what is beside it, not only 
 .sheet-title b { display: block; font-size: 1.1em; overflow-wrap: anywhere; }
 .sheet-title small { color: var(--on-surface-variant); }
 #sheet-picture { align-items: center; background: var(--surface-container); border-radius: 1.4em; display: flex; justify-content: center; margin-bottom: 1em; overflow: hidden; }
-#sheet-picture img { display: block; max-height: 30vh; max-width: 100%; }
+#sheet-picture { height: 30vh; }
+#sheet-picture :is(img, canvas) { display: block; height: 100%; object-fit: contain; width: 100%; }
 #sheet-picture.is-icon { color: var(--primary); font-size: 2.6em; height: 2em; border-radius: 0.55em; margin-bottom: 0.4em; }
 .sheet-card .file-options { gap: 0.8em; padding: 0; }
 .sheet-card .btn.danger { margin: 1.1em 0 0; width: 100%; }
@@ -3393,3 +3394,9 @@ html[data-wallpaper="on"] .settings-page-head { background: color-mix(in srgb, v
 /* From right to left: the knob stays in its switch, and the mark under the chosen button */
 .switch-thumb { left: 0; right: auto; }
 [dir="rtl"] #dock-pill { left: 0; right: auto; }
+
+/* The options panel only slides: nothing behind it is blurred, and nothing in it is see-through. */
+.file-sheet { transition: none; }
+.file-sheet .join-request-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / 0.45); transition: none; }
+#file-sheet.join-request-overlay .sheet-card.card, html[data-bounce="on"] #file-sheet.join-request-overlay .sheet-card.card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface) !important; box-shadow: none; contain: layout paint; opacity: 1; transform: none; transition: none; will-change: transform; }
+

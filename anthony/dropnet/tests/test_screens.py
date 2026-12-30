@@ -77,7 +77,7 @@ def main():
         # Options
         h.wait_for_function("state.files[0].thumb", timeout=8000)
         h.locator('#drop-file-list .file-more').first.click()
-        h.wait_for_function("(document.querySelector('#sheet-picture img') || {}).naturalWidth === 900", timeout=5000)
+        h.wait_for_function("(document.querySelector('#sheet-picture canvas') || {}).width === 1000", timeout=5000)
         ok('options in a panel, with a big picture', h.is_visible('#file-sheet') and h.inner_text('#sheet-name') == 'sea.jpg')
         h.wait_for_timeout(500)
         ok('  at the bottom', h.evaluate("Math.abs(document.querySelector('.sheet-card').getBoundingClientRect().bottom - innerHeight) < 2"))

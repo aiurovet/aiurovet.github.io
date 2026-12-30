@@ -11,7 +11,7 @@
 
 // The lists say what can be set for each file; here it is shown for the one in openOptions.
 const optionMakers = new Map();             // uid -> { file, controls }
-const sheet = { uid: null, url: '' };
+const sheet = { uid: null };
 
 function sheetFile() {
   const made = optionMakers.get([...openOptions][0]);
@@ -26,7 +26,11 @@ function openSheet(uid) {
   if ($('file-sheet').hidden) return;
   $('btn-sheet-close').focus({ preventScroll: true });
   haptic([8]);
-  if (motionOn()) $('file-sheet').querySelector('.sheet-card').animate([{ transform: 'translateY(70%)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.2, 1, 0.3, 1)' });
+  if (!motionOn()) { showWholePicture(); return; }
+  calmGlow();
+  const card = $('file-sheet').querySelector('.sheet-card');
+  $('file-sheet').querySelector('.join-request-scrim').animate([{ opacity: 0 }, { opacity: 1 }], 200);
+  card.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' }).finished.then(showWholePicture, () => {});
 }
 
 function closeSheet() {
@@ -47,8 +51,6 @@ function refreshSheet() {
   if (!made) {
     openOptions.clear();
     sheet.uid = null;
-    URL.revokeObjectURL(sheet.url);
-    sheet.url = '';
     if (!$('file-sheet').hidden) closeCard('file-sheet');
     $('sheet-options').replaceChildren();
     return;
@@ -76,21 +78,33 @@ function refreshSheet() {
 }
 
 function showSheetPicture(file) {
-  URL.revokeObjectURL(sheet.url);
-  sheet.url = '';
   const box = $('sheet-picture');
   const thumb = thumbOf(file);
-  const whole = file.file && file.category === 'images' && file.size < 30 * 1024 * 1024 && thumb;
   box.classList.toggle('is-icon', !thumb);
   if (!thumb) { box.innerHTML = icon(byCat(file.category).icon); return; }
   const img = new Image();
   img.alt = '';
-  if (whole) {
-    sheet.url = URL.createObjectURL(file.file);
-    img.onerror = () => { img.onerror = null; img.src = thumb; };
-  }
-  img.src = whole ? sheet.url : thumb;
+  img.src = thumb;
   box.replaceChildren(img);
+}
+
+// The small one is there at once. The whole photo is made ready at the side, when nothing moves any more.
+async function showWholePicture() {
+  const made = sheetFile();
+  const img = $('sheet-picture').querySelector('img');
+  if (!made || !img) return;
+  const { file } = made;
+  if (!file.file || file.category !== 'images' || file.size > 30 * 1024 * 1024) return;
+  const bitmap = await createImageBitmap(file.file, { resizeWidth: 1000, resizeQuality: 'medium' }).catch(() => null);
+  if (!bitmap) return;
+  if (sheet.uid === file.uid && img.isConnected) {
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    img.replaceWith(canvas);
+  }
+  bitmap.close();
 }
 
 function fillOptions(box, controls) {
