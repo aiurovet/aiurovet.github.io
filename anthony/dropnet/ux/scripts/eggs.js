@@ -55,7 +55,7 @@ function eggNote(from, to, at, dur, vol = 0.06, type = 'triangle') {
 
 const TRUCK_TAPS = 7;
 const TRUCK_BACK_MS = 20000;                // Drop files never stays shut longer than this
-const TRUCK = `<img class="egg-cargo" src="ux/images/dropnet.svg?v=${VERSION}" alt="">
+const TRUCK = () => `<img class="egg-cargo" src="${logoSrc()}" alt="">
   <svg viewBox="0 0 132 74" aria-hidden="true">
     <path d="M4 30h68v28H4z" fill="#d9822b"/><path d="M4 30h68v6H4z" fill="#f0a04b"/><path d="M20 38v18M38 38v18M56 38v18" stroke="#a85f17" stroke-width="2.500"/>
     <path d="M76 16h26c3 0 5 1 7 4l13 19c1 2 2 4 2 6v13H76z" fill="#2f6fde"/><path d="M84 23h17l10 15H84z" fill="#d7ebff"/><path d="M117 44h7v6h-7z" fill="#ffe27a"/>
@@ -79,7 +79,7 @@ async function loadTruck(logo) {
   truck.timer = setTimeout(() => iconBack('Wrong address. Returned to sender.'), TRUCK_BACK_MS);
   if (motionOn()) {
     const box = logo.getBoundingClientRect();
-    const el = truck.el = eggAdd('egg-truck', TRUCK);
+    const el = truck.el = eggAdd('egg-truck', TRUCK());
     const cargo = el.querySelector('.egg-cargo');
     el.style.left = box.left + box.width / 2 - 38 + 'px';
     el.style.top = box.bottom + 46 + 'px';
@@ -116,7 +116,7 @@ function dropIsGone() {
 }
 
 async function truckPast() {
-  const el = truck.el = eggAdd('egg-truck is-moving is-chase', TRUCK, 'button');
+  const el = truck.el = eggAdd('egg-truck is-moving is-chase', TRUCK(), 'button');
   el.setAttribute('aria-label', t('Catch the truck'));
   el.onclick = () => iconBack('Got it! You can drop again. Please stop poking it.');
   if (!motionOn()) { el.classList.add('is-still'); return; }

@@ -213,6 +213,7 @@ function init() {
   installRest();
   installLearn();
   installShapes();
+  installMotion();
   installDock();
   installLaunch();
   $('app-bar-title').addEventListener('click', tapIcon);

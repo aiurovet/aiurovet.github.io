@@ -243,6 +243,7 @@ function renderChat() {
   const grew = state.chat.length > count && last && last.mine; // my own message is always shown
   list.dataset.count = state.chat.length;
   list.scrollTop = atEnd || grew ? list.scrollHeight : was;
+  if (last) popMessage(list.lastElementChild, state.chat.length === count + 1, !!last.mine);
 }
 
 function clearChat() {

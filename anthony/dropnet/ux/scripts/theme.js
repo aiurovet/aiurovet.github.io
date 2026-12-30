@@ -42,8 +42,8 @@ function buildPalette(accent, dark) {
     '--glass-edge': dark ? 'rgba(255, 255, 255, 0.24)' : 'rgba(255, 255, 255, 0.94)',
     '--glass-rim-shadow': dark ? 'rgba(0, 0, 0, 0.44)' : 'rgba(0, 0, 0, 0.08)',
     '--glass-rim-bright': dark ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.96)',
-    '--glass-rim-cool': dark ? 'rgba(140, 200, 255, 0.34)' : 'rgba(110, 185, 255, 0.56)',
-    '--glass-rim-warm': dark ? 'rgba(255, 175, 210, 0.3)' : 'rgba(255, 165, 200, 0.46)',
+    '--glass-rim-cool': dark ? hsla(h, s(80), 76, 0.34) : hsla(h, s(75), 70, 0.5),
+    '--glass-rim-warm': dark ? hsla((h + 75) % 360, s(80), 80, 0.3) : hsla((h + 75) % 360, s(80), 80, 0.46),
     '--glass-depth': dark ? 'rgba(0, 0, 0, 0.38)' : 'rgba(0, 0, 0, 0.11)',
     '--glass-sheen': 'rgba(255, 255, 255, 0.3)',
     '--glass-blur': 'blur(10px) saturate(1.4) brightness(1.03)',
@@ -138,6 +138,7 @@ function applySettings() {
   html.dataset.compact = sset.compactList ? 'on' : 'off';
   const rootStyle = html.style;
   const palette = buildPalette(accent, dark);
+  tintLogo(palette['--surface-container']);
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
   rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
   const [frost, body] = { soft: ['14px', '68%'], deep: ['24px', '56%'], ultra: ['38px', '44%'] }[sset.glass] || ['14px', '68%'];

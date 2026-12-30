@@ -113,8 +113,20 @@ function nameOf(uid) {
   return f ? f.name : 'file';
 }
 
+// Many small files arrive faster than anyone can read: then the list is made anew a few times a second, not for each.
+const rxDraw = { at: 0, timer: 0 };
+
 function renderRxList() {
+  if (rxDraw.timer) return;
+  const wait = state.rx.queue.length > 5 ? 160 - (performance.now() - rxDraw.at) : 0;
+  if (wait > 0) rxDraw.timer = setTimeout(drawRxList, wait); else drawRxList();
+}
+
+function drawRxList() {
+  clearTimeout(rxDraw.timer);
+  rxDraw.timer = 0;
   keepFocus(rxListEl(), buildRxList);
+  rxDraw.at = performance.now();
 }
 
 function buildRxList() {

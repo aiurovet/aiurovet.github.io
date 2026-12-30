@@ -2919,7 +2919,7 @@ html:not([data-glass="on"]) :is(.dock-bar, .dock-menu) { background: var(--surfa
 .dock-menu button { border-radius: 1.5em; min-height: 3.2em; padding: 0.5em 1.1em; text-align: start; width: 100%; }
 .dock-menu .filled { background: var(--primary-container); color: var(--on-primary-container); }
 body.has-dock #screens { padding-bottom: 6em; }
-body.has-dock :is(#dropzone, #btn-offer) { display: none; } /* the bar has it */
+body:is([data-bar="drop"], [data-bar="browse"]) :is(#dropzone, #btn-offer) { display: none; } /* the bar has it */
 body.has-dock .toast { bottom: 6em; }
 .live-code-button { background: none; border: none; color: inherit; cursor: pointer; font: inherit; min-width: 0; padding: 0; text-align: start; width: 100%; }
 /* TIDY SETTINGS */
@@ -3015,3 +3015,66 @@ html[data-glass="on"] :is(.app-bar, .dock-bar, .dock-menu) { backdrop-filter: bl
 html[data-glass="on"] :is(.dock-bar, .dock-menu) { background: color-mix(in srgb, var(--surface) var(--glass-body, 60%), transparent); }
 html[data-wallpaper="on"] #screens .action-card { background: color-mix(in srgb, var(--primary-container) 90%, transparent) !important; }
 html[data-wallpaper="on"] #screens .action-card + .action-card { background: color-mix(in srgb, var(--tertiary-container) 90%, transparent) !important; }
+
+/* SMOOTH: the glow is a soft gradient (not a blur over the whole page), moves in small steps, and rests while
+   something else moves. The glass above it is only made again when it has to be. */
+body { overflow-x: clip; }
+body::before, body::after { animation-timing-function: steps(150); border-radius: 0; filter: none; will-change: transform; }
+body::before { background: radial-gradient(closest-side, var(--blob-1) 25%, color-mix(in srgb, var(--blob-1) 55%, transparent) 60%, transparent); height: 72vmax; left: -24vmax; top: -28vmax; width: 72vmax; }
+body::after { background: radial-gradient(closest-side, var(--blob-2) 25%, color-mix(in srgb, var(--blob-2) 55%, transparent) 60%, transparent); bottom: -24vmax; height: 64vmax; right: -26vmax; width: 64vmax; }
+body.is-moving::before, body.is-moving::after { animation-play-state: paused; }
+.screen { animation: none; } /* see motion.js */
+.dock { contain: layout style; }
+.dock-menu { will-change: transform, opacity; }
+/* The wave in a progress bar slides by itself, instead of being painted for every step */
+.progress-fill { animation: none; background-image: none; }
+.progress-fill::before { animation: wave-move 0.9s linear infinite; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M0 7 Q6 2 12 7 T24 7 T36 7 T48 7' fill='none' stroke='rgba(255,255,255,0.45)' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 50% / 48px 100% repeat-x; content: ''; inset: 0 0 0 -48px; position: absolute; }
+[dir="rtl"] .progress-fill::before { animation-direction: reverse; inset: 0 -48px 0 0; }
+.progress.is-snail .progress-fill::before { content: none; }
+[data-motion="reduced"] .progress-fill::before { animation: none; }
+@keyframes wave-move { to { transform: translateX(48px); } }
+[dir="rtl"] .progress-fill::before { animation-name: wave-back; }
+@keyframes wave-back { from { transform: translateX(-48px); } }
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.dock .icon, .app-bar-action .icon { transition: transform 420ms var(--spring); }
+.dock button:active .icon { transform: scale(0.78) rotate(-8deg); }
+.app-bar-action:active .icon { transform: rotate(50deg) scale(0.85); }
+[data-motion="reduced"] :is(.dock, .app-bar-action) .icon { transition: none; }
+.file-row { animation: none; } /* it moves only when it has to (see glideRows) */
+
+/* THE BAR IN MORE PLACES */
+.dock-nav { position: relative; }
+.dock-nav button, .dock-bar .dock-nav button { flex-direction: column; font-size: 0.78em; gap: 0.15em; justify-content: center; min-height: 4.1em; min-width: 7.6em; padding: 0.3em 0.9em; z-index: 1; }
+.dock-nav button .icon { font-size: 1.6em; }
+.dock.is-small .dock-bar .dock-nav button .word { margin: 0; max-width: 9em; opacity: 1; }
+.dock-nav button[aria-current="page"] { background: none; color: var(--on-primary); }
+.dock-nav button[aria-current="page"] .icon { transform: scale(1.08); }
+.dock-pill { background: var(--primary); border-radius: 1.8em; bottom: 0; inset-inline-start: 0; left: 0; position: absolute; top: 0; }
+.dock button:disabled { cursor: default; opacity: 0.45; }
+.dock-bar .is-main { background: var(--primary); color: var(--on-primary); }
+.dock-bar .is-main:hover { background: color-mix(in srgb, var(--primary) 88%, var(--on-primary)); }
+.dock-menu .danger { color: var(--error); }
+.dock.is-tighter [data-dock="board"] #btn-board-undo .word { height: 1px; margin-inline-start: -0.55em; opacity: 0; width: 1px; }
+@media (max-width: 350px) { .dock-bar .dock-nav button { min-width: 6.4em; padding-inline: 0.4em; } }
+/* The same glass under the big button, and under what is written in the chat */
+.drop-actions, .chat-compose { background: color-mix(in srgb, var(--bar, var(--surface)) var(--glass-body, 60%), transparent); border: 1px solid var(--bar-edge); border-radius: 2.2em; box-shadow: var(--bar-shadow); padding: 0.4em; }
+html[data-glass="on"] :is(.drop-actions, .chat-compose) { backdrop-filter: blur(var(--glass-frost, 16px)) saturate(1.8); -webkit-backdrop-filter: blur(var(--glass-frost, 16px)) saturate(1.8); }
+html:not([data-glass="on"]) :is(.drop-actions, .chat-compose) { background: var(--surface-container-high); }
+.drop-actions .btn { margin: 0; }
+.chat-compose { bottom: max(0.8em, env(safe-area-inset-bottom)); position: sticky; z-index: 5; }
+.chat-compose .text-input { background: transparent; border-color: transparent; }
+#screens .chat-compose .btn { margin: 0; min-height: 3em; }
+
+/* EVERYTHING WEARS THE CHOSEN COLOR */
+:root { --bar: color-mix(in srgb, var(--primary-container) 62%, var(--surface)); --bar-edge: color-mix(in srgb, var(--primary) 30%, var(--glass-border, transparent)); --bar-shadow: inset 0 1px 0 var(--glass-edge, transparent), 0 10px 32px color-mix(in srgb, var(--primary) 24%, transparent); accent-color: var(--primary); caret-color: var(--primary); scrollbar-color: color-mix(in srgb, var(--primary) 55%, transparent) transparent; }
+::selection { background: color-mix(in srgb, var(--primary) 32%, transparent); }
+html[data-glass="on"] :is(.dock-bar, .dock-menu, .app-bar) { background: color-mix(in srgb, var(--bar) var(--glass-body, 60%), transparent); border-color: var(--bar-edge); box-shadow: var(--bar-shadow); }
+html:not([data-glass="on"]) :is(.dock-bar, .dock-menu, .drop-actions, .chat-compose) { background: var(--bar); border-color: var(--bar-edge); }
+.dock .icon, .app-bar-action { color: var(--primary); }
+.dock :is(.is-main, #btn-dock-add, .filled, [aria-current="page"], [aria-expanded="true"], .danger) .icon { color: inherit; }
+.dock-bar button:hover:not(.is-main, #btn-dock-add, .filled, [aria-current="page"]), .dock-menu button:hover:not(.filled) { background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.toast { box-shadow: var(--bar-shadow); }
+.chat-msg.mine { background: var(--primary-container); color: var(--on-primary-container); }
+.text-input:focus, .code-input:focus { border-color: var(--primary); outline-color: var(--primary); }
+html[data-scheme="dark"] #screens .action-card .action-card-desc { opacity: 1; }

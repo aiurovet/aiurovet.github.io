@@ -66,7 +66,7 @@ function addShortcutHints() {
   const hints = [
     { sel: '#screen-home .action-card[onclick*="Drop"] .action-card-title', id: 'drop' },
     { sel: '#screen-home .action-card[onclick*="Pick"] .action-card-title', id: 'pick' },
-    { sel: '#btn-settings', id: 'settings', pos: 'after' },
+    { sel: '#nav-settings .word', id: 'settings' },
     { sel: '#btn-go-live', id: 'share' },
     { sel: '#settings-look [onclick*="Shortcuts"]', id: 'shortcuts', pos: 'after' },
   ];
@@ -231,11 +231,14 @@ function showScreen(name) {
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;
   $('app-bar-title').innerHTML = title
     ? `<span>${title}</span>`
-    : `<img class="app-bar-logo" src="ux/images/dropnet.svg?v=${VERSION}" alt=""><span>DropNet</span>`;
+    : `<img class="app-bar-logo" src="${logoSrc()}" alt=""><span>DropNet</span>`;
   if (name === 'home') endShare();
   $('btn-close').hidden = name === 'home';
-  $('btn-settings').hidden = name === 'settings';
-  if (name === 'home' && prev && prev !== 'home') playMorph();
+  $('btn-settings').hidden = ['home', 'learn', 'settings'].includes(name); // there it is in the bar
+  if (prev && prev !== name) {
+    calmGlow();
+    if (name === 'home' && state.settings.intro) playMorph(); else slideScreen(name, prev);
+  }
   if (prev && prev !== name) focusTitle();
   state.firstShow = false;
   refreshDock();

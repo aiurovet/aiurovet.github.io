@@ -53,7 +53,9 @@ function keepFocus(list, build) {
   const row = at && list.contains(at) ? at.closest('.file-row[data-uid]') : null;
   const part = row && at.dataset.part;
   const uid = row && row.dataset.uid;
+  const before = rowPlaces(list);
   build();
+  glideRows(list, before);
   if (!part) return;
   const again = list.querySelector(`.file-row[data-uid="${uid}"] [data-part="${part}"]`);
   if (again) again.focus({ preventScroll: true });

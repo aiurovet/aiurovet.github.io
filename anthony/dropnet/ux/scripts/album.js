@@ -81,6 +81,7 @@ function buildAlbum() {
   $('album-empty').hidden = all.length > 0;
   $('btn-album-add').hidden = !(state.live || guestCanShare());
   $('btn-album-save').hidden = !all.some((x) => !x.share && !x.f.own && !state.rx.saves.has(x.f.uid));
+  if (currentScreen() === 'album') refreshDock();
 }
 
 function saveAlbum() {

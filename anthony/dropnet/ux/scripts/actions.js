@@ -604,8 +604,10 @@ const Main = {
     state.settings.accent = id;
     state.settings.accentSource = 'manual';
     saveSettings();
-    applySettings();
-    renderSettings();
+    spreadColors(() => {
+      applySettings();
+      renderSettings();
+    });
   },
 
   onClickTheme(value) {
@@ -615,8 +617,11 @@ const Main = {
   onClickSetting(prop, value) {
     state.settings[prop] = value;
     saveSettings();
-    applySettings();
-    renderSettings();
+    const show = () => {
+      applySettings();
+      renderSettings();
+    };
+    if (prop === 'theme') spreadColors(show); else show();
     if (prop === 'sort') {
       const screen = currentScreen();
       if (screen === 'drop') renderDropList();

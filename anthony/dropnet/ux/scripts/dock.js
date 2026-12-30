@@ -3,7 +3,7 @@
   All rights reserved under MIT license (see LICENSE file)
 */
 
-// The glass bar at the bottom of an open room, and the menu that grows out of its More button.
+// The glass bar at the bottom, and the menu that grows out of its More button.
 
 'use strict';
 
@@ -17,16 +17,81 @@ function setWord(id, text) {
   (el.querySelector('.word') || el).textContent = text;
 }
 
+const NAV_TABS = { home: 'nav-home', learn: 'nav-learn', settings: 'nav-settings' };
+
+// Which buttons the bar has on this screen.
+function dockKind(screen) {
+  if (NAV_TABS[screen]) return 'nav';
+  if (['pick', 'album', 'board'].includes(screen)) return screen;
+  if (screen === 'drop' && state.live) return 'drop';
+  return screen === 'browse' && sessionScreen() === 'browse' ? 'browse' : '';
+}
+
 function refreshDock() {
   const screen = currentScreen();
-  const kind = screen === 'drop' && state.live ? 'drop' : screen === 'browse' && sessionScreen() === 'browse' ? 'browse' : '';
+  const kind = dockKind(screen);
+  const bar = $('dock').querySelector('.dock-bar');
+  const was = document.body.dataset.bar || '';
+  const wide = was && was !== kind ? bar.offsetWidth : 0;
   for (const el of document.querySelectorAll('[data-dock]')) el.hidden = el.dataset.dock !== kind;
-  $('btn-dock-add').hidden = kind === 'browse' && !guestCanShare();
+  $('btn-dock-add').hidden = !(kind === 'drop' || (kind === 'browse' && guestCanShare()));
   $('btn-dock-more').hidden = ![...document.querySelectorAll(`#dock-menu [data-dock="${kind}"] button`)].some((x) => !x.hidden);
-  $('dock').hidden = !kind || $('dock').querySelectorAll('.dock-bar button:not([hidden])').length < 1;
-  $('btn-dock-more').classList.toggle('has-news', board.news || dock.newPhotos);
-  document.body.classList.toggle('has-dock', !$('dock').hidden);
-  if (!kind) closeDockMenu(true); else fitDock();
+  const any = kind && [...bar.querySelectorAll('button:not([hidden])')].some((x) => !x.closest('[data-dock][hidden]'));
+  $('dock').hidden = !any;
+  $('btn-dock-more').classList.toggle('has-news', kind !== 'board' && (board.news || dock.newPhotos));
+  document.body.classList.toggle('has-dock', !!any);
+  document.body.dataset.bar = any ? kind : '';
+  if (was !== kind) closeDockMenu(true);
+  if (!any) return;
+  if (was !== kind) $('dock').classList.remove('is-small');
+  setWord('nav-home', t(sessionScreen() ? 'Room' : 'Home'));
+  for (const [name, id] of Object.entries(NAV_TABS)) {
+    if (name === screen) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
+  }
+  fitDock();
+  placePill(was === 'nav');
+  if (was !== kind) moveDock(bar, wide);
+}
+
+// The mark behind the chosen one slides to it.
+function placePill(slide) {
+  const at = document.querySelector('.dock-nav [aria-current]');
+  if (!at || !at.offsetWidth) return;
+  const pill = $('dock-pill');
+  const from = pill.getBoundingClientRect();
+  pill.style.width = at.offsetWidth + 'px';
+  pill.style.transform = `translateX(${at.offsetLeft}px)`;
+  const to = pill.getBoundingClientRect();
+  if (!slide || !motionOn() || !from.width || Math.abs(from.left - to.left) < 1) return;
+  const put = `translateX(${at.offsetLeft}px)`;
+  pill.animate([{ transform: `translateX(${at.offsetLeft + from.left - to.left}px) scaleY(0.82)` }, { transform: `${put} scaleY(1)` }], { duration: 460, easing: 'cubic-bezier(0.3, 1.25, 0.4, 1)' });
+}
+
+// The bar rises when it is new here, and stretches when only its buttons are.
+function moveDock(bar, wide) {
+  if (!motionOn() || state.firstShow) return;
+  for (const x of bar.getAnimations()) if (!x.transitionProperty) x.cancel();
+  if (!wide) {
+    bar.animate([{ opacity: 0, transform: 'translateY(5em) scale(0.8)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(0.2, 1.15, 0.35, 1)' });
+    return;
+  }
+  bar.animate([{ transform: `scaleX(${(wide / bar.offsetWidth).toFixed(3)})` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 1.15, 0.35, 1)' });
+  [...bar.querySelectorAll('button')].filter((x) => x.offsetWidth).forEach((x, i) => {
+    x.animate([{ opacity: 0, transform: 'translateY(0.7em) scale(0.8)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 40 + i * 35, fill: 'backwards', easing: EASE_OUT });
+  });
+}
+
+function navTo(screen) {
+  if (currentScreen() === screen) window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
+  else if (screen === 'learn') Main.onClickLearn();
+  else Main.onClickSettings();
+}
+
+// Home, or the open room.
+function navHome() {
+  if (currentScreen() === 'home') return;
+  learnFrom = '';
+  Main.onClickBack();
 }
 
 // Long words on a narrow phone: More, then Chat, go without theirs.
@@ -72,20 +137,22 @@ function closeDockMenu(now) {
   if (now) done(); else growFrom(more, menu, true).then(done, done);
 }
 
-// The button stretches into the menu, and melts back into it.
+// The menu grows out of the button, and melts back into it.
 function growFrom(from, menu, back) {
   if (!motionOn()) return Promise.resolve();
+  calmGlow();
+  for (const x of menu.getAnimations()) x.cancel();
   const a = from.getBoundingClientRect();
   const b = menu.getBoundingClientRect();
-  const small = { clipPath: `inset(${Math.max(0, a.top - b.top)}px ${Math.max(0, b.right - a.right)}px ${Math.min(0, b.bottom - a.bottom)}px ${Math.max(0, a.left - b.left)}px round 1.6em)`, opacity: 0.2, transform: 'translateY(1.2em) scale(0.9)' };
-  const full = { clipPath: 'inset(-2em -2em -2em -2em round 2em)', opacity: 1, transform: 'none' };
-  for (const x of menu.getAnimations()) x.cancel();
+  menu.style.transformOrigin = `${Math.round(a.left + a.width / 2 - b.left)}px ${Math.round(a.top + a.height / 2 - b.top)}px`;
+  const small = { opacity: 0, transform: 'scale(0.25)' };
+  const full = { opacity: 1, transform: 'none' };
   if (!back) {
-    [...menu.querySelectorAll('[data-dock]:not([hidden]) button:not([hidden])')].forEach((x, i) => {
-      x.animate([{ opacity: 0, transform: 'translateY(0.8em)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 50 + i * 28, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.2)' });
+    [...menu.querySelectorAll('[data-dock]:not([hidden]) button:not([hidden])')].reverse().forEach((x, i) => {
+      x.animate([{ opacity: 0, transform: 'translateY(1.2em)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 40 + i * 30, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.2)' });
     });
   }
-  return menu.animate(back ? [full, small] : [small, full], { duration: back ? 170 : 360, easing: back ? 'ease-in' : 'cubic-bezier(0.25, 1.25, 0.4, 1)', fill: back ? 'forwards' : 'none' }).finished
+  return menu.animate(back ? [full, small] : [small, { opacity: 1, offset: 0.35 }, full], { duration: back ? 180 : 400, easing: back ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.2, 1.2, 0.35, 1)', fill: back ? 'forwards' : 'none' }).finished
     .then((x) => { if (back) setTimeout(() => x.cancel(), 0); });
 }
 
@@ -107,6 +174,6 @@ function installDock() {
     $('dock').classList.toggle('is-small', at > last && at > 60 && !dock.open);
     last = at;
   }, { passive: true });
-  window.addEventListener('resize', () => { if (!$('dock').hidden) fitDock(); });
+  window.addEventListener('resize', () => { if (!$('dock').hidden) { fitDock(); placePill(false); } });
   refreshDock();
 }

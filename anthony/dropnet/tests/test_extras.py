@@ -177,13 +177,13 @@ def main():
         ok('  photos and reactions too', x.evaluate('state.chat.filter((q) => q.photo && q.photo.data).length === 2 && state.chat[2].reacts.length === 1'))
         # to the chat, as a file, and clear
         with h.expect_download() as d:
-            h.click('#btn-board-save')
+            from_more(h, '#btn-board-save')
         ok('saved as a picture', d.value.suggested_filename == 'DropNet drawing.png' and os.path.getsize(d.value.path()) > 3000)
         h.click('#btn-board-chat')
         m.wait_for_function('state.chat.length === 31 && state.chat[30].photo && state.chat[30].photo.data', timeout=15000)
         ok('sent to the chat', h.evaluate("currentScreen()") == 'chat')
         h.evaluate('Main.onClickBack(); Main.onClickBoard()')
-        h.click('#btn-board-clear')
+        from_more(h, '#btn-board-clear')
         ok('Clear asks first', 'everyone' in h.inner_text('#ask-text'))
         h.click('#btn-ask-yes')
         for g in (h, m, x, y):
