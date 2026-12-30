@@ -70,7 +70,7 @@ def main():
         r = lab.page('Phone')
         r.evaluate(SPY)
         r.evaluate("Main.onClickSettings()")
-        r.evaluate("$('sounds-card').open = true")
+        r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('sounds')")
         r.select_option('#set-soundFiles', 'arcade')
         ok('choosing plays it', r.evaluate('__tones.length') == 2)
         r.evaluate("$('set-soundChat').value")
@@ -90,7 +90,7 @@ def main():
 
         # A sound of your own
         r.evaluate("""navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(); const o = c.createOscillator(); const g = c.createGain(); g.gain.value = window.__loud; const d = c.createMediaStreamDestination(); o.connect(g); g.connect(d); o.start(); return d.stream; }; window.__loud = 0;""")
-        r.evaluate("Main.onClickSettings(); $('sounds-card').open = true")
+        r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('sounds')")
         ok('nothing recorded yet', r.is_hidden('#btn-own-play') and r.locator('#set-soundFiles option[value=own]').count() == 0)
         r.click('#btn-own-record')
         r.wait_for_function("ownSound.step === 'recording'")

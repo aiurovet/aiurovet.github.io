@@ -82,7 +82,8 @@ function moveDock(bar, wide) {
 }
 
 function navTo(screen) {
-  if (currentScreen() === screen) window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
+  if (screen === 'settings' && currentScreen() === 'settings' && state.settingsTab !== 'menu') openSettingsPage('menu', true);
+  else if (currentScreen() === screen) window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
   else if (screen === 'learn') Main.onClickLearn();
   else Main.onClickSettings();
 }

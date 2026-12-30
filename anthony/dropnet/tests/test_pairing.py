@@ -129,7 +129,7 @@ def main():
         ok('English loads no other language', h.evaluate("performance.getEntriesByType('resource').filter((r) => r.name.includes('languages/')).length") == 0)
         h.evaluate("Main.onChangeLang('de')")
         h.wait_for_function("document.documentElement.lang === 'de'")
-        ok('another language is loaded when chosen', h.inner_text('#settings-tabs [data-tab=general]') == 'Allgemein')
+        ok('another language is loaded when chosen', h.evaluate("renderSettingsMenu(), document.querySelector('#settings-menu [data-page=general] b').textContent") == 'Allgemein')
         h2 = lab.page('', h.context)
         ok('  and there from the start next time', h2.evaluate("I18N.current === 'de' && !!I18N_DICT.de && Object.keys(I18N_DICT).length === 1") and h2.inner_text('#screen-home .action-card').startswith('Dateien ablegen'))
         h2.context.route('**/languages/fr.js*', lambda r: r.abort())

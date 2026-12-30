@@ -1889,13 +1889,6 @@ html[data-wallpaper="on"] .settings-search-wrap { margin: 0.2em 0 0.9em; }
   margin: 0.2em 0 0.8em;
   padding: 0.6em 0.2em;
 }
-.settings-tabs {
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  border: 1px solid color-mix(in srgb, var(--outline-variant) 50%, transparent);
-  border-radius: var(--shape-full);
-  padding: 0.35em 0.5em;
-  width: fit-content;
-}
 .settings-card { -webkit-touch-callout: none; touch-action: manipulation; user-select: none; }
 .settings-card input, .settings-card textarea, .settings-card select { -webkit-user-select: text; user-select: text; }
 .setting-info-overlay {
@@ -2250,7 +2243,7 @@ html[data-blobs="off"] body::after {
 html[data-glass="on"] :is(
   .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
   .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
-  .settings-tabs, .dropzone
+  .dropzone
 ) {
   position: relative;
   background: var(--glass-bg);
@@ -2266,7 +2259,7 @@ html[data-glass="on"] :is(
 html[data-glass="on"] :is(
   .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
   .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
-  .settings-tabs, .dropzone
+  .dropzone
 )::after {
   content: "";
   inset: 0;
@@ -2283,7 +2276,7 @@ html[data-glass="on"] :is(
 html[data-glass="on"] :is(
   .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
   .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
-  .settings-tabs, .dropzone
+  .dropzone
 )::before {
   content: "";
   inset: 0;
@@ -2595,7 +2588,7 @@ html[data-wallpaper="on"] .app-bar {
   html[data-glass="on"] :is(
     .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
     .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
-    .settings-tabs, .dropzone
+    .dropzone
   ) {
     background:
       radial-gradient(220px circle at var(--glass-x, 25%) var(--glass-y, 12%),
@@ -2611,14 +2604,14 @@ html[data-wallpaper="on"] .app-bar {
   html[data-glass="on"] :is(
     .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
     .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
-    .settings-tabs, .dropzone
+    .dropzone
   )::after {
     display: none;
   }
   html[data-glass="on"] :is(
     .card:not(.setting-info-card), .chip:not(.selected), .file-row, .segmented,
     .app-bar-action, .btn:not(.filled):not(.tonal):not(.outlined),
-    .settings-tabs, .dropzone
+    .dropzone
   )::before {
     opacity: 0.85;
   }
@@ -2771,7 +2764,7 @@ html[data-wallpaper="on"] body {
   --on-surface-variant: color-mix(in srgb, var(--on-surface) 88%, var(--surface));
   --on-wall: color-mix(in srgb, var(--surface) 86%, transparent);
 }
-html[data-wallpaper="on"] :is(.card, .dropzone, .file-row, .segmented, .settings-tabs .chip, .chip:not(.selected), .app-bar-action),
+html[data-wallpaper="on"] :is(.card, .dropzone, .file-row, .segmented, .chip:not(.selected), .app-bar-action),
 html[data-wallpaper="on"] .app-bar {
   background: var(--on-wall) !important; /* over the see-through glass */
 }
@@ -2985,9 +2978,9 @@ html[data-corners="sharp"] { --pill: 0.5em; --press: 1.4em; --row: 0.25em; --row
 #btn-dock-more.has-news::after { background: var(--tertiary); }
 /* GLASS IS FOR WHAT FLOATS: the bar at the top, the one at the bottom, menus and questions. What lies on the
    page is plain and calm, which also saves the phone from blurring everything all the time. */
-html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone, .settings-tabs) { backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; box-shadow: none; }
-html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone, .settings-tabs):is(::before, ::after) { content: none; }
-html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone, .settings-tabs)::before, html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone, .settings-tabs)::after { content: none; }
+html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone) { backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; box-shadow: none; }
+html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone):is(::before, ::after) { content: none; }
+html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone)::before, html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone)::after { content: none; }
 html[data-glass="on"] #screens :is(.card, .file-row) { background: color-mix(in srgb, var(--surface) 78%, transparent); }
 html[data-glass="on"] #screens .card :is(.file-row, .live-device-card) { background: color-mix(in srgb, var(--surface-container-high) 70%, transparent); }
 html[data-glass="on"][data-scheme="dark"] #screens :is(.card:not(.action-card), .file-row) { background: color-mix(in srgb, var(--surface-container-high) 74%, transparent); }
@@ -3375,3 +3368,28 @@ html { overflow-x: clip; } /* so that body cuts off what is beside it, not only 
   .file-list .file-more { font-size: 0; border-radius: 2rem; line-height: 1; min-height: 2.5rem; min-width: 2.75rem; padding-inline: 0.7rem; }
   .file-list .file-more::before { content: '\2022\2022\2022'; font-size: 0.75rem; letter-spacing: 0.12em; }
 }
+
+/* SETTINGS AS ONE LIST (see pages.js) */
+.menu-card { margin-bottom: 0.9em; overflow: hidden; padding: 0.35em; }
+.menu-row { align-items: center; background: none; border: none; border-radius: 1.5em; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 0.9em; padding: 0.65em 0.7em; text-align: start; transition: background var(--dur-fast); width: 100%; }
+.menu-row:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.menu-row:active { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+.menu-icon { align-items: center; background: var(--primary-container); border-radius: 1em; color: var(--on-primary-container); display: flex; flex: none; font-size: 1.15em; height: 2.4em; justify-content: center; line-height: 0; width: 2.4em; }
+.menu-card:nth-child(even) .menu-icon { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.menu-text { flex: 1; min-width: 0; }
+.menu-text b { display: block; }
+.menu-text small { color: var(--on-surface-variant); display: block; font-size: 0.84em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-go { color: var(--on-surface-variant); flex: none; line-height: 0; }
+[dir="rtl"] .menu-go, [dir="rtl"] .settings-back svg { transform: scaleX(-1); }
+.settings-back svg { transform: rotate(180deg); }
+[dir="rtl"] .settings-back svg { transform: none; }
+.settings-page-head { margin: 0.2em 0 0.9em; }
+.settings-back { align-items: center; background: none; border: none; border-radius: 2em; color: var(--primary); cursor: pointer; display: inline-flex; font: inherit; font-weight: 600; gap: 0.35em; line-height: 1; margin-inline-start: -0.4em; min-height: 2.75em; padding: 0 0.9em 0 0.4em; }
+#settings-page-title { font-family: var(--font-display); font-size: 1.7em; font-weight: 700; line-height: 1.2; margin: 0 0.1em; outline: none; }
+.settings-group.is-page > summary { display: none; }
+.settings-group.is-page > .collapsible-body { padding-top: 0.2em; }
+html[data-wallpaper="on"] .settings-page-head { background: color-mix(in srgb, var(--surface) 80%, transparent); border-radius: 1.6em; padding: 0.4em 1em 0.8em; }
+
+/* From right to left: the knob stays in its switch, and the mark under the chosen button */
+.switch-thumb { left: 0; right: auto; }
+[dir="rtl"] #dock-pill { left: 0; right: auto; }

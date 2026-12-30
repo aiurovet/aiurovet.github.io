@@ -12,7 +12,6 @@
 const state = {
   role: null,                 // 'drop' | 'pick'
   filter: 'all',
-  settingsTab: 'look',
   settingsSearch: '',
   peer: null,
   code: '',
@@ -83,7 +82,7 @@ const state = {
   },
 
   settings: { ...DEFAULT_SETTINGS },
-  settingsTab: 'general',
+  settingsTab: 'menu',
   uidSeq: 0,
   toastTimer: null,
   updateVersion: null,

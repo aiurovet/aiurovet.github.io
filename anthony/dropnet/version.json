@@ -1,6 +1,15 @@
 {
- "version": "1.6",
+ "version": "1.7",
  "news": [
+  [
+   "1.7",
+   [
+    "A new Settings: one clean list with icons. Tap a line to open its page, and tap Settings at the top to go back to the list",
+    "Sharing, Notifications, Sounds, This device, App icon menu, and Backup and help have pages of their own",
+    "Searching settings works as before, and looks through all pages",
+    "Fixed in Arabic: switches and the mark in the bottom bar are where they should be"
+   ]
+  ],
   [
    "1.6",
    [
@@ -33,17 +42,6 @@
     "Your stats as a picture, to share, copy or save",
     "Share Wi-Fi is on the start screen too, without opening a room",
     "Share Wi-Fi can also be in the menu of the app icon. Turn it on in Settings, General"
-   ]
-  ],
-  [
-   "1.2",
-   [
-    "Smoother when many files arrive at once",
-    "If some files do not arrive, one button tries them all again",
-    "The sender gets an All done summary too, and you can say thanks with a thumbs up",
-    "The time left for everything stands out more, and the Pick up button says what it picks up",
-    "DropNet notices when you add a file that is in the room already",
-    "Sort files by date: photos by the day they were taken. Only the date is shared, never the place"
    ]
   ]
  ]

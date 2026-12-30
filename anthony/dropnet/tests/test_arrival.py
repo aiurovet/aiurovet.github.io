@@ -109,7 +109,7 @@ def main():
         g = lab.page('', phone)
         menu = "fetch('manifest.json?v=' + VERSION).then((r) => r.json()).then((m) => m.shortcuts.map((s) => s.url.split('=')[1]).join())"
         ok('the usual menu', g.evaluate(menu) == 'drop,pick,settings')
-        g.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('general')")
+        g.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('iconmenu')")
         unfold(g)
         row = g.locator('.icon-menu-row', has_text='Scan QR code')
         row.locator('.switch').click()

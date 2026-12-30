@@ -148,8 +148,8 @@ async function useTicket(ticket) {
     return;
   }
   if (!sessionScreen()) {
-    state.settingsTab = 'trusted';
     Main.onClickSettings();
+    Main.onClickSettingsTab('trusted');
   }
 }
 

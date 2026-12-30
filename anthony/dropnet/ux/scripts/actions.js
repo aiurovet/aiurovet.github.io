@@ -20,7 +20,7 @@ const Main = {
   },
 
   onClickBack() {
-    if (currentScreen() === 'learn' && learnFrom === 'settings') { Main.onClickSettings(); return; }
+    if (currentScreen() === 'learn' && learnFrom === 'settings') { showScreen('settings'); renderSettings(); return; }
     // Settings and Chat sit on top of an open room, so closing them must not close the room.
     const back = sessionScreen();
     if (back && ['settings', 'chat', 'learn', 'album', 'board'].includes(currentScreen())) {
@@ -141,24 +141,22 @@ const Main = {
   },
 
   onClickSettings() {
+    state.settingsTab = 'menu';
+    state.settingsSearch = '';
     showScreen('settings');
     renderSettings();
   },
 
   onClickSettingsTab(tab) {
-    state.settingsTab = tab;
-    renderSettings();
+    openSettingsPage(tab);
   },
 
   onClickShortcuts() {
-    state.settingsTab = 'shortcuts';
-    renderSettings();
+    openSettingsPage('shortcuts');
   },
 
   onClickAppearance() {
-    stopShortcutCapture();
-    state.settingsTab = 'look';
-    renderSettings();
+    openSettingsPage('look', true);
   },
 
   onClickEditShortcut(actionId) {

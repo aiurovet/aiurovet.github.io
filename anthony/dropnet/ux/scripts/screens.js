@@ -208,7 +208,7 @@ function onGlobalKeydown(e) {
     return;
   }
   if (shortcutMatches(e, sc.back)) {
-    if (screen === 'settings' && state.settingsTab === 'shortcuts') { Main.onClickAppearance(); e.preventDefault(); }
+    if (screen === 'settings' && state.settingsTab !== 'menu') { settingsUp(); e.preventDefault(); }
     else if (screen !== 'home') { Main.onClickBack(); e.preventDefault(); }
     return;
   }

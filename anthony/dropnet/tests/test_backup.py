@@ -6,7 +6,7 @@ TOAST = "(x) => document.getElementById('toast').textContent.includes(x)"
 
 
 def save(g):
-    g.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('general')")
+    g.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('backup')")
     unfold(g)
     g.click('#btn-backup')
     with g.expect_download() as d:
@@ -38,7 +38,7 @@ def main():
         h.keyboard.press('Escape')
 
         t = lab.page('Tablet')
-        t.evaluate("addHistory('in', 'old.txt', 5, 'x'); Main.onClickSettings(); Main.onClickSettingsTab('general')")
+        t.evaluate("addHistory('in', 'old.txt', 5, 'x'); Main.onClickSettings(); Main.onClickSettingsTab('backup')")
         t.set_input_files('#backup-input', path)
         t.wait_for_selector('#backup-overlay.open')
         ok('says where it is from', t.inner_text('#backup-title') == 'Restore from Computer' and t.is_visible('#backup-how'))

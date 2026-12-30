@@ -333,19 +333,12 @@ function renderSettings() {
     : t('Drifting color behind the glass. Turn off wallpaper to use flow.');
 
   refreshInstallButton();
-  const tab = state.settingsTab || 'general';
+  const tab = state.settingsTab;
   const qRaw = String(state.settingsSearch || '').toLowerCase();
   const q = qRaw.trim().replace(/\s+/g, ' ');
   const searching = q.length > 0;
   const searchInput = $('settings-search');
   if (searchInput && searchInput.value !== (state.settingsSearch || '')) searchInput.value = state.settingsSearch || '';
-  for (const el of document.querySelectorAll('#settings-tabs .chip')) {
-    const active = el.dataset.tab === tab || (tab === 'shortcuts' && el.dataset.tab === 'look');
-    el.classList.toggle('selected', active);
-  }
-  const tabs = $('settings-tabs');
-  if (tabs) tabs.style.display = searching ? 'none' : '';
-
   ensureSettingsMeta();
   installSettingsInfoHandlers();
   refreshSettingInfo();
@@ -376,10 +369,11 @@ function renderSettings() {
   }
   if (activeInfoCard) {
     const match = !q || settingCardText(activeInfoCard).replace(/\s+/g, ' ').includes(q);
-    activeInfoCard.hidden = searching ? !match : false;
+    if (searching) activeInfoCard.hidden = !match;
   }
   const empty = $('settings-search-empty');
   if (empty) empty.hidden = !(searching && visibleCount === 0);
+  showSettingsPage(searching);
 }
 
 // The latest versions are part of the page. The many older ones are fetched when they are asked for.
@@ -400,6 +394,7 @@ async function loadOlderNews(drop) {
 function openGroup(card, found, searching) {
   if (searching && card.dataset.was === undefined) card.dataset.was = card.open ? '1' : '';
   if (searching) card.open = found;
+  else if (card.classList.contains('is-page') || card.closest('#settings-general')) { card.open = false; delete card.dataset.was; }
   else if (card.dataset.was !== undefined) { card.open = !!card.dataset.was; delete card.dataset.was; }
 }
 
