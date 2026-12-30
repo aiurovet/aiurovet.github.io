@@ -833,7 +833,7 @@ I18N_DICT["nl"] = {
  "Your fastest pick-up yet": "Je snelste keer ophalen tot nu toe",
  "Your biggest file yet": "Je grootste bestand tot nu toe",
  "Last time": "Laatste keer",
- "Share as a picture": "Delen als afbeelding",
+ "See as a picture": "Bekijken als afbeelding",
  "Your stats as a picture": "Je statistieken als afbeelding",
  "Only these numbers are in it: no names of files or people.": "Alleen deze cijfers staan erin: geen namen van bestanden of mensen.",
  "Copy picture": "Afbeelding kopiëren",

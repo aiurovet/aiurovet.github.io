@@ -833,7 +833,7 @@ I18N_DICT["hi"] = {
  "Your fastest pick-up yet": "अब तक का आपका सबसे तेज़ पिक-अप",
  "Your biggest file yet": "अब तक की आपकी सबसे बड़ी फ़ाइल",
  "Last time": "पिछली बार",
- "Share as a picture": "चित्र के रूप में शेयर करें",
+ "See as a picture": "चित्र के रूप में देखें",
  "Your stats as a picture": "चित्र में आपके आँकड़े",
  "Only these numbers are in it: no names of files or people.": "इसमें केवल ये संख्याएँ हैं: फ़ाइलों या लोगों के नाम नहीं।",
  "Copy picture": "चित्र कॉपी करें",

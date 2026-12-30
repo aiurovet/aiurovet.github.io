@@ -833,7 +833,7 @@ I18N_DICT["de"] = {
  "Your fastest pick-up yet": "Deine bisher schnellste Abholung",
  "Your biggest file yet": "Deine bisher größte Datei",
  "Last time": "Zuletzt",
- "Share as a picture": "Als Bild teilen",
+ "See as a picture": "Als Bild ansehen",
  "Your stats as a picture": "Deine Statistik als Bild",
  "Only these numbers are in it: no names of files or people.": "Nur diese Zahlen sind darin: keine Namen von Dateien oder Personen.",
  "Copy picture": "Bild kopieren",

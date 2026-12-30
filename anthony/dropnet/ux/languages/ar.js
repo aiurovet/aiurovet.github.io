@@ -833,7 +833,7 @@ I18N_DICT["ar"] = {
  "Your fastest pick-up yet": "أسرع استلام لك حتى الآن",
  "Your biggest file yet": "أكبر ملف لك حتى الآن",
  "Last time": "آخر مرة",
- "Share as a picture": "مشاركة كصورة",
+ "See as a picture": "عرض كصورة",
  "Your stats as a picture": "إحصاءاتك في صورة",
  "Only these numbers are in it: no names of files or people.": "فيها هذه الأرقام فقط: لا أسماء ملفات أو أشخاص.",
  "Copy picture": "نسخ الصورة",

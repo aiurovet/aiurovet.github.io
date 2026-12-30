@@ -833,7 +833,7 @@ I18N_DICT["zh-CN"] = {
  "Your fastest pick-up yet": "您迄今最快的一次领取",
  "Your biggest file yet": "您迄今最大的文件",
  "Last time": "上次",
- "Share as a picture": "以图片分享",
+ "See as a picture": "以图片查看",
  "Your stats as a picture": "您的统计图片",
  "Only these numbers are in it: no names of files or people.": "图片里只有这些数字：没有文件名或人名。",
  "Copy picture": "复制图片",

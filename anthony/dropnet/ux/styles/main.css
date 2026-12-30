@@ -3300,3 +3300,4 @@ body.is-rushing::before, body.is-rushing::after, body.is-rushing .total .progres
 
 /* A screen that slides in never makes the page wider. */
 html { overflow-x: clip; } /* so that body cuts off what is beside it, not only the window */
+#stats-overlay #btn-stats-share { flex: 1 0 100%; }

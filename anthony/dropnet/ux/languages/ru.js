@@ -833,7 +833,7 @@ I18N_DICT["ru"] = {
  "Your fastest pick-up yet": "Ваше самое быстрое получение",
  "Your biggest file yet": "Ваш самый большой файл",
  "Last time": "Последний раз",
- "Share as a picture": "Поделиться картинкой",
+ "See as a picture": "Показать картинкой",
  "Your stats as a picture": "Ваша статистика на картинке",
  "Only these numbers are in it: no names of files or people.": "В ней только эти числа: никаких имён файлов или людей.",
  "Copy picture": "Копировать картинку",

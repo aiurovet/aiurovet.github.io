@@ -833,7 +833,7 @@ I18N_DICT["tr"] = {
  "Your fastest pick-up yet": "Şimdiye kadarki en hızlı alışınız",
  "Your biggest file yet": "Şimdiye kadarki en büyük dosyanız",
  "Last time": "Son kez",
- "Share as a picture": "Resim olarak paylaş",
+ "See as a picture": "Resim olarak gör",
  "Your stats as a picture": "İstatistikleriniz bir resimde",
  "Only these numbers are in it: no names of files or people.": "İçinde yalnızca bu sayılar var: dosya veya kişi adı yok.",
  "Copy picture": "Resmi kopyala",

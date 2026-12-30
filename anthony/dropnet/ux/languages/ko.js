@@ -833,7 +833,7 @@ I18N_DICT["ko"] = {
  "Your fastest pick-up yet": "지금까지 가장 빠른 받기",
  "Your biggest file yet": "지금까지 가장 큰 파일",
  "Last time": "마지막",
- "Share as a picture": "그림으로 공유",
+ "See as a picture": "그림으로 보기",
  "Your stats as a picture": "내 통계 그림",
  "Only these numbers are in it: no names of files or people.": "이 숫자들만 들어 있습니다. 파일이나 사람의 이름은 없습니다.",
  "Copy picture": "그림 복사",

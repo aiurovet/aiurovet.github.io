@@ -833,7 +833,7 @@ I18N_DICT["ja"] = {
  "Your fastest pick-up yet": "これまでで最速の受け取り",
  "Your biggest file yet": "これまでで最大のファイル",
  "Last time": "前回",
- "Share as a picture": "画像として共有",
+ "See as a picture": "画像で見る",
  "Your stats as a picture": "統計の画像",
  "Only these numbers are in it: no names of files or people.": "含まれるのはこれらの数字だけです。ファイル名や人の名前は入りません。",
  "Copy picture": "画像をコピー",

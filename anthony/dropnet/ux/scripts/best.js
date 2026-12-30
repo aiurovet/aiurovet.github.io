@@ -189,7 +189,7 @@ async function openStatsPicture() {
   statsCard.url = $('stats-picture').src = URL.createObjectURL(blob);
   const file = new File([blob], 'DropNet stats.png', { type: 'image/png' });
   $('btn-stats-share').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
-  $('btn-stats-copy').hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+  $('btn-stats-copy').hidden = !$('btn-stats-share').hidden || !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
   openCard('stats-overlay');
 }
 

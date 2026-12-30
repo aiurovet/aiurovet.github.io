@@ -95,6 +95,7 @@ def main():
         ok('  copied', x.evaluate("navigator.clipboard.read().then((c) => c[0].types.join())") == 'image/png')
         x.evaluate("window.__share = null; navigator.canShare = () => true; navigator.share = async (d) => { __share = d.files[0].name; }; closeStatsPicture(); openStatsPicture()")
         x.wait_for_selector('#btn-stats-share:visible')
+        ok('one button to share, nothing double', x.locator('#stats-overlay .btn:visible').all_inner_texts() == ['Close', 'Save picture', 'Share'])
         x.click('#btn-stats-share')
         ok('  shared', x.evaluate('__share') == 'DropNet stats.png')
         x.keyboard.press('Escape')

@@ -833,7 +833,7 @@ I18N_DICT["uk"] = {
  "Your fastest pick-up yet": "Ваше найшвидше отримання",
  "Your biggest file yet": "Ваш найбільший файл",
  "Last time": "Востаннє",
- "Share as a picture": "Поділитися зображенням",
+ "See as a picture": "Показати зображенням",
  "Your stats as a picture": "Ваша статистика на зображенні",
  "Only these numbers are in it: no names of files or people.": "У ньому лише ці числа: жодних назв файлів чи імен людей.",
  "Copy picture": "Копіювати зображення",

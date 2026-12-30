@@ -1,6 +1,12 @@
 {
- "version": "1.4",
+ "version": "1.5",
  "news": [
+  [
+   "1.5",
+   [
+    "Your stats as a picture: one Share button instead of two. Copy picture shows only where sharing does not work"
+   ]
+  ],
   [
    "1.4",
    [
@@ -37,15 +43,6 @@
     "Choose the sounds for new files, for someone joining and for chat messages",
     "Record a sound of your own, up to 3 seconds. Only you hear it",
     "Your stats: how much you have sent and received, your biggest file, your fastest pick-up and the last 7 days"
-   ]
-  ],
-  [
-   "1.0",
-   [
-    "Crop, rotate and flip a photo before you send it: tap Options, then Crop and rotate",
-    "Trim a video, so only the part you want is sent. It takes a moment and the picture stays exactly as good",
-    "What you cut off is really gone from the file, and so is where it was taken",
-    "Back to the original with one tap. The file on your device is never changed"
    ]
   ]
  ]
