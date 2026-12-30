@@ -7,6 +7,7 @@ TOAST = "(x) => document.getElementById('toast').textContent.includes(x)"
 
 def save(g):
     g.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('general')")
+    unfold(g)
     g.click('#btn-backup')
     with g.expect_download() as d:
         g.click('#btn-backup-yes')
@@ -27,6 +28,7 @@ def main():
         data = json.loads(raw)
         ok('settings and history only', sorted(data['parts']) == ['history', 'settings'])
         ok('no trusted devices, keys or addresses', not any(x in raw for x in ('ab' * 24, 'dropnet-in-', 'Mum', 'deviceName', h.evaluate('myInbox()'))))
+        unfold(h)
         h.click('#btn-backup')
         h.wait_for_timeout(500)
         h.screenshot(path=WORK + '/backup1.png')

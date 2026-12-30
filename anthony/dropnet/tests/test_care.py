@@ -57,6 +57,7 @@ def main():
         r.evaluate('dataAgreed = false')
         ok('  not again', r.evaluate('state.settings.dataWarning === false && !mustAskData(9e9)'))
         r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('general')")
+        unfold(r)
         r.click('#data-row .switch')
         ok('  until it is turned on again', r.evaluate('mustAskData(9e9)'))
         ok('  no such switch where nobody can tell', h.locator('#data-row').count() == 1 or h.evaluate("renderSettings(), !$('data-row')"))

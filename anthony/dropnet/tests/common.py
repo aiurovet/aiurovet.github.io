@@ -130,6 +130,18 @@ def add_each_other(h, g):
     g.wait_for_timeout(300)
 
 
+def from_more(g, button):
+    """Opens the menu of the bar and presses something in it."""
+    g.click('#btn-dock-more')
+    g.wait_for_timeout(420)
+    g.click(button)
+
+
+def unfold(g):
+    """Opens every group in Settings."""
+    g.evaluate("document.querySelectorAll('.settings-group').forEach((x) => { x.open = true; })")
+
+
 def hide(g, on):
     g.evaluate("(v) => Object.defineProperty(document, 'hidden', { value: v, configurable: true })", bool(on))
 

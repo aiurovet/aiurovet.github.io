@@ -66,7 +66,7 @@ def main():
         # connection test
         r = lab.page('Phone')
         lab.join(h, r)
-        r.click('#btn-speed-rx')
+        from_more(r, '#btn-speed-rx')
         r.wait_for_timeout(1500)
         ok('says it is testing', 'Testing' in r.inner_text('#speed-list'))
         r.wait_for_function("!document.getElementById('btn-speed-again').disabled", timeout=30000)

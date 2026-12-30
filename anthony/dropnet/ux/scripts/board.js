@@ -36,11 +36,11 @@ function openBoard() {
 
 function refreshBoard() {
   for (const id of ['btn-board-host', 'btn-board-rx']) {
-    $(id).textContent = t('Drawing board') + (board.news ? ' \u2022' : '');
+    setWord(id, t('Drawing board') + (board.news ? ' \u2022' : ''));
     $(id).classList.toggle('filled', board.news);
-    $(id).classList.toggle('tonal', !board.news);
   }
   $('btn-board-rx').hidden = !(state.rx.token && state.rx.hostHasExtras);
+  refreshDock();
   const online = boardOnline();
   $('board-status').hidden = online;
   $('board-status').textContent = online ? '' : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');

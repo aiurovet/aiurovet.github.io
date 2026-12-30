@@ -110,6 +110,7 @@ def main():
         menu = "fetch('manifest.json?v=' + VERSION).then((r) => r.json()).then((m) => m.shortcuts.map((s) => s.url.split('=')[1]).join())"
         ok('the usual menu', g.evaluate(menu) == 'drop,pick,settings')
         g.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('general')")
+        unfold(g)
         row = g.locator('.icon-menu-row', has_text='Scan QR code')
         row.locator('.switch').click()
         ok('  a phone shows three', 'Not shown' in row.inner_text() and g.is_visible('#icon-menu-phone'))

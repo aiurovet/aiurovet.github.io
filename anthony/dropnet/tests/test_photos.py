@@ -76,7 +76,7 @@ def main():
         h.evaluate('Main.onFilesChosen(__p.slice(0, 1))')
         ok('off: sent as it is', h.evaluate('state.files[3].file === __p[0]'))
         h.click('.shrink-row')
-        ok('switched on here and in Settings', h.evaluate("state.settings.shrinkPhotos && $('set-shrink').checked"))
+        ok('switched on, and says what it does', h.evaluate('state.settings.shrinkPhotos') and h.is_visible('#shrink-note'))
         h.evaluate('Main.onFilesChosen(__p)')
         h.wait_for_function('state.files.length === 9', timeout=30000)
         got = h.evaluate("""async () => Promise.all(state.files.slice(4).map(async (f, i) => { const b = await createImageBitmap(f.file).catch(() => null); return [f.name, f.size, b && b.width, f.file === __p[i], __p[i].size]; }))""")

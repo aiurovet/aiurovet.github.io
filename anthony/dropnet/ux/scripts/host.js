@@ -220,9 +220,8 @@ function declineJoinRequest() {
 }
 
 function refreshLock() {
-  $('btn-lock').textContent = t(state.locked ? 'Unlock room' : 'Lock room');
+  setWord('btn-lock', t(state.locked ? 'Unlock room' : 'Lock room'));
   $('btn-lock').classList.toggle('filled', state.locked);
-  $('btn-lock').classList.toggle('tonal', !state.locked);
 }
 
 // Lets a device into the room. A returning device keeps its token, name and chat history.

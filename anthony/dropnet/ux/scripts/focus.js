@@ -17,7 +17,7 @@ function openDialogs() {
 
 function followDialogs() {
   const open = openDialogs();
-  const behind = [document.querySelector('.app-bar'), $('screens')];
+  const behind = [document.querySelector('.app-bar'), $('screens'), $('dock')];
   const at = document.activeElement;
   if (open.length) {
     if (at && behind.some((x) => x.contains(at))) focusBack.el = at;

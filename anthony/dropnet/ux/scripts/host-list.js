@@ -9,11 +9,13 @@
 
 /* HOST: RENDERING */
 
+const CHIPS_FROM = 8;                       // a shorter list is seen at a glance
+
 function renderChips(containerId, files, filter) {
   const el = $(containerId);
   el.innerHTML = '';
   // One kind of file needs no filter.
-  el.hidden = filter === 'all' && new Set(files.map((f) => f.category)).size < 2;
+  el.hidden = filter === 'all' && (files.length < CHIPS_FROM || new Set(files.map((f) => f.category)).size < 2);
   const counts = { all: files.length };
   for (const f of files) counts[f.category] = (counts[f.category] || 0) + 1;
   const chips = [{ id: 'all', icon: 'all', name: t('All') }, ...CATEGORIES];
@@ -115,6 +117,7 @@ function buildDropList() {
   refreshAlbum();
   refreshBoard();
   $('shrink-row').hidden = !(state.settings.shrinkPhotos || !state.files.length || state.files.some((f) => f.category === 'images'));
+  showShrinkSwitches();
   $('btn-go-live').textContent = t(hasItems ? 'Drop on the network' : 'Open an empty room');
 }
 

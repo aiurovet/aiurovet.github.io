@@ -2896,3 +2896,45 @@ html[data-wallpaper="on"] .btn.outlined:not(.card *) { background: var(--on-wall
 @keyframes egg-peek { 0%, 100% { transform: translateY(105%); } 14%, 84% { transform: none; } }
 @keyframes egg-blink { 0%, 88%, 100% { transform: none; } 94% { transform: scaleY(0.1); } }
 [data-motion="reduced"] :is(.egg-cat div, .egg-cat b, .egg-cat-eyes) { animation: none; }
+
+/* GLASS BAR OF A ROOM, AND ITS MENU (see dock.js) */
+.dock { bottom: max(0.8em, env(safe-area-inset-bottom)); left: 50%; position: fixed; transform: translateX(-50%); width: max-content; z-index: 40; }
+.dock-bar, .dock-menu { background: color-mix(in srgb, var(--surface) 62%, transparent); border: 1px solid var(--glass-border, transparent); box-shadow: inset 0 1px 0 var(--glass-edge, transparent), inset 0 -1px 0 var(--glass-rim-shadow, transparent), 0 10px 34px rgba(0, 0, 0, 0.2); }
+.dock-bar { border-radius: 2.2em; display: flex; gap: 0.35em; padding: 0.4em; }
+html[data-glass="on"] :is(.dock-bar, .dock-menu) { backdrop-filter: blur(18px) saturate(1.7); -webkit-backdrop-filter: blur(18px) saturate(1.7); }
+html:not([data-glass="on"]) :is(.dock-bar, .dock-menu) { background: var(--surface-container-high); }
+.dock button { align-items: center; background: transparent; border: none; color: var(--on-surface); cursor: pointer; display: flex; font: inherit; font-weight: 600; gap: 0.55em; }
+.dock-bar button { border-radius: 1.8em; font-size: 0.95em; min-height: 3.1em; padding: 0 1.15em; position: relative; transition: background var(--dur-fast), padding var(--dur-med) var(--ease-standard); white-space: nowrap; }
+.dock-bar button:hover, .dock-menu button:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
+.dock-bar span[data-dock] { display: flex; }
+.dock .icon { flex: none; font-size: 1.3em; line-height: 0; }
+#btn-dock-add { background: var(--primary); color: var(--on-primary); }
+.dock-bar .filled { background: var(--primary-container); color: var(--on-primary-container); }
+.dock-bar .word { max-width: 9em; overflow: hidden; text-overflow: ellipsis; transition: max-width var(--dur-med) var(--ease-standard), opacity var(--dur-fast), margin var(--dur-med) var(--ease-standard); }
+.dock.is-small .dock-bar button:not(.filled) .word { margin-inline-start: -0.55em; max-width: 0; opacity: 0; }
+:is(.dock.is-tight #btn-dock-more, .dock.is-tighter [id^="btn-chat"]) .word { height: 1px; margin-inline-start: -0.55em; opacity: 0; width: 1px; }
+#btn-dock-more.has-news::after { background: var(--error); border: 2px solid var(--surface); border-radius: 50%; content: ''; height: 0.8em; inset-inline-start: 2.15em; position: absolute; top: 0.4em; width: 0.8em; }
+#btn-dock-more[aria-expanded="true"] { background: var(--secondary-container); color: var(--on-secondary-container); }
+.dock-menu { border-radius: 2em; bottom: calc(100% + 0.6em); inset-inline-end: 0; min-width: 15em; padding: 0.5em; position: absolute; transform-origin: 85% 100%; }
+.dock-menu button { border-radius: 1.5em; min-height: 3.2em; padding: 0.5em 1.1em; text-align: start; width: 100%; }
+.dock-menu .filled { background: var(--primary-container); color: var(--on-primary-container); }
+body.has-dock #screens { padding-bottom: 6em; }
+body.has-dock :is(#dropzone, #btn-offer) { display: none; } /* the bar has it */
+body.has-dock .toast { bottom: 6em; }
+.live-code-button { background: none; border: none; color: inherit; cursor: pointer; font: inherit; min-width: 0; padding: 0; text-align: start; width: 100%; }
+/* TIDY SETTINGS */
+.settings-group > .collapsible-body { padding-top: 0; }
+.settings-part + .settings-part, .settings-part + .settings-row, .settings-row + .settings-part { border-top: 1px solid var(--outline-variant); margin-top: 1em; padding-top: 1em; }
+.settings-part > .settings-title { margin-bottom: 0.6em; }
+.settings-card > .settings-title:first-child { margin-bottom: 0.7em; }
+.settings-card > .settings-title:first-child + .settings-desc { margin: -0.4em 0 0.8em; }
+.swatch-row { margin-bottom: 0.9em; }
+.settings-desc + .wallpaper-actions, .wallpaper-actions + .settings-desc { margin-top: 0.7em; }
+.share-actions .btn.small, .wallpaper-actions .btn.small { min-width: 0; padding: 0.55em 1.3em; }
+.about-card p:last-of-type, .settings-group .btn.danger { margin-bottom: 0; }
+#shrink-note { margin: -0.4em 0.2em 0.9em; }
+#live-join .share-actions { align-items: center; margin-bottom: 0.9em; }
+#btn-qr { margin-bottom: 0; }
+.settings-card > .settings-row:first-child { padding-top: 0; }
+.settings-card > .settings-row:last-child { padding-bottom: 0; }
+.about-actions .btn { min-width: 0; padding: 0.6em 1.2em; }

@@ -98,13 +98,13 @@ def main():
         # comes back to the room: photos and reactions are still there
         x.evaluate('Main.onClickBack()')
         # album
-        x.click('#btn-album-rx')
+        from_more(x, '#btn-album-rx')
         x.set_input_files('#album-input', [pics[2]])
         for g in (h, m):
             g.evaluate("Main.onClickBack()")
             g.wait_for_function('albumFiles().length === 2', timeout=15000)
-        h.click('#btn-album-host')
-        m.click('#btn-album-rx')
+        from_more(h, '#btn-album-host')
+        from_more(m, '#btn-album-rx')
         for g in (h, m, x):
             g.wait_for_function("document.querySelectorAll('.album-tile img').length === 2", timeout=20000)
         ok('album has the photos of everyone', sorted(m.locator('.album-by').all_inner_texts()) == ['Anthony', 'Kim'] and sorted(h.locator('.album-by').all_inner_texts()) == ['Kim', 'You'])
@@ -125,7 +125,7 @@ def main():
 
         # drawing board
         for g in (h, m):
-            g.click('#btn-board-host' if g is h else '#btn-board-rx')
+            from_more(g, '#btn-board-host' if g is h else '#btn-board-rx')
         draw(h, [(200, 200), (1000, 200)])
         m.wait_for_function('board.lines.size === 1 && [...board.lines.values()][0].p.length > 4')
         m.wait_for_timeout(300)
@@ -166,7 +166,7 @@ def main():
         y.wait_for_function('board.lines.size === 2')
         ok('a newcomer sees the drawing', y.evaluate('[...board.lines.values()].every((q) => !q.mine)'))
         # comes back after a break: own lines are still own
-        x.click('#btn-board-rx')
+        from_more(x, '#btn-board-rx')
         x.wait_for_function('board.lines.size === 2')
         draw(x, [(100, 100), (200, 100)])
         h.wait_for_function('board.lines.size === 3')

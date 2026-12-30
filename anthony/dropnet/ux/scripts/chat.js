@@ -161,11 +161,11 @@ function chatTime(at) {
 function refreshChatButtons() {
   const label = t('Chat') + (state.chatUnread ? ` \u00b7 ${state.chatUnread}` : '');
   for (const id of ['btn-chat-host', 'btn-chat-rx']) {
-    $(id).textContent = label;
+    setWord(id, label);
     $(id).classList.toggle('filled', state.chatUnread > 0);
-    $(id).classList.toggle('tonal', !state.chatUnread);
   }
   $('btn-chat-rx').hidden = !(state.rx.token || state.chat.length);
+  refreshDock();
   const online = chatOnline();
   $('btn-chat-send').disabled = !online;
   $('btn-voice').hidden = !canRecordVoice() || !(state.live || state.rx.hostHasVoice);

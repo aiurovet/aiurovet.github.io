@@ -238,6 +238,7 @@ function showScreen(name) {
   if (name === 'home' && prev && prev !== 'home') playMorph();
   if (prev && prev !== name) focusTitle();
   state.firstShow = false;
+  refreshDock();
   window.scrollTo(0, 0);
 }
 

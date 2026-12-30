@@ -32,8 +32,10 @@ function openAlbum() {
 
 function refreshAlbum() {
   const n = sessionScreen() ? albumFiles().length : 0;
-  for (const id of ['btn-album-host', 'btn-album-rx']) $(id).textContent = t('Album') + (n ? ` \u00b7 ${n}` : '');
+  for (const id of ['btn-album-host', 'btn-album-rx']) setWord(id, t('Album') + (n ? ` \u00b7 ${n}` : ''));
   $('btn-album-rx').hidden = !state.rx.token && !n;
+  noteAlbum(sessionScreen() ? albumFiles() : []);
+  refreshDock();
   if (currentScreen() === 'album') renderAlbum();
 }
 

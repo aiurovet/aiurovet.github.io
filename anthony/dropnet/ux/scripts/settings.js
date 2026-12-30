@@ -56,7 +56,8 @@ function clearPressFeedback() {
 }
 
 function settingCardText(card) {
-  return (card.innerText || card.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const all = card.classList.contains('settings-group'); // also what is folded away
+  return ((all ? card.textContent : card.innerText || card.textContent) || '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
 function ensureSettingsMeta() {
@@ -358,6 +359,7 @@ function renderSettings() {
       const text = settingCardText(card).replace(/\s+/g, ' ');
       const match = !q || text.includes(q);
       card.hidden = searching ? !match : false;
+      if (card.classList.contains('settings-group')) openGroup(card, searching && match, searching);
       if (match) { visibleCount++; sectionHas = true; }
     });
     // also include non-card about/help blocks in search
@@ -390,6 +392,13 @@ async function loadOlderNews(drop) {
     drop.open = false; // opening it again tries again
     toast(t('Something went wrong - try again'));
   }
+}
+
+// Searching opens the groups with something in them. Afterwards they are as they were.
+function openGroup(card, found, searching) {
+  if (searching && card.dataset.was === undefined) card.dataset.was = card.open ? '1' : '';
+  if (searching) card.open = found;
+  else if (card.dataset.was !== undefined) { card.open = !!card.dataset.was; delete card.dataset.was; }
 }
 
 function saveSettings() {

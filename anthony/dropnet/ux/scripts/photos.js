@@ -80,7 +80,8 @@ function seeThrough(canvas) {
 }
 
 function showShrinkSwitches() {
-  $('set-shrink').checked = $('drop-shrink').checked = state.settings.shrinkPhotos;
+  $('drop-shrink').checked = state.settings.shrinkPhotos;
+  $('shrink-note').hidden = !state.settings.shrinkPhotos || $('shrink-row').hidden;
 }
 
 /* PASTE BUTTON */

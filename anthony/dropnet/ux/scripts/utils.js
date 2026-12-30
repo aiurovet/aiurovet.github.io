@@ -354,6 +354,7 @@ function stopPeer() {
   for (const x of state.members.values()) clearTimeout(x.timer);
   state.members = new Map();
   $('live-panel').hidden = true;
+  refreshDock();
   rx.run++;
   if (rx.token) forgetRoom();
   rx.fresh = false;
