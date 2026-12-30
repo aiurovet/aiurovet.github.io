@@ -147,7 +147,7 @@ function buildRxList() {
       <div class="file-main">
         <div class="file-name"></div>
         <div class="file-sub">${escapeHtml(subText)}</div>
-        <div class="progress${busy && !active && !paused ? ' is-indeterminate' : ''}" ${busy ? '' : 'hidden'}><div class="progress-fill" style="width:${active ? '2%' : paused ? Math.round(paused.received / Math.max(1, paused.size) * 100) + '%' : (busy ? '35%' : '0%')}"></div></div>
+        <div class="progress${busy && !active && !paused ? ' is-indeterminate' : ''}${isSnail(active || paused) ? ' is-snail' : ''}${held ? ' is-napping' : ''}" ${busy ? '' : 'hidden'}><div class="progress-fill" style="width:${active ? '2%' : paused ? Math.round(paused.received / Math.max(1, paused.size) * 100) + '%' : (busy ? '35%' : '0%')}"></div></div>
       </div>
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;

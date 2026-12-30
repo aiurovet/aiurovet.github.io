@@ -439,7 +439,7 @@ function renderDevices() {
       const canCancel = !st.done && supports(state.conns.get(peerId), '0.2.60');
       const indeterminate = !st.done && pct < 2;
       status = `<div class="live-device-status">${escapeHtml(st.name)} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${escapeHtml(etaText)}</div>
-        <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}" aria-label="${t('sending…')}"><div class="progress-fill" style="width:${width}%"></div></div>
+        <div class="progress live-device-progress${indeterminate ? ' is-indeterminate' : ''}${isSnailOf(state.conns.get(peerId), st.uid) ? ' is-snail' : ''}" aria-label="${t('sending…')}"><div class="progress-fill" style="width:${width}%"></div></div>
         ${canCancel && total >= PAUSE_FROM && supports(state.conns.get(peerId), '0.2.96') ? `<button class="file-btn live-device-pause">${t('Pause')}</button>` : ''}
         ${canCancel ? `<button class="file-btn live-device-cancel">${t('Cancel')}</button>` : ''}`;
     }
@@ -558,7 +558,7 @@ function queueFile(conn, uid, offset, windowed) {
 function noteHeld(conn, { uid, got }) {
   conn._held = conn._held || new Map();
   const file = shareByUid(uid) || state.guestFiles.find((f) => f.uid === uid);
-  if (file && Number.isFinite(got) && got >= 0) conn._held.set(uid, got);
+  if (file && Number.isFinite(got) && got >= 0) { if (!conn._held.has(uid)) countNapOf(conn, uid); conn._held.set(uid, got); }
   else conn._held.delete(uid);
   renderDevices();
 }

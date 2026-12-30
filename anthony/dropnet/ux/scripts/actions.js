@@ -115,6 +115,7 @@ const Main = {
   },
 
   onClickDrop() {
+    if (dropIsGone()) return;
     state.role = 'drop';
     onNearbyReturn();
     renderNearby();
@@ -402,6 +403,7 @@ const Main = {
         renderQr();
         try { localStorage.setItem('dropnet-last-code', state.code); } catch (err) { /* ignore */ }
         requestWakeLock();
+        roomOpened(code);
         if (state.settings.autoCopyCode) {
           try { await navigator.clipboard.writeText(state.code); toast(t('Room is open - code copied')); }
           catch (err) { toast(t('Room is open - share the code or link')); }
@@ -469,6 +471,7 @@ const Main = {
   async onClickJoin() {
     unlockAudio();
     const code = $('code-input').value.trim().toUpperCase();
+    if (isTicketWord(code)) return;
     const name = $('name-input').value.trim() || myDevice();
     state.settings.deviceName = name;
     saveSettings();

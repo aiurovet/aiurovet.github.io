@@ -130,6 +130,7 @@ function onRxData(msg) {
   switch (msg.t) {
     case 'welcome': {
       if (rx.reconnecting || rx.asking) toast(t('Reconnected'));
+      else if (!rx.token && !rx.fresh) celebrateCode(state.code);
       rx.token = String(msg.token || '');
       rx.reconnecting = false;
       rx.asking = false;

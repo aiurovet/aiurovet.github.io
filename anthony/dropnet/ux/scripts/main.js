@@ -212,6 +212,7 @@ function init() {
   keepLanguage();
   installRest();
   installLearn();
+  $('app-bar-title').addEventListener('click', tapIcon);
   if (!params.has('go')) playIntro();
   offerTour();
   startNearby();
