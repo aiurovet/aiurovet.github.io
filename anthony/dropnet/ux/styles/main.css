@@ -3295,3 +3295,8 @@ body.is-rushing::before, body.is-rushing::after, body.is-rushing .total .progres
 #device-stats .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #device-stats .stat b { font-size: 1.25em; }
 .egg-sign.is-best .egg-code { letter-spacing: 0; }
+#screens .thanks-bar { display: flex; gap: 0.5em; justify-content: center; margin: 0 auto 0.9em; }
+#screens .thanks-bar[hidden] { display: none; }
+
+/* A screen that slides in never makes the page wider. */
+html { overflow-x: clip; } /* so that body cuts off what is beside it, not only the window */

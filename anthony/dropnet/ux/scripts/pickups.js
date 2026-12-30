@@ -28,6 +28,7 @@ function failedNow() {
 }
 
 function renderFailed() {
+  renderThanks();
   const many = failedNow().length;
   for (const id of ['rx-failed', 'guest-failed']) {
     const el = $(id);
@@ -99,6 +100,15 @@ function noteSent(conn, entry, startedAt, who) {
 const THANKS_SINCE = '1.2';
 const thanks = { uids: [], at: 0 };
 
+// What has arrived since the last thanks, and is still in the room.
+function renderThanks() {
+  const { rx } = state;
+  thanks.uids = thanks.uids.filter((uid) => rx.files.some((f) => f.uid === uid));
+  const show = thanks.uids.length > 0 && !rx.active && !rx.queue.length && rx.waiting === null && canThank();
+  $('rx-thanks').hidden = !show || state.live;
+  $('guest-thanks').hidden = !show || !state.live;
+}
+
 function canThank() {
   return state.live ? state.guestFiles.some((f) => thanks.uids.includes(f.uid) && supports(ownerConn(f), THANKS_SINCE))
     : state.rx.hostHasThanks && !!state.rx.conn && state.rx.conn.open;
@@ -108,6 +118,9 @@ function sayThanks() {
   hideDone();
   if (state.live) thankOwners(thanks.uids, myDevice());
   else if (canThank()) state.rx.conn.send({ t: 'thanks', uids: thanks.uids.slice(0, 2000) });
+  thanks.uids = [];
+  renderThanks();
+  if (!motionOn()) toast(`${t('Thanks!')} \ud83d\udc4d`);
   flyThumb();
 }
 

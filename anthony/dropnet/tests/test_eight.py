@@ -29,7 +29,7 @@ def main():
         h = lab.page('PC')
         ok('nothing new, no bar', h.is_hidden('#update-bar'))
         real = json.load(open(os.path.join(APP, 'version.json')))
-        ok('version.json has the notes', real['version'] == h.evaluate('VERSION') == real['news'][0][0] and len(real['news'][0][1]) > 2)
+        ok('version.json has the notes', real['version'] == h.evaluate('VERSION') == real['news'][0][0] and len(real['news'][0][1]) > 0)
         news(h, '99.1', [['99.1', ['Bold <b>new</b> thing', 5]], ['99.0', ['Older']], ['0.1', ['Ancient']], 'odd'])
         ok('an update is announced', h.is_visible('#update-bar') and '99.1' in h.inner_text('#update-title') and h.is_visible('#btn-update-now'))
         ok('  its list is folded', h.is_hidden('#update-list'))

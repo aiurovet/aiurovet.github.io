@@ -289,6 +289,8 @@ function resetReceiver() {
   for (const act of rx.held.values()) discardDiskFile(act);
   rx.held = new Map();
   rx.failed = new Map();
+  thanks.uids = [];
+  renderThanks();
   rxRows.clear();
   document.body.classList.remove('is-rushing');
   stopHeartbeat();

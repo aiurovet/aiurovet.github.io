@@ -46,6 +46,14 @@ def main():
         r.click('#btn-chat-rx')
         r.fill('#chat-input', 'Hi')
         ok('a message pops in', r.evaluate("$('btn-chat-send').click(); $('chat-list').lastElementChild.getAnimations().length === 1"))
+        # Sliding in never makes the page wider
+        w = lab.page('Wide')
+        w.evaluate("window.__wide = 0; (function f() { __wide = Math.max(__wide, document.documentElement.scrollWidth - innerWidth); requestAnimationFrame(f); })()")
+        for go in ('onClickDrop', 'onClickHome', 'onClickPick', 'onClickSettings', 'onClickHome'):
+            w.evaluate(f'Main.{go}()')
+            w.wait_for_timeout(450)
+        ok('no wider while a screen slides in', w.evaluate('__wide') <= 0)
+
         return finish(lab)
 
 

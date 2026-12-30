@@ -129,7 +129,8 @@ def main():
         h.set_input_files('#file-input', [f.name])
         h.wait_for_timeout(700)
         ok('same size, other inside: no question', h.is_hidden('#ask-overlay') and h.evaluate('state.files.length') == before + 3)
+        return finish(lab)
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

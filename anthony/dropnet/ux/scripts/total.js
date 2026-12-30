@@ -50,12 +50,10 @@ function refreshTotal() {
   batch.sum = sum;
   if (!sum.running && !batch.over) {
     batch.over = Date.now();
-    if (batch.start && !failedNow().length) {
-      thanks.uids = [...batch.uids];
-      showDone(sum, batch.over - batch.start);
-    }
+    if (batch.start && !failedNow().length) showDone(sum, batch.over - batch.start);
     if (sum.all > 1) setTimeout(refreshTotal, TOTAL_STAYS_MS + 50);
   }
+  renderThanks();
   document.body.classList.toggle('is-rushing', sum.running && rushing());
   const show = sum.all > 1 && (sum.running || Date.now() - batch.over < TOTAL_STAYS_MS);
   for (const id of ['rx-total', 'guest-total']) {

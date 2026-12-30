@@ -101,7 +101,8 @@ def main():
         x.wait_for_timeout(500)
         ok('Escape closes it', x.is_hidden('#stats-overlay') and x.is_visible('#stats-card'))
         ok('nothing sticks out', all(p.evaluate('document.documentElement.scrollWidth <= innerWidth') for p in (h, r, x)))
+        return finish(lab)
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
