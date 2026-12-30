@@ -756,5 +756,22 @@ I18N_DICT["ja"] = {
  "Ask the other person to tap More, then Share Wi-Fi": "相手に「その他」、「Wi-Fi を共有」の順にタップしてもらってください",
  "That is not a Wi-Fi QR code": "それは Wi-Fi の QR コードではありません",
  "No QR code found in that picture": "その画像に QR コードが見つかりません",
- "Saved networks": "保存したネットワーク"
+ "Saved networks": "保存したネットワーク",
+ "Edit": "編集",
+ "Crop and rotate": "切り抜きと回転",
+ "Trim video": "動画をトリミング",
+ "Back to the original": "元の状態に戻す",
+ "Rotate": "回転",
+ "Flip": "反転",
+ "Free": "自由",
+ "Square": "正方形",
+ "Start": "開始",
+ "End": "終了",
+ "This video cannot be trimmed here. You can still send all of it.": "この動画はここではトリミングできません。全体を送ることはできます。",
+ "This photo cannot be opened here": "この写真はここでは開けません",
+ "Hidden details, like where it was taken, are removed too.": "撮影場所などの隠れた情報も削除されます。",
+ "The start jumps to the nearest point where this video can be cut.": "開始位置は、この動画を切れる最も近い位置に移動します。",
+ "Corner": "角",
+ "What to keep": "残す部分",
+ "Something went wrong. The original is still there.": "問題が発生しました。オリジナルは残っています。"
 };

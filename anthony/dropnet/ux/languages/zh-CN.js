@@ -756,5 +756,22 @@ I18N_DICT["zh-CN"] = {
  "Ask the other person to tap More, then Share Wi-Fi": "请对方点按“更多”，然后点按“分享 Wi-Fi”",
  "That is not a Wi-Fi QR code": "这不是 Wi-Fi 二维码",
  "No QR code found in that picture": "该图片中没有找到二维码",
- "Saved networks": "已保存的网络"
+ "Saved networks": "已保存的网络",
+ "Edit": "编辑",
+ "Crop and rotate": "裁剪和旋转",
+ "Trim video": "剪辑视频",
+ "Back to the original": "恢复原件",
+ "Rotate": "旋转",
+ "Flip": "翻转",
+ "Free": "自由",
+ "Square": "正方形",
+ "Start": "开始",
+ "End": "结束",
+ "This video cannot be trimmed here. You can still send all of it.": "此视频无法在这里剪辑。您仍可发送完整视频。",
+ "This photo cannot be opened here": "此照片无法在这里打开",
+ "Hidden details, like where it was taken, are removed too.": "拍摄地点等隐藏信息也会一并移除。",
+ "The start jumps to the nearest point where this video can be cut.": "开始位置会跳到此视频可剪切的最近一点。",
+ "Corner": "角",
+ "What to keep": "保留部分",
+ "Something went wrong. The original is still there.": "出了点问题。原件仍在。"
 };

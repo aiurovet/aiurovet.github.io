@@ -3168,3 +3168,43 @@ html[data-glass] #wifi-show #btn-wifi-step2::before { content: '2' !important; }
 html[data-glass] #wifi-show .segmented { flex-wrap: nowrap; }
 html[data-glass] #wifi-show .segmented button { flex: 1 1 0; line-height: 1.25; padding: 0.7em 0.5em; }
 html[data-glass="on"] .join-request-card .text-input { background: color-mix(in srgb, var(--surface-container-highest) 75%, transparent); border: 1px solid color-mix(in srgb, var(--outline) 55%, transparent); }
+
+/* CHANGING PHOTOS AND VIDEOS (see editor.js) */
+.edit-card { width: min(34rem, 100%); }
+.edit-card .join-request-actions { margin-top: 1em; }
+.crop-room { display: flex; justify-content: center; margin: 0.9em 0.4em; }
+.crop-stage { border-radius: 0.5em; direction: ltr; overflow: hidden; position: relative; touch-action: none; }
+#crop-canvas { display: block; height: 100%; width: 100%; }
+.crop-box { box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.55); cursor: move; outline: 2px solid #ffffff; outline-offset: -2px; pointer-events: auto; position: absolute; touch-action: none; }
+.crop-box:focus-visible { outline: 4px solid var(--primary); outline-offset: -4px; }
+.crop-box::before { background: linear-gradient(to right, transparent 33.2%, rgba(255, 255, 255, 0.5) 33.2% 33.5%, transparent 33.5% 66.5%, rgba(255, 255, 255, 0.5) 66.5% 66.8%, transparent 66.8%), linear-gradient(to bottom, transparent 33.2%, rgba(255, 255, 255, 0.5) 33.2% 33.5%, transparent 33.5% 66.5%, rgba(255, 255, 255, 0.5) 66.5% 66.8%, transparent 66.8%); content: ''; inset: 0; pointer-events: none; position: absolute; }
+.crop-corner { background: none; border: 0; cursor: nwse-resize; height: 2.9em; padding: 0; position: absolute; touch-action: none; width: 2.9em; }
+.crop-corner::before { border: 0 solid #ffffff; content: ''; height: 1.3em; position: absolute; width: 1.3em; }
+.crop-corner[data-corner="nw"] { left: 0; top: 0; } .crop-corner[data-corner="nw"]::before { border-width: 5px 0 0 5px; left: 0; top: 0; }
+.crop-corner[data-corner="ne"] { cursor: nesw-resize; right: 0; top: 0; } .crop-corner[data-corner="ne"]::before { border-width: 5px 5px 0 0; right: 0; top: 0; }
+.crop-corner[data-corner="sw"] { bottom: 0; cursor: nesw-resize; left: 0; } .crop-corner[data-corner="sw"]::before { border-width: 0 0 5px 5px; bottom: 0; left: 0; }
+.crop-corner[data-corner="se"] { bottom: 0; right: 0; } .crop-corner[data-corner="se"]::before { border-width: 0 5px 5px 0; bottom: 0; right: 0; }
+.crop-corner:focus-visible { outline: 3px solid var(--primary); outline-offset: -4px; }
+.edit-row { display: flex; flex-wrap: wrap; gap: 0.4em; justify-content: center; margin: 0.6em 0; }
+#crop-size { display: block; font-variant-numeric: tabular-nums; margin: 0; text-align: center; }
+#trim-video { background: #000000; border-radius: 1.2em; display: block; margin: 0.9em auto 0.8em; max-height: 38vh; max-width: 100%; }
+.trim-range { --from: 0; --now: 0; --to: 1; height: 3.6em; margin: 0 0.6em; position: relative; }
+#trim-strip { background: var(--surface-container-highest); border-radius: 0.6em; display: block; height: 100%; width: 100%; }
+.trim-off { background: rgba(0, 0, 0, 0.62); inset-block: 0; pointer-events: none; position: absolute; }
+.trim-off.is-start { border-radius: 0.6em 0 0 0.6em; inset-inline-start: 0; width: calc(var(--from) * 100%); }
+.trim-off.is-end { border-radius: 0 0.6em 0.6em 0; inset-inline-end: 0; width: calc((1 - var(--to)) * 100%); }
+.trim-frame { border: 3px solid var(--primary); border-radius: 0.6em; inset-block: 0; inset-inline: calc(var(--from) * 100%) calc((1 - var(--to)) * 100%); pointer-events: none; position: absolute; }
+.trim-now { background: #ffffff; inset-block: 0; inset-inline-start: calc(var(--now) * 100%); pointer-events: none; position: absolute; width: 2px; }
+.trim-range input { appearance: none; -webkit-appearance: none; background: none; height: 100%; inset: 0 -0.7em; margin: 0; pointer-events: none; position: absolute; width: calc(100% + 1.4em); }
+.trim-range input::-webkit-slider-thumb { -webkit-appearance: none; background: var(--primary); border: 0; border-radius: 0.5em; box-shadow: inset 0 0 0 0.52em var(--primary), inset 0 0 0 2em var(--on-primary); cursor: ew-resize; height: 3.6em; pointer-events: auto; width: 1.4em; }
+.trim-range input::-moz-range-thumb { background: var(--primary); border: 0; border-radius: 0.5em; box-shadow: inset 0 0 0 0.52em var(--primary), inset 0 0 0 2em var(--on-primary); cursor: ew-resize; height: 3.6em; pointer-events: auto; width: 1.4em; }
+.trim-range input::-webkit-slider-runnable-track { background: none; height: 100%; }
+.trim-range input::-moz-range-track { background: none; }
+.trim-range input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--tertiary); outline-offset: 2px; }
+.trim-range input:focus-visible::-moz-range-thumb { outline: 3px solid var(--tertiary); outline-offset: 2px; }
+.trim-info { align-items: center; display: flex; flex-wrap: wrap; gap: 0.8em; justify-content: space-between; margin: 0.9em 0 0.4em; }
+.trim-info b { display: block; font-variant-numeric: tabular-nums; }
+.trim-info small { color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.trim-range input { font-size: 1em; }
+.edit-card .join-request-actions .btn { flex: 1 1 0; min-width: 0; padding-inline: 0.6em; }
+body:has(#screen-drop:not([hidden]) #drop-actions:not([hidden])) .toast { bottom: 7em; }

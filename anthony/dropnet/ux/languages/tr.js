@@ -756,5 +756,22 @@ I18N_DICT["tr"] = {
  "Ask the other person to tap More, then Share Wi-Fi": "Diğer kişiden Daha fazla’ya, sonra Wi-Fi paylaş’a dokunmasını isteyin",
  "That is not a Wi-Fi QR code": "Bu bir Wi-Fi QR kodu değil",
  "No QR code found in that picture": "Bu resimde QR kodu bulunamadı",
- "Saved networks": "Kayıtlı ağlar"
+ "Saved networks": "Kayıtlı ağlar",
+ "Edit": "Düzenle",
+ "Crop and rotate": "Kırp ve döndür",
+ "Trim video": "Videoyu kırp",
+ "Back to the original": "Orijinale dön",
+ "Rotate": "Döndür",
+ "Flip": "Çevir",
+ "Free": "Serbest",
+ "Square": "Kare",
+ "Start": "Başlangıç",
+ "End": "Bitiş",
+ "This video cannot be trimmed here. You can still send all of it.": "Bu video burada kırpılamıyor. Yine de tamamını gönderebilirsiniz.",
+ "This photo cannot be opened here": "Bu fotoğraf burada açılamıyor",
+ "Hidden details, like where it was taken, are removed too.": "Çekildiği yer gibi gizli bilgiler de kaldırılır.",
+ "The start jumps to the nearest point where this video can be cut.": "Başlangıç, bu videonun kesilebileceği en yakın noktaya atlar.",
+ "Corner": "Köşe",
+ "What to keep": "Kalacak bölüm",
+ "Something went wrong. The original is still there.": "Bir şeyler ters gitti. Orijinal hâlâ duruyor."
 };

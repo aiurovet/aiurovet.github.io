@@ -756,5 +756,22 @@ I18N_DICT["nl"] = {
  "Ask the other person to tap More, then Share Wi-Fi": "Vraag de ander om op Meer en dan op Wifi delen te tikken",
  "That is not a Wi-Fi QR code": "Dat is geen wifi-QR-code",
  "No QR code found in that picture": "Geen QR-code gevonden in die afbeelding",
- "Saved networks": "Opgeslagen netwerken"
+ "Saved networks": "Opgeslagen netwerken",
+ "Edit": "Bewerken",
+ "Crop and rotate": "Bijsnijden en draaien",
+ "Trim video": "Video inkorten",
+ "Back to the original": "Terug naar het origineel",
+ "Rotate": "Draaien",
+ "Flip": "Spiegelen",
+ "Free": "Vrij",
+ "Square": "Vierkant",
+ "Start": "Begin",
+ "End": "Einde",
+ "This video cannot be trimmed here. You can still send all of it.": "Deze video kan hier niet worden ingekort. Je kunt hem wel helemaal versturen.",
+ "This photo cannot be opened here": "Deze foto kan hier niet worden geopend",
+ "Hidden details, like where it was taken, are removed too.": "Verborgen gegevens, zoals waar hij is gemaakt, worden ook verwijderd.",
+ "The start jumps to the nearest point where this video can be cut.": "Het begin springt naar het dichtstbijzijnde punt waar deze video geknipt kan worden.",
+ "Corner": "Hoek",
+ "What to keep": "Wat blijft",
+ "Something went wrong. The original is still there.": "Er ging iets mis. Het origineel is er nog."
 };

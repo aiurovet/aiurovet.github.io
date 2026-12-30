@@ -181,7 +181,7 @@ function buildRxList() {
       const mine = state.offers.find((x) => x.uid === f.ref);
       btn.className = 'file-x';
       if (mine) {
-        fileOptions(row, mine, () => [['Name', nameBox(mine)], ['Note', noteBox(mine)], ['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
+        fileOptions(row, mine, () => [['Name', nameBox(mine)], ['Note', noteBox(mine)], ['Edit', editBox(mine)], ['Send to', recipientPicker(mine)], ['How long this file is available', lifePicker(mine)]]);
       }
       btn.textContent = '\u2715';
       btn.setAttribute('aria-label', `${t('Remove')}: ${f.name}`);

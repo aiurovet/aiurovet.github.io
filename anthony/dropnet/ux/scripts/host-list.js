@@ -116,7 +116,7 @@ function buildDropList() {
     fillIcon(row, f);
     if (f.goodFor) row.querySelector('.file-sub').after(goodMark([...f.goodFor].join(', ')));
     row.querySelector('.file-x').setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
-    fileOptions(row, f, () => [['Name', nameBox(f)], ['Note', noteBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
+    fileOptions(row, f, () => [['Name', nameBox(f)], ['Note', noteBox(f)], ['Edit', editBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
     list.appendChild(row);
   }
   renderDropTexts();

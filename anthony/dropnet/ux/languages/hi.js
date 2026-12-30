@@ -756,5 +756,22 @@ I18N_DICT["hi"] = {
  "Ask the other person to tap More, then Share Wi-Fi": "दूसरे व्यक्ति से कहें कि वे और, फिर Wi-Fi साझा करें पर टैप करें",
  "That is not a Wi-Fi QR code": "यह Wi-Fi QR कोड नहीं है",
  "No QR code found in that picture": "उस तस्वीर में कोई QR कोड नहीं मिला",
- "Saved networks": "सहेजे गए नेटवर्क"
+ "Saved networks": "सहेजे गए नेटवर्क",
+ "Edit": "संपादित करें",
+ "Crop and rotate": "काटें और घुमाएँ",
+ "Trim video": "वीडियो काटें",
+ "Back to the original": "मूल पर वापस जाएँ",
+ "Rotate": "घुमाएँ",
+ "Flip": "पलटें",
+ "Free": "मुक्त",
+ "Square": "वर्ग",
+ "Start": "शुरुआत",
+ "End": "अंत",
+ "This video cannot be trimmed here. You can still send all of it.": "यह वीडियो यहाँ नहीं काटा जा सकता। आप फिर भी इसे पूरा भेज सकते हैं।",
+ "This photo cannot be opened here": "यह फ़ोटो यहाँ नहीं खुल सकती",
+ "Hidden details, like where it was taken, are removed too.": "छिपी जानकारी, जैसे कहाँ ली गई, भी हटा दी जाती है।",
+ "The start jumps to the nearest point where this video can be cut.": "शुरुआत उस सबसे नज़दीकी जगह पर जाती है जहाँ यह वीडियो काटा जा सकता है।",
+ "Corner": "कोना",
+ "What to keep": "क्या रखना है",
+ "Something went wrong. The original is still there.": "कुछ गड़बड़ हुई। मूल फ़ाइल अब भी मौजूद है।"
 };

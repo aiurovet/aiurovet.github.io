@@ -756,5 +756,22 @@ I18N_DICT["ko"] = {
  "Ask the other person to tap More, then Share Wi-Fi": "상대방에게 더보기, Wi-Fi 공유를 차례로 탭해 달라고 하세요",
  "That is not a Wi-Fi QR code": "Wi-Fi QR 코드가 아닙니다",
  "No QR code found in that picture": "사진에서 QR 코드를 찾지 못했습니다",
- "Saved networks": "저장된 네트워크"
+ "Saved networks": "저장된 네트워크",
+ "Edit": "편집",
+ "Crop and rotate": "자르기 및 회전",
+ "Trim video": "동영상 자르기",
+ "Back to the original": "원본으로 되돌리기",
+ "Rotate": "회전",
+ "Flip": "뒤집기",
+ "Free": "자유",
+ "Square": "정사각형",
+ "Start": "시작",
+ "End": "끝",
+ "This video cannot be trimmed here. You can still send all of it.": "이 동영상은 여기서 자를 수 없습니다. 전체를 보낼 수는 있습니다.",
+ "This photo cannot be opened here": "이 사진은 여기서 열 수 없습니다",
+ "Hidden details, like where it was taken, are removed too.": "촬영 장소 같은 숨은 정보도 제거됩니다.",
+ "The start jumps to the nearest point where this video can be cut.": "시작 위치는 이 동영상을 자를 수 있는 가장 가까운 지점으로 이동합니다.",
+ "Corner": "모서리",
+ "What to keep": "남길 부분",
+ "Something went wrong. The original is still there.": "문제가 발생했습니다. 원본은 그대로 있습니다."
 };

@@ -215,6 +215,8 @@ function init() {
   installShapes();
   installMotion();
   installUpdates();
+  installCrop();
+  installTrim();
   setInterval(refreshTitle, 1000);
   installDock();
   installLaunch();

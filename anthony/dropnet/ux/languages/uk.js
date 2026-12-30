@@ -756,5 +756,22 @@ I18N_DICT["uk"] = {
  "Ask the other person to tap More, then Share Wi-Fi": "Попросіть іншу людину натиснути «Більше», потім «Поділитися Wi-Fi»",
  "That is not a Wi-Fi QR code": "Це не QR-код Wi-Fi",
  "No QR code found in that picture": "На цьому зображенні немає QR-коду",
- "Saved networks": "Збережені мережі"
+ "Saved networks": "Збережені мережі",
+ "Edit": "Змінити",
+ "Crop and rotate": "Обрізати й повернути",
+ "Trim video": "Обрізати відео",
+ "Back to the original": "Повернути оригінал",
+ "Rotate": "Повернути",
+ "Flip": "Віддзеркалити",
+ "Free": "Вільно",
+ "Square": "Квадрат",
+ "Start": "Початок",
+ "End": "Кінець",
+ "This video cannot be trimmed here. You can still send all of it.": "Це відео не можна обрізати тут. Його все одно можна надіслати цілим.",
+ "This photo cannot be opened here": "Це фото не можна відкрити тут",
+ "Hidden details, like where it was taken, are removed too.": "Приховані дані, наприклад місце зйомки, теж видаляються.",
+ "The start jumps to the nearest point where this video can be cut.": "Початок стає на найближчу точку, де це відео можна розрізати.",
+ "Corner": "Кут",
+ "What to keep": "Що залишиться",
+ "Something went wrong. The original is still there.": "Щось пішло не так. Оригінал на місці."
 };

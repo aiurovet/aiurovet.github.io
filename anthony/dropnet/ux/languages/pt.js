@@ -756,5 +756,22 @@ I18N_DICT["pt"] = {
  "Ask the other person to tap More, then Share Wi-Fi": "Peça à outra pessoa para tocar em Mais e depois em Compartilhar Wi-Fi",
  "That is not a Wi-Fi QR code": "Esse não é um código QR de Wi-Fi",
  "No QR code found in that picture": "Nenhum código QR encontrado nessa imagem",
- "Saved networks": "Redes salvas"
+ "Saved networks": "Redes salvas",
+ "Edit": "Editar",
+ "Crop and rotate": "Cortar e girar",
+ "Trim video": "Cortar vídeo",
+ "Back to the original": "Voltar ao original",
+ "Rotate": "Girar",
+ "Flip": "Espelhar",
+ "Free": "Livre",
+ "Square": "Quadrado",
+ "Start": "Início",
+ "End": "Fim",
+ "This video cannot be trimmed here. You can still send all of it.": "Este vídeo não pode ser cortado aqui. Você ainda pode enviá-lo inteiro.",
+ "This photo cannot be opened here": "Esta foto não pode ser aberta aqui",
+ "Hidden details, like where it was taken, are removed too.": "Detalhes ocultos, como o local da foto, também são removidos.",
+ "The start jumps to the nearest point where this video can be cut.": "O início vai para o ponto mais próximo em que este vídeo pode ser cortado.",
+ "Corner": "Canto",
+ "What to keep": "O que fica",
+ "Something went wrong. The original is still there.": "Algo deu errado. O original continua lá."
 };

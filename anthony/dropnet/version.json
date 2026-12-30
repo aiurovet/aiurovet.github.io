@@ -1,6 +1,15 @@
 {
- "version": "0.9",
+ "version": "1.0",
  "news": [
+  [
+   "1.0",
+   [
+    "Crop, rotate and flip a photo before you send it: tap Options, then Crop and rotate",
+    "Trim a video, so only the part you want is sent. It takes a moment and the picture stays exactly as good",
+    "What you cut off is really gone from the file, and so is where it was taken",
+    "Back to the original with one tap. The file on your device is never changed"
+   ]
+  ],
   [
    "0.9",
    [
@@ -39,16 +48,6 @@
     "The glass bar is in more places: the start screen, Settings, Learn, Pick up files, the album, the drawing board and the chat",
     "More movement: screens slide, files glide to their new place, messages pop in, and new colors spread from where you tap",
     "The bars, the logo and your phone’s status bar follow the accent color"
-   ]
-  ],
-  [
-   "0.5",
-   [
-    "A bolder look: bigger room codes and titles, and a second color for what matters",
-    "Buttons change their shape when you press them, and the chosen one in a group grows",
-    "A blob that turns from flower to star while DropNet is connecting",
-    "Real glass for what floats, and calm, plain cards below it. Phones have less to blur, too",
-    "Corner style in Settings works again"
    ]
   ]
  ]
