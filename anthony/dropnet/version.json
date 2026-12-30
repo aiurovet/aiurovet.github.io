@@ -1,6 +1,17 @@
 {
- "version": "1.1",
+ "version": "1.2",
  "news": [
+  [
+   "1.2",
+   [
+    "Smoother when many files arrive at once",
+    "If some files do not arrive, one button tries them all again",
+    "The sender gets an All done summary too, and you can say thanks with a thumbs up",
+    "The time left for everything stands out more, and the Pick up button says what it picks up",
+    "DropNet notices when you add a file that is in the room already",
+    "Sort files by date: photos by the day they were taken. Only the date is shared, never the place"
+   ]
+  ],
   [
    "1.1",
    [
@@ -42,13 +53,6 @@
     "Open your last room again with one tap, with a new code. Files that were only for some people are left out",
     "The browser tab shows how far a transfer is",
     "A summary after picking up a lot: how many files, how long it took and how fast it was"
-   ]
-  ],
-  [
-   "0.7",
-   [
-    "Smoother again: opening Settings, going back, changing colors and picking up many files at once",
-    "The DropNet logo is green again, whatever accent color you choose"
    ]
   ]
  ]

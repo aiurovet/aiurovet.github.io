@@ -43,7 +43,7 @@ function slideScreen(name, prev) {
 
 function rowPlaces(list) {
   const rows = list.children;
-  if (!motionOn() || rows.length > 80 || (list !== $('drop-file-list') && state.rx.queue.length > 5) || !list.offsetParent) return null;
+  if (!motionOn() || rows.length > 80 || (list !== $('drop-file-list') && rushing()) || !list.offsetParent) return null;
   return new Map([...rows].map((x) => [x.dataset.uid, x.getBoundingClientRect().top]));
 }
 

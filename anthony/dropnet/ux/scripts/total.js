@@ -50,9 +50,13 @@ function refreshTotal() {
   batch.sum = sum;
   if (!sum.running && !batch.over) {
     batch.over = Date.now();
-    if (batch.start) showDone(sum, batch.over - batch.start);
+    if (batch.start && !failedNow().length) {
+      thanks.uids = [...batch.uids];
+      showDone(sum, batch.over - batch.start);
+    }
     if (sum.all > 1) setTimeout(refreshTotal, TOTAL_STAYS_MS + 50);
   }
+  document.body.classList.toggle('is-rushing', sum.running && rushing());
   const show = sum.all > 1 && (sum.running || Date.now() - batch.over < TOTAL_STAYS_MS);
   for (const id of ['rx-total', 'guest-total']) {
     const el = $(id);
@@ -64,7 +68,8 @@ function refreshTotal() {
 
 function paintTotal(el, { done, all, got, size, eta }) {
   const pct = size ? Math.min(100, got / size * 100) : done / all * 100;
-  el.querySelector('.total-text').textContent = [t('{n} of {all} files', { n: done, all }), eta && done < all ? formatEta(eta) : ''].filter(Boolean).join(' \u00b7 ');
+  el.querySelector('.total-text').textContent = t('{n} of {all} files', { n: done, all });
+  el.querySelector('.total-left').textContent = eta && done < all ? formatEta(eta) : '';
   const bar = el.querySelector('.progress');
   bar.setAttribute('aria-label', t('Total progress'));
   bar.setAttribute('aria-valuenow', String(Math.floor(pct)));
@@ -94,5 +99,5 @@ function noteTotal(conn, msg) {
 }
 
 function totalBox() {
-  return '<div class="total"><b class="total-text"></b><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill"></div></div></div>';
+  return '<div class="total"><div class="total-head"><b class="total-text"></b><span class="total-left"></span></div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill"></div></div></div>';
 }

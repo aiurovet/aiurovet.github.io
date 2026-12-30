@@ -817,5 +817,17 @@ I18N_DICT["ja"] = {
  "Reset stats": "統計をリセット",
  "Reset stats?": "統計をリセットしますか？",
  "All numbers start at zero again.": "すべての数字がゼロに戻ります。",
- "Only numbers, and only on this device": "数字だけを、このデバイスにだけ保存します"
+ "Only numbers, and only on this device": "数字だけを、このデバイスにだけ保存します",
+ "Did not arrive: {n}": "届かなかったファイル: {n}",
+ "Did not arrive": "届きませんでした",
+ "Sent to {name}": "{name} に送信しました",
+ "Say thanks": "お礼を言う",
+ "Thanks!": "ありがとう！",
+ "Pick up: {what}": "受け取る: {what}",
+ "{file} is in this room already.": "{file} はすでにこのルームにあります。",
+ "In this room already: {n}": "すでにこのルームにあるファイル: {n}",
+ "Add it twice?": "もう一度追加しますか？",
+ "Leave out": "追加しない",
+ "Add again": "もう一度追加",
+ "Date taken": "撮影日"
 };

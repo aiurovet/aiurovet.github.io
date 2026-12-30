@@ -88,6 +88,7 @@ class Lab:
             g.add_init_script("localStorage.getItem('dropnet-tour') || localStorage.setItem('dropnet-tour', 'seen'); localStorage.setItem('dropnet-version', '99')")
         g.on('pageerror', lambda e: (self.errors.append(str(e)), print('ERROR', name, e, flush=True)))
         g.add_init_script(LOCAL_PEER + NOTES)
+        g.add_init_script("addEventListener('load', () => { window.askTwins = window.isHere; window.isHere = async () => false; })") # tests add the same files again and again
         g.dl = []
         g.on('download', lambda d: g.dl.append(d))
         g.goto(URL + query)

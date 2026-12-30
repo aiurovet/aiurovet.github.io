@@ -3266,3 +3266,19 @@ html[data-code-tiles="on"] .code-letter { background: var(--surface-container-hi
 #screens #own-sound .wallpaper-actions .btn { margin: 0; }
 @media (max-width: 640px) { .stat:last-child { grid-column: 1 / -1; } }
 @media (max-width: 350px) { .dock-bar .dock-nav button { font-size: 0.68em; min-width: 0; padding-inline: 0.5em; } }
+
+/* BETTER PICK-UPS (see pickups.js) */
+.total-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0 1em; justify-content: space-between; margin-bottom: 0.35em; }
+.total-left { font-size: 1.2em; color: var(--on-tertiary-container); font-variant-numeric: tabular-nums; font-weight: 600; }
+.failed-bar { align-items: center; flex-wrap: wrap; background: color-mix(in srgb, var(--error) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--error) 45%, transparent); border-radius: 1.4em; display: flex; gap: 0.8em; margin: 0 0 0.8em; padding: 0.8em 0.8em 0.8em 1.1em; }
+.failed-bar[hidden] { display: none; }
+.failed-bar > div { flex: 1 1 11em; min-width: 0; }
+.failed-bar b, .failed-bar span { display: block; }
+.failed-bar span { color: var(--on-surface-variant); font-size: 0.86em; }
+#screens .failed-bar .btn { flex: none; margin: 0; }
+#btn-thanks span { color: inherit; display: inline; font-size: 1em; }
+#btn-thanks { margin: 0.5em 0 0; min-width: 0; padding: 0.5em 1.1em; }
+.thumb-up { bottom: 12vh; font-size: 5em; left: 50%; pointer-events: none; position: fixed; z-index: 140; }
+/* Many files at once: everything else holds still, so that the list stays smooth. */
+html[data-glass="on"] body.is-rushing :is(.app-bar, .dock-bar) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
+body.is-rushing::before, body.is-rushing::after, body.is-rushing .total .progress-fill, body.is-rushing .total .progress-fill::after { animation: none; }

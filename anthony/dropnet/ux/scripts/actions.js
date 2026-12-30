@@ -300,11 +300,15 @@ const Main = {
     Main.addFiles(fileList);
   },
 
-  addFiles(fileList) {
+  addFiles(fileList, sure) {
     const size = [...fileList].reduce((sum, f) => sum + f.size, 0);
-    if ((isGuest() || state.live) && mustAskData(size)) { // others can get them right away
+    if (!sure && (isGuest() || state.live) && mustAskData(size)) { // others can get them right away
       const list = [...fileList];
       mayUseData(size).then((ok) => { if (ok) Main.addFiles(list); });
+      return;
+    }
+    if (!sure && [...fileList].some((f) => twins(f).length)) {
+      withoutTwins([...fileList]).then((list) => { if (list.length) Main.addFiles(list, true); });
       return;
     }
     const target = myShares();
@@ -318,6 +322,7 @@ const Main = {
         size: file.size,
         mime: typeOf(file),
         category: categorize(file),
+        taken: DATED.test(typeOf(file)) ? file.lastModified || 0 : 0,
         file,
       };
       target.push(entry);
@@ -330,6 +335,7 @@ const Main = {
       markShare(entries);
       onSharesChanged();
       makeThumbs(entries);
+      noteTaken(entries);
       deliverShare();
     }
   },

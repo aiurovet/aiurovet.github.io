@@ -817,5 +817,17 @@ I18N_DICT["zh-CN"] = {
  "Reset stats": "重置统计",
  "Reset stats?": "要重置统计吗？",
  "All numbers start at zero again.": "所有数字将从零开始。",
- "Only numbers, and only on this device": "只有数字，且只保存在此设备上"
+ "Only numbers, and only on this device": "只有数字，且只保存在此设备上",
+ "Did not arrive: {n}": "未到达：{n}",
+ "Did not arrive": "未到达",
+ "Sent to {name}": "已发送给 {name}",
+ "Say thanks": "说声谢谢",
+ "Thanks!": "谢谢！",
+ "Pick up: {what}": "领取：{what}",
+ "{file} is in this room already.": "{file} 已在此房间中。",
+ "In this room already: {n}": "已在此房间中：{n}",
+ "Add it twice?": "要添加两次吗？",
+ "Leave out": "不添加",
+ "Add again": "再次添加",
+ "Date taken": "拍摄日期"
 };

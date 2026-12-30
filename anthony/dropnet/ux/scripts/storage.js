@@ -170,6 +170,7 @@ function pickUpFailed(uid, why) {
   const { rx } = state;
   const file = rx.files.find((f) => f.uid === uid);
   if (!file) { toast(why, true); return; } // taken out of the room meanwhile
+  if (keepFailed(uid, why)) return;
   failCard(t('Could not pick up {file}', { file: file.name }), why, () => {
     if (rx !== state.rx || !rx.files.some((f) => f.uid === uid) || rx.waiting === uid || (rx.active && rx.active.uid === uid)) return;
     if (!rx.queue.some((q) => q.uid === uid)) rx.queue.push({ uid, manual: true });

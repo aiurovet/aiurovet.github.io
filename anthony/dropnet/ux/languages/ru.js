@@ -817,5 +817,17 @@ I18N_DICT["ru"] = {
  "Reset stats": "Сбросить статистику",
  "Reset stats?": "Сбросить статистику?",
  "All numbers start at zero again.": "Все числа начнутся с нуля.",
- "Only numbers, and only on this device": "Только числа и только на этом устройстве"
+ "Only numbers, and only on this device": "Только числа и только на этом устройстве",
+ "Did not arrive: {n}": "Не пришло: {n}",
+ "Did not arrive": "Не пришёл",
+ "Sent to {name}": "Отправлено: {name}",
+ "Say thanks": "Сказать спасибо",
+ "Thanks!": "Спасибо!",
+ "Pick up: {what}": "Забрать: {what}",
+ "{file} is in this room already.": "{file} уже есть в этой комнате.",
+ "In this room already: {n}": "Уже есть в этой комнате: {n}",
+ "Add it twice?": "Добавить дважды?",
+ "Leave out": "Не добавлять",
+ "Add again": "Добавить ещё раз",
+ "Date taken": "Дата съёмки"
 };

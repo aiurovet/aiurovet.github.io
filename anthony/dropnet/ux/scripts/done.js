@@ -45,8 +45,11 @@ function clockText(ms) {
   return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
 }
 
-function showDone({ all, done, size }, ms) {
+// With a name it is about what was sent to someone.
+function showDone({ all, done, size }, ms, sentTo) {
   if (!all || done < all || (size < DONE_FROM_SIZE && all < DONE_FROM_FILES)) return;
+  $('done-title').textContent = sentTo ? t('Sent to {name}', { name: sentTo }) : t('All done!');
+  $('btn-thanks').hidden = !!sentTo || !canThank();
   $('done-files').textContent = `${t('Files: {n}', { n: all })} \u00b7 ${formatSize(size)}`;
   $('done-speed').textContent = `${clockText(ms)} \u00b7 ${formatSpeed(size / Math.max(1, ms / 1000))}`;
   const card = $('done-card');

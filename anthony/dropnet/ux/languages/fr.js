@@ -817,5 +817,17 @@ I18N_DICT["fr"] = {
  "Reset stats": "Réinitialiser les statistiques",
  "Reset stats?": "Réinitialiser les statistiques ?",
  "All numbers start at zero again.": "Tous les nombres repartent de zéro.",
- "Only numbers, and only on this device": "Uniquement des nombres, et uniquement sur cet appareil"
+ "Only numbers, and only on this device": "Uniquement des nombres, et uniquement sur cet appareil",
+ "Did not arrive: {n}": "Non arrivés : {n}",
+ "Did not arrive": "Non arrivé",
+ "Sent to {name}": "Envoyé à {name}",
+ "Say thanks": "Dire merci",
+ "Thanks!": "Merci !",
+ "Pick up: {what}": "Récupérer : {what}",
+ "{file} is in this room already.": "{file} est déjà dans cette salle.",
+ "In this room already: {n}": "Déjà dans cette salle : {n}",
+ "Add it twice?": "L’ajouter deux fois ?",
+ "Leave out": "Laisser de côté",
+ "Add again": "Ajouter encore",
+ "Date taken": "Date de prise de vue"
 };

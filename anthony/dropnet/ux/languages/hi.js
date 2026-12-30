@@ -817,5 +817,17 @@ I18N_DICT["hi"] = {
  "Reset stats": "आँकड़े रीसेट करें",
  "Reset stats?": "आँकड़े रीसेट करें?",
  "All numbers start at zero again.": "सभी संख्याएँ फिर शून्य से शुरू होंगी।",
- "Only numbers, and only on this device": "सिर्फ़ संख्याएँ, और सिर्फ़ इसी डिवाइस पर"
+ "Only numbers, and only on this device": "सिर्फ़ संख्याएँ, और सिर्फ़ इसी डिवाइस पर",
+ "Did not arrive: {n}": "नहीं पहुँचीं: {n}",
+ "Did not arrive": "नहीं पहुँची",
+ "Sent to {name}": "{name} को भेजा गया",
+ "Say thanks": "धन्यवाद कहें",
+ "Thanks!": "धन्यवाद!",
+ "Pick up: {what}": "पिक अप करें: {what}",
+ "{file} is in this room already.": "{file} पहले से इस रूम में है।",
+ "In this room already: {n}": "पहले से इस रूम में: {n}",
+ "Add it twice?": "दो बार जोड़ें?",
+ "Leave out": "छोड़ दें",
+ "Add again": "फिर से जोड़ें",
+ "Date taken": "फ़ोटो की तारीख"
 };

@@ -359,6 +359,7 @@ function onHostConnection(conn) {
     if (!msg || !state.live || !state.conns.has(conn.peer)) return;
     if (msg.t === 'get') queueFile(conn, msg.uid, msg.offset);
     if (msg.t === 'got') onGot(conn, msg.uid);
+    if (msg.t === 'thanks') takeThanks(conn, msg);
     if (msg.t === 'trust-yes' || msg.t === 'trust-no') onTrustAnswer(conn, msg.t === 'trust-yes');
     if (msg.t === 'speed' || msg.t === 'speed-back') onSpeed(conn, msg);
     if (msg.t === 'voice-get') sendVoiceTo(conn, msg.id);
@@ -577,6 +578,7 @@ function sendName(conn) {
 }
 
 function finishSendStatus(conn, uid, entry, startedAt, who) {
+  noteSent(conn, entry, startedAt, who);
   if (entry.file) addHistory('out', entry.name, entry.size, who || sendName(conn)); // not files we only pass on
   updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);
   notifyHidden('transfers', 'DropNet', t('{file} was sent to {name}', { file: entry.name, name: sendName(conn) }), `sent-${conn.peer}-${uid}`, 'drop');

@@ -36,6 +36,7 @@ function sortFiles(files) {
   switch (state.settings.sort) {
     case 'name': list.sort((a, b) => a.name.localeCompare(b.name)); break;
     case 'size': list.sort((a, b) => b.size - a.size); break;
+    case 'date': list.sort((a, b) => (b.taken || 0) - (a.taken || 0)); break;
     default: break; // 'added' - keep insertion order
   }
   return list;

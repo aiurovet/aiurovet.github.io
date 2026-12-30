@@ -32,7 +32,7 @@ def main():
         ok('  cancelled files do not count', 'of 5 files' in r.inner_text('#rx-total'))
         r.wait_for_function('state.rx.saves.size === 5', timeout=60000)
         r.wait_for_timeout(200)
-        ok('  it ends full', r.inner_text('#rx-total').strip() == '5 of 5 files' and r.evaluate("document.querySelector('#rx-total .progress-fill').style.width") == '100%')
+        ok('  it ends full', r.inner_text('#rx-total .total-text').strip() == '5 of 5 files' and r.evaluate("document.querySelector('#rx-total .progress-fill').style.width") == '100%')
         r.wait_for_timeout(3500)
         ok('  and goes', r.is_hidden('#rx-total') and h.locator('.live-device-card .total').count() == 0)
 

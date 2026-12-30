@@ -41,7 +41,7 @@ function onSharesChanged() {
 function sendOffers() {
   const conn = state.rx.conn;
   if (!guestCanShare() || !conn || !conn.open) return;
-  conn.send({ t: 'offer', files: state.offers.map((f) => ({ uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category, to: f.to || '', note: f.note || '', play: !isOnce(f), ...lifeFor(f) })) });
+  conn.send({ t: 'offer', files: state.offers.map((f) => ({ uid: f.uid, name: f.name, size: f.size, mime: f.mime, category: f.category, to: f.to || '', note: f.note || '', at: f.taken || 0, play: !isOnce(f), ...lifeFor(f) })) });
 }
 
 // The room asks for one of our files, for itself or for another guest.
@@ -90,7 +90,7 @@ function takeOffers(conn, list) {
       uid: member.map.get(raw.uid), ref: raw.uid, ownerId: member.id, from: member.name, size: raw.size,
       name: raw.name.slice(0, 255) || 'unnamed', mime: String(raw.mime || '').slice(0, 100),
       category: byCat(raw.category).id, to: typeof raw.to === 'string' ? raw.to.slice(0, 1000) : '',
-      note: cleanNote(raw.note),
+      note: cleanNote(raw.note), taken: countOf(raw.at),
       trusted: !!(conn._pair && conn._pair.admit),
       play: raw.play === true && raw.once !== true,
       ...takeLife(raw),
@@ -126,6 +126,7 @@ function manifestFor(conn) {
     ...(f.ownerId === id ? { own: true, ref: f.ref } : {}),
     ...(toList(f).includes(id) ? (toList(f).length > 1 ? { some: true } : { forYou: true }) : {}),
     ...(f.note ? { note: f.note } : {}),
+    ...(f.taken ? { at: f.taken } : {}),
   }));
 }
 
@@ -363,7 +364,10 @@ function refreshSelection() {
   rx.selected = new Set([...rx.selected].filter((u) => live.has(u)));
   $('btn-select').hidden = !has || rx.selecting;
   $('select-bar').hidden = !rx.selecting;
+  const wanted = rx.files.filter((f) => !f.own && !rx.saves.has(f.uid) && (rx.filter === 'all' || f.category === rx.filter)).length;
   $('btn-pick-all').hidden = rx.selecting || !rx.files.some((f) => !f.own);
+  $('btn-pick-all').disabled = rx.filter !== 'all' && !wanted;
+  $('btn-pick-all').textContent = rx.filter === 'all' ? t('Pick up all files') : t('Pick up: {what}', { what: `${t(byCat(rx.filter).name)} (${wanted})` });
   $('btn-pick-selected').textContent = `${t('Pick up selected')} \u00b7 ${rx.selected.size}`;
   $('btn-pick-selected').disabled = $('btn-zip-selected').disabled = !rx.selected.size;
 }

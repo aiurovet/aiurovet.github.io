@@ -817,5 +817,17 @@ I18N_DICT["ko"] = {
  "Reset stats": "통계 초기화",
  "Reset stats?": "통계를 초기화할까요?",
  "All numbers start at zero again.": "모든 숫자가 0부터 다시 시작합니다.",
- "Only numbers, and only on this device": "숫자만, 이 기기에만 저장됩니다"
+ "Only numbers, and only on this device": "숫자만, 이 기기에만 저장됩니다",
+ "Did not arrive: {n}": "도착하지 않음: {n}",
+ "Did not arrive": "도착하지 않음",
+ "Sent to {name}": "{name}에게 보냄",
+ "Say thanks": "고맙다고 하기",
+ "Thanks!": "고마워요!",
+ "Pick up: {what}": "받기: {what}",
+ "{file} is in this room already.": "{file}은(는) 이미 이 방에 있습니다.",
+ "In this room already: {n}": "이미 이 방에 있음: {n}",
+ "Add it twice?": "두 번 추가할까요?",
+ "Leave out": "빼기",
+ "Add again": "다시 추가",
+ "Date taken": "촬영 날짜"
 };

@@ -817,5 +817,17 @@ I18N_DICT["tr"] = {
  "Reset stats": "İstatistikleri sıfırla",
  "Reset stats?": "İstatistikler sıfırlansın mı?",
  "All numbers start at zero again.": "Tüm sayılar yeniden sıfırdan başlar.",
- "Only numbers, and only on this device": "Yalnızca sayılar ve yalnızca bu cihazda"
+ "Only numbers, and only on this device": "Yalnızca sayılar ve yalnızca bu cihazda",
+ "Did not arrive: {n}": "Ulaşmayan: {n}",
+ "Did not arrive": "Ulaşmadı",
+ "Sent to {name}": "{name} cihazına gönderildi",
+ "Say thanks": "Teşekkür et",
+ "Thanks!": "Teşekkürler!",
+ "Pick up: {what}": "Al: {what}",
+ "{file} is in this room already.": "{file} zaten bu odada.",
+ "In this room already: {n}": "Zaten bu odada: {n}",
+ "Add it twice?": "İki kez eklensin mi?",
+ "Leave out": "Ekleme",
+ "Add again": "Yeniden ekle",
+ "Date taken": "Çekim tarihi"
 };

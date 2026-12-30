@@ -135,10 +135,10 @@ def main():
 
         # After an update
         u = lab.page('Old')
-        u.evaluate("localStorage.setItem('dropnet-version', '0.6'); news.kind = ''; noteUpdated()")
+        u.evaluate("localStorage.setItem('dropnet-version', '1.0'); news.kind = ''; noteUpdated()")
         u.wait_for_timeout(1500)
         u.click('#btn-update-news')
-        ok('updated: says so once', u.evaluate('VERSION') in u.inner_text('#update-title') and u.is_hidden('#btn-update-now') and '0.7' in u.inner_text('#update-list') and u.evaluate("localStorage.getItem('dropnet-version') === VERSION"))
+        ok('updated: says so once', u.evaluate('VERSION') in u.inner_text('#update-title') and u.is_hidden('#btn-update-now') and '1.1' in u.inner_text('#update-list') and u.evaluate("localStorage.getItem('dropnet-version') === VERSION"))
         u.locator('#update-bar .file-x').click()
         news(u, '99.2', [['99.2', ['x']]])
         u.locator('#update-bar .file-x').click()

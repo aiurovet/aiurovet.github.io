@@ -122,7 +122,7 @@ const rxDraw = { at: 0, timer: 0, total: 0 };
 
 function renderRxList() {
   if (rxDraw.timer) return;
-  const wait = state.rx.queue.length > 5 ? 300 - (performance.now() - rxDraw.at) : 0;
+  const wait = rushing() ? 300 - (performance.now() - rxDraw.at) : 0;
   if (wait > 0) rxDraw.timer = setTimeout(drawRxList, wait); else drawRxList();
 }
 
@@ -141,7 +141,10 @@ function buildRxList() {
   const filter = state.live ? 'all' : rx.filter;
   const visible = sortFiles(rx.files.filter((f) => filter === 'all' || f.category === filter));
   $('guest-files').hidden = !state.live || !rx.files.length;
-  list.innerHTML = '';
+  renderFailed();
+  const rows = [];
+  const was = new Map(rxRows);
+  rxRows.clear();
   for (const f of visible) {
     const saved = rx.saves.get(f.uid);
     const active = rx.active && rx.active.uid === f.uid ? rx.active : null;
@@ -159,14 +162,24 @@ function buildRxList() {
       : paused ? `${t('Paused')} \u00b7 ${formatSize(paused.received)} / ${formatSize(f.size)}`
       : requested ? t('Starting transfer\u2026')
       : f.own ? offerStatus(f)
+      : rx.failed.has(f.uid) ? `${t('Did not arrive')} \u00b7 ${formatSize(f.size)}`
       : [formatSize(f.size), f.from ? t('from {name}', { name: state.live ? shownName(f.ownerId, f.from) : f.from }) : '', f.some || toList(f).length > 1 ? t('Not for everyone in the room') : f.forYou || (state.live && f.to) ? t('Only for you') : '', lifeText(f)].filter(Boolean).join(' \u00b7 ');
     const isLast = cancelling || (active && active.finishing);
+    const look = [subText, !!saved, saved && saved.check, !!held, paused && paused.received, queued, requested, cancelling, rx.selecting, rx.selected.has(f.uid), (thumbOf(f) || '').length, couldStreamFile(f), I18N.current].join('|');
+    const old = was.get(f.uid);
+    if (old && old.file === f && old.look === look && !active && !f.own) { // nothing changed
+      rxRows.set(f.uid, old);
+      rows.push(old.row);
+      continue;
+    }
+    rxRows.set(f.uid, { file: f, look, row });
+    rows.push(row);
     row.innerHTML = `
       <div class="file-icon">${icon(byCat(f.category).icon)}</div>
       <div class="file-main">
         <div class="file-name"></div>
         <div class="file-sub">${escapeHtml(subText)}</div>
-        <div class="progress${busy && !active && !paused ? ' is-indeterminate' : ''}${isSnail(active || paused) ? ' is-snail' : ''}${held ? ' is-napping' : ''}" ${busy ? '' : 'hidden'}><div class="progress-fill" style="width:${active ? '2%' : paused ? Math.round(paused.received / Math.max(1, paused.size) * 100) + '%' : (busy ? '35%' : '0%')}"></div></div>
+        <div class="progress${requested && !paused ? ' is-indeterminate' : ''}${isSnail(active || paused) ? ' is-snail' : ''}${held ? ' is-napping' : ''}" ${busy ? '' : 'hidden'}><div class="progress-fill" style="width:${active ? '2%' : paused ? Math.round(paused.received / Math.max(1, paused.size) * 100) + '%' : (requested ? '35%' : '0%')}"></div></div>
       </div>
       <button class="file-btn ${saved ? 'saved' : ''}"></button>`;
     row.querySelector('.file-name').textContent = f.name;
@@ -219,9 +232,9 @@ function buildRxList() {
       btn.setAttribute('aria-label', `${t('Pick up file')}: ${f.name}`);
       btn.onclick = () => Main.onSaveFile(f.uid);
     }
-    list.appendChild(row);
-    if (active) updateRxProgress(active);
   }
+  placeRows(list, rows);
+  if (rx.active) updateRxProgress(rx.active);
   if (state.live) return;
   refreshSelection();
   renderRxTexts();
@@ -275,6 +288,9 @@ function resetReceiver() {
   dropPartial();
   for (const act of rx.held.values()) discardDiskFile(act);
   rx.held = new Map();
+  rx.failed = new Map();
+  rxRows.clear();
+  document.body.classList.remove('is-rushing');
   stopHeartbeat();
   $('btn-reconnect').hidden = true;
   $('trust-offer').hidden = true;
@@ -283,6 +299,7 @@ function resetReceiver() {
   rx.people = [];
   rx.hostCanTake = false;
   rx.hostHasSeveral = false;
+  rx.hostHasThanks = false;
   rx.hostHasPreviews = false;
   rx.hostHasVoice = false;
   rx.hostHasExtras = false;

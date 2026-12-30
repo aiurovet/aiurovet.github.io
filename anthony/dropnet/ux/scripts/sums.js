@@ -109,7 +109,7 @@ function noteSumOk(conn, msg) {
   if (own) {
     own.goodFor = own.goodFor || new Set();
     own.goodFor.add(isGuest() ? String(msg.who || sendName(conn)).slice(0, 40) : sendName(conn));
-    if (isGuest()) renderRxList(); else renderDropList();
+    if (isGuest()) renderRxList(); else renderDropSoon();
     return;
   }
   for (const owner of [...state.conns.values()]) {

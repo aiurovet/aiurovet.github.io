@@ -817,5 +817,17 @@ I18N_DICT["nl"] = {
  "Reset stats": "Statistieken wissen",
  "Reset stats?": "Statistieken wissen?",
  "All numbers start at zero again.": "Alle getallen beginnen weer bij nul.",
- "Only numbers, and only on this device": "Alleen getallen, en alleen op dit apparaat"
+ "Only numbers, and only on this device": "Alleen getallen, en alleen op dit apparaat",
+ "Did not arrive: {n}": "Niet aangekomen: {n}",
+ "Did not arrive": "Niet aangekomen",
+ "Sent to {name}": "Verstuurd naar {name}",
+ "Say thanks": "Bedanken",
+ "Thanks!": "Bedankt!",
+ "Pick up: {what}": "Ophalen: {what}",
+ "{file} is in this room already.": "{file} staat al in deze kamer.",
+ "In this room already: {n}": "Al in deze kamer: {n}",
+ "Add it twice?": "Twee keer toevoegen?",
+ "Leave out": "Weglaten",
+ "Add again": "Nog eens toevoegen",
+ "Date taken": "Opnamedatum"
 };

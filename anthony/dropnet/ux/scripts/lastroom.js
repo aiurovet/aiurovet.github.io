@@ -58,7 +58,7 @@ async function writeRoom() {
     if (!kept.length && !texts.length) { rooms.clear(); return; }
     rooms.put({
       at: Date.now(), texts, left: state.files.length - kept.length,
-      files: kept.map((f) => ({ uid: f.uid, name: f.name, mime: f.mime, category: f.category, note: f.note || '' })),
+      files: kept.map((f) => ({ uid: f.uid, name: f.name, mime: f.mime, category: f.category, note: f.note || '', taken: f.taken || 0 })),
     }, 'last');
   });
   lastRoom.stored = now;
@@ -95,7 +95,7 @@ async function openLastRoom() {
   const entries = [];
   room.files.forEach((f, i) => {
     if (!blobs[i]) { lost++; return; }
-    entries.push({ uid: ++state.uidSeq, to: '', name: f.name, size: blobs[i].size, mime: f.mime, category: byCat(f.category).id, note: f.note, file: blobs[i] });
+    entries.push({ uid: ++state.uidSeq, to: '', name: f.name, size: blobs[i].size, mime: f.mime, category: byCat(f.category).id, note: f.note, taken: countOf(f.taken), file: blobs[i] });
   });
   state.files.push(...entries);
   for (const text of room.texts) state.texts.push({ uid: ++state.uidSeq, text });
