@@ -335,6 +335,7 @@ function refreshInstallButton() {
 }
 
 function stopPeer() {
+  dataAgreed = false;
   releaseWakeLock();
   const rx = state.rx;
   const old = state.peer;

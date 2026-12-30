@@ -3,7 +3,7 @@
   "short_name": "DropNet",
   "description": "Drop files on the network and pick them up on another device on the same Wi-Fi",
   "id": "index.html",
-  "start_url": "index.html?v=0.2.99",
+  "start_url": "index.html?v=0.3",
   "scope": "./",
   "display": "standalone",
   "share_target": {
@@ -22,40 +22,203 @@
       ]
     }
   },
+  "file_handlers": [
+    {
+      "action": "index.html?go=drop",
+      "accept": {
+        "image/jpeg": [
+          ".jpg",
+          ".jpeg"
+        ],
+        "image/png": [
+          ".png"
+        ],
+        "image/gif": [
+          ".gif"
+        ],
+        "image/webp": [
+          ".webp"
+        ],
+        "image/heic": [
+          ".heic",
+          ".heif"
+        ],
+        "image/avif": [
+          ".avif"
+        ],
+        "image/bmp": [
+          ".bmp"
+        ],
+        "image/svg+xml": [
+          ".svg"
+        ],
+        "image/tiff": [
+          ".tif",
+          ".tiff"
+        ],
+        "image/vnd.adobe.photoshop": [
+          ".psd"
+        ],
+        "video/mp4": [
+          ".mp4",
+          ".m4v"
+        ],
+        "video/quicktime": [
+          ".mov"
+        ],
+        "video/webm": [
+          ".webm"
+        ],
+        "video/x-matroska": [
+          ".mkv"
+        ],
+        "video/x-msvideo": [
+          ".avi"
+        ],
+        "video/x-ms-wmv": [
+          ".wmv"
+        ],
+        "audio/mpeg": [
+          ".mp3"
+        ],
+        "audio/mp4": [
+          ".m4a"
+        ],
+        "audio/wav": [
+          ".wav"
+        ],
+        "audio/flac": [
+          ".flac"
+        ],
+        "audio/ogg": [
+          ".ogg"
+        ],
+        "audio/aac": [
+          ".aac"
+        ],
+        "application/pdf": [
+          ".pdf"
+        ],
+        "application/msword": [
+          ".doc"
+        ],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx"
+        ],
+        "application/vnd.ms-excel": [
+          ".xls"
+        ],
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+          ".xlsx"
+        ],
+        "application/vnd.ms-powerpoint": [
+          ".ppt"
+        ],
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+          ".pptx"
+        ],
+        "application/vnd.oasis.opendocument.text": [
+          ".odt"
+        ],
+        "application/vnd.oasis.opendocument.spreadsheet": [
+          ".ods"
+        ],
+        "application/vnd.oasis.opendocument.presentation": [
+          ".odp"
+        ],
+        "application/epub+zip": [
+          ".epub"
+        ],
+        "application/rtf": [
+          ".rtf"
+        ],
+        "text/plain": [
+          ".txt",
+          ".log"
+        ],
+        "text/markdown": [
+          ".md"
+        ],
+        "text/csv": [
+          ".csv"
+        ],
+        "text/css": [
+          ".css"
+        ],
+        "text/javascript": [
+          ".js"
+        ],
+        "application/json": [
+          ".json"
+        ],
+        "application/xml": [
+          ".xml"
+        ],
+        "text/x-python": [
+          ".py"
+        ],
+        "application/yaml": [
+          ".yml",
+          ".yaml"
+        ],
+        "application/zip": [
+          ".zip"
+        ],
+        "application/vnd.rar": [
+          ".rar"
+        ],
+        "application/x-7z-compressed": [
+          ".7z"
+        ],
+        "application/gzip": [
+          ".gz"
+        ],
+        "application/x-tar": [
+          ".tar"
+        ],
+        "application/vnd.android.package-archive": [
+          ".apk"
+        ],
+        "application/x-iso9660-image": [
+          ".iso"
+        ]
+      }
+    }
+  ],
   "shortcuts": [
     {
       "name": "Drop files",
       "url": "index.html?go=drop",
-      "icons": [{ "src": "ux/images/shortcut-drop.png?v=0.2.99", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "ux/images/shortcut-drop.png?v=0.3", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Pick up files",
       "url": "index.html?go=pick",
-      "icons": [{ "src": "ux/images/shortcut-pick.png?v=0.2.99", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "ux/images/shortcut-pick.png?v=0.3", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Settings",
       "url": "index.html?go=settings",
-      "icons": [{ "src": "ux/images/shortcut-settings.png?v=0.2.99", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "ux/images/shortcut-settings.png?v=0.3", "sizes": "192x192", "type": "image/png" }]
     }
   ],
   "background_color": "#f4f8f5",
   "theme_color": "#007b31",
   "icons": [
     {
-      "src": "ux/images/dropnet-192.png?v=0.2.99",
+      "src": "ux/images/dropnet-192.png?v=0.3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "ux/images/dropnet-512.png?v=0.2.99",
+      "src": "ux/images/dropnet-512.png?v=0.3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "ux/images/dropnet.svg?v=0.2.99",
+      "src": "ux/images/dropnet.svg?v=0.3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

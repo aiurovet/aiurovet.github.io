@@ -580,7 +580,6 @@ I18N_DICT["ja"] = {
  "Remove {name}?": "{name} を削除しますか？",
  "This device can no longer connect without a code.": "このデバイスはコードなしでは接続できなくなります。",
  "Sharing with {name}": "{name} と共有中",
- "You are using mobile data": "モバイルデータを使用中です",
  "{name} is on another network. Sharing may be slower": "{name} は別のネットワークにいます。共有が遅くなることがあります",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "{name} は DropNet を開いていますが、どちらかのネットワークが接続をブロックしています。",
  "Trying again…": "もう一度試しています…",
@@ -725,5 +724,14 @@ I18N_DICT["ja"] = {
  "Golden": "ゴールド",
  "Nice try! You can’t make your own luck.": "残念！運は自分では作れません。",
  "I was having a nap.": "お昼寝していました。",
- "Meow!": "ニャー！"
+ "Meow!": "ニャー！",
+ "Use mobile data?": "モバイルデータを使いますか？",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "約 {size} あります。Wi‑Fi に接続していないため、モバイルデータを使う可能性があります。",
+ "Continue": "続ける",
+ "Continue, and don’t ask again": "続ける（今後は確認しない）",
+ "This file may not fit": "このファイルは入りきらない可能性があります",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "{file} の保存中に約 {need} 必要ですが、空きは約 {free} しかありません。",
+ "Try anyway": "それでも試す",
+ "Ask before using mobile data": "モバイルデータを使う前に確認する",
+ "For 50 MB or more, when there is no Wi‑Fi": "Wi‑Fi がなく、50 MB 以上のとき"
 };

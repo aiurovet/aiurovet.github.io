@@ -580,7 +580,6 @@ I18N_DICT["uk"] = {
  "Remove {name}?": "Вилучити {name}?",
  "This device can no longer connect without a code.": "Цей пристрій більше не зможе під’єднатися без коду.",
  "Sharing with {name}": "Обмін: {name}",
- "You are using mobile data": "Ви використовуєте мобільний інтернет",
  "{name} is on another network. Sharing may be slower": "{name} в іншій мережі. Передавання може бути повільнішим",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "У {name} відкрито DropNet, але одна з ваших мереж блокує з’єднання.",
  "Trying again…": "Пробуємо знову…",
@@ -725,5 +724,14 @@ I18N_DICT["uk"] = {
  "Golden": "Золотий",
  "Nice try! You can’t make your own luck.": "Гарна спроба! Удачу не підробити.",
  "I was having a nap.": "Я просто дрімав.",
- "Meow!": "Няв!"
+ "Meow!": "Няв!",
+ "Use mobile data?": "Використати мобільні дані?",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "Це приблизно {size}. Немає з’єднання з Wi‑Fi, тож може витрачатися мобільний трафік.",
+ "Continue": "Продовжити",
+ "Continue, and don’t ask again": "Продовжити й більше не питати",
+ "This file may not fit": "Цей файл може не вміститися",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "Для збереження {file} потрібно близько {need}, а вільно лише близько {free}.",
+ "Try anyway": "Усе одно спробувати",
+ "Ask before using mobile data": "Питати перед використанням мобільних даних",
+ "For 50 MB or more, when there is no Wi‑Fi": "Від 50 МБ, якщо немає Wi‑Fi"
 };

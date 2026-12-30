@@ -53,6 +53,7 @@ const state = {
     thumbs: new Map(),        // uid -> small preview picture
     selecting: false,
     selected: new Set(),
+    checking: null,           // what waits for an answer before it is asked for (see care.js)
     batch: null,              // everything being picked up, for the total (see total.js)
     zip: null,                // files being collected into one ZIP: { left, uids }
     files: [],                // received manifest entries

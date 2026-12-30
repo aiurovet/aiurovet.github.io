@@ -203,7 +203,6 @@ function markShare(items) {
 
 async function deliverShare() {
   if (!state.share || isGuest() || (!state.files.length && !state.texts.length)) return;
-  warnMobileData();
   const { name, pairs } = state.share;
   if (!state.live) await Main.onClickGoLive();
   if (!state.live) return;
@@ -228,10 +227,4 @@ function meantFor(item, id) {
   if (!item.toPairs) return true;
   const member = [...state.members.values()].find((x) => x.id === id);
   return !!member && item.toPairs.includes(member.pairId);
-}
-
-function warnMobileData() {
-  const { connection } = navigator;
-  const size = state.files.reduce((sum, f) => sum + f.size, 0);
-  if (connection && connection.type === 'cellular' && size > 50 * 1024 * 1024) toast(t('You are using mobile data'), true);
 }

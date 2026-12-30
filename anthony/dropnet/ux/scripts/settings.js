@@ -289,6 +289,8 @@ function renderSettings() {
   $('set-toasts').checked = sset.toasts;
   $('set-remcode').checked = sset.rememberCode;
   $('set-wake').checked = sset.wakeLock;
+  if (!knowsMobileData()) $('data-row')?.remove();
+  else $('set-data').checked = sset.dataWarning;
   showShrinkSwitches();
   $('set-notify').checked = sset.notifyFiles;
   $('set-notify-transfers').checked = sset.notifyTransfers;

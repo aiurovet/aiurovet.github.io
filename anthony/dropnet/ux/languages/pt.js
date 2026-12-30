@@ -580,7 +580,6 @@ I18N_DICT["pt"] = {
  "Remove {name}?": "Remover {name}?",
  "This device can no longer connect without a code.": "Este dispositivo não poderá mais se conectar sem um código.",
  "Sharing with {name}": "Compartilhando com {name}",
- "You are using mobile data": "Você está usando dados móveis",
  "{name} is on another network. Sharing may be slower": "{name} está em outra rede. Compartilhar pode ser mais lento",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "{name} tem o DropNet aberto, mas uma das suas redes bloqueia a conexão.",
  "Trying again…": "Tentando de novo…",
@@ -725,5 +724,14 @@ I18N_DICT["pt"] = {
  "Golden": "Dourado",
  "Nice try! You can’t make your own luck.": "Boa tentativa! Sorte não se fabrica.",
  "I was having a nap.": "Eu estava tirando uma soneca.",
- "Meow!": "Miau!"
+ "Meow!": "Miau!",
+ "Use mobile data?": "Usar dados móveis?",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "São cerca de {size}. Você não está no Wi‑Fi, então isso pode usar seus dados móveis.",
+ "Continue": "Continuar",
+ "Continue, and don’t ask again": "Continuar e não perguntar de novo",
+ "This file may not fit": "Este arquivo pode não caber",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "{file} precisa de cerca de {need} enquanto é salvo, mas só há cerca de {free} livres.",
+ "Try anyway": "Tentar mesmo assim",
+ "Ask before using mobile data": "Perguntar antes de usar dados móveis",
+ "For 50 MB or more, when there is no Wi‑Fi": "A partir de 50 MB, sem Wi‑Fi"
 };

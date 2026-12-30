@@ -580,7 +580,6 @@ I18N_DICT["nl"] = {
  "Remove {name}?": "{name} verwijderen?",
  "This device can no longer connect without a code.": "Dit apparaat kan zonder code geen verbinding meer maken.",
  "Sharing with {name}": "Delen met {name}",
- "You are using mobile data": "Je gebruikt mobiele data",
  "{name} is on another network. Sharing may be slower": "{name} zit op een ander netwerk. Delen kan langzamer gaan",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "{name} heeft DropNet open, maar een van jullie netwerken blokkeert de verbinding.",
  "Trying again…": "Opnieuw proberen…",
@@ -725,5 +724,14 @@ I18N_DICT["nl"] = {
  "Golden": "Goud",
  "Nice try! You can’t make your own luck.": "Leuk geprobeerd! Geluk kun je niet zelf maken.",
  "I was having a nap.": "Ik deed een dutje.",
- "Meow!": "Miauw!"
+ "Meow!": "Miauw!",
+ "Use mobile data?": "Mobiele data gebruiken?",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "Dit is ongeveer {size}. Je hebt geen wifi, dus dit kan je mobiele data gebruiken.",
+ "Continue": "Doorgaan",
+ "Continue, and don’t ask again": "Doorgaan en niet meer vragen",
+ "This file may not fit": "Dit bestand past misschien niet",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "{file} heeft tijdens het opslaan ongeveer {need} nodig, maar er is maar ongeveer {free} vrij.",
+ "Try anyway": "Toch proberen",
+ "Ask before using mobile data": "Vragen voor gebruik van mobiele data",
+ "For 50 MB or more, when there is no Wi‑Fi": "Vanaf 50 MB, als er geen wifi is"
 };

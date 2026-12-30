@@ -580,7 +580,6 @@ I18N_DICT["ar"] = {
  "Remove {name}?": "إزالة {name}؟",
  "This device can no longer connect without a code.": "لن يتمكن هذا الجهاز من الاتصال بعد الآن دون رمز.",
  "Sharing with {name}": "المشاركة مع {name}",
- "You are using mobile data": "أنت تستخدم بيانات الجوال",
  "{name} is on another network. Sharing may be slower": "{name} على شبكة أخرى. قد تكون المشاركة أبطأ",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "DropNet مفتوح لدى {name}، لكن إحدى شبكتيكما تحجب الاتصال.",
  "Trying again…": "جارٍ إعادة المحاولة…",
@@ -725,5 +724,14 @@ I18N_DICT["ar"] = {
  "Golden": "ذهبي",
  "Nice try! You can’t make your own luck.": "محاولة جيدة! لا يمكنك صنع حظك بنفسك.",
  "I was having a nap.": "كنت آخذ قيلولة.",
- "Meow!": "مياو!"
+ "Meow!": "مياو!",
+ "Use mobile data?": "هل تريد استخدام بيانات الجوال؟",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "الحجم حوالي {size}. أنت غير متصل بشبكة Wi‑Fi، لذا قد يستهلك ذلك بيانات الجوال.",
+ "Continue": "متابعة",
+ "Continue, and don’t ask again": "متابعة وعدم السؤال مجددًا",
+ "This file may not fit": "قد لا يتسع المكان لهذا الملف",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "يحتاج {file} إلى حوالي {need} أثناء حفظه، لكن المتاح حوالي {free} فقط.",
+ "Try anyway": "المحاولة على أي حال",
+ "Ask before using mobile data": "السؤال قبل استخدام بيانات الجوال",
+ "For 50 MB or more, when there is no Wi‑Fi": "من 50 ميغابايت فأكثر عند عدم وجود Wi‑Fi"
 };

@@ -19,6 +19,7 @@ function pumpQueue() {
   saveRoom();
   if (rx.active || rx.waiting !== null || rx.queue.length === 0) return;
   if (rx.reconnecting || rx.asking || (rx.token && !rx.conn)) return; // resumes after reconnecting
+  if (!rx.queue[0].cleared) { clearNext(); return; }
   const item = rx.queue.shift();
   const uid = item && item.uid ? item.uid : item;
   const manual = !!(item && item.manual);
@@ -275,6 +276,7 @@ function resetReceiver() {
   rx.selected = new Set();
   rx.zip = null;
   rx.batch = null;
+  rx.checking = null;
   state.offers = [];
   forgetUndo('offers');
   $('rx-add').hidden = true;

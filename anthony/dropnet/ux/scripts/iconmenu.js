@@ -46,7 +46,12 @@ async function saveIconMenu() {
   })));
   if (saveIconMenu.last === text) return;
   saveIconMenu.last = text;
-  try { await (await caches.open(ICON_MENU_CACHE)).put('icon-menu', new Response(text)); } catch (err) { /* the usual menu stays */ }
+  try {
+    const cache = await caches.open(ICON_MENU_CACHE);
+    await cache.put('icon-menu', new Response(text));
+    // On a computer every start goes to the window that is open (see launch.js). On Android that would break the Share menu.
+    if (!/Android/i.test(navigator.userAgent)) await cache.put('launch-handler', new Response('{"client_mode":["focus-existing","auto"]}'));
+  } catch (err) { /* the usual menu stays */ }
 }
 
 function renderIconMenu() {

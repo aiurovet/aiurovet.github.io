@@ -301,6 +301,12 @@ const Main = {
   },
 
   addFiles(fileList) {
+    const size = [...fileList].reduce((sum, f) => sum + f.size, 0);
+    if ((isGuest() || state.live) && mustAskData(size)) { // others can get them right away
+      const list = [...fileList];
+      mayUseData(size).then((ok) => { if (ok) Main.addFiles(list); });
+      return;
+    }
     const target = myShares();
     const entries = [];
     let added = 0;
@@ -372,7 +378,7 @@ const Main = {
     }
     if (state.opening) return; // tapped twice
     state.opening = true;
-    try { await Main.openRoom(); } finally { state.opening = false; }
+    try { if (await mayUseData(state.files.reduce((sum, f) => sum + f.size, 0))) await Main.openRoom(); } finally { state.opening = false; }
   },
 
   async openRoom() {
@@ -756,6 +762,11 @@ const Main = {
 
   onChangeRememberCode(on) {
     state.settings.rememberCode = on;
+    saveSettings();
+  },
+
+  onChangeDataWarning(on) {
+    state.settings.dataWarning = on;
     saveSettings();
   },
 

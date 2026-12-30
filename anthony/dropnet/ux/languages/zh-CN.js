@@ -580,7 +580,6 @@ I18N_DICT["zh-CN"] = {
  "Remove {name}?": "移除 {name}？",
  "This device can no longer connect without a code.": "这台设备没有房间码将无法再连接。",
  "Sharing with {name}": "正在与 {name} 分享",
- "You are using mobile data": "你正在使用移动数据",
  "{name} is on another network. Sharing may be slower": "{name} 在其他网络上，分享可能会较慢",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "{name} 已打开 DropNet，但你们其中一方的网络阻止了连接。",
  "Trying again…": "正在重试…",
@@ -725,5 +724,14 @@ I18N_DICT["zh-CN"] = {
  "Golden": "金色",
  "Nice try! You can’t make your own luck.": "想得美！运气可造不出来。",
  "I was having a nap.": "我刚才在打盹。",
- "Meow!": "喵！"
+ "Meow!": "喵！",
+ "Use mobile data?": "使用移动数据？",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "大小约为 {size}。你没有连接 Wi‑Fi，可能会消耗移动数据。",
+ "Continue": "继续",
+ "Continue, and don’t ask again": "继续，不再询问",
+ "This file may not fit": "这个文件可能放不下",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "保存 {file} 时大约需要 {need}，但只剩约 {free} 可用空间。",
+ "Try anyway": "仍然尝试",
+ "Ask before using mobile data": "使用移动数据前询问",
+ "For 50 MB or more, when there is no Wi‑Fi": "没有 Wi‑Fi 且达到 50 MB 时"
 };

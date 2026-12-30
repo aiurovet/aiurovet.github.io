@@ -580,7 +580,6 @@ I18N_DICT["ko"] = {
  "Remove {name}?": "{name} 님을 삭제할까요?",
  "This device can no longer connect without a code.": "이 기기는 더 이상 코드 없이 연결할 수 없습니다.",
  "Sharing with {name}": "{name} 님과 공유 중",
- "You are using mobile data": "모바일 데이터를 사용 중입니다",
  "{name} is on another network. Sharing may be slower": "{name} 님은 다른 네트워크에 있습니다. 공유가 느릴 수 있습니다",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "{name} 님이 DropNet을 열어 두었지만 둘 중 한 네트워크가 연결을 막고 있습니다.",
  "Trying again…": "다시 시도하는 중…",
@@ -725,5 +724,14 @@ I18N_DICT["ko"] = {
  "Golden": "골드",
  "Nice try! You can’t make your own luck.": "좋은 시도예요! 행운은 만들 수 없답니다.",
  "I was having a nap.": "낮잠을 자고 있었어요.",
- "Meow!": "야옹!"
+ "Meow!": "야옹!",
+ "Use mobile data?": "모바일 데이터를 사용할까요?",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "약 {size}입니다. Wi‑Fi에 연결되어 있지 않아 모바일 데이터가 사용될 수 있습니다.",
+ "Continue": "계속",
+ "Continue, and don’t ask again": "계속하고 다시 묻지 않기",
+ "This file may not fit": "이 파일은 들어가지 않을 수 있습니다",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "{file}을(를) 저장하는 동안 약 {need}이(가) 필요하지만 남은 공간은 약 {free}뿐입니다.",
+ "Try anyway": "그래도 시도",
+ "Ask before using mobile data": "모바일 데이터 사용 전에 묻기",
+ "For 50 MB or more, when there is no Wi‑Fi": "Wi‑Fi가 없고 50 MB 이상일 때"
 };

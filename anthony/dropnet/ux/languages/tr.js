@@ -580,7 +580,6 @@ I18N_DICT["tr"] = {
  "Remove {name}?": "{name} kaldırılsın mı?",
  "This device can no longer connect without a code.": "Bu cihaz artık kod olmadan bağlanamaz.",
  "Sharing with {name}": "{name} ile paylaşılıyor",
- "You are using mobile data": "Mobil veri kullanıyorsunuz",
  "{name} is on another network. Sharing may be slower": "{name} başka bir ağda. Paylaşım daha yavaş olabilir",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "DropNet {name} tarafında açık, ancak ağlarınızdan biri bağlantıyı engelliyor.",
  "Trying again…": "Yeniden deneniyor…",
@@ -725,5 +724,14 @@ I18N_DICT["tr"] = {
  "Golden": "Altın",
  "Nice try! You can’t make your own luck.": "İyi denemeydi! Şans kendi kendine yapılmaz.",
  "I was having a nap.": "Şekerleme yapıyordum.",
- "Meow!": "Miyav!"
+ "Meow!": "Miyav!",
+ "Use mobile data?": "Mobil veri kullanılsın mı?",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "Bu yaklaşık {size}. Wi‑Fi’ye bağlı değilsiniz, bu yüzden mobil veriniz kullanılabilir.",
+ "Continue": "Devam et",
+ "Continue, and don’t ask again": "Devam et ve bir daha sorma",
+ "This file may not fit": "Bu dosya sığmayabilir",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "{file} kaydedilirken yaklaşık {need} gerekiyor, ancak yalnızca yaklaşık {free} boş.",
+ "Try anyway": "Yine de dene",
+ "Ask before using mobile data": "Mobil veri kullanmadan önce sor",
+ "For 50 MB or more, when there is no Wi‑Fi": "Wi‑Fi yokken 50 MB ve üzeri için"
 };

@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.2.99';
+const VERSION = '0.3';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const MENU_CACHE = 'dropnet-menu'; // see ux/scripts/iconmenu.js
@@ -48,6 +48,7 @@ const SHELL = [
   'ux/scripts/notify.js?v=' + VERSION,
   'ux/scripts/speed.js?v=' + VERSION,
   'ux/scripts/total.js?v=' + VERSION,
+  'ux/scripts/care.js?v=' + VERSION,
   'ux/scripts/receiver-list.js?v=' + VERSION,
   'ux/scripts/focus.js?v=' + VERSION,
   'ux/scripts/scanner.js?v=' + VERSION,
@@ -61,6 +62,7 @@ const SHELL = [
   'ux/scripts/undo.js?v=' + VERSION,
   'ux/scripts/eggs.js?v=' + VERSION,
   'ux/scripts/actions.js?v=' + VERSION,
+  'ux/scripts/launch.js?v=' + VERSION,
   'ux/scripts/main.js?v=' + VERSION,
   'ux/older-versions.html?v=' + VERSION,
   'ux/scripts/vendor/peerjs.min.js?v=' + VERSION,
@@ -158,6 +160,8 @@ async function ownManifest(req) {
     const chosen = await caches.match('icon-menu', { cacheName: MENU_CACHE });
     if (!chosen || !usual.ok) return usual;
     const made = { ...await usual.clone().json(), shortcuts: await chosen.json() };
+    const launch = await caches.match('launch-handler', { cacheName: MENU_CACHE });
+    if (launch) made.launch_handler = await launch.json();
     return new Response(JSON.stringify(made), { headers: { 'Content-Type': 'application/manifest+json' } });
   } catch (err) { return usual; }
 }

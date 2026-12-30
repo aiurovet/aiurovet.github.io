@@ -580,7 +580,6 @@ I18N_DICT["hi"] = {
  "Remove {name}?": "{name} को हटाएँ?",
  "This device can no longer connect without a code.": "यह डिवाइस अब बिना कोड के कनेक्ट नहीं हो सकेगा।",
  "Sharing with {name}": "{name} के साथ शेयर कर रहे हैं",
- "You are using mobile data": "आप मोबाइल डेटा इस्तेमाल कर रहे हैं",
  "{name} is on another network. Sharing may be slower": "{name} दूसरे नेटवर्क पर हैं। शेयर करना धीमा हो सकता है",
  "{name} has DropNet open, but one of your networks is blocking the connection.": "{name} ने DropNet खोल रखा है, लेकिन आपमें से किसी का नेटवर्क कनेक्शन रोक रहा है।",
  "Trying again…": "फिर कोशिश हो रही है…",
@@ -725,5 +724,14 @@ I18N_DICT["hi"] = {
  "Golden": "सुनहरा",
  "Nice try! You can’t make your own luck.": "अच्छी कोशिश! किस्मत खुद नहीं बनाई जा सकती।",
  "I was having a nap.": "मैं झपकी ले रहा था।",
- "Meow!": "म्याऊँ!"
+ "Meow!": "म्याऊँ!",
+ "Use mobile data?": "मोबाइल डेटा इस्तेमाल करें?",
+ "This is about {size}. You are not on Wi‑Fi, so it may use your mobile data.": "यह लगभग {size} है। आप Wi‑Fi पर नहीं हैं, इसलिए आपका मोबाइल डेटा खर्च हो सकता है।",
+ "Continue": "जारी रखें",
+ "Continue, and don’t ask again": "जारी रखें और फिर न पूछें",
+ "This file may not fit": "हो सकता है यह फ़ाइल न समाए",
+ "{file} needs about {need} while it is being saved, but only about {free} is free.": "{file} को सेव करते समय लगभग {need} चाहिए, लेकिन सिर्फ़ लगभग {free} खाली है।",
+ "Try anyway": "फिर भी कोशिश करें",
+ "Ask before using mobile data": "मोबाइल डेटा इस्तेमाल करने से पहले पूछें",
+ "For 50 MB or more, when there is no Wi‑Fi": "Wi‑Fi न होने पर, 50 MB या उससे ज़्यादा के लिए"
 };
