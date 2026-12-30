@@ -14,6 +14,7 @@ function showJoinWaitOverlay(code, pin) {
   if (!ov) return;
   $('join-wait-pin').textContent = pin || '----';
   $('join-wait-room').textContent = code || '';
+  if (ov.hidden) showBlob('wait-blob', true);
   ov.hidden = false;
   ov.classList.add('open');
 }

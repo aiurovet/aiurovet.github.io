@@ -378,7 +378,8 @@ const Main = {
     }
     if (state.opening) return; // tapped twice
     state.opening = true;
-    try { if (await mayUseData(state.files.reduce((sum, f) => sum + f.size, 0))) await Main.openRoom(); } finally { state.opening = false; }
+    showBlob('go-blob', true);
+    try { if (await mayUseData(state.files.reduce((sum, f) => sum + f.size, 0))) await Main.openRoom(); } finally { state.opening = false; showBlob('go-blob', false); }
   },
 
   async openRoom() {
@@ -405,6 +406,7 @@ const Main = {
         $('live-panel').hidden = false;
         window.scrollTo({ top: 0, behavior: state.settings.bounce ? 'smooth' : 'auto' });
         $('live-code').textContent = code.split('').join(' ');
+        fitCode();
         $('live-link').textContent = shareUrl();
         renderQr();
         try { localStorage.setItem('dropnet-last-code', state.code); } catch (err) { /* ignore */ }
@@ -492,6 +494,7 @@ const Main = {
     askNotifications();
     setPickStatus(t('Connecting…'));
     $('btn-join').disabled = true;
+    showBlob('pick-blob', true);
     state.code = code;
     try {
       await joinRoom(code, name, (msg) => setPickStatus(msg));
@@ -506,6 +509,7 @@ const Main = {
       setPickStatus(describePeerError(err), true);
     } finally {
       $('btn-join').disabled = false;
+      showBlob('pick-blob', false);
     }
   },
 

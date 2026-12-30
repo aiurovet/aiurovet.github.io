@@ -82,7 +82,6 @@ I18N_DICT["ru"] = {
  "Dim": "Тускло",
  "Bright": "Ярко",
  "Liquid glass": "Жидкое стекло",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "Матовое стекло на фоне: карты размывают и окрашивают то, что находится за ними, с блестящей преломляющей кромкой. Выберите степень размытия или «Выкл.» для сплошных карточек.",
  "Off": "Выкл.",
  "Soft": "Мягкий",
  "Deep": "Глубокий",
@@ -715,5 +714,6 @@ I18N_DICT["ru"] = {
  "This device": "Это устройство",
  "Notifications": "Уведомления",
  "Backup and help": "Резервная копия и помощь",
- "More options": "Другие настройки"
+ "More options": "Другие настройки",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "Матовое стекло для всего, что парит над страницей: панелей, меню и вопросов. Выберите прозрачность или отключите, чтобы фон был сплошным."
 };

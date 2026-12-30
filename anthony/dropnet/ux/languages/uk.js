@@ -82,7 +82,6 @@ I18N_DICT["uk"] = {
  "Dim": "Приглушено",
  "Bright": "Яскраво",
  "Liquid glass": "Рідке скло",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "Матове скло на фоні: картки розмивають і тонують те, що знаходиться за ними, блискучим заломлюючим краєм. Виберіть ступінь розмиття або Вимк. для суцільних карток.",
  "Off": "Вимкн.",
  "Soft": "М’який",
  "Deep": "Глибокий",
@@ -715,5 +714,6 @@ I18N_DICT["uk"] = {
  "This device": "Цей пристрій",
  "Notifications": "Сповіщення",
  "Backup and help": "Резервна копія й допомога",
- "More options": "Інші налаштування"
+ "More options": "Інші налаштування",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "Матове скло для всього, що ширяє над сторінкою: панелей, меню та запитань. Виберіть прозорість або вимкніть, щоб тло було суцільним."
 };

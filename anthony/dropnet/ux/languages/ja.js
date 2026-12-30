@@ -82,7 +82,6 @@ I18N_DICT["ja"] = {
  "Dim": "暗く",
  "Bright": "明るく",
  "Liquid glass": "リキッドグラス",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "背景の上のすりガラス: カードは、光沢のある屈折エッジによって、カードの背後にあるものをぼかし、色合いを与えます。ぼかしの強さを選択するか、ソリッドカードの場合はオフを選択します。",
  "Off": "オフ",
  "Soft": "ソフト",
  "Deep": "ディープ",
@@ -715,5 +714,6 @@ I18N_DICT["ja"] = {
  "This device": "このデバイス",
  "Notifications": "通知",
  "Backup and help": "バックアップとヘルプ",
- "More options": "その他のオプション"
+ "More options": "その他のオプション",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "ページの上に浮かぶバー、メニュー、確認画面にすりガラスを使います。透け具合を選ぶか、オフにして不透明にできます。"
 };

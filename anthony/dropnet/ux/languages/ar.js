@@ -82,7 +82,6 @@ I18N_DICT["ar"] = {
  "Dim": "خافت",
  "Bright": "ساطع",
  "Liquid glass": "الزجاج السائل",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "زجاج بلوري فوق الخلفية: البطاقات تمويه وتلون ما خلفها، مع حافة لامعة منكسرة. اختر مدى قوة التمويه، أو إيقاف تشغيله للبطاقات الصلبة.",
  "Off": "إيقاف",
  "Soft": "ناعم",
  "Deep": "عميق",
@@ -715,5 +714,6 @@ I18N_DICT["ar"] = {
  "This device": "هذا الجهاز",
  "Notifications": "الإشعارات",
  "Backup and help": "النسخ الاحتياطي والمساعدة",
- "More options": "خيارات إضافية"
+ "More options": "خيارات إضافية",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "زجاج مصنفر لما يطفو فوق الصفحة: الأشرطة والقوائم والأسئلة. اختر درجة الشفافية، أو أوقفه لتكون معتمة."
 };

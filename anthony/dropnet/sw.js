@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '0.4';
+const VERSION = '0.5';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const MENU_CACHE = 'dropnet-menu'; // see ux/scripts/iconmenu.js
@@ -54,6 +54,7 @@ const SHELL = [
   'ux/scripts/focus.js?v=' + VERSION,
   'ux/scripts/scanner.js?v=' + VERSION,
   'ux/scripts/camera.js?v=' + VERSION,
+  'ux/scripts/shapes.js?v=' + VERSION,
   'ux/scripts/effects.js?v=' + VERSION,
   'ux/scripts/tour.js?v=' + VERSION,
   'ux/scripts/theme.js?v=' + VERSION,

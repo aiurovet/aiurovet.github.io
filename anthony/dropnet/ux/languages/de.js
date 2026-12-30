@@ -82,7 +82,6 @@ I18N_DICT["de"] = {
  "Dim": "Schwach",
  "Bright": "Hell",
  "Liquid glass": "Flüssiges Glas",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "Milchglas über dem Hintergrund: Karten verschwimmen und färben das, was sich dahinter befindet, mit einer glänzenden, brechenden Kante. Wählen Sie, wie stark die Unschärfe ist, oder deaktivieren Sie sie für einfarbige Karten.",
  "Off": "Aus",
  "Soft": "Sanft",
  "Deep": "Tief",
@@ -715,5 +714,6 @@ I18N_DICT["de"] = {
  "This device": "Dieses Gerät",
  "Notifications": "Benachrichtigungen",
  "Backup and help": "Sicherung und Hilfe",
- "More options": "Weitere Optionen"
+ "More options": "Weitere Optionen",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "Milchglas für alles, was über der Seite schwebt: Leisten, Menüs und Fragen. Wähle, wie klar es ist, oder „Aus“ für feste Flächen."
 };

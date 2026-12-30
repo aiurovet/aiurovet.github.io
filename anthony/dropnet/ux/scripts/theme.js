@@ -51,6 +51,15 @@ function buildPalette(accent, dark) {
     '--blob-1': dark ? hsla(h, s(55), 30, 0.45) : hsla(h, s(70), 86, 0.9),
     '--blob-2': dark ? hsla((h + 45) % 360, s(40), 24, 0.4) : hsla((h + 45) % 360, s(55), 90, 0.8),
   };
+  // The second color sits a third of the way round, and is as easy to read as the first.
+  const h3 = (h + 75) % 360;
+  Object.assign(glass, dark ? {
+    '--tertiary': hsl(h3, s(65), 76), '--on-tertiary': hsl(h3, s(80), 15),
+    '--tertiary-container': hsl(h3, s(45), 27), '--on-tertiary-container': hsl(h3, s(80), 90),
+  } : {
+    '--tertiary': hsl(h3, s(50), readable(h3, s(50), 42)), '--on-tertiary': '#ffffff',
+    '--tertiary-container': hsl(h3, s(70), 90), '--on-tertiary-container': hsl(h3, s(65), 16),
+  });
   if (dark) {
     return {
       '--primary': hsl(h, s(70), 72), '--on-primary': hsl(h, s(85), 16),
@@ -125,11 +134,15 @@ function applySettings() {
   const wallOn = wallpaperEnabled() && !!getWallpaperCss();
   html.dataset.blobs = (!wallOn && sset.blobs) ? 'on' : 'off';
   html.dataset.wallpaper = wallOn ? 'on' : 'off';
+  html.dataset.corners = sset.corners;
   html.dataset.compact = sset.compactList ? 'on' : 'off';
   const rootStyle = html.style;
   const palette = buildPalette(accent, dark);
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
   rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
+  const [frost, body] = { soft: ['14px', '68%'], deep: ['24px', '56%'], ultra: ['38px', '44%'] }[sset.glass] || ['14px', '68%'];
+  rootStyle.setProperty('--glass-frost', frost);
+  rootStyle.setProperty('--glass-body', body);
   rootStyle.setProperty('--glass-blur', GLASS_BLURS[sset.glass] || GLASS_BLURS.soft);
   rootStyle.setProperty('--glass-blur-mobile', GLASS_BLURS_MOBILE[sset.glass] || GLASS_BLURS_MOBILE.soft);
   rootStyle.setProperty('--glass-optics', GLASS_OPTICS[sset.glass] || GLASS_OPTICS.soft);

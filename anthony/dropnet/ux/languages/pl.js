@@ -82,7 +82,6 @@ I18N_DICT["pl"] = {
  "Dim": "Przygaszone",
  "Bright": "Jasno",
  "Liquid glass": "Płynne szkło",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "Matowe szkło nad tłem: karty rozmywają i przyciemniają to, co znajduje się za nimi, z błyszczącą, załamującą krawędzią. Wybierz siłę rozmycia lub opcję Wyłącz w przypadku jednolitych kart.",
  "Off": "Wył.",
  "Soft": "Delikatny",
  "Deep": "Głęboki",
@@ -715,5 +714,6 @@ I18N_DICT["pl"] = {
  "This device": "To urządzenie",
  "Notifications": "Powiadomienia",
  "Backup and help": "Kopia zapasowa i pomoc",
- "More options": "Więcej opcji"
+ "More options": "Więcej opcji",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "Matowe szkło dla tego, co unosi się nad stroną: pasków, menu i pytań. Wybierz przezroczystość albo wyłącz, aby tło było pełne."
 };

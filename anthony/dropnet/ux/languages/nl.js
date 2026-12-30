@@ -82,7 +82,6 @@ I18N_DICT["nl"] = {
  "Dim": "Dof",
  "Bright": "Helder",
  "Liquid glass": "Vloeibaar glas",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "Matglas op de achtergrond: kaarten vervagen en kleuren wat zich erachter bevindt, met een glanzende brekende rand. Kies hoe sterk de onscherpte is, of Uit voor effen kaarten.",
  "Off": "Uit",
  "Soft": "Zacht",
  "Deep": "Diep",
@@ -715,5 +714,6 @@ I18N_DICT["nl"] = {
  "This device": "Dit apparaat",
  "Notifications": "Meldingen",
  "Backup and help": "Back-up en hulp",
- "More options": "Meer opties"
+ "More options": "Meer opties",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "Matglas voor alles wat boven de pagina zweeft: de balken, menu’s en vragen. Kies hoe helder het is, of Uit voor dichte vlakken."
 };

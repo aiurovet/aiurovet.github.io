@@ -12,6 +12,8 @@ function setBrowseStatus(text, isError) {
   el.hidden = !text;
   el.textContent = text || '';
   el.classList.toggle('error', !!isError);
+  const waits = !!text && (state.rx.reconnecting || state.rx.asking);
+  if (waits === $('browse-blob').hidden) showBlob('browse-blob', waits);
 }
 
 function pumpQueue() {

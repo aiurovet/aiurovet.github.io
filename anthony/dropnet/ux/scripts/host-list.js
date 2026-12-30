@@ -118,7 +118,7 @@ function buildDropList() {
   refreshBoard();
   $('shrink-row').hidden = !(state.settings.shrinkPhotos || !state.files.length || state.files.some((f) => f.category === 'images'));
   showShrinkSwitches();
-  $('btn-go-live').textContent = t(hasItems ? 'Drop on the network' : 'Open an empty room');
+  setWord('btn-go-live', t(hasItems ? 'Drop on the network' : 'Open an empty room'));
 }
 
 // The ending stays, because the other device needs it to know what the file is.

@@ -82,7 +82,6 @@ I18N_DICT["zh-CN"] = {
  "Dim": "暗",
  "Bright": "亮",
  "Liquid glass": "液态玻璃",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "背景上的磨砂玻璃：卡片模糊并着色其后面的内容，具有闪亮的折射边缘。选择模糊程度，或者选择“关闭”（对于实心卡）。",
  "Off": "关闭",
  "Soft": "柔和",
  "Deep": "深邃",
@@ -715,5 +714,6 @@ I18N_DICT["zh-CN"] = {
  "This device": "此设备",
  "Notifications": "通知",
  "Backup and help": "备份与帮助",
- "More options": "更多选项"
+ "More options": "更多选项",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "为浮在页面上的内容使用磨砂玻璃：顶栏、底栏、菜单和提问。选择通透程度，或关闭以使用纯色。"
 };

@@ -82,7 +82,6 @@ I18N_DICT["tr"] = {
  "Dim": "Soluk",
  "Bright": "Parlak",
  "Liquid glass": "Sıvı cam",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "Arka planda buzlu cam: Kartlar, parlak bir kırılma kenarıyla arkalarındakileri bulanıklaştırır ve renklendirir. Bulanıklığın ne kadar güçlü olacağını veya düz kartlar için Kapalı'yı seçin.",
  "Off": "Kapalı",
  "Soft": "Yumuşak",
  "Deep": "Derin",
@@ -715,5 +714,6 @@ I18N_DICT["tr"] = {
  "This device": "Bu cihaz",
  "Notifications": "Bildirimler",
  "Backup and help": "Yedekleme ve yardım",
- "More options": "Diğer seçenekler"
+ "More options": "Diğer seçenekler",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "Sayfanın üzerinde duranlar için buzlu cam: çubuklar, menüler ve sorular. Ne kadar saydam olacağını seçin veya düz renk için kapatın."
 };

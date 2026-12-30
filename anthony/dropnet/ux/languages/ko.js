@@ -82,7 +82,6 @@ I18N_DICT["ko"] = {
  "Dim": "어둡게",
  "Bright": "밝게",
  "Liquid glass": "리퀴드 글래스",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "배경 위 반투명 유리: 카드 뒤에 있는 내용이 흐릿해지고 색조가 변하며 빛나는 굴절 가장자리가 나타납니다. 흐림 정도를 선택하거나 단색 카드의 경우 꺼짐을 선택합니다.",
  "Off": "끄기",
  "Soft": "부드럽게",
  "Deep": "깊게",
@@ -715,5 +714,6 @@ I18N_DICT["ko"] = {
  "This device": "이 기기",
  "Notifications": "알림",
  "Backup and help": "백업 및 도움말",
- "More options": "추가 옵션"
+ "More options": "추가 옵션",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "페이지 위에 떠 있는 막대, 메뉴, 질문 창에 반투명 유리를 사용합니다. 투명한 정도를 고르거나 끄면 불투명해집니다."
 };

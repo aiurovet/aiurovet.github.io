@@ -82,7 +82,6 @@ I18N_DICT["hi"] = {
  "Dim": "मंद",
  "Bright": "चमकदार",
  "Liquid glass": "तरल ग्लास",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "पृष्ठभूमि पर फ्रॉस्टेड ग्लास: चमकदार अपवर्तक किनारे के साथ, कार्ड उनके पीछे की चीज़ को धुंधला और रंग देते हैं। चुनें कि धुंधलापन कितना मजबूत है, या ठोस कार्ड के लिए बंद करें।",
  "Off": "बंद",
  "Soft": "हल्का",
  "Deep": "गहरा",
@@ -715,5 +714,6 @@ I18N_DICT["hi"] = {
  "This device": "यह डिवाइस",
  "Notifications": "सूचनाएँ",
  "Backup and help": "बैकअप और मदद",
- "More options": "और विकल्प"
+ "More options": "और विकल्प",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "पेज के ऊपर तैरती चीज़ों के लिए धुँधला काँच: बार, मेन्यू और सवाल। चुनें कि यह कितना साफ़ दिखे, या ठोस रंग के लिए बंद करें।"
 };

@@ -2938,3 +2938,80 @@ body.has-dock .toast { bottom: 6em; }
 .settings-card > .settings-row:first-child { padding-top: 0; }
 .settings-card > .settings-row:last-child { padding-bottom: 0; }
 .about-actions .btn { min-width: 0; padding: 0.6em 1.2em; }
+
+/* EXPRESSIVE SHAPES (Material 3): what is pressed or chosen changes its shape */
+:root { --spring: cubic-bezier(0.34, 1.4, 0.5, 1); --pill: 1.75em; --press: 0.65em; --row: 0.6em; --row-end: 1.6em; }
+@supports (transition-timing-function: linear(0, 1)) { :root { --spring: linear(0.000, 0.033, 0.117, 0.232, 0.363, 0.498, 0.626, 0.742, 0.842, 0.924, 0.988, 1.035, 1.067, 1.085, 1.094, 1.094, 1.088, 1.079, 1.067, 1.054, 1.042, 1.030, 1.020, 1.011, 1.004, 0.999, 0.995, 0.993, 0.991, 0.991, 0.991, 0.992, 0.993, 0.994, 1); } }
+html[data-corners="full"] { --pill: 2.4em; --press: 1em; --row: 1.3em; --row-end: 2em; --shape-s: 1.4em; --shape-m: 2em; --shape-l: 2.6em; --shape-xl: 3.4em; }
+html[data-corners="sharp"] { --pill: 0.5em; --press: 1.4em; --row: 0.25em; --row-end: 0.6em; --shape-xs: 0.25em; --shape-s: 0.4em; --shape-m: 0.6em; --shape-l: 0.8em; --shape-xl: 0.9em; }
+.btn, .file-btn, .chip, .tile, .text-composer .btn { border-radius: var(--pill); transition: transform 380ms var(--spring), border-radius 380ms var(--spring), background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+.tile { border-radius: var(--shape-m); }
+:is(.btn, .file-btn, .chip, .tile):active { border-radius: var(--press); transform: scale(0.96); }
+.btn.large { font-size: 1.12em; min-height: 3.7em; }
+.action-card, .dropzone { transition: transform 420ms var(--spring), border-radius 420ms var(--spring), background var(--dur-fast); }
+:is(.action-card, .dropzone):active { border-radius: 1.4em; transform: scale(0.98); }
+.dock-bar button { transition: background var(--dur-fast), padding var(--dur-med) var(--ease-standard), border-radius 380ms var(--spring); }
+.dock-bar button:active, .dock-menu button:active { border-radius: var(--press); }
+.app-bar-action { border-radius: 1.375em; transition: transform 380ms var(--spring), border-radius 380ms var(--spring), background var(--dur-fast); }
+.app-bar-action:active { border-radius: 0.8em; }
+/* One of a few: joined, and the chosen one is round, wider and stands out */
+.segmented { background: transparent; border-radius: 0; gap: 0.2em; padding: 0; }
+.segmented button { background: var(--surface-container-highest); border-radius: var(--row); color: var(--on-surface); flex: 1 1 auto; min-width: 0; padding: 0.7em 1em; transition: background var(--dur-fast), color var(--dur-fast), border-radius 420ms var(--spring), flex-grow 420ms var(--spring), padding 420ms var(--spring); }
+.segmented button:first-child { border-end-start-radius: var(--pill); border-start-start-radius: var(--pill); }
+.segmented button:last-child { border-end-end-radius: var(--pill); border-start-end-radius: var(--pill); }
+.segmented button.selected { background: var(--primary); border-radius: var(--pill); color: var(--on-primary); flex-grow: 1.6; padding-inline: 1.3em; }
+.segmented button:active { border-radius: var(--press); }
+.chip.selected { background: var(--primary); border-radius: 0.9em; color: var(--on-primary); }
+/* Files lie close together, with round ends to the list */
+.file-list { gap: 0.25em; }
+.file-list .file-row { border-radius: var(--row); }
+.file-list .file-row:first-child { border-start-end-radius: var(--row-end); border-start-start-radius: var(--row-end); }
+.file-list .file-row:last-child { border-end-end-radius: var(--row-end); border-end-start-radius: var(--row-end); }
+/* THE BLOB THAT WAITS */
+.blob { background: linear-gradient(135deg, var(--primary), var(--tertiary)); display: block; height: 3.4em; width: 3.4em; }
+.blob-line { display: flex; justify-content: center; margin: 1.1em 0 0.2em; }
+.join-request-icon.is-blob { background: none; }
+.join-request-icon.is-blob .blob { font-size: 0.72em; }
+#btn-go-live { align-items: center; display: inline-flex; gap: 0.7em; justify-content: center; }
+#btn-go-live .blob { background: currentColor; height: 1.35em; width: 1.35em; }
+/* BOLDER: large type, and a second color for what matters */
+.app-bar-title { font-size: 1.6em; font-weight: 700; }
+.live-code { background: linear-gradient(100deg, var(--primary) 10%, var(--tertiary) 95%); -webkit-background-clip: text; background-clip: text; display: block; font-size: clamp(2.6em, 15.5vw, 5em); letter-spacing: 0.06em; }
+.browse-room { font-size: 1.5em; }
+.action-card { padding: 1.6em 1.4em; }
+.action-card-title { font-size: 1.45em; font-weight: 700; }
+.action-card-icon { background: var(--primary); border-radius: 0; clip-path: var(--round-cookie, circle(48%)); color: var(--on-primary); height: 2.9em; width: 2.9em; }
+.action-card + .action-card .action-card-icon { background: var(--tertiary); clip-path: var(--round-clover, circle(48%)); color: var(--on-tertiary); }
+.dropzone-text { font-size: 1.4em; font-weight: 700; }
+.settings-title { font-weight: 700; }
+.tile:nth-child(even) { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.total { background: var(--tertiary-container); }
+.total-text { color: var(--on-tertiary-container); font-size: 1.1em; }
+.live-device-card .total-text { color: var(--on-surface); font-size: 0.95em; }
+.total .progress { background: color-mix(in srgb, var(--tertiary) 22%, transparent); }
+.total .progress-fill { background-color: var(--tertiary); }
+.dock-bar .filled, .dock-menu .filled { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+#btn-dock-more.has-news::after { background: var(--tertiary); }
+/* GLASS IS FOR WHAT FLOATS: the bar at the top, the one at the bottom, menus and questions. What lies on the
+   page is plain and calm, which also saves the phone from blurring everything all the time. */
+html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone, .settings-tabs) { backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; box-shadow: none; }
+html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone, .settings-tabs):is(::before, ::after) { content: none; }
+html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone, .settings-tabs)::before, html[data-glass="on"] #screens :is(.card, .chip, .file-row, .segmented, .btn, .dropzone, .settings-tabs)::after { content: none; }
+html[data-glass="on"] #screens :is(.card, .file-row) { background: color-mix(in srgb, var(--surface) 78%, transparent); }
+html[data-glass="on"] #screens .card :is(.file-row, .live-device-card) { background: color-mix(in srgb, var(--surface-container-high) 70%, transparent); }
+html[data-glass="on"][data-scheme="dark"] #screens :is(.card:not(.action-card), .file-row) { background: color-mix(in srgb, var(--surface-container-high) 74%, transparent); }
+html[data-glass="on"] #screens .chip:not(.selected) { background: color-mix(in srgb, var(--surface-container-highest) 80%, transparent); }
+html[data-glass="on"] #screens .segmented { background: none; border: none; }
+html[data-glass="on"] #screens .dropzone, html[data-glass="on"] #screens .action-card { background: var(--primary-container); color: var(--on-primary-container); }
+html[data-glass="on"] #screens .action-card + .action-card { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.action-card { background: var(--primary-container); color: var(--on-primary-container); }
+.action-card + .action-card { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+#screens .action-card :is(.action-card-desc, .action-card-chevron) { color: inherit; opacity: 0.86; }
+html[data-glass="on"] #screens .btn.outlined { box-shadow: inset 0 0 0 1.5px var(--outline); }
+html[data-glass="on"] #screens .btn.danger { box-shadow: inset 0 0 0 1.5px var(--error); }
+html[data-wallpaper="on"] #screens .segmented { background: none !important; padding: 0; }
+html[data-glass="on"] .app-bar { background: color-mix(in srgb, var(--surface) var(--glass-body, 60%), transparent); border-color: var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-rim-shadow), 0 8px 26px rgba(0, 0, 0, 0.1); }
+html[data-glass="on"] :is(.app-bar, .dock-bar, .dock-menu) { backdrop-filter: blur(var(--glass-frost, 16px)) saturate(1.8); -webkit-backdrop-filter: blur(var(--glass-frost, 16px)) saturate(1.8); }
+html[data-glass="on"] :is(.dock-bar, .dock-menu) { background: color-mix(in srgb, var(--surface) var(--glass-body, 60%), transparent); }
+html[data-wallpaper="on"] #screens .action-card { background: color-mix(in srgb, var(--primary-container) 90%, transparent) !important; }
+html[data-wallpaper="on"] #screens .action-card + .action-card { background: color-mix(in srgb, var(--tertiary-container) 90%, transparent) !important; }

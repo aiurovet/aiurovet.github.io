@@ -82,7 +82,6 @@ I18N_DICT["it"] = {
  "Dim": "Fioca",
  "Bright": "Luminoso",
  "Liquid glass": "Vetro liquido",
- "Frosted glass over the background: cards blur and tint what’s behind them, with a shiny refractive edge. Choose how strong the blur is, or Off for solid cards.": "Vetro smerigliato sullo sfondo: le carte sfumano e colorano ciò che c'è dietro, con un bordo rifrangente lucido. Scegli quanto è forte la sfocatura o Disattivata per le carte piene.",
  "Off": "Disattivato",
  "Soft": "Delicato",
  "Deep": "Profondo",
@@ -715,5 +714,6 @@ I18N_DICT["it"] = {
  "This device": "Questo dispositivo",
  "Notifications": "Notifiche",
  "Backup and help": "Backup e aiuto",
- "More options": "Altre opzioni"
+ "More options": "Altre opzioni",
+ "Frosted glass for what floats over the page: the bars, menus and questions. Choose how clear it is, or Off for solid ones.": "Vetro satinato per ciò che fluttua sopra la pagina: barre, menu e domande. Scegli quanto è trasparente, o Off per uno sfondo pieno."
 };
