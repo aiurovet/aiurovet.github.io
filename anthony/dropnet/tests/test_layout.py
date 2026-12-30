@@ -35,15 +35,16 @@ def main():
 
         # Options
         more = h.locator('.file-more').first
-        ok('Options are folded', h.locator('.file-options:visible').count() == 0 and more.get_attribute('aria-expanded') == 'false')
+        ok('Options are folded', h.is_hidden('#file-sheet') and more.get_attribute('aria-haspopup') == 'dialog')
         more.click()
-        ok('  and open for one file', h.locator('.file-options:visible').count() == 1 and h.locator('.file-more').first.get_attribute('aria-expanded') == 'true')
+        ok('  and open for one file', h.is_visible('#file-sheet'))
         life = h.locator('.file-life').first
         life.focus()
         life.select_option('10')
-        ok('  stay open after a change, with the focus kept', h.locator('.file-options:visible').count() == 1 and h.evaluate("document.activeElement.classList.contains('file-life')"))
+        ok('  stay open after a change, with the focus kept', h.is_visible('#file-sheet') and h.evaluate("document.activeElement.classList.contains('file-life')"))
         ok('  the choice shows in the row', 'Gone in 10 minutes' in h.locator('.file-sub').first.inner_text())
-        h.locator('.file-options .file-cat').nth(1).select_option('documents')
+        h.locator('#sheet-options .file-cat').nth(1).select_option('documents')
+        h.click('#btn-sheet-close')
         ok('  category can be changed', h.evaluate('state.files[0].category') == 'documents')
 
         # many files: the main button stays in reach
@@ -58,7 +59,9 @@ def main():
         ok('with the QR code', h.is_visible('#live-qr'))
         r = lab.page('Phone')
         lab.join(h, r)
-        ok('which folds away when someone joins', h.is_hidden('#live-qr') and h.inner_text('#btn-qr') == 'Show QR code')
+        ok('which folds away when someone joins', h.is_hidden('#live-qr') and h.is_hidden('#live-code'))
+        h.click('#room-bar')
+        ok('  the QR code stays folded', h.is_hidden('#live-qr') and h.inner_text('#btn-qr') == 'Show QR code')
         h.click('#btn-qr')
         h.evaluate('renderDevices()')
         ok('  and can be opened again', h.is_visible('#live-qr'))

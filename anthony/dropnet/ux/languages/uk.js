@@ -358,7 +358,6 @@ I18N_DICT["uk"] = {
  "Reply": "Відповісти",
  "Write a message": "Напишіть повідомлення",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "Цей чат бачать усі в кімнаті. Він видаляється, коли кімната закривається.",
- "Copy whole chat": "Скопіювати весь чат",
  "Chat copied": "Чат скопійовано",
  "No messages yet": "Повідомлень ще немає",
  "You": "Ви",
@@ -840,5 +839,9 @@ I18N_DICT["uk"] = {
  "Picture copied": "Зображення скопійовано",
  "Files straight from device to device": "Файли напряму з пристрою на пристрій",
  "Could not share. Save the picture instead.": "Не вдалося поділитися. Збережіть зображення.",
- "Could not copy. Save the picture instead.": "Не вдалося скопіювати. Збережіть зображення."
+ "Could not copy. Save the picture instead.": "Не вдалося скопіювати. Збережіть зображення.",
+ "Open rooms of your trusted devices": "Відкриті кімнати довірених пристроїв",
+ "When a trusted device opens a room, it appears here": "Коли довірений пристрій відкриє кімнату, вона з’явиться тут",
+ "Room code, QR code and more": "Код кімнати, QR-код та інше",
+ "Copy chat": "Копіювати чат"
 };

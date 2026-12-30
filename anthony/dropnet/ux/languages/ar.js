@@ -358,7 +358,6 @@ I18N_DICT["ar"] = {
  "Reply": "رد",
  "Write a message": "اكتب رسالة",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "يمكن لكل من في هذه الغرفة رؤية هذه الدردشة. تُمسح عند إغلاق الغرفة.",
- "Copy whole chat": "نسخ الدردشة كاملة",
  "Chat copied": "تم نسخ الدردشة",
  "No messages yet": "لا توجد رسائل بعد",
  "You": "أنت",
@@ -840,5 +839,9 @@ I18N_DICT["ar"] = {
  "Picture copied": "تم نسخ الصورة",
  "Files straight from device to device": "ملفات مباشرة من جهاز إلى جهاز",
  "Could not share. Save the picture instead.": "تعذّرت المشاركة. احفظ الصورة بدلًا من ذلك.",
- "Could not copy. Save the picture instead.": "تعذّر النسخ. احفظ الصورة بدلًا من ذلك."
+ "Could not copy. Save the picture instead.": "تعذّر النسخ. احفظ الصورة بدلًا من ذلك.",
+ "Open rooms of your trusted devices": "الغرف المفتوحة لأجهزتك الموثوقة",
+ "When a trusted device opens a room, it appears here": "عندما يفتح جهاز موثوق غرفة، تظهر هنا",
+ "Room code, QR code and more": "رمز الغرفة ورمز QR والمزيد",
+ "Copy chat": "نسخ الدردشة"
 };

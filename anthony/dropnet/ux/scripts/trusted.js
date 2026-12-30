@@ -193,6 +193,7 @@ function showShareBar() {
   $('btn-go-live').hidden = !!state.share;
   $('live-join').hidden = !!state.share && !state.codeShown;
   $('btn-show-code').hidden = !state.share || !!state.codeShown;
+  refreshRoomBar();
   renderNearby();
 }
 

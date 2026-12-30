@@ -131,6 +131,16 @@ def add_each_other(h, g):
     g.wait_for_timeout(300)
 
 
+def options(g, lst, name):
+    """Opens the panel with the options of a file."""
+    if g.is_visible('#file-sheet'):
+        if g.inner_text('#sheet-name') == name:
+            return g.locator('#file-sheet')
+        g.evaluate('closeSheet()')
+    g.locator(f'{lst} .file-row', has_text=name).locator('.file-more').click()
+    return g.locator('#file-sheet')
+
+
 def from_more(g, button):
     """Opens the menu of the bar and presses something in it."""
     g.click('#btn-dock-more')

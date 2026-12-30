@@ -358,7 +358,6 @@ I18N_DICT["zh-CN"] = {
  "Reply": "回复",
  "Write a message": "输入消息",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "此房间中的所有人都能看到聊天内容。房间关闭后聊天会被清除。",
- "Copy whole chat": "复制全部聊天",
  "Chat copied": "聊天已复制",
  "No messages yet": "还没有消息",
  "You": "你",
@@ -840,5 +839,9 @@ I18N_DICT["zh-CN"] = {
  "Picture copied": "图片已复制",
  "Files straight from device to device": "文件在设备之间直接传送",
  "Could not share. Save the picture instead.": "无法分享。请改为保存图片。",
- "Could not copy. Save the picture instead.": "无法复制。请改为保存图片。"
+ "Could not copy. Save the picture instead.": "无法复制。请改为保存图片。",
+ "Open rooms of your trusted devices": "受信任设备打开的房间",
+ "When a trusted device opens a room, it appears here": "受信任的设备打开房间后会显示在这里",
+ "Room code, QR code and more": "房间代码、二维码等",
+ "Copy chat": "复制聊天"
 };

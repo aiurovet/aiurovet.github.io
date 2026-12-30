@@ -9,13 +9,6 @@ HAS = '(n) => state.rx.files.some((f) => f.name === n)'
 HAS_NOT = '(n) => !state.rx.files.some((f) => f.name === n)'
 
 
-def options(g, lst, name):
-    row = g.locator(f'{lst} .file-row', has_text=name)
-    if row.locator('.file-more').get_attribute('aria-expanded') != 'true':
-        row.locator('.file-more').click()
-    return row
-
-
 def news(g, version, notes, wait=1500):
     """Pretends that this version is on the server."""
     g.context.route('**/version.json*', lambda r: r.fulfill(json={'version': version, 'news': notes}))
@@ -59,7 +52,7 @@ def main():
         z.wait_for_function(HAS, arg='a.bin')
         q.wait_for_timeout(300)
         ok('a file for two of three', r.evaluate(SEEN) == z.evaluate(SEEN) == 'a.bin,b.bin' and q.evaluate(SEEN) == 'b.bin')
-        ok('  both are named', 'Phone A, Phone C' in row.locator('.file-sub').inner_text())
+        ok('  both are named', 'Phone A, Phone C' in h.inner_text('#sheet-info') and 'Phone A, Phone C' in h.locator('#drop-file-list .file-sub').first.inner_text())
         ok('  and it says that not all see it', 'Not for everyone' in r.locator('#rx-file-list .file-row', has_text='a.bin').inner_text())
         q.evaluate("(u) => state.rx.conn.send({ t: 'get', uid: u })", h.evaluate(UID, 'a.bin'))
         q.wait_for_timeout(700)
@@ -138,7 +131,7 @@ def main():
         u.evaluate("localStorage.setItem('dropnet-version', '1.0'); news.kind = ''; noteUpdated()")
         u.wait_for_timeout(1500)
         u.click('#btn-update-news')
-        ok('updated: says so once', u.evaluate('VERSION') in u.inner_text('#update-title') and u.is_hidden('#btn-update-now') and '1.1' in u.inner_text('#update-list') and u.evaluate("localStorage.getItem('dropnet-version') === VERSION"))
+        ok('updated: says so once', u.evaluate('VERSION') in u.inner_text('#update-title') and u.is_hidden('#btn-update-now') and real['news'][1][0] in u.inner_text('#update-list') and u.evaluate("localStorage.getItem('dropnet-version') === VERSION"))
         u.locator('#update-bar .file-x').click()
         news(u, '99.2', [['99.2', ['x']]])
         u.locator('#update-bar .file-x').click()

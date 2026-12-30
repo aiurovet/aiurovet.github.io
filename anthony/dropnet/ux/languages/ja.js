@@ -358,7 +358,6 @@ I18N_DICT["ja"] = {
  "Reply": "返信",
  "Write a message": "メッセージを入力",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "このチャットはルームの全員に表示されます。ルームを閉じると消去されます。",
- "Copy whole chat": "チャット全体をコピー",
  "Chat copied": "チャットをコピーしました",
  "No messages yet": "メッセージはまだありません",
  "You": "自分",
@@ -840,5 +839,9 @@ I18N_DICT["ja"] = {
  "Picture copied": "画像をコピーしました",
  "Files straight from device to device": "ファイルを端末から端末へ直接",
  "Could not share. Save the picture instead.": "共有できませんでした。画像を保存してください。",
- "Could not copy. Save the picture instead.": "コピーできませんでした。画像を保存してください。"
+ "Could not copy. Save the picture instead.": "コピーできませんでした。画像を保存してください。",
+ "Open rooms of your trusted devices": "信頼済みデバイスの開いているルーム",
+ "When a trusted device opens a room, it appears here": "信頼済みデバイスがルームを開くと、ここに表示されます",
+ "Room code, QR code and more": "ルームコード、QRコードなど",
+ "Copy chat": "チャットをコピー"
 };

@@ -1,6 +1,17 @@
 {
- "version": "1.5",
+ "version": "1.6",
  "news": [
+  [
+   "1.6",
+   [
+    "Swipe a file: towards the right to pick it up, towards the left to take out one of your own",
+    "The options of a file open in a panel at the bottom, with a big picture. Pull it down to close it",
+    "Once someone is in your room, the code folds into one line and your files come first. Tap the line for the code, the QR code and Stop sharing",
+    "Chat: the message box stays at the bottom, like in other chat apps",
+    "Pick up files: Scan QR code is next to the code box, and open rooms of your trusted devices are there to join with one tap",
+    "Short messages pop up at the top, and you can still tap what is below them"
+   ]
+  ],
   [
    "1.5",
    [
@@ -33,16 +44,6 @@
     "The time left for everything stands out more, and the Pick up button says what it picks up",
     "DropNet notices when you add a file that is in the room already",
     "Sort files by date: photos by the day they were taken. Only the date is shared, never the place"
-   ]
-  ],
-  [
-   "1.1",
-   [
-    "Your own accent color: slide to any color you like. Text always stays easy to read",
-    "Room code style: four kinds of letters, four ways to color them, and tiles",
-    "Choose the sounds for new files, for someone joining and for chat messages",
-    "Record a sound of your own, up to 3 seconds. Only you hear it",
-    "Your stats: how much you have sent and received, your biggest file, your fastest pick-up and the last 7 days"
    ]
   ]
  ]

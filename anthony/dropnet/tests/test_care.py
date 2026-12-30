@@ -30,7 +30,7 @@ def main():
         h.wait_for_timeout(300)
         h.evaluate('Main.onAcceptJoin()')
         h.wait_for_timeout(600)
-        h.click('.live-head')
+        h.click('#room-bar')
         h.evaluate("window.here = 1; setTimeout(() => location.reload())")
         h.wait_for_timeout(1000)
         ok('a room is open: asks', asked == ['beforeunload'] and h.evaluate('window.here === 1 && state.live'))

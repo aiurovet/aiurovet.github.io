@@ -291,6 +291,8 @@ function onLinkMessage(link, msg) {
     renderTrusted();
   }
   if (msg.t === 'invite') onInvite(link, String(msg.code || ''));
+  if (msg.t === 'rooms?') onRoomsAsked(link);
+  if (msg.t === 'room') onRoomTold(link, String(msg.code || ''));
   if (msg.t === 'got-invite') { const x = nearby.invited.get(link.pair.id); if (x) clearTimeout(x.timer); }
   if (msg.t === 'busy') {
     forgetInvite(link.pair.id);

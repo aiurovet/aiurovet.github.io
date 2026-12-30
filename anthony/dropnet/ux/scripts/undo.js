@@ -39,7 +39,6 @@ function showUndo() {
   const bar0 = $('dock').hidden ? 24 : innerHeight - $('dock').getBoundingClientRect().top + 10;
   const up = !big.height || below > tall + 60 ? bar0 : below > tall + 12 ? (below - tall) / 2 : innerHeight - big.top + 8;
   document.body.style.setProperty('--undo-up', Math.round(up) + 'px');
-  document.body.style.setProperty('--undo-top', Math.round(up + tall + 8) + 'px');
   const over = () => { if (bar.matches(':hover, :focus-within')) undoTimer = setTimeout(over, 1000); else forgetUndo(); };
   undoTimer = setTimeout(over, UNDO_MS);
 }

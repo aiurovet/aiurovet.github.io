@@ -48,10 +48,7 @@ def file_of(g, i=0, lst='state.files'):
 
 
 def edit(g, lst, name, what):
-    row = g.locator(f'{lst} .file-row', has_text=name)
-    if row.locator('.file-more').get_attribute('aria-expanded') != 'true':
-        row.locator('.file-more').click()
-    row.get_by_role('button', name=what).click()
+    options(g, lst, g.locator(f'{lst} .file-row', has_text=name).locator('.file-name').inner_text()).get_by_role('button', name=what).click()
 
 
 def frames(path, *more):

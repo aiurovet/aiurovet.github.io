@@ -358,7 +358,6 @@ I18N_DICT["nl"] = {
  "Reply": "Beantwoorden",
  "Write a message": "Schrijf een bericht",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "Iedereen in deze kamer kan deze chat zien. De chat wordt gewist als de kamer sluit.",
- "Copy whole chat": "Hele chat kopiëren",
  "Chat copied": "Chat gekopieerd",
  "No messages yet": "Nog geen berichten",
  "You": "Jij",
@@ -840,5 +839,9 @@ I18N_DICT["nl"] = {
  "Picture copied": "Afbeelding gekopieerd",
  "Files straight from device to device": "Bestanden rechtstreeks van apparaat naar apparaat",
  "Could not share. Save the picture instead.": "Delen lukte niet. Sla de afbeelding op.",
- "Could not copy. Save the picture instead.": "Kopiëren lukte niet. Sla de afbeelding op."
+ "Could not copy. Save the picture instead.": "Kopiëren lukte niet. Sla de afbeelding op.",
+ "Open rooms of your trusted devices": "Open kamers van je vertrouwde apparaten",
+ "When a trusted device opens a room, it appears here": "Als een vertrouwd apparaat een kamer opent, verschijnt die hier",
+ "Room code, QR code and more": "Kamercode, QR-code en meer",
+ "Copy chat": "Chat kopiëren"
 };

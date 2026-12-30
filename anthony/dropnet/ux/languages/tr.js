@@ -358,7 +358,6 @@ I18N_DICT["tr"] = {
  "Reply": "Yanıtla",
  "Write a message": "Mesaj yazın",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "Bu odadaki herkes bu sohbeti görebilir. Oda kapanınca silinir.",
- "Copy whole chat": "Tüm sohbeti kopyala",
  "Chat copied": "Sohbet kopyalandı",
  "No messages yet": "Henüz mesaj yok",
  "You": "Siz",
@@ -840,5 +839,9 @@ I18N_DICT["tr"] = {
  "Picture copied": "Resim kopyalandı",
  "Files straight from device to device": "Dosyalar doğrudan cihazdan cihaza",
  "Could not share. Save the picture instead.": "Paylaşılamadı. Bunun yerine resmi kaydedin.",
- "Could not copy. Save the picture instead.": "Kopyalanamadı. Bunun yerine resmi kaydedin."
+ "Could not copy. Save the picture instead.": "Kopyalanamadı. Bunun yerine resmi kaydedin.",
+ "Open rooms of your trusted devices": "Güvenilir cihazlarınızın açık odaları",
+ "When a trusted device opens a room, it appears here": "Güvenilir bir cihaz oda açtığında burada görünür",
+ "Room code, QR code and more": "Oda kodu, QR kodu ve daha fazlası",
+ "Copy chat": "Sohbeti kopyala"
 };

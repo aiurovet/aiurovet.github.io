@@ -358,7 +358,6 @@ I18N_DICT["hi"] = {
  "Reply": "जवाब दें",
  "Write a message": "संदेश लिखें",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "इस रूम में सभी लोग यह चैट देख सकते हैं। रूम बंद होने पर यह मिट जाती है।",
- "Copy whole chat": "पूरी चैट कॉपी करें",
  "Chat copied": "चैट कॉपी हो गई",
  "No messages yet": "अभी कोई संदेश नहीं",
  "You": "आप",
@@ -840,5 +839,9 @@ I18N_DICT["hi"] = {
  "Picture copied": "चित्र कॉपी हो गया",
  "Files straight from device to device": "फ़ाइलें सीधे डिवाइस से डिवाइस तक",
  "Could not share. Save the picture instead.": "शेयर नहीं हो सका। इसके बजाय चित्र सहेजें।",
- "Could not copy. Save the picture instead.": "कॉपी नहीं हो सका। इसके बजाय चित्र सहेजें।"
+ "Could not copy. Save the picture instead.": "कॉपी नहीं हो सका। इसके बजाय चित्र सहेजें।",
+ "Open rooms of your trusted devices": "आपके भरोसेमंद डिवाइसों के खुले रूम",
+ "When a trusted device opens a room, it appears here": "जब कोई भरोसेमंद डिवाइस रूम खोलेगा, वह यहाँ दिखेगा",
+ "Room code, QR code and more": "रूम कोड, QR कोड और बहुत कुछ",
+ "Copy chat": "चैट कॉपी करें"
 };

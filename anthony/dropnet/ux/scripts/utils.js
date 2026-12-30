@@ -147,6 +147,7 @@ function toast(text, force) {
   if (!state.settings.toasts && !force) return;
   const el = $('toast');
   const same = !el.hidden && el.textContent === text;
+  el.style.setProperty('--toast-top', Math.round(Math.max(0, document.querySelector('.app-bar').getBoundingClientRect().bottom) + 8) + 'px');
   if (!same) {
     el.textContent = text;
     if (!el.hidden) for (const x of el.getAnimations()) x.cancel();

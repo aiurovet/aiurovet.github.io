@@ -1445,7 +1445,6 @@ html .file-icon.has-thumb {
 }
 .undo-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .undo-bar button { background: color-mix(in srgb, var(--inverse-on-surface) 16%, transparent); border: none; border-radius: var(--shape-full); color: inherit; cursor: pointer; flex: none; font: inherit; font-weight: 700; min-height: 2.8em; padding: 0 1.1em; }
-.undo-bar:not([hidden]) + .toast { bottom: var(--undo-top); }
 @keyframes toast-in {
   from {
     opacity: 0;
@@ -3124,7 +3123,6 @@ html:not([data-glass="on"]) .done-card { background: var(--bar); }
 .done-text b { display: block; font-size: 1.2em; }
 .done-text span { display: block; font-variant-numeric: tabular-nums; }
 .done-text span + span { color: var(--on-surface-variant); font-size: 0.9em; }
-body:has(.done-card:not([hidden])) .toast { bottom: 13.5em; }
 
 /* EASY WI-FI (see wifi.js) */
 #scan-overlay { z-index: 132; }
@@ -3301,3 +3299,79 @@ body.is-rushing::before, body.is-rushing::after, body.is-rushing .total .progres
 /* A screen that slides in never makes the page wider. */
 html { overflow-x: clip; } /* so that body cuts off what is beside it, not only the window */
 #stats-overlay #btn-stats-share { flex: 1 0 100%; }
+
+/* OPTIONS OF A FILE (see sheet.js) */
+.join-request-overlay.file-sheet { align-items: flex-end; padding: 0; }
+.sheet-card { border-radius: 2em 2em 0 0; box-sizing: border-box; margin: 0 auto; max-height: 88vh; max-height: 88dvh; max-width: 34em; overflow-y: auto; overscroll-behavior: contain; padding: 0 1.2em max(1.2em, env(safe-area-inset-bottom)); width: 100%; }
+#sheet-head { cursor: grab; margin: 0 -1.2em; padding: 0.7em 1.2em 0.9em; touch-action: none; }
+.sheet-grip { background: var(--outline-variant); border-radius: 1em; display: block; height: 0.3em; margin: 0 auto 0.9em; width: 2.6em; }
+.sheet-title { align-items: center; display: flex; gap: 0.8em; }
+.sheet-title > div { flex: 1; min-width: 0; }
+.sheet-title b { display: block; font-size: 1.1em; overflow-wrap: anywhere; }
+.sheet-title small { color: var(--on-surface-variant); }
+#sheet-picture { align-items: center; background: var(--surface-container); border-radius: 1.4em; display: flex; justify-content: center; margin-bottom: 1em; overflow: hidden; }
+#sheet-picture img { display: block; max-height: 30vh; max-width: 100%; }
+#sheet-picture.is-icon { color: var(--primary); font-size: 2.6em; height: 2em; border-radius: 0.55em; margin-bottom: 0.4em; }
+.sheet-card .file-options { gap: 0.8em; padding: 0; }
+.sheet-card .btn.danger { margin: 1.1em 0 0; width: 100%; }
+
+/* SWIPING A FILE */
+.file-list .file-row { touch-action: pan-y; }
+.file-row.is-swiped { position: relative; user-select: none; -webkit-user-select: none; z-index: 1; }
+.swipe-under { align-items: center; border-radius: var(--shape-m); bottom: 0; color: var(--on-primary); display: flex; font-size: 1.3em; justify-content: center; overflow: hidden; position: absolute; top: 0; }
+.swipe-under .icon-svg, .swipe-under svg { flex: none; transition: transform 160ms; }
+.swipe-under.is-ready svg { transform: scale(1.35); }
+.swipe-under.is-pick { background: var(--primary); inset-inline-end: 100%; }
+.swipe-under.is-remove { background: var(--error); color: var(--surface); inset-inline-start: 100%; }
+
+/* THE ROOM IN ONE LINE (see rooms.js) */
+.room-bar { align-items: center; background: none; border: none; border-radius: 1.2em; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 0.6em; margin: -0.4em; padding: 0.4em; text-align: start; width: calc(100% + 0.8em); }
+.room-bar b { flex: 1; font-size: 1.05em; }
+.room-bar b.is-code { direction: ltr; font-family: var(--font-display); font-size: 1.45em; letter-spacing: 0.14em; text-align: start; }
+.room-bar .icon { line-height: 0; transform: rotate(90deg); transition: transform 200ms; }
+.room-bar[aria-expanded="true"] .icon { transform: rotate(-90deg); }
+.live-panel:not(.is-slim) .room-bar { margin-bottom: 0.5em; }
+.live-panel:has(.room-bar:not([hidden])) .live-head { display: none; }
+.live-panel.is-slim { padding-block: 0.8em; }
+.live-panel.is-slim :is(#live-join, #btn-show-code, .live-label, .footnote.subtle, #btn-stop) { display: none; }
+.live-panel.is-slim .live-devices { margin: 0.5em 0 0; }
+.live-panel.is-slim .live-device-list { display: flex; flex-wrap: wrap; gap: 0.4em; }
+.live-panel.is-slim .live-device-card:has(.progress, .live-device-held, .live-device-status) { flex: 1 0 100%; }
+.live-panel.is-slim + * + * + * + .chips { margin-top: 0.8em; }
+
+/* THE CHAT FILLS THE SCREEN */
+#screen-chat:not([hidden]) { box-sizing: border-box; height: var(--chat-high, 80vh); }
+#screen-chat .chat-list { flex: 1 1 0; max-height: none; min-height: 0; }
+#screen-chat .chat-list > :first-child { margin-top: auto; }
+#screen-chat .chat-list:empty { flex: 0 0 0; }
+#chat-empty:not([hidden]) { align-items: center; display: flex; flex: 1; justify-content: center; margin: 0; }
+.chat-top { align-items: center; display: flex; gap: 0.8em; justify-content: space-between; }
+.chat-top .footnote { flex: 1; margin: 0; }
+#screens .chat-top .btn { flex: none; margin: 0; }
+.chat-compose { bottom: 0; }
+
+/* PICK UP FILES */
+.code-row { align-items: stretch; display: flex; flex-wrap: wrap; gap: 0.6em; margin-bottom: 1em; }
+.code-row .code-input { flex: 1 1 5.6em; letter-spacing: 0.22em; margin: 0; min-width: 0; padding-inline: 0.5em 0.3em; }
+#screens .code-row .btn { flex: 0 1 auto; align-items: center; border-radius: 1.4em; display: inline-flex; flex-direction: column; font-size: 0.8em; gap: 0.3em; justify-content: center; margin: 0; max-width: 7.5em; padding: 0.5em 0.9em; white-space: normal; }
+.code-row .btn .icon { font-size: 1.8em; line-height: 0; }
+#pick-rooms { margin-top: 1.4em; }
+.pick-room { align-items: center; background: var(--tertiary-container); border: none; border-radius: 1.4em; color: var(--on-tertiary-container); cursor: pointer; display: flex; font: inherit; gap: 0.8em; margin-bottom: 0.5em; padding: 0.8em 1em; text-align: start; width: 100%; }
+.pick-room b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pick-room-go { background: var(--tertiary); border-radius: 2em; color: var(--on-tertiary); font-weight: 600; padding: 0.45em 1.1em; }
+
+/* POP-UP MESSAGES: at the top, and what is below them can still be tapped */
+.toast { bottom: auto !important; pointer-events: none; top: var(--toast-top, 5em); z-index: 150; }
+.toast { animation-name: toast-down; }
+@keyframes toast-down { from { opacity: 0; transform: translate(-50%, -1em); } }
+
+/* VERY NARROW PHONES */
+.dock.is-squeezed { max-width: calc(100vw - 12px); }
+.dock.is-squeezed .dock-bar { box-sizing: border-box; max-width: 100%; }
+.dock.is-squeezed #btn-dock-add { flex: 0 1 auto; min-width: 0; }
+.dock.is-squeezed #btn-dock-add .word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 360px) {
+  .file-list .file-row { gap: 0.5em; padding-inline: 0.7em; }
+  .file-list .file-more { font-size: 0; border-radius: 2rem; line-height: 1; min-height: 2.5rem; min-width: 2.75rem; padding-inline: 0.7rem; }
+  .file-list .file-more::before { content: '\2022\2022\2022'; font-size: 0.75rem; letter-spacing: 0.12em; }
+}

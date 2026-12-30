@@ -84,6 +84,7 @@ def main():
         m.wait_for_function('state.rx.files.length === 1', timeout=25000)
         ok('files go straight to her, no code or PIN', h.evaluate('state.live && state.devices.size === 1 && !state.activeJoinRequest') and h.is_hidden('#live-join'))
         ok('she has a mark in the room', h.locator('.live-device-pill .trust-mark').get_attribute('title') == 'Trusted person' and h.inner_text('.live-device-pill').strip() == 'Mum')
+        h.click('#room-bar')
         h.click('#btn-show-code')
         x = lab.page('Visitor')
         lab.join(h, x)

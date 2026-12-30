@@ -22,7 +22,7 @@ const NAV_TABS = { home: 'nav-home', learn: 'nav-learn', settings: 'nav-settings
 // Which buttons the bar has on this screen.
 function dockKind(screen) {
   if (NAV_TABS[screen]) return 'nav';
-  if (['pick', 'album', 'board'].includes(screen)) return screen;
+  if (['album', 'board'].includes(screen)) return screen;
   if (screen === 'drop' && state.live) return 'drop';
   return screen === 'browse' && sessionScreen() === 'browse' ? 'browse' : '';
 }
@@ -97,8 +97,8 @@ function navHome() {
 // Long words on a narrow phone: More, then Chat, go without theirs.
 function fitDock() {
   const bar = $('dock');
-  bar.classList.remove('is-tight', 'is-tighter');
-  for (const x of ['is-tight', 'is-tighter']) if (bar.offsetWidth > innerWidth - 12) bar.classList.add(x);
+  bar.classList.remove('is-tight', 'is-tighter', 'is-squeezed');
+  for (const x of ['is-tight', 'is-tighter', 'is-squeezed']) if (bar.offsetWidth > innerWidth - 12) bar.classList.add(x);
 }
 
 // Someone else added a photo: More gets a dot until the menu or the album was opened.

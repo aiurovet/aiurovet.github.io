@@ -358,7 +358,6 @@ I18N_DICT["it"] = {
  "Reply": "Rispondi",
  "Write a message": "Scrivi un messaggio",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "Tutti in questa stanza possono vedere questa chat. Viene cancellata quando la stanza si chiude.",
- "Copy whole chat": "Copia tutta la chat",
  "Chat copied": "Chat copiata",
  "No messages yet": "Ancora nessun messaggio",
  "You": "Tu",
@@ -840,5 +839,9 @@ I18N_DICT["it"] = {
  "Picture copied": "Immagine copiata",
  "Files straight from device to device": "File direttamente da un dispositivo all’altro",
  "Could not share. Save the picture instead.": "Impossibile condividere. Salva invece l’immagine.",
- "Could not copy. Save the picture instead.": "Impossibile copiare. Salva invece l’immagine."
+ "Could not copy. Save the picture instead.": "Impossibile copiare. Salva invece l’immagine.",
+ "Open rooms of your trusted devices": "Stanze aperte dei tuoi dispositivi attendibili",
+ "When a trusted device opens a room, it appears here": "Quando un dispositivo attendibile apre una stanza, appare qui",
+ "Room code, QR code and more": "Codice della stanza, codice QR e altro",
+ "Copy chat": "Copia chat"
 };

@@ -219,6 +219,9 @@ function init() {
   installTrim();
   setInterval(refreshTitle, 1000);
   installDock();
+  installSheet();
+  installSwipe();
+  installRooms();
   installLaunch();
   $('app-bar-title').addEventListener('click', tapIcon);
   if (!params.has('go')) playIntro();

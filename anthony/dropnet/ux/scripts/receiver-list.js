@@ -198,6 +198,7 @@ function buildRxList() {
       }
       btn.textContent = '\u2715';
       btn.setAttribute('aria-label', `${t('Remove')}: ${f.name}`);
+      btn.dataset.swipe = 'remove';
       btn.onclick = () => Main.onRemoveOffer(f.ref);
     } else if (rx.selecting && !state.live) {
       const box = document.createElement('input');
@@ -230,10 +231,12 @@ function buildRxList() {
     } else {
       btn.textContent = t('Pick up file');
       btn.setAttribute('aria-label', `${t('Pick up file')}: ${f.name}`);
+      btn.dataset.swipe = 'pick';
       btn.onclick = () => Main.onSaveFile(f.uid);
     }
   }
   placeRows(list, rows);
+  refreshSheet();
   if (rx.active) updateRxProgress(rx.active);
   if (state.live) return;
   refreshSelection();

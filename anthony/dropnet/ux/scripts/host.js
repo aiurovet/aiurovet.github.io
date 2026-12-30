@@ -423,6 +423,7 @@ function refreshQr() {
 function renderDevices() {
   renderNearby();
   refreshQr();
+  refreshRoomBar();
   const el = $('live-devices');
   const entries = [...state.devices.entries()];
   const away = [...state.members.entries()].filter(([, x]) => x.away);

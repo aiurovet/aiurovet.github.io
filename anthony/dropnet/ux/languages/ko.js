@@ -358,7 +358,6 @@ I18N_DICT["ko"] = {
  "Reply": "답장",
  "Write a message": "메시지 입력",
  "Everyone in this room can see this chat. It is cleared when the room closes.": "이 방의 모든 사람이 채팅을 볼 수 있습니다. 방이 닫히면 삭제됩니다.",
- "Copy whole chat": "전체 채팅 복사",
  "Chat copied": "채팅을 복사했습니다",
  "No messages yet": "아직 메시지가 없습니다",
  "You": "나",
@@ -840,5 +839,9 @@ I18N_DICT["ko"] = {
  "Picture copied": "그림을 복사했습니다",
  "Files straight from device to device": "파일을 기기에서 기기로 바로",
  "Could not share. Save the picture instead.": "공유할 수 없습니다. 대신 그림을 저장하세요.",
- "Could not copy. Save the picture instead.": "복사할 수 없습니다. 대신 그림을 저장하세요."
+ "Could not copy. Save the picture instead.": "복사할 수 없습니다. 대신 그림을 저장하세요.",
+ "Open rooms of your trusted devices": "신뢰하는 기기의 열린 방",
+ "When a trusted device opens a room, it appears here": "신뢰하는 기기가 방을 열면 여기에 나타납니다",
+ "Room code, QR code and more": "방 코드, QR 코드 등",
+ "Copy chat": "채팅 복사"
 };

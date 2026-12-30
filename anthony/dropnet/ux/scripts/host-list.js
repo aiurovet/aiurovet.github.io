@@ -42,47 +42,20 @@ function sortFiles(files) {
   return list;
 }
 
-/* What can be set for a file sits behind its Options button */
+/* What can be set for a file sits behind its Options button (see sheet.js) */
 
-const openOptions = new Set();              // uids
+const openOptions = new Set();              // the uid of the one that is open
 
 function fileOptions(row, file, controls) {
   const btn = document.createElement('button');
   btn.className = 'file-btn file-more';
   btn.textContent = t('Options');
   btn.dataset.part = 'options';
-  const box = document.createElement('div');
-  box.className = 'file-options';
-  const fill = () => {
-    for (const [name, el] of controls()) {
-      if (!el) continue;
-      const group = el.tagName === 'DIV'; // several buttons, so not a label
-      const label = document.createElement(group ? 'div' : 'label');
-      if (group) {
-        label.className = 'file-option';
-        el.setAttribute('role', 'group');
-        el.setAttribute('aria-label', t(name));
-      }
-      const text = document.createElement('span');
-      text.textContent = t(name);
-      if (!group) el.removeAttribute('aria-label');
-      el.dataset.part = name;
-      label.append(text, el);
-      box.appendChild(label);
-    }
-  };
-  const show = () => {
-    const on = openOptions.has(file.uid);
-    if (on && !box.childElementCount) fill();
-    box.hidden = !on;
-    btn.setAttribute('aria-expanded', String(on));
-    btn.classList.toggle('saved', on);
-  };
-  btn.onclick = () => { if (!openOptions.delete(file.uid)) openOptions.add(file.uid); show(); };
-  show();
-  row.classList.add('has-options');
+  btn.setAttribute('aria-haspopup', 'dialog');
+  btn.onclick = () => openSheet(file.uid);
+  row.dataset.options = file.uid;
   row.insertBefore(btn, row.querySelector('.file-x'));
-  row.appendChild(box);
+  optionMakers.set(file.uid, { file, controls });
 }
 
 // Whatever differs from the usual, so it is seen without opening Options.
@@ -111,7 +84,7 @@ function buildDropList() {
         <div class="file-name"></div>
         <div class="file-sub">${escapeHtml([formatSize(f.size), ...optionsText(f)].join(' \u00b7 '))}</div>
       </div>
-      <button class="file-x" onclick="Main.onRemoveFile(${f.uid});" aria-label="${t('Remove')}">&#10005;</button>`;
+      <button class="file-x" data-swipe="remove" onclick="Main.onRemoveFile(${f.uid});" aria-label="${t('Remove')}">&#10005;</button>`;
     row.querySelector('.file-name').textContent = f.name;
     showNote(row, f.note);
     fillIcon(row, f);
@@ -120,6 +93,7 @@ function buildDropList() {
     fileOptions(row, f, () => [['Name', nameBox(f)], ['Note', noteBox(f)], ['Edit', editBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)]]);
     list.appendChild(row);
   }
+  refreshSheet();
   renderDropTexts();
   const hasItems = state.files.length > 0 || state.texts.length > 0;
   $('drop-empty').hidden = hasItems;
