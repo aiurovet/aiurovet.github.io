@@ -104,7 +104,7 @@ def main():
         ok('  into the room that is open', g.evaluate("window.here === 1 && state.live && currentScreen() === 'drop'"))
         g.evaluate("launch('/index.html?go=history')")
         g.wait_for_timeout(200)
-        ok('  the icon menu does not close it either', g.evaluate("window.here === 1 && state.live && !$('settings-history').hidden"))
+        ok('  another address does not close it either', g.evaluate("window.here === 1 && state.live && !$('settings-history').hidden"))
         g.evaluate("launch('/index.html?go=pick')")
         g.wait_for_timeout(200)
         ok('  nor does Pick up files', g.evaluate("state.live && currentScreen() === 'drop' && state.role === 'drop'"))

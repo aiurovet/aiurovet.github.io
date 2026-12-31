@@ -92,37 +92,23 @@ def main():
         ok('  not after leaving', r.is_hidden('#undo-bar') and r.evaluate('removed.length') == 0)
 
         # shortcuts of the app icon
-        with open(os.path.join(APP, 'manifest.json')) as f:
-            made = json.load(f)['shortcuts']
-        for x, screen in zip(made, ('drop', 'pick', 'settings')):
-            g = lab.page('', query='?' + x['url'].split('?')[1], settle=700)
-            there = os.path.exists(os.path.join(APP, x['icons'][0]['src'].split('?')[0]))
-            ok('shortcut: ' + x['name'], g.evaluate('currentScreen()') == screen and g.is_hidden('#intro') and '?' not in g.url and there)
+        for name in ('drop', 'pick', 'settings'): # icons that were installed with a menu still have these
+            g = lab.page('', query='?go=' + name, settle=700)
+            ok('address: ' + name, g.evaluate('currentScreen()') == name and g.is_hidden('#intro') and '?' not in g.url)
         for name, seen in (('scan', "currentScreen() === 'pick' && !$('scan-overlay').hidden"), ('camera', "currentScreen() === 'drop' && !$('camera-overlay').hidden"),
                            ('trusted', "!$('settings-trusted').hidden"), ('history', "!$('settings-history').hidden"), ('nonsense', "currentScreen() === 'home'")):
             g = lab.page('', query='?go=' + name, settle=900)
             ok('  ' + name, g.evaluate(seen) and '?' not in g.url)
 
-        # what is in that menu
-        phone = lab.context(sw='allow', user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36')
-        lab.page('', phone, settle=3000).close()
-        g = lab.page('', phone)
-        menu = "fetch('manifest.json?v=' + VERSION).then((r) => r.json()).then((m) => m.shortcuts.map((s) => s.url.split('=')[1]).join())"
-        ok('the usual menu', g.evaluate(menu) == 'drop,pick,settings')
-        g.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('iconmenu')")
-        unfold(g)
-        row = g.locator('.icon-menu-row', has_text='Scan QR code')
-        row.locator('.switch').click()
-        ok('  a phone shows three', 'Not shown' in row.inner_text() and g.is_visible('#icon-menu-phone'))
-        for _ in range(3):
-            row.locator('button').click()
-        g.locator('.icon-menu-row', has_text='Settings').locator('.switch').click()
-        g.wait_for_timeout(300)
-        ok('  chosen on this device', g.evaluate(menu) == 'scan,drop,pick' and row.locator('button').is_disabled())
-        g.reload()
-        g.wait_for_timeout(2000)
-        seen = json.loads(phone.new_cdp_session(g).send('Page.getAppManifest')['data'])
-        ok('  also the next time, as the browser sees it', [x['name'] for x in seen['shortcuts']] == ['Scan QR code', 'Drop files', 'Pick up files'] and len(seen['icons']) == 3)
+        # the icon has no menu of its own any more, also where one was chosen
+        for agent, opens in (('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36', False), (None, True)):
+            ctx = lab.context(sw='allow', **({'user_agent': agent} if agent else {}))
+            g = lab.page('', ctx, settle=3000)
+            g.evaluate("caches.open('dropnet-menu').then((c) => c.put('icon-menu', new Response('[{\"name\":\"Old\",\"url\":\"index.html?go=scan\"}]')))")
+            g.reload()
+            g.wait_for_timeout(2000)
+            seen = json.loads(ctx.new_cdp_session(g).send('Page.getAppManifest')['data'])
+            ok('the icon has no menu' + (', and a computer uses the open window' if opens else ''), 'shortcuts' not in seen and len(seen['icons']) == 3 and ('launch_handler' in seen) == opens and not g.evaluate("caches.match('icon-menu').then((x) => !!x)"))
         return finish(lab)
 
 

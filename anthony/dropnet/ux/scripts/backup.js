@@ -11,7 +11,7 @@
 
 const BACKUP_FORMAT = 1;
 const BACKUP_MAX = 30 * 1024 * 1024;
-const NOT_IN_BACKUP = ['iconMenu', 'deviceName'];
+const NOT_IN_BACKUP = ['deviceName'];
 const PICTURE_FORMAT = /^data:image\/(?:jpeg|png|webp|gif|avif|bmp);base64,[A-Za-z0-9+/=]+$/;
 
 const BACKUP_PARTS = [

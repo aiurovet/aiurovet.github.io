@@ -25,10 +25,9 @@ def main():
         h.click('#btn-ask-no')
         ok('  nothing is kept unasked', h.evaluate("localStorage.getItem('dropnet-wifi')") is None and h.input_value('#wifi-password') == '')
 
-        # and from the icon of the app
+        # and from an address
         g = lab.page('', query='?go=wifi', settle=900)
-        ok('Wi-Fi from the icon', g.is_visible('#wifi-overlay') and '?' not in g.url)
-        ok('  in the list of its menu, off at first', g.evaluate("iconMenu().some((m) => m.id === 'wifi' && !m.on)") and g.evaluate("fetch('ux/images/shortcut-wifi.png').then((x) => x.ok)"))
+        ok('Wi-Fi from an address', g.is_visible('#wifi-overlay') and '?' not in g.url)
         g.close()
 
         # Stats of a trusted device

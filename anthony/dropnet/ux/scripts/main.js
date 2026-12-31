@@ -74,7 +74,7 @@ function init() {
     const link = document.createElement('link');
     link.rel = 'manifest';
     link.href = 'manifest.json?v=' + VERSION;
-    saveIconMenu().then(() => document.head.appendChild(link));
+    saveLaunch().then(() => document.head.appendChild(link));
   } else if (location.protocol === 'file:') {
     setTimeout(() => toast(t('Opened as a local file - for pairing, serve the app over http or host it online')), 600);
   }
@@ -172,13 +172,13 @@ function init() {
   // Deep link ?room=CODE
   const params = new URLSearchParams(location.search);
   const room = params.get('room');
-  const start = params.get('go') || state.settings.startScreen; // 'go' comes from the shortcuts in manifest.json
+  const start = params.get('go') || state.settings.startScreen; // 'go': see openAt
   if (params.has('go')) history.replaceState(null, '', location.pathname);
   if (params.has('shared')) {
     history.replaceState(null, '', location.pathname);
     Main.onClickDrop();
     takeSharedItems();
-  } else if (openFromIcon(params.get('go'))) {
+  } else if (openAt(params.get('go'))) {
     // opened from the menu of the app icon
   } else if (room) {
     Main.onClickPick();

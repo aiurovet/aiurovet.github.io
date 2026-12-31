@@ -87,7 +87,7 @@ def main():
         # Settings
         s = lab.page('Tablet')
         ok('every setting is still there', s.evaluate("""['set-lang', 'set-name', 'sort-seg', 'set-autojoin', 'set-autocopy', 'set-remcode', 'set-autodl', 'set-notify', 'set-notify-transfers',
-          'set-notify-chat', 'set-toasts', 'set-wake', 'icon-menu-list', 'btn-check', 'btn-backup', 'btn-restore', 'theme-seg', 'swatch-row', 'wallpaper-row', 'size-seg', 'start-seg',
+          'set-notify-chat', 'set-toasts', 'set-wake', 'btn-check', 'btn-backup', 'btn-restore', 'theme-seg', 'swatch-row', 'wallpaper-row', 'size-seg', 'start-seg',
           'set-intro', 'set-intro-style', 'font-seg', 'corners-seg', 'set-motion', 'set-compact', 'set-blobs', 'flow-seg', 'glow-seg', 'glass-seg'].every((id) => $(id))"""))
         return finish(lab)
 

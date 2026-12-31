@@ -2796,13 +2796,6 @@ html[data-wallpaper="on"] .btn.outlined:not(.card *) { background: var(--on-wall
 .pairing-qr { background: #ffffff; border-radius: var(--shape-s); display: block; height: auto; margin: 0.8em auto; max-width: 100%; }
 #trusted-list:empty + .share-actions { margin-top: 0.8em; }
 /* APP ICON MENU */
-#icon-menu-list { margin: 0.6em 0; }
-.icon-menu-row { align-items: center; display: flex; gap: 0.8em; min-height: 3.4em; }
-.icon-menu-row img { flex: none; height: 2.2em; width: 2.2em; }
-.icon-menu-up { background: var(--secondary-container); border: none; border-radius: 50%; color: var(--on-secondary-container); cursor: pointer; flex: none; font: inherit; font-size: 1.15em; font-weight: 700; height: 2.2em; line-height: 1; padding: 0; width: 2.2em; }
-.icon-menu-row .settings-row-text { flex: 1; min-width: 0; }
-.icon-menu-up:disabled { cursor: default; opacity: 0.35; }
-.icon-menu-phone { font-weight: 600; margin-top: 0.4em; }
 /* TOTAL PROGRESS */
 .total { background: color-mix(in srgb, var(--primary-container) 55%, var(--surface)); border-radius: var(--shape-m); margin: 0 0 0.8em; padding: 0.7em 1em 0.85em; }
 .total-text { color: var(--on-surface); display: block; font-size: 0.95em; font-weight: 700; }

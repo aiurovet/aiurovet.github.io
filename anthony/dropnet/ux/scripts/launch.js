@@ -34,9 +34,31 @@ function goThere({ href, searchParams }) {
   if (!id) return;
   if (id === 'camera' && open) { showScreen(open); openCamera(); return; }
   if (open && ['drop', 'pick', 'scan'].includes(id)) { showScreen(open); return; }
-  if (openFromIcon(id)) return;
+  if (openAt(id)) return;
   if (id === 'drop') Main.onClickDrop();
   if (id === 'pick') Main.onClickPick();
+}
+
+// ?go= in the address: from the computer (see file_handlers in manifest.json), a bookmark, or an icon that was installed
+// when it still had a menu. Drop files and Pick up files are handled like a chosen start screen.
+function openAt(id) {
+  if (id === 'scan') { Main.onClickPick(); startScan(); return true; }
+  if (id === 'camera') { Main.onClickDrop(); openCamera(); return true; }
+  if (id === 'wifi') { openWifi(); return true; }
+  if (!['settings', 'trusted', 'history'].includes(id)) return false;
+  Main.onClickSettings();
+  if (id !== 'settings') Main.onClickSettingsTab(id);
+  return true;
+}
+
+// On a computer every start goes to the window that is open. On Android that would break the Share menu.
+async function saveLaunch() {
+  if (!('caches' in window)) return;
+  try {
+    const cache = await caches.open('dropnet-menu');
+    await cache.delete('icon-menu'); // from the versions that had one
+    if (!/Android/i.test(navigator.userAgent)) await cache.put('launch-handler', new Response('{"client_mode":["focus-existing","auto"]}'));
+  } catch (err) { /* it opens the usual way */ }
 }
 
 function installLaunch() {

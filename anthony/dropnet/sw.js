@@ -5,10 +5,10 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '2.5';
+const VERSION = '2.6';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
-const MENU_CACHE = 'dropnet-menu'; // see ux/scripts/iconmenu.js
+const LAUNCH_CACHE = 'dropnet-menu'; // see ux/scripts/launch.js
 const SHELL = [
   './',
   'index.html',
@@ -79,7 +79,6 @@ const SHELL = [
   'ux/scripts/effects.js?v=' + VERSION,
   'ux/scripts/tour.js?v=' + VERSION,
   'ux/scripts/theme.js?v=' + VERSION,
-  'ux/scripts/iconmenu.js?v=' + VERSION,
   'ux/scripts/settings.js?v=' + VERSION,
   'ux/scripts/utils.js?v=' + VERSION,
   'ux/scripts/undo.js?v=' + VERSION,
@@ -176,15 +175,13 @@ async function streamPart(req, url) {
   return new Response(body, { status: range ? 206 : 200, headers });
 }
 
-// manifest.json with the icon menu that was chosen on this device.
+// manifest.json with how this device opens DropNet.
 async function ownManifest(req) {
   const usual = (await caches.match(req)) || (await fetch(req));
   try {
-    const chosen = await caches.match('icon-menu', { cacheName: MENU_CACHE });
-    if (!chosen || !usual.ok) return usual;
-    const made = { ...await usual.clone().json(), shortcuts: await chosen.json() };
-    const launch = await caches.match('launch-handler', { cacheName: MENU_CACHE });
-    if (launch) made.launch_handler = await launch.json();
+    const launch = await caches.match('launch-handler', { cacheName: LAUNCH_CACHE });
+    if (!launch || !usual.ok) return usual;
+    const made = { ...await usual.clone().json(), launch_handler: await launch.json() };
     return new Response(JSON.stringify(made), { headers: { 'Content-Type': 'application/manifest+json' } });
   } catch (err) { return usual; }
 }

@@ -1,6 +1,12 @@
 {
- "version": "2.5",
+ "version": "2.6",
  "news": [
+  [
+   "2.6",
+   [
+    "The App icon menu is gone, from Settings and from the icon itself"
+   ]
+  ],
   [
    "2.5",
    [
@@ -38,14 +44,6 @@
     "If a room closes before a big file is complete, DropNet keeps what is here for a few hours and goes on when the file is offered again",
     "A tip when it is slow, and a question before a big pick-up when the battery is low",
     "A sound for when everything has arrived, and Play all to hear your sounds one after the other"
-   ]
-  ],
-  [
-   "2.1",
-   [
-    "Fixed: the message about a missing file kept coming back after closing it",
-    "Fixed: Try another way works while your phone is still busy with the first try, and tells you when it does not open",
-    "While your phone gets a big file ready, you see for how long already"
    ]
   ]
  ]
