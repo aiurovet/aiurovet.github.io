@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '3.6';
+const VERSION = '3.7';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits

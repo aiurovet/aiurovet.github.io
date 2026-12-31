@@ -231,11 +231,12 @@ function videoLength({ video }) {
   return Math.max(last(video.count - 1), ...[...video.show.keys()].slice(-20).map(last));
 }
 
-// `turn` is how many quarters to the right. With another `speed`, only the clock of the video changes, so leave out the sound.
-function trimmed(index, from, to, { turn = 0, speed = 1 } = {}) {
+// `turn` is how many quarters to the right. With another `speed`, only the clock changes. The old sound does not go with that:
+// give a new one with `sound`: { frames, rate, channels, skip }, an MP3. `alone` is for only the sound of a video.
+function trimmed(index, from, to, { turn = 0, speed = 1, sound = null, alone = false } = {}) {
   const { view, file, scale } = index;
   const plans = index.tracks.map((track) => ({ track, kept: keptOf(track, from, to), places: [] })).filter((x) => x.kept.length);
-  if (!plans.some((x) => x.track.kind === 'vide')) throw cannotTrim('nothing left');
+  if (!alone && !plans.some((x) => x.track.kind === 'vide')) throw cannotTrim('nothing left');
   // Groups of samples that lie together, in the order of the file
   const groups = [];
   for (const plan of plans) {
@@ -243,7 +244,7 @@ function trimmed(index, from, to, { turn = 0, speed = 1 } = {}) {
     let group = null;
     for (const i of kept) {
       if (!group || group.chunk !== track.chunkOf[i] || group.end !== track.offsets[i] || group.look !== track.looks[i]) {
-        group = { plan, chunk: track.chunkOf[i], look: track.looks[i], start: track.offsets[i], end: track.offsets[i], many: 0 };
+        group = { plan, first: i, chunk: track.chunkOf[i], look: track.looks[i], start: track.offsets[i], end: track.offsets[i], many: 0 };
         groups.push(group);
         plan.places.push(group);
       }
@@ -254,13 +255,26 @@ function trimmed(index, from, to, { turn = 0, speed = 1 } = {}) {
   groups.sort((a, b) => a.start - b.start);
   let dataSize = 0;
   const pieces = [];
+  // About a second of the new sound at a time, next to the pictures that it belongs to
+  const waiting = sound ? inChunks(sound) : [];
+  const chunks = [...waiting];
+  const addSound = (until) => {
+    while (waiting.length && waiting[0].at <= until) {
+      const x = waiting.shift();
+      x.to = dataSize;
+      dataSize += x.bytes.length;
+      pieces.push(x.bytes);
+    }
+  };
   for (const g of groups) {
+    if (g.plan.track.kind === 'vide') addSound((g.plan.track.seconds(g.first) - from) / speed);
     g.to = dataSize;
     dataSize += g.end - g.start;
     if (g.end > file.size) throw cannotTrim('broken');
     const last = pieces[pieces.length - 1];
-    if (last && last[1] === g.start) last[1] = g.end; else pieces.push([g.start, g.end]);
+    if (Array.isArray(last) && last[1] === g.start) last[1] = g.end; else pieces.push([g.start, g.end]);
   }
+  addSound(Infinity);
   const long = (to - from) / speed;
   const wide = dataSize > 4000000000;
   const dataHead = wide ? 16 : 8;
@@ -300,13 +314,46 @@ function trimmed(index, from, to, { turn = 0, speed = 1 } = {}) {
       });
       return newBox('trak', ...parts);
     });
+    if (sound) traks.push(soundTrack(sound, chunks, base + dataHead, long * scale, wide));
     return newBox('moov', withLength(view, index.mvhd, 16, 24, long * scale), ...traks);
   };
   const before = index.ftyp ? index.ftyp.size : 0;
   const size = build(0).length; // it has the same length whatever the places are
   const moov = build(before + size);
   const head = wide ? joinBytes([u32(1), Uint8Array.from('mdat', (c) => c.charCodeAt(0)), u32(Math.floor((dataSize + 16) / 4294967296), (dataSize + 16) % 4294967296)]) : joinBytes([u32(dataSize + 8), Uint8Array.from('mdat', (c) => c.charCodeAt(0))]);
-  return new Blob([...(index.ftyp ? [index.ftyp] : []), moov, head, ...pieces.map(([a, b]) => file.slice(a, b))], { type: file.type || 'video/mp4' });
+  return new Blob([...(index.ftyp ? [index.ftyp] : []), moov, head, ...pieces.map((x) => (Array.isArray(x) ? file.slice(...x) : x))], { type: file.type || 'video/mp4' });
+}
+
+function inChunks({ frames, rate }) {
+  const many = Math.max(1, Math.round(rate / MP3_FRAME));
+  const out = [];
+  for (let i = 0; i < frames.length; i += many) {
+    const part = frames.slice(i, i + many);
+    out.push({ at: i * MP3_FRAME / rate, many: part.length, bytes: joinBytes(part), to: 0 });
+  }
+  return out;
+}
+
+const MP3_FRAME = 1152;                     // samples in a part of an MP3
+
+// A track with an MP3 in it. Videos may hold one, and players know it since the first MP4.
+function soundTrack({ frames, rate, channels, skip }, chunks, base, length, wide) {
+  const all = frames.length * MP3_FRAME;
+  const word = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));
+  const speed = Math.round(frames.reduce((n, x) => n + x.length, 0) * 8 * rate / all);
+  const about = Uint8Array.from([0, 0, 0, 0, 3, 21, 0, 0, 0, 4, 13, 0x6B, 0x15, 0, 6, 0, ...u32(speed, speed), 6, 1, 2]);
+  const stsd = newBox('stsd', u32(0, 1), newBox('mp4a', u32(0, 1, 0, 0, channels * 65536 + 16, 0, rate * 65536), newBox('esds', about)));
+  const runs = [];
+  chunks.forEach((x, i) => { if (!runs.length || runs[runs.length - 1][1] !== x.many) runs.push([i + 1, x.many, 1]); });
+  const at = chunks.map((x) => base + x.to);
+  const stbl = newBox('stbl', stsd, newBox('stts', u32(0, 1, frames.length, MP3_FRAME)), newBox('stsc', u32(0, runs.length, ...runs.flat())),
+    joinBox('stsz', [0, 0, frames.length], frames.map((x) => x.length)),
+    wide ? newBox('co64', u32(0, at.length, ...at.flatMap((x) => [Math.floor(x / 4294967296), x % 4294967296]))) : joinBox('stco', [0, at.length], at));
+  return newBox('trak',
+    newBox('tkhd', u32(3, 0, 0, 0x7F, 0, Math.round(length), 0, 0, 1, 0x01000000, 0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000, 0, 0)),
+    newBox('edts', newBox('elst', u32(0, 1, Math.round(length), skip, 0x00010000))),
+    newBox('mdia', newBox('mdhd', u32(0, 0, 0, rate, all, 0x55C40000)), newBox('hdlr', u32(0, 0), word('soun'), u32(0, 0, 0), word('Sound\0')),
+      newBox('minf', newBox('smhd', u32(0, 0)), newBox('dinf', newBox('dref', u32(0, 1), newBox('url ', u32(1)))), stbl)));
 }
 
 const counted = (runs) => [runs.length, ...runs.flatMap(([many, x]) => [many, x >>> 0])];

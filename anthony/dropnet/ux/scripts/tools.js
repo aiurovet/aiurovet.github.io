@@ -13,6 +13,9 @@
 const TEXT_TOOL_MAX = 4 * 1024 * 1024;
 const TOOL_KINDS = [
   { id: 'pdf', script: 'pdf', ends: /\.pdf$/i, max: 300 * 1024 * 1024 },
+  { id: 'zip', script: 'unzip', ends: /\.zip$/i, max: 2000 * 1024 * 1024 },
+  { id: 'word', script: 'unzip word', ends: /\.(docx|docm)$/i, max: 100 * 1024 * 1024 },
+  { id: 'sheet', script: 'unzip sheet', ends: /\.(xlsx|xlsm)$/i, max: 60 * 1024 * 1024 },
   { id: 'notes', script: 'text', ends: /\.(md|markdown)$/i, max: TEXT_TOOL_MAX },
   { id: 'subtitles', script: 'text', ends: /\.(srt|vtt)$/i, max: TEXT_TOOL_MAX },
   { id: 'drawing', script: 'drawing', ends: /\.svg$/i, max: TEXT_TOOL_MAX },
@@ -41,6 +44,13 @@ const MORE_TOOLS = { photo: 'photo', song: 'media', video: 'media' };
 
 // The second one is for a button that is on.
 const TOOL_ICONS = {
+  under: ['M230-106.09q-16.96 0-28.28-11.32-11.33-11.33-11.33-28.28 0-16.96 11.33-28.57 11.32-11.61 28.28-11.61h500q16.96 0 28.28 11.61 11.33 11.61 11.33 28.57 0 16.95-11.33 28.28-11.32 11.32-28.28 11.32H230Zm78.8-214.89q-62.71-61.89-62.71-168.67v-298.61q0-20.96 14.76-35.5t35.71-14.54q20.96 0 35.79 14.54 14.82 14.54 14.82 35.5v295.78q0 63 35.42 99.02Q418-357.43 480-357.43t97.41-36.03q35.42-36.02 35.42-99.02v-295.78q0-20.96 15.04-35.5t36-14.54q20.96 0 35.78 14.54 14.83 14.54 14.83 35.5v298.61q0 106.78-63 168.67-63 61.89-171.48 61.89-108.48 0-171.2-61.89Z'],
+  fill: ['m324.52-934.48 326 326.44q26.96 26.74 26.96 65.25 0 38.51-26.96 65.27L477.04-303.48q-26.94 26.39-63.03 26.39-36.1 0-63.05-26.39L178.04-477.52q-26.95-26.72-26.95-65.2 0-38.47 26.95-65.2l183.92-184.04-89.92-89.91q-11.26-11.48-11.04-26.41.22-14.94 11.48-26.59 10.69-10.87 26.02-10.59 15.33.29 26.02 10.98Zm90.05 195.13L224.04-549.96h379.92L414.57-739.35Zm292.08 453.7q-22.13-22.16-22.13-54.14 0-18.12 8.85-39.08 8.85-20.96 23.98-43.09 8.56-14.13 20.06-29.41 11.5-15.28 23.63-29.41 12.13 14.13 24.09 29.5 11.96 15.37 20.74 29.32 14.57 22.13 23.13 43.12 8.57 20.99 8.57 39.01 0 31.79-22.63 54.07t-54.39 22.28q-31.77 0-53.9-22.17ZM142.83 1q-25.98 0-44.41-18.95Q80-36.89 80-63.21q0-26.31 19-44.66 19-18.35 45.39-18.35h672.78q25.98 0 44.41 18.46Q880-89.31 880-63.28q0 26.02-19 45.15T815.61 1H142.83Z'],
+  money: ['M482.13-113.78q-14.7 0-24.04-9.07-9.35-9.06-9.35-23.76v-52.3q-50.26-8.57-84.54-35.42-34.29-26.84-53.85-67.41-6.13-13.26.56-27.8 6.7-14.55 21.52-20.68 12.7-5 26.18.57 13.48 5.56 22.3 19.39 17.44 31.74 45.31 47.04 27.87 15.31 61.91 15.31 46.3 0 74.76-22.03 28.46-22.02 28.46-60.06 0-41.17-27.79-64.89-27.78-23.72-103.21-47.59-70.87-21.87-106.94-61.85-36.06-39.97-36.06-98.67 0-53.3 34.08-92.28 34.09-38.98 97.31-46.81v-51.3q0-14.7 9.35-23.76 9.34-9.07 24.04-9.07t23.76 9.07q9.07 9.06 9.07 23.76v51.3q35.43 6.13 65.06 23.13 29.63 17 49.2 45.13 8.13 12.26 3 26.31-5.13 14.04-19.96 20.17-12.13 5.57-25.83 1.29-13.69-4.29-25.65-16.98-13.43-15.74-33.08-23.68-19.66-7.93-45.83-7.93-43.17 0-67.35 18.45-24.17 18.46-24.17 51.07 0 34.61 26.61 56.98 26.61 22.37 109.87 47.93 69.13 22.13 103.32 62.76 34.2 40.63 34.2 103.46 0 64.7-37.85 104.61t-111.54 51.48v51.3q0 14.7-9.35 23.76-9.35 9.07-23.48 9.07Z'],
+  sum: ['M497.48-480 239.26-720.65q-6.31-5.26-9.85-13.39t-3.54-16.66v-23.17q0-17.13 11.36-28.98 11.35-11.85 28.68-11.85H671.7q26.25 0 44.62 18.26 18.38 18.26 18.38 44.8 0 26.53-18.38 44.74-18.37 18.2-44.62 18.2H427.65l189.96 179.92q12.83 11.93 12.83 28.83 0 16.91-12.83 28.73L427.65-271.3H671.7q26.25 0 44.62 18.14 18.38 18.14 18.38 44.51 0 26.37-18.38 44.57-18.37 18.21-44.62 18.21H255.65q-12.32 0-21.05-8.71t-8.73-21.01v-38.5q0-6.49 2.1-12.43 2.09-5.94 7.16-9.7L497.48-480Z'],
+  file: ['M225.09-65.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-669.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h328.65q16.46 0 31.38 6.7 14.92 6.7 25.75 17.52l179.61 179.61q10.82 10.83 17.52 25.75 6.7 14.92 6.7 31.38v488.65q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H225.09Zm320.82-602.65v-146.39H225.09v669.82h509.82v-483.82H585.52q-16.7 0-28.16-11.45-11.45-11.46-11.45-28.16ZM225.09-814.91v186-186 669.82-669.82Z'],
+  folder: ['M145.09-145.87q-32.51 0-55.87-23.85-23.35-23.86-23.35-55.37v-509.82q0-31.74 23.35-55.76 23.36-24.03 55.87-24.03h236.78q15.97 0 30.86 6.7 14.88 6.7 25.79 17.61l42.74 42.48h333.65q31.74 0 55.76 23.85 24.03 23.86 24.03 55.36v443.61q0 31.51-24.03 55.37-24.02 23.85-55.76 23.85H145.09Zm0-79.22h669.82V-668.7H448.09l-66.22-66.21H145.09v509.82Zm0 0v-509.82 509.82Z'],
+  rowin: ['M775.48-561.17v-254.31H184.52v254.31h590.96Zm-590.39 415.3q-33.26 0-56.24-22.98-22.98-22.98-22.98-56.24v-589.82q0-33.49 22.98-56.64t56.24-23.15h589.82q33.49 0 56.64 23.15t23.15 56.64v589.82q0 33.26-23.15 56.24-23.15 22.98-56.64 22.98h-52.65q-16.83 0-28.22-11.5t-11.39-28.42q0-16.92 11.45-27.83 11.45-10.9 28.73-10.9h52.65v-257.44H184.52v257.44h53.78q16.84 0 28.23 11.5 11.38 11.5 11.38 28.42t-11.38 27.83q-11.39 10.9-28.23 10.9h-53.21Zm266.77 68.55q-10.9-11.45-10.9-28.16v-40.39H400q-16.9 0-27.97-11.5t-11.07-28.42q0-16.92 11.45-27.83 11.45-10.9 28.16-10.9h40.39v-40.96q0-16.59 11.5-27.82 11.5-11.22 28.42-11.22t27.82 11.07q10.91 11.07 10.91 27.97v40.96h40.96q16.59 0 27.81 11.5 11.23 11.5 11.23 28.42t-11.07 27.83q-11.07 10.9-27.97 10.9h-40.96v40.96q0 16.9-11.5 27.97t-28.42 11.07q-16.92 0-27.83-11.45ZM480-481.96Zm0-79.21v79.21-79.21Zm0 0Z'],
   in: ['M94.65-242.96q-11.82-11.82-12.11-28.28-.28-16.46 12.11-28.85L318.7-522q22.58-23.22 55.25-23.22 32.66 0 55.88 23.22l111.43 110.87 219.52-220.65h-82.3q-16.71 0-28.16-11.5-11.45-11.51-11.45-28.29t11.45-28.1Q661.77-711 678.48-711h176.04q16.71 0 28.44 11.45 11.74 11.45 11.74 28.16v176.04q0 15.96-11.1 27.79-11.1 11.82-27.57 11.82-16.46 0-28.29-11.82-11.83-11.83-11.83-27.79v-78.87L595.83-355.13q-23.15 23.22-55.82 23.22-32.66 0-55.31-23.22L373.26-465 151.22-242.96q-11.83 11.83-28.29 11.83-16.45 0-28.28-11.83Z'],
   out: ['M760.78-306.78 541.26-527.43 429.83-416q-23.15 23.22-55.82 23.22-32.66 0-55.31-23.22L94.65-640.04q-12.39-11.83-12.11-28.29.29-16.45 12.11-28.28 11.83-11.83 28.28-11.83 16.46 0 28.29 11.83l222.04 223.04L484.7-585q22.58-23.22 55.25-23.22 32.66 0 55.88 23.22l220.08 220.65v-79.87q0-16.28 11.83-27.44 11.83-11.17 28.29-11.17 16.47 0 27.57 11.17 11.1 11.16 11.1 27.44v177.05q0 16.7-11.74 28.15-11.73 11.46-28.44 11.46H678.48q-16.71 0-28.16-11.51-11.45-11.5-11.45-28.28t11.45-28.11q11.45-11.32 28.16-11.32h82.3Z'],
   loud: ['M791.3-481q0-92.87-52.21-167.59-52.22-74.71-136.65-109.84-13.14-5.24-18.14-17.25-5-12.02 1.14-24.44 5.56-13.4 18.91-18.47 13.35-5.06 27.48.42 102.13 42.78 163.91 133.81t61.78 203.26q0 112.23-61.78 203.36-61.78 91.13-163.91 133.91-14.13 5.48-27.48.42-13.35-5.07-18.91-18.36-6.14-12.31-1.14-24.64t18.14-17.72q84.43-34.57 136.65-109.28Q791.3-388.13 791.3-481ZM270.69-345.87H142.65q-17.52 0-28.85-11.33-11.32-11.32-11.32-28.28v-189.04q0-16.89 11.32-28.53 11.33-11.65 28.85-11.65h128.04l152.66-151.82q18.52-19.09 43.24-9.05 24.71 10.05 24.71 36.27v518.04q0 26.89-24.71 36.88-24.72 9.99-43.24-9.1L270.69-345.87ZM677.52-480q0 52.57-26.85 95.41-26.84 42.85-75.54 65.98-9.13 4.57-16.48-1-7.35-5.56-7.35-15.21v-291.36q0-9.65 7.35-14.93 7.35-5.28 16.48-.72 48.7 23.13 75.54 66.7 26.85 43.56 26.85 95.13Zm-266-155.56L305.87-534.91H182.26v109.82h123.61l105.65 101.65v-312.12ZM294.61-480Z'],
@@ -254,7 +264,7 @@ function fitKeyboard() {
   box.style.top = seen.offsetTop + 'px';
   box.style.bottom = Math.max(0, innerHeight - seen.height - seen.offsetTop) + 'px';
   const at = document.activeElement;
-  const writes = !!at && box.contains(at) && at.matches('textarea, input[type="text"]');
+  const writes = !!at && box.contains(at) && at.matches('textarea, input[type="text"], [contenteditable="true"]');
   const up = writes && keyboard.tall - seen.height > 130;
   box.classList.toggle('is-typing', up);
   box.classList.toggle('in-field', writes && at.tagName === 'INPUT');
@@ -316,7 +326,7 @@ async function openTool(f, id = toolFor(f)) {
   const blob = fullBlob(f);
   if (!id || !blob) return;
   const run = ++tool.run;
-  if (tool.on) leaveTool();
+  if (tool.on) leaveTool(f);
   closePreview();
   const box = $('tool');
   box.className = 'tool';
@@ -326,7 +336,7 @@ async function openTool(f, id = toolFor(f)) {
   $('tool').setAttribute('aria-label', f.name);
   openCard('tool-overlay');
   try {
-    await toolScript(MORE_TOOLS[id] || TOOL_KINDS.find((x) => x.id === id).script);
+    for (const name of (MORE_TOOLS[id] || TOOL_KINDS.find((x) => x.id === id).script).split(' ')) await toolScript(name);
     const on = fileTools[id];
     await on.open(blob, f.name);
     if (run !== tool.run) { if (on.leave && tool.on !== on) on.leave(); return; }
@@ -380,21 +390,23 @@ function undoTool() {
   syncTool();
 }
 
-function leaveTool() {
+// `next` is the file that is opened instead.
+function leaveTool(next = null) {
   const { on } = tool;
   Object.assign(tool, { on: null, f: null, entry: null });
-  if (on && on.leave) on.leave();
+  if (on && on.leave) on.leave(next);
   $('tool').innerHTML = '';
   if (!toolOpen()) tintScreen('');
 }
 
 async function closeTool() {
-  const { on, run } = tool;
+  const { on, run, f } = tool;
   if (on && on.history.now !== on.history.saved) {
     const answer = await askCard({ title: t('Close without saving?'), text: t('Your changes will be lost.'), yes: t('Close'), no: t('Keep editing'), danger: true });
     if (answer !== 'yes' || run !== tool.run) return;
   }
   tool.run++;
+  if (f && f.inside) { f.inside(null); return; }
   closeCard('tool-overlay');
   leaveTool();
 }
@@ -410,7 +422,7 @@ function saveCopy(blob, name) {
 
 // `keep` is for a shared file: saves a copy on this device instead of changing what is shared.
 async function saveTool(keep) {
-  const { on, entry, name, run } = tool;
+  const { on, entry, name, run, f } = tool;
   if (tool.busy || !on) return;
   tool.busy = true;
   $('tool').classList.add('is-busy');
@@ -421,6 +433,7 @@ async function saveTool(keep) {
   tool.busy = false;
   $('tool').classList.remove('is-busy');
   if (!file) { toast(t(say || 'Something went wrong. The original is still there.'), true); return; }
+  if (f.inside && !keep) { on.history.saved = on.history.now; f.inside(new File([file], file.name, { type: file.type, lastModified: Date.now() })); return; }
   const shared = entry && [state.files, state.offers].some((x) => x.includes(entry));
   if (shared && !keep) {
     on.history.saved = on.history.now;
@@ -477,7 +490,7 @@ function installTools() {
   // A tap on a button must not put the keyboard away.
   box.addEventListener('mousedown', (e) => {
     const btn = e.target.closest('button');
-    if (btn && btn.dataset.act !== 'done' && box.contains(document.activeElement) && document.activeElement.matches('textarea, input[type="text"]')) e.preventDefault();
+    if (btn && btn.dataset.act !== 'done' && box.contains(document.activeElement) && document.activeElement.matches('textarea, input[type="text"], [contenteditable="true"]')) e.preventDefault();
   });
   for (const x of ['resize', 'scroll']) if (window.visualViewport) window.visualViewport.addEventListener(x, fitKeyboard);
   for (const x of ['focusin', 'focusout']) box.addEventListener(x, () => setTimeout(fitKeyboard));

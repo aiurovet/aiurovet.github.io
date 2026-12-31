@@ -92,17 +92,27 @@ async function makeZip(items, words) {
     results = [];
     for (const file of files) results.push(await sumHere(file, progress.step));
   }
+  return joinZip(items.map(({ path, file }, i) => ({ path, ...zipPiece(file, results[i]) })));
+}
+
+// How a new file lies in a ZIP
+function zipPiece(file, { sum, squeezed }) {
+  const d = new Date(file.lastModified || Date.now());
+  const year = Math.min(Math.max(d.getFullYear(), 1980), 2107);
+  return {
+    body: squeezed || file, sum, size: file.size, how: squeezed ? 8 : 0,
+    time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+    date: ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+  };
+}
+
+// pieces: [{ path, body, sum, size, how, time, date, locked }]
+function joinZip(items, type = 'application/zip') {
   const parts = [];
   const central = [];
   let offset = 0;
-  items.forEach(({ path, file }, i) => {
-    const { sum, squeezed } = results[i];
-    const body = squeezed || file;
+  items.forEach(({ path, body, sum, size, how, time, date, locked }) => {
     const nameBytes = new TextEncoder().encode(path);
-    const d = new Date(file.lastModified || Date.now());
-    const year = Math.min(Math.max(d.getFullYear(), 1980), 2107);
-    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
-    const date = ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
     const header = (isCentral) => {
       const v = new DataView(new ArrayBuffer(isCentral ? 46 : 30));
       let p = 0;
@@ -110,8 +120,8 @@ async function makeZip(items, words) {
       const u32 = (x) => { v.setUint32(p, x, true); p += 4; };
       u32(isCentral ? 0x02014b50 : 0x04034b50);
       if (isCentral) u16(20);
-      u16(20); u16(0x0800); u16(squeezed ? 8 : 0); u16(time); u16(date);
-      u32(sum); u32(body.size); u32(file.size);
+      u16(20); u16(locked ? 0x0801 : 0x0800); u16(how); u16(time); u16(date);
+      u32(sum); u32(body.size); u32(size);
       u16(nameBytes.length); u16(0);
       if (isCentral) { u16(0); u16(0); u16(0); u32(0); u32(offset); }
       return v.buffer;
@@ -127,7 +137,7 @@ async function makeZip(items, words) {
   end.setUint16(10, items.length, true);
   end.setUint32(12, dir.size, true);
   end.setUint32(16, offset, true);
-  return new Blob([...parts, dir, end.buffer], { type: 'application/zip' });
+  return new Blob([...parts, dir, end.buffer], { type });
 }
 
 // How many percent smaller the ZIP is than its files. 0 when it is hardly worth a word.

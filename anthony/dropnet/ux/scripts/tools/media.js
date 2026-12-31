@@ -188,6 +188,31 @@ const mp3Parts = (() => {
   return { read, cut };
 })();
 
+/* THE WORKER that makes an MP3. `alive` says if it is still wanted, `say` how far it is. */
+
+const saveWord = (word) => { const btn = $('tool').querySelector('.tl-main-btn'); if (btn) btn.textContent = word; };
+
+async function withSoundWorker(run) {
+  const worker = new Worker(`ux/scripts/tools/mp3-worker.js?v=${VERSION}`);
+  const ask = (message, send = []) => new Promise((resolve, reject) => {
+    worker.onmessage = ({ data }) => (data.error ? reject(new Error(data.error)) : resolve(data));
+    worker.onerror = () => reject(new Error('no worker'));
+    worker.postMessage(message, send);
+  });
+  try { return await run(ask, worker); } finally { worker.terminate(); }
+}
+
+// `parts` gives [samples, how much is done], again and again.
+async function writeMp3(ask, worker, { rate, channels, parts, alive }) {
+  worker.postMessage({ start: { rate, channels, kbps: 256 } });
+  for (const [part, share] of parts) {
+    await ask({ samples: part }, [part.buffer]);
+    if (!alive()) throw new Error('closed');
+    saveWord(`${Math.round(share * 100)} %`);
+  }
+  return (await ask({ end: true })).song;
+}
+
 /* THE WORDS inside an MP3 (ID3): title, artist and cover are new, the rest stays */
 
 async function songWords(blob, { title, artist, cover }) {
@@ -393,8 +418,6 @@ fileTools.song = (() => {
 
   /* Saving */
 
-  const say = (word) => { const btn = $('tool').querySelector('.tl-main-btn'); if (btn) btn.textContent = word; };
-
   // The finished sound, a second at a time, left and right in turns
   function* samples() {
     const ways = Math.min(2, sound.numberOfChannels);
@@ -413,26 +436,9 @@ fileTools.song = (() => {
     }
   }
 
-  async function toMp3() {
-    const worker = new Worker(`ux/scripts/tools/mp3-worker.js?v=${VERSION}`);
+  function toMp3() {
     const run = ++pressed;
-    try {
-      const answer = () => new Promise((resolve, reject) => {
-        worker.onmessage = ({ data }) => (data.error ? reject(new Error(data.error)) : resolve(data));
-        worker.onerror = () => reject(new Error('no worker'));
-      });
-      worker.postMessage({ start: { rate: sound.sampleRate, channels: Math.min(2, sound.numberOfChannels), kbps: 256 } });
-      for (const [part, share] of samples()) {
-        const done = answer();
-        worker.postMessage({ samples: part }, [part.buffer]);
-        await done;
-        if (run !== pressed) throw new Error('closed');
-        say(`${Math.round(share * 100)} %`);
-      }
-      const done = answer();
-      worker.postMessage({ end: true });
-      return (await done).song;
-    } finally { worker.terminate(); }
+    return withSoundWorker((ask, worker) => writeMp3(ask, worker, { rate: sound.sampleRate, channels: Math.min(2, sound.numberOfChannels), parts: samples(), alive: () => run === pressed }));
   }
 
   function toWav() {
@@ -459,7 +465,7 @@ fileTools.song = (() => {
         song = mp3Parts.cut(bytes, parts, whole ? -1 : st.a, whole ? Infinity : st.b, (s) => { const k = shareAt(Math.min(st.b, Math.max(st.a, s))); return k < 0.001 ? -Infinity : Math.round(st.volume + 4 * Math.log2(k)); });
       } else song = [await toMp3()];
       return new File([...words, ...song], 'song.mp3', { type: 'audio/mpeg', lastModified: Date.now() });
-    } finally { say(t('Save')); }
+    } finally { saveWord(t('Save')); }
   }
 
   return {
@@ -551,7 +557,8 @@ fileTools.song = (() => {
 /* VIDEOS */
 
 fileTools.video = (() => {
-  const SPEEDS = [0.25, 0.5, 1, 2, 4];
+  const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 4];
+  const SOUND_MAX = 10 * 60;                // seconds of sound that can get another speed
   const LEAST = 0.5;
   let name = '';
   let index = null;
@@ -564,7 +571,9 @@ fileTools.video = (() => {
   let frame = 0;
   const film = () => $('tl-film');
   const history = new ToolHistory(() => st, (x) => { st = x; film().currentTime = st.a; dress(); });
-  const quiet = () => st.mute || st.speed !== 1 || !index.tracks.some((x) => x.kind === 'soun');
+  const hasSound = () => index.tracks.some((x) => x.kind === 'soun');
+  const canSound = () => hasSound() && (st.speed === 1 || (st.speed >= 0.5 && st.speed <= 2 && st.b - st.a <= SOUND_MAX));
+  const quiet = () => st.mute || !canSound();
 
   const it = {
     length: () => length, st: () => st, history,
@@ -606,6 +615,7 @@ fileTools.video = (() => {
     const el = film();
     el.muted = quiet();
     el.playbackRate = st.speed;
+    el.preservesPitch = st.voice === 'same';
     const room = $('tl-screen').getBoundingClientRect();
     const side = st.turn % 2 === 1;
     el.style.width = (side ? room.height : room.width) + 'px';
@@ -657,10 +667,37 @@ fileTools.video = (() => {
     c.toBlob((blob) => { if (blob) saveCopy(blob, `${name.replace(/\.[a-z0-9]+$/i, '')} ${mediaTime(el.currentTime).replace(':', '.')}${jpg ? '.jpg' : '.png'}`); }, jpg ? 'image/jpeg' : 'image/png', 0.93);
   }
 
+  // The kept sound at the new speed, as the parts of an MP3
+  function newSound() {
+    const me = run;
+    const rate = 44100;
+    return withSoundWorker(async (ask, worker) => {
+      saveWord('0 %');
+      const part = trimmed({ ...index, tracks: [index.tracks.find((x) => x.kind === 'soun')] }, st.a, st.b, { alone: true });
+      const heard = await new OfflineAudioContext(1, 1, rate).decodeAudioData(await part.arrayBuffer());
+      const long = Math.round((st.b - st.a) * rate);
+      const old = Array.from({ length: Math.min(2, heard.numberOfChannels) }, (_, c) => { const x = new Float32Array(long); x.set(heard.getChannelData(c).subarray(0, long)); return x; });
+      const { all } = await ask({ stretch: { all: old, speed: st.speed, same: st.voice === 'same' } }, old.map((x) => x.buffer));
+      const many = Math.round(long / st.speed);
+      const parts = (function* samples() {
+        for (let at = 0; at < many; at += rate) {
+          const out = new Int16Array(Math.min(rate, many - at) * all.length);
+          for (let i = 0; i < out.length / all.length; i++) for (let c = 0; c < all.length; c++) out[i * all.length + c] = Math.max(-1, Math.min(1, all[c][at + i] || 0)) * 32767;
+          yield [out, Math.min(1, (at + rate) / many)];
+        }
+      })();
+      const song = await writeMp3(ask, worker, { rate, channels: all.length, parts, alive: () => me === run });
+      const { list, skip } = mp3Parts.read(song);
+      return { frames: list.map((h) => song.subarray(h.at, h.at + h.size)), rate, channels: all.length, skip };
+    });
+  }
+
   async function save() {
     film().pause();
-    const some = quiet() ? { ...index, tracks: index.tracks.filter((x) => x.kind === 'vide') } : index;
-    const blob = trimmed(some, st.a, st.b, { turn: st.turn, speed: st.speed });
+    const other = quiet() || st.speed !== 1;
+    const some = other ? { ...index, tracks: index.tracks.filter((x) => x.kind === 'vide') } : index;
+    let blob;
+    try { blob = trimmed(some, st.a, st.b, { turn: st.turn, speed: st.speed, sound: other && !quiet() ? await newSound() : null }); } finally { saveWord(t('Save')); }
     const file = new File([blob], 'video' + (endingOf(name) || '.mp4'), { type: blob.type, lastModified: Date.now() });
     await readIndex(file);
     return film().readyState > 0 && !await opensHere(file) ? null : file;
@@ -676,7 +713,7 @@ fileTools.video = (() => {
       ['.tl-cut', 'Drag the two ends to choose what stays.'],
       ['.tl-ends', 'Move an end by a tiny step.'],
       ['.tl-side [data-act="turn"]', 'Turn a video that lies on its side.'],
-      ['.tl-side [data-act="speed"]', 'Make it slower or faster. Then it has no sound.'],
+      ['.tl-side [data-act="speed"]', 'Make it slower or faster, and choose how voices sound.'],
       ['.tl-side [data-act="photo"]', 'Save the picture you see now as a photo.'],
     ],
     colors: () => playerColors({ h: 240, c: 0.13, h2: 45 }, 'dark'),
@@ -690,14 +727,14 @@ fileTools.video = (() => {
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(blob);
       name = fileName;
-      st = { a: 0, b: length, turn: 0, mute: false, speed: 1 };
+      st = { a: 0, b: length, turn: 0, mute: false, speed: 1, voice: st.voice || 'same' };
       shows = false;
       history.clear();
     },
 
     html: () => `<div class="tl-view is-media"><div class="tl-screen" id="tl-screen"><video id="tl-film" src="${url}" playsinline preload="auto"></video></div>
       <div class="tl-counts"><b id="tl-now" dir="ltr"></b><b id="tl-long" dir="ltr"></b></div>${cutHtml('tl-pics')}</div>
-      <div class="tl-side"><div class="tl-bar is-low" id="tl-speeds" role="group" aria-label="${escapeHtml(t('Speed'))}" dir="ltr">${SPEEDS.map((x) => `<button type="button" data-speed="${x}">${x}\u00d7</button>`).join('')}</div>
+      <div class="tl-side"><div class="tl-bar is-low" id="tl-speeds" role="group" aria-label="${escapeHtml(t('Speed'))}" dir="ltr">${SPEEDS.map((x) => `<button type="button" data-speed="${x}">${x}\u00d7</button>`).join('')}</div><div class="tl-bar is-low" id="tl-voices" role="group" aria-label="${escapeHtml(t('Sound'))}">${[['same', 'Same voices'], ['other', 'Changed voices']].map(([x, name]) => `<button type="button" data-voice="${x}">${escapeHtml(t(name))}</button>`).join('')}</div>
       ${tlWords([['turn', 'Turn'], ['mute', 'No sound'], ['speed', 'Speed'], ['photo', 'Photo', 'pic']])}${tlFoot('Save', tlBtn('play', 'Play'))}</div>`,
     mount() {
       cutMount(it);
@@ -715,13 +752,16 @@ fileTools.video = (() => {
       $('tl-long').textContent = `${mediaTime((st.b - st.a) / st.speed)} \u00b7 ${formatSize(trimmedSize(quiet() ? { tracks: [index.video] } : index, st.a, st.b))}`;
       $('tl-speeds').hidden = !shows;
       for (const x of $('tl-speeds').children) x.setAttribute('aria-pressed', Number(x.dataset.speed) === st.speed);
-      $('tool').querySelector('[data-act="mute"]').disabled = st.speed !== 1 || !index.tracks.some((x) => x.kind === 'soun');
+      $('tl-voices').hidden = !shows || st.speed === 1 || quiet();
+      for (const x of $('tl-voices').children) x.setAttribute('aria-pressed', x.dataset.voice === st.voice);
+      $('tool').querySelector('[data-act="mute"]').disabled = !canSound();
       setPlayButton(!film().paused);
     },
     isOn: (act) => ({ turn: st.turn > 0, mute: quiet(), speed: shows || st.speed !== 1 }[act]),
 
     click(act, btn) {
       if (btn.dataset.speed) { history.push(); st.speed = Number(btn.dataset.speed); dress(); return; }
+      if (btn.dataset.voice) { history.push(); st.voice = btn.dataset.voice; dress(); return; }
       if (act === 'play') play();
       if (act === 'speed') shows = !shows;
       if (act === 'photo') photo();

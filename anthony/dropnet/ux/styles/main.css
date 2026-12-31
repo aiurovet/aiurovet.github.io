@@ -4073,6 +4073,97 @@ html[data-motion="reduced"] .tl-blob { animation: none; }
 @media (orientation: landscape) and (max-height: 560px) { .is-song .tl-view { gap: 8px; } .tool .tl-cover { height: 82px; width: 82px; } .tl-card input { height: 38px; } .tl-ends button { height: 38px; } .tl-counts.is-big { display: none; } .is-video .tl-cut { height: 60px; } }
 
 .is-song .tl-counts.is-big b { font: 700 22px/1.1 'Player Text', system-ui, sans-serif; }
+/* LOOKING INSIDE ZIPS. A file of a ZIP is shown on top of it. */
+.is-list.tl-view { display: flex; flex-direction: column; gap: 8px; }
+.zp-head { align-items: baseline; display: flex; flex: none; font-weight: 700; gap: 12px; justify-content: space-between; padding: 4px 8px 0; }
+.zp-head b { font: 800 32px/1.05 'Player Title', 'Player Text', system-ui, sans-serif; }
+.zp-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.zp-folder { align-items: center; display: flex; font-size: 14px; gap: 8px; padding: 10px 8px 6px; }
+.zp-folder span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool .zp-folder svg { height: 20px; width: 20px; }
+.zp-row { content-visibility: auto; contain-intrinsic-size: auto 62px; display: flex; gap: 4px; margin-bottom: 4px; padding: 0; }
+.tool .zp-row button { border-radius: 14px; height: 62px; }
+.tool .zp-row button:first-child { border-end-start-radius: 24px; border-start-start-radius: 24px; flex: 1; gap: 14px; justify-content: flex-start; padding: 0 16px; text-align: start; }
+.tool .zp-row button:last-child { border-end-end-radius: 24px; border-start-end-radius: 24px; flex: none; width: 60px; }
+.tool .zp-row.is-on button { background: var(--tl-t); color: var(--tl-u); }
+.zp-row span { display: grid; min-width: 0; }
+.zp-row :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zp-row small { font-size: 13px; }
+.zp-empty { padding: 40px 0; text-align: center; }
+.zp-name { background: var(--tl-p); border-radius: 30px; flex: none; padding: 6px; }
+.zp-name input { background: #fff; border: 0; border-radius: 24px; box-sizing: border-box; color: var(--tl-n); font: 700 16px 'Player Text', system-ui, sans-serif; height: 48px; margin: 0; padding: 0 20px; width: 100%; }
+body:has(#tool-overlay:not([hidden]) .tool.is-zip) #preview-overlay:not([hidden]) { z-index: 131; }
+
+/* WORD */
+.is-paper.tl-view { display: flex; }
+.wd-paper { background: #fff; border-radius: 28px; color: #1b1b1f; cursor: text; flex: 1; min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.wd-page { box-sizing: border-box; font-size: 17px; line-height: 1.5; margin: 0 auto; max-width: 46em; min-height: 100%; outline: none; overflow-wrap: anywhere; padding: 22px 22px 60px; white-space: pre-wrap; }
+.wd-page[data-size="small"] { font-size: 14px; }
+.wd-page[data-size="large"] { font-size: 23px; }
+.wd-page p { margin: 0 0 0.6em; min-height: 1.4em; position: relative; }
+.wd-page p:is([data-k="h1"], [data-k="h2"], [data-k="h3"]) { font-family: 'Player Title', 'Player Text', system-ui, sans-serif; font-weight: 800; line-height: 1.12; margin: 0.9em 0 0.45em; }
+.wd-page p:first-child { margin-top: 0; }
+.wd-page p[data-k="h1"] { font-size: 1.75em; }
+.wd-page p[data-k="h2"] { font-size: 1.35em; }
+.wd-page p[data-k="h3"] { font-size: 1.12em; }
+.wd-page p[data-k="li"] { margin-block: 0 0.25em; margin-inline-start: calc(1.6em + var(--l, 0) * 1.4em); }
+.wd-page p[data-l="1"] { --l: 1; }
+.wd-page p[data-l="2"] { --l: 2; }
+.wd-page p[data-l="3"] { --l: 3; }
+.wd-page p[data-l="4"] { --l: 4; }
+.wd-page p[data-l="5"] { --l: 5; }
+.wd-page p[data-k="li"]::before { content: attr(data-mark); inset-inline-end: 100%; margin-inline-end: 0.5em; position: absolute; top: 0; white-space: nowrap; }
+.wd-page table { border-collapse: separate; border-spacing: 3px; margin: 0 -3px 0.8em; min-width: 60%; }
+.wd-page td { background: var(--tl-b); border-radius: 10px; min-width: 2.5em; overflow-wrap: break-word; padding: 7px 10px; vertical-align: top; }
+.wd-page td p:last-child { margin-bottom: 0; }
+.wd-page .is-link { color: var(--tl-p); }
+.wd-page .is-hidden { display: none; }
+.wd-page .is-piece { background: var(--tl-s); border-radius: 8px; font-size: 0.8em; font-weight: 700; padding: 2px 8px; }
+.wd-page img { border-radius: 10px; max-width: 100%; vertical-align: middle; }
+.wd-count { align-items: center; background: var(--tl-s); border-radius: 24px; display: flex; flex: none; font-weight: 700; justify-content: center; min-width: 76px; padding: 0 14px; }
+.wd-paper:has(.wd-page:focus-visible) { box-shadow: inset 0 0 0 2px var(--tl-p); }
+.is-typing .wd-paper { border-radius: 20px; }
+
+/* EXCEL */
+.is-sheet.tl-view { display: flex; flex-direction: column; gap: 8px; }
+.xl-tabs { display: flex; flex: none; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tool .xl-tabs button { border-radius: 14px; flex: 1 0 auto; height: 42px; max-width: 200px; overflow: hidden; padding: 0 18px; text-overflow: ellipsis; white-space: nowrap; }
+.tool .xl-tabs button[aria-pressed="true"] { background: var(--tl-p); border-radius: 21px; color: var(--tl-o); }
+.xl-box { --zoom: 1; border-radius: 14px; flex: 1; font-size: calc(14px * var(--zoom)); min-height: 0; outline: none; overflow: auto; overscroll-behavior: contain; position: relative; scrollbar-width: thin; }
+.xl-room { position: relative; }
+.xl-tops { background: var(--tl-b); height: 30px; position: sticky; top: 0; z-index: 3; }
+.xl-tops i { background: var(--tl-b); display: block; height: 30px; left: 0; position: sticky; width: 44px; z-index: 1; }
+.xl-tops > div { height: 30px; left: 44px; position: absolute; top: 0; }
+.xl-tops b, .xl-sides b { font-size: 12.5px; position: absolute; text-align: center; }
+.xl-tops b { line-height: 30px; }
+.xl-sides { background: var(--tl-b); height: calc(100% - 30px); left: 0; position: sticky; width: 41px; z-index: 2; }
+.xl-sides b { width: 41px; }
+.xl-tops .is-on, .xl-sides .is-on { color: var(--tl-p); font-weight: 800; }
+.xl-tops b.is-on::after, .xl-sides b.is-on::after { background: var(--tl-p); border-radius: 2px; content: ''; position: absolute; }
+.xl-tops b.is-on::after { bottom: 1px; height: 3px; left: 30%; right: 30%; }
+.xl-sides b.is-on::after { bottom: 30%; right: 2px; top: 26%; width: 3px; }
+#xl-cells { left: 0; position: absolute; top: 0; }
+.xl-cell { align-items: center; background: var(--tl-s); border-radius: 9px; box-sizing: border-box; cursor: cell; display: grid; font-weight: 500; padding: 0 9px; position: absolute; }
+.xl-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xl-cell.is-blank { background: color-mix(in srgb, var(--tl-s) 38%, transparent); }
+.no-lines .xl-cell.is-blank:not(.is-on) { background: none; }
+.xl-cell.is-bold { font-weight: 800; }
+.xl-cell.is-slanted { font-style: italic; }
+.xl-cell.is-filled { background: var(--tl-t); color: var(--tl-u); }
+.xl-cell.is-wrong { color: #a3180f; font-weight: 800; }
+.xl-cell.is-old { opacity: 0.6; }
+.xl-cell.is-on { background: var(--tl-p); border-radius: 18px; color: var(--tl-o); z-index: 1; }
+.xl-box:focus-visible .xl-cell.is-on { outline: 3px solid var(--tl-n); }
+.xl-note { flex: none; font-size: 13px; margin: 0; padding: 0 8px; }
+.xl-bar { align-items: center; background: var(--tl-p); border-radius: 30px; color: var(--tl-o); display: flex; flex: none; padding: 6px; }
+.xl-bar b { flex: none; font: 800 18px 'Player Title', 'Player Text', system-ui, sans-serif; min-width: 58px; padding: 0 6px; text-align: center; }
+.xl-bar input { background: #fff; border: 0; border-radius: 24px; box-sizing: border-box; color: var(--tl-n); flex: 1; font: 600 17px 'Player Text', system-ui, sans-serif; height: 48px; margin: 0; min-width: 0; padding: 0 18px; }
+.is-sheet.is-typing.in-field .tl-keys { display: flex; }
+@media (orientation: landscape) and (max-height: 560px) { .zp-head b { font-size: 22px; } .xl-bar input, .zp-name input { height: 38px; } .tool .xl-tabs button { height: 34px; } }
+
+/* SOUND OF A VIDEO AT ANOTHER SPEED */
+#tl-speeds button { font-size: 13.5px; }
+
 /* SETTINGS AND TOUR OF A TOOL */
 .tl-panel { align-items: flex-end; animation: tl-in 0.2s; background: rgba(0, 0, 0, 0.45); display: flex; inset: 0; justify-content: center; position: absolute; z-index: 3; }
 @keyframes tl-in { from { opacity: 0; } }

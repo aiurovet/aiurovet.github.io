@@ -32,7 +32,7 @@ def main():
     run(*tone, '-ac', '2', '-q:a', '4', at('vary.mp3'))
     run(*tone, '-ar', '22050', '-ac', '1', '-b:a', '48k', at('small.mp3'))
     run(*tone, '-c:a', 'aac', at('song.m4a'))
-    run('-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=25:duration=8', '-f', 'lavfi', '-i', 'sine=duration=8', '-c:v', 'libx264', '-g', '25', '-pix_fmt', 'yuv420p', '-c:a', 'aac', at('film.mp4'))
+    run('-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=25:duration=8', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=8', '-c:v', 'libx264', '-g', '25', '-pix_fmt', 'yuv420p', '-c:a', 'aac', at('film.mp4'))
     run('-f', 'lavfi', '-i', 'testsrc=size=160x90:rate=10:duration=3', '-c:v', 'libvpx', at('other.webm'))
     Image.new('RGB', (500, 300), (200, 30, 30)).save(at('red.png'))
     files = [at(x) for x in ('song.mp3', 'vary.mp3', 'small.mp3', 'song.m4a', 'film.mp4', 'other.webm')]
@@ -186,7 +186,21 @@ def main():
         act('mute')
         act('speed')
         h.click('[data-speed="2"]')
-        ok('faster: no sound', h.evaluate("$('tl-film').playbackRate === 2 && $('tl-film').muted"))
+        ok('faster, and it can be heard', h.evaluate("$('tl-film').playbackRate === 2 && !$('tl-film').muted"))
+
+        # How high a tone is, from how often it goes up through 0
+        def pitch(path):
+            x = sound(path, 0.5, 1)
+            return sum(a < 0 <= b for a, b in zip(x, x[1:]))
+
+        for voice, by in (('same', 1), ('other', 2)):
+            h.click(f'[data-voice="{voice}"]')
+            path, _ = out(f'fast-{voice}.mp4')
+            ok(f'{voice} voices: {pitch(path)}', abs(pitch(path) - 440 * by) < 12 and abs(float(probe(path)[0]['duration']) - 2.5) < 0.1 and not errors(path))
+        h.click('[data-voice="same"]')
+        h.click('[data-speed="4"]')
+        ok('much faster: no sound', h.evaluate("$('tl-film').muted"))
+        h.click('[data-speed="2"]')
         path, _ = out('fast.mp4')
         ok('twice as fast', abs(float(probe(path)[0]['duration']) - 2.5) < 0.1 and alike(frame(path, 0.51), orig) and not errors(path))
         h.click('[data-speed="0.5"]')

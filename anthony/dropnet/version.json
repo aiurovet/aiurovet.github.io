@@ -1,6 +1,15 @@
 {
- "version": "3.6",
+ "version": "3.7",
  "news": [
+  [
+   "3.7",
+   [
+    "Change Word files: write, make words bold, slanted, underlined or marked, and add lists and headings. The rest of the file stays as it was",
+    "Change Excel files: numbers, words, formulas, colors, money and rows. DropNet works out more than 80 kinds of formulas",
+    "Look inside a ZIP: open and change the files in it, add more, rename them, take them out or remove them",
+    "Slower and faster videos keep their sound, with the same voices or changed ones"
+   ]
+  ],
   [
    "3.6",
    [
@@ -38,14 +47,6 @@
     "Open and change text and code, notes, subtitles, drawings and color palettes: just tap the file",
     "A changed file takes the place of the shared one, or is saved as a copy. The original can always come back",
     "Photos fill the whole screen, in their own colors"
-   ]
-  ],
-  [
-   "3.2",
-   [
-    "Surprise me changes the look straight away, and again each time you tap it",
-    "Better colors in the player: stronger ones, with a second color that really is in the cover or video",
-    "The colors go along with a video when the scene changes"
    ]
   ]
  ]
