@@ -703,7 +703,6 @@ I18N_DICT["ja"] = {
  "Ask before using mobile data": "モバイルデータを使う前に確認する",
  "For 50 MB or more, when there is no Wi‑Fi": "Wi‑Fi がなく、50 MB 以上のとき",
  "More": "その他",
- "This device": "このデバイス",
  "Notifications": "通知",
  "Backup and help": "バックアップとヘルプ",
  "More options": "その他のオプション",
@@ -888,5 +887,6 @@ I18N_DICT["ja"] = {
  "Move your file up or down": "自分のファイルを上下に移動",
  "Select several files": "複数のファイルを選択",
  "Arrow keys": "矢印キー",
- "Shift or Ctrl + click": "Shift または Ctrl + クリック"
+ "Shift or Ctrl + click": "Shift または Ctrl + クリック",
+ "Bring back what you removed": "削除したものを元に戻す"
 };

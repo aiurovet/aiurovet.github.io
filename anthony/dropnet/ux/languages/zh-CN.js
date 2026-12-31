@@ -703,7 +703,6 @@ I18N_DICT["zh-CN"] = {
  "Ask before using mobile data": "使用移动数据前询问",
  "For 50 MB or more, when there is no Wi‑Fi": "没有 Wi‑Fi 且达到 50 MB 时",
  "More": "更多",
- "This device": "此设备",
  "Notifications": "通知",
  "Backup and help": "备份与帮助",
  "More options": "更多选项",
@@ -888,5 +887,6 @@ I18N_DICT["zh-CN"] = {
  "Move your file up or down": "上移或下移您的文件",
  "Select several files": "选择多个文件",
  "Arrow keys": "方向键",
- "Shift or Ctrl + click": "Shift 或 Ctrl + 点击"
+ "Shift or Ctrl + click": "Shift 或 Ctrl + 点击",
+ "Bring back what you removed": "恢复您移除的内容"
 };

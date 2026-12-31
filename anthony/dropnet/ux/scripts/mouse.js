@@ -137,7 +137,7 @@ function moveFiles(uids, before) {
     saveSettings();
     toast(t('Your files are in your own order now'));
   }
-  forgetUndo('files'); // it knows the old places
+  if (removed.length) keepUndo();
   onHostFilesChanged();
   return true;
 }

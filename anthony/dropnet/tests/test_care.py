@@ -56,7 +56,7 @@ def main():
         h.wait_for_function('state.guestFiles.length === 3')
         r.evaluate('dataAgreed = false')
         ok('  not again', r.evaluate('state.settings.dataWarning === false && !mustAskData(9e9)'))
-        r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('device')")
+        r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('general')")
         unfold(r)
         r.click('#data-row .switch')
         ok('  until it is turned on again', r.evaluate('mustAskData(9e9)'))

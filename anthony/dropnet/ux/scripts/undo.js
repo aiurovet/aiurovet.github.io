@@ -12,6 +12,8 @@
 const UNDO_MS = 7000;
 let removed = [];                           // { list, item, at }, in the order they were removed
 let undoTimer = null;
+let earlier = [];                           // what was in the message before, for Ctrl+Z: the newest last
+const EARLIER_MAX = 20;
 
 // list is 'files', 'texts' or 'offers'.
 function removeItem(list, uid) {
@@ -48,13 +50,29 @@ function showUndo() {
   const bar0 = $('dock').hidden ? 24 : innerHeight - $('dock').getBoundingClientRect().top + 10;
   const up = !big.height || below > tall + 60 ? bar0 : below > tall + 12 ? (below - tall) / 2 : innerHeight - big.top + 8;
   document.body.style.setProperty('--undo-up', Math.round(up) + 'px');
-  const over = () => { if (bar.matches(':hover, :focus-within')) undoTimer = setTimeout(over, 1000); else forgetUndo(); };
+  const over = () => { if (bar.matches(':hover, :focus-within')) undoTimer = setTimeout(over, 1000); else keepUndo(); };
   undoTimer = setTimeout(over, UNDO_MS);
+}
+
+// The message goes, but Ctrl+Z can still bring it back.
+function keepUndo() {
+  earlier = [...earlier, removed].slice(-EARLIER_MAX);
+  removed = [];
+  showUndo();
+}
+
+// True when there was something to bring back.
+function undoLast() {
+  if (!removed.length) removed = earlier.pop() || [];
+  if (!removed.length) return false;
+  undoRemove();
+  return true;
 }
 
 function undoRemove() {
   const back = removed.reverse();
-  forgetUndo();
+  removed = [];
+  showUndo();
   for (const { list, item, at } of back) {
     if (!state[list].some((x) => x.uid === item.uid)) state[list].splice(at, 0, item);
   }
@@ -64,5 +82,6 @@ function undoRemove() {
 // Without a list: all of them. What was removed from another room or share must not come back here.
 function forgetUndo(list) {
   removed = list ? removed.filter((x) => x.list !== list) : [];
+  earlier = list ? earlier.map((all) => all.filter((x) => x.list !== list)).filter((all) => all.length) : [];
   if (!removed.length) { clearTimeout(undoTimer); $('undo-bar').hidden = true; }
 }

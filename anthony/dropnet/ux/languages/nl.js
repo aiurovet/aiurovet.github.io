@@ -703,7 +703,6 @@ I18N_DICT["nl"] = {
  "Ask before using mobile data": "Vragen voor gebruik van mobiele data",
  "For 50 MB or more, when there is no Wi‑Fi": "Vanaf 50 MB, als er geen wifi is",
  "More": "Meer",
- "This device": "Dit apparaat",
  "Notifications": "Meldingen",
  "Backup and help": "Back-up en hulp",
  "More options": "Meer opties",
@@ -888,5 +887,6 @@ I18N_DICT["nl"] = {
  "Move your file up or down": "Je bestand omhoog of omlaag verplaatsen",
  "Select several files": "Meerdere bestanden selecteren",
  "Arrow keys": "Pijltoetsen",
- "Shift or Ctrl + click": "Shift of Ctrl + klik"
+ "Shift or Ctrl + click": "Shift of Ctrl + klik",
+ "Bring back what you removed": "Terughalen wat je hebt verwijderd"
 };

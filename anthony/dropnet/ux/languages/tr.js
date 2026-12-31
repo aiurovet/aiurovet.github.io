@@ -703,7 +703,6 @@ I18N_DICT["tr"] = {
  "Ask before using mobile data": "Mobil veri kullanmadan önce sor",
  "For 50 MB or more, when there is no Wi‑Fi": "Wi‑Fi yokken 50 MB ve üzeri için",
  "More": "Diğer",
- "This device": "Bu cihaz",
  "Notifications": "Bildirimler",
  "Backup and help": "Yedekleme ve yardım",
  "More options": "Diğer seçenekler",
@@ -888,5 +887,6 @@ I18N_DICT["tr"] = {
  "Move your file up or down": "Dosyanızı yukarı veya aşağı taşıma",
  "Select several files": "Birden fazla dosya seçme",
  "Arrow keys": "Ok tuşları",
- "Shift or Ctrl + click": "Shift veya Ctrl + tıklama"
+ "Shift or Ctrl + click": "Shift veya Ctrl + tıklama",
+ "Bring back what you removed": "Kaldırdığınızı geri getirme"
 };

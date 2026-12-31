@@ -11,7 +11,7 @@
 const SETTINGS_PAGES = [
   [{ id: 'general', name: 'General', icon: 'sliders' }, { id: 'trusted', name: 'Trusted devices', icon: 'lock' }],
   [{ id: 'sharing', name: 'Sharing', icon: 'upload', card: 'sharing-card' }, { id: 'notify', name: 'Notifications', icon: 'bell', card: 'notify-card' }, { id: 'sounds', name: 'Sounds', icon: 'audio', card: 'sounds-card' }],
-  [{ id: 'look', name: 'Appearance', icon: 'palette' }, { id: 'device', name: 'This device', icon: 'phone', card: 'device-card' }],
+  [{ id: 'look', name: 'Appearance', icon: 'palette' }],
   [{ id: 'history', name: 'History', icon: 'speed' }, { id: 'backup', name: 'Backup and help', icon: 'archive', card: 'backup-card' }, { id: 'about', name: 'About', icon: 'spark' }],
 ];
 const SETTINGS_UP = { shortcuts: 'look' };  // pages that belong to another one

@@ -1,6 +1,13 @@
 {
- "version": "2.6",
+ "version": "2.7",
  "news": [
+  [
+   "2.7",
+   [
+    "Ctrl+Z brings back a file you removed, also when the Undo message is gone",
+    "Settings is shorter: what was in This device is now in General"
+   ]
+  ],
   [
    "2.6",
    [
@@ -32,18 +39,6 @@
     "See who has picked up a file, and when: tap Options next to it",
     "Panels slide away when they close",
     "The first time, a file shows by itself that it can be swiped"
-   ]
-  ],
-  [
-   "2.2",
-   [
-    "Tap the bar with the total to see what is loading and what is next. Get first brings a file to the front, and a big one that is loading makes room for it",
-    "Small files first: a new switch there, and in Settings under Sharing",
-    "Pick up all files says how big it is, and big files say about how long they will take once DropNet knows how fast the room is",
-    "Files your phone is still getting ready are in the list as grey rows, and you can add others meanwhile",
-    "If a room closes before a big file is complete, DropNet keeps what is here for a few hours and goes on when the file is offered again",
-    "A tip when it is slow, and a question before a big pick-up when the battery is low",
-    "A sound for when everything has arrived, and Play all to hear your sounds one after the other"
    ]
   ]
  ]

@@ -214,6 +214,10 @@ function onGlobalKeydown(e) {
     else if (screen !== 'home') { Main.onClickBack(); e.preventDefault(); }
     return;
   }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z' && ['drop', 'browse'].includes(screen)) {
+    if (undoLast()) e.preventDefault();
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (shortcutMatches(e, sc.settings) && screen !== 'settings') { Main.onClickSettings(); e.preventDefault(); return; }
   if (shortcutMatches(e, sc.drop) && screen === 'home') { Main.onClickDrop(); e.preventDefault(); return; }

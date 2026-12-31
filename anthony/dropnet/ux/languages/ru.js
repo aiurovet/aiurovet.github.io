@@ -703,7 +703,6 @@ I18N_DICT["ru"] = {
  "Ask before using mobile data": "Спрашивать перед использованием мобильных данных",
  "For 50 MB or more, when there is no Wi‑Fi": "От 50 МБ, если нет Wi‑Fi",
  "More": "Ещё",
- "This device": "Это устройство",
  "Notifications": "Уведомления",
  "Backup and help": "Резервная копия и помощь",
  "More options": "Другие настройки",
@@ -888,5 +887,6 @@ I18N_DICT["ru"] = {
  "Move your file up or down": "Передвинуть свой файл вверх или вниз",
  "Select several files": "Выбрать несколько файлов",
  "Arrow keys": "Стрелки",
- "Shift or Ctrl + click": "Shift или Ctrl + щелчок"
+ "Shift or Ctrl + click": "Shift или Ctrl + щелчок",
+ "Bring back what you removed": "Вернуть то, что вы убрали"
 };

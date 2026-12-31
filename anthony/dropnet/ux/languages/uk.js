@@ -703,7 +703,6 @@ I18N_DICT["uk"] = {
  "Ask before using mobile data": "Питати перед використанням мобільних даних",
  "For 50 MB or more, when there is no Wi‑Fi": "Від 50 МБ, якщо немає Wi‑Fi",
  "More": "Ще",
- "This device": "Цей пристрій",
  "Notifications": "Сповіщення",
  "Backup and help": "Резервна копія й допомога",
  "More options": "Інші налаштування",
@@ -888,5 +887,6 @@ I18N_DICT["uk"] = {
  "Move your file up or down": "Пересунути свій файл угору або вниз",
  "Select several files": "Вибрати кілька файлів",
  "Arrow keys": "Стрілки",
- "Shift or Ctrl + click": "Shift або Ctrl + клацання"
+ "Shift or Ctrl + click": "Shift або Ctrl + клацання",
+ "Bring back what you removed": "Повернути те, що ви прибрали"
 };

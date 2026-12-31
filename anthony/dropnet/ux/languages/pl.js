@@ -703,7 +703,6 @@ I18N_DICT["pl"] = {
  "Ask before using mobile data": "Pytaj przed użyciem danych komórkowych",
  "For 50 MB or more, when there is no Wi‑Fi": "Od 50 MB, gdy nie ma Wi‑Fi",
  "More": "Więcej",
- "This device": "To urządzenie",
  "Notifications": "Powiadomienia",
  "Backup and help": "Kopia zapasowa i pomoc",
  "More options": "Więcej opcji",
@@ -888,5 +887,6 @@ I18N_DICT["pl"] = {
  "Move your file up or down": "Przesuń swój plik w górę lub w dół",
  "Select several files": "Zaznacz kilka plików",
  "Arrow keys": "Klawisze strzałek",
- "Shift or Ctrl + click": "Shift lub Ctrl + kliknięcie"
+ "Shift or Ctrl + click": "Shift lub Ctrl + kliknięcie",
+ "Bring back what you removed": "Przywróć to, co usunięto"
 };

@@ -1,7 +1,7 @@
 """Settings: the list, its pages, the way back, and searching."""
 from common import *
 
-PAGES = ['general', 'trusted', 'sharing', 'notify', 'sounds', 'look', 'device', 'history', 'backup', 'about']
+PAGES = ['general', 'trusted', 'sharing', 'notify', 'sounds', 'look', 'history', 'backup', 'about']
 CARDS = "[...document.querySelectorAll('#settings-pages .settings-card')].filter((x) => x.checkVisibility()).length"
 
 

@@ -703,7 +703,6 @@ I18N_DICT["ko"] = {
  "Ask before using mobile data": "모바일 데이터 사용 전에 묻기",
  "For 50 MB or more, when there is no Wi‑Fi": "Wi‑Fi가 없고 50 MB 이상일 때",
  "More": "더보기",
- "This device": "이 기기",
  "Notifications": "알림",
  "Backup and help": "백업 및 도움말",
  "More options": "추가 옵션",
@@ -888,5 +887,6 @@ I18N_DICT["ko"] = {
  "Move your file up or down": "내 파일을 위나 아래로 이동",
  "Select several files": "여러 파일 선택",
  "Arrow keys": "화살표 키",
- "Shift or Ctrl + click": "Shift 또는 Ctrl + 클릭"
+ "Shift or Ctrl + click": "Shift 또는 Ctrl + 클릭",
+ "Bring back what you removed": "제거한 항목 되돌리기"
 };
