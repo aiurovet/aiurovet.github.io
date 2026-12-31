@@ -842,5 +842,9 @@ I18N_DICT["nl"] = {
  "Open rooms of your trusted devices": "Open kamers van je vertrouwde apparaten",
  "When a trusted device opens a room, it appears here": "Als een vertrouwd apparaat een kamer opent, verschijnt die hier",
  "Room code, QR code and more": "Kamercode, QR-code en meer",
- "Copy chat": "Chat kopiëren"
+ "Copy chat": "Chat kopiëren",
+ "Getting your file ready…": "Je bestand wordt klaargezet…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "Je bestand wordt nog klaargezet. Grote bestanden duren langer. Houd DropNet open",
+ "Your file did not make it": "Je bestand is niet aangekomen",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Je telefoon sloot DropNet terwijl je een bestand koos. Dat kan bij grote bestanden gebeuren als er weinig geheugen is. Sluit andere apps en kies het opnieuw."
 };

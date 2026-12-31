@@ -842,5 +842,9 @@ I18N_DICT["tr"] = {
  "Open rooms of your trusted devices": "Güvenilir cihazlarınızın açık odaları",
  "When a trusted device opens a room, it appears here": "Güvenilir bir cihaz oda açtığında burada görünür",
  "Room code, QR code and more": "Oda kodu, QR kodu ve daha fazlası",
- "Copy chat": "Sohbeti kopyala"
+ "Copy chat": "Sohbeti kopyala",
+ "Getting your file ready…": "Dosyanız hazırlanıyor…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "Dosyanız hâlâ hazırlanıyor. Büyük dosyalar daha uzun sürer. DropNet’i açık tutun",
+ "Your file did not make it": "Dosyanız gelmedi",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Siz dosya seçerken telefonunuz DropNet’i kapattı. Bellek azken büyük dosyalarda bu olabilir. Diğer uygulamaları kapatıp yeniden seçin."
 };

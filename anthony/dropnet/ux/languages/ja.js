@@ -842,5 +842,9 @@ I18N_DICT["ja"] = {
  "Open rooms of your trusted devices": "信頼済みデバイスの開いているルーム",
  "When a trusted device opens a room, it appears here": "信頼済みデバイスがルームを開くと、ここに表示されます",
  "Room code, QR code and more": "ルームコード、QRコードなど",
- "Copy chat": "チャットをコピー"
+ "Copy chat": "チャットをコピー",
+ "Getting your file ready…": "ファイルを準備しています…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "まだファイルを準備しています。大きなファイルは時間がかかります。DropNetを開いたままにしてください",
+ "Your file did not make it": "ファイルを読み込めませんでした",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "ファイルを選んでいる間に、スマートフォンがDropNetを閉じました。メモリが少ないと、大きなファイルで起こることがあります。ほかのアプリを閉じて、もう一度選んでください。"
 };

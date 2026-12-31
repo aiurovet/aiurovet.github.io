@@ -842,5 +842,9 @@ I18N_DICT["hi"] = {
  "Open rooms of your trusted devices": "आपके भरोसेमंद डिवाइसों के खुले रूम",
  "When a trusted device opens a room, it appears here": "जब कोई भरोसेमंद डिवाइस रूम खोलेगा, वह यहाँ दिखेगा",
  "Room code, QR code and more": "रूम कोड, QR कोड और बहुत कुछ",
- "Copy chat": "चैट कॉपी करें"
+ "Copy chat": "चैट कॉपी करें",
+ "Getting your file ready…": "आपकी फ़ाइल तैयार हो रही है…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "आपकी फ़ाइल अभी भी तैयार हो रही है। बड़ी फ़ाइलों में ज़्यादा समय लगता है। DropNet खुला रखें",
+ "Your file did not make it": "आपकी फ़ाइल नहीं आ सकी",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "फ़ाइल चुनते समय आपके फ़ोन ने DropNet बंद कर दिया। मेमोरी कम होने पर बड़ी फ़ाइलों के साथ ऐसा हो सकता है। दूसरे ऐप बंद करें, फिर इसे दोबारा चुनें।"
 };

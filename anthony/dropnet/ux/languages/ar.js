@@ -842,5 +842,9 @@ I18N_DICT["ar"] = {
  "Open rooms of your trusted devices": "الغرف المفتوحة لأجهزتك الموثوقة",
  "When a trusted device opens a room, it appears here": "عندما يفتح جهاز موثوق غرفة، تظهر هنا",
  "Room code, QR code and more": "رمز الغرفة ورمز QR والمزيد",
- "Copy chat": "نسخ الدردشة"
+ "Copy chat": "نسخ الدردشة",
+ "Getting your file ready…": "جارٍ تجهيز ملفك…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "ما زال ملفك قيد التجهيز. الملفات الكبيرة تستغرق وقتًا أطول. أبقِ DropNet مفتوحًا",
+ "Your file did not make it": "لم يصل ملفك",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "أغلق هاتفك DropNet أثناء اختيارك ملفًا. قد يحدث ذلك مع الملفات الكبيرة عندما تكون الذاكرة منخفضة. أغلق التطبيقات الأخرى ثم اختره مجددًا."
 };

@@ -220,6 +220,7 @@ function init() {
   setInterval(refreshTitle, 1000);
   installDock();
   installSheet();
+  installPicking();
   installSwipe();
   installRooms();
   installLaunch();

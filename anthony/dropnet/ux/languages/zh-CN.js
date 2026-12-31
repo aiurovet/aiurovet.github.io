@@ -842,5 +842,9 @@ I18N_DICT["zh-CN"] = {
  "Open rooms of your trusted devices": "受信任设备打开的房间",
  "When a trusted device opens a room, it appears here": "受信任的设备打开房间后会显示在这里",
  "Room code, QR code and more": "房间代码、二维码等",
- "Copy chat": "复制聊天"
+ "Copy chat": "复制聊天",
+ "Getting your file ready…": "正在准备文件…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "仍在准备文件。大文件需要更久。请保持 DropNet 打开",
+ "Your file did not make it": "文件没有加载成功",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "您选择文件时，手机关闭了 DropNet。内存不足时，大文件可能会出现这种情况。请关闭其他应用，然后重新选择。"
 };

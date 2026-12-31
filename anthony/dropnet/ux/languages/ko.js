@@ -842,5 +842,9 @@ I18N_DICT["ko"] = {
  "Open rooms of your trusted devices": "신뢰하는 기기의 열린 방",
  "When a trusted device opens a room, it appears here": "신뢰하는 기기가 방을 열면 여기에 나타납니다",
  "Room code, QR code and more": "방 코드, QR 코드 등",
- "Copy chat": "채팅 복사"
+ "Copy chat": "채팅 복사",
+ "Getting your file ready…": "파일을 준비하는 중…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "아직 파일을 준비하는 중입니다. 큰 파일은 더 오래 걸립니다. DropNet을 열어 두세요",
+ "Your file did not make it": "파일을 가져오지 못했습니다",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "파일을 고르는 동안 휴대폰이 DropNet을 닫았습니다. 메모리가 부족하면 큰 파일에서 생길 수 있습니다. 다른 앱을 닫고 다시 선택하세요."
 };

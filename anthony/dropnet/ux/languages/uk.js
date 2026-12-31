@@ -842,5 +842,9 @@ I18N_DICT["uk"] = {
  "Open rooms of your trusted devices": "Відкриті кімнати довірених пристроїв",
  "When a trusted device opens a room, it appears here": "Коли довірений пристрій відкриє кімнату, вона з’явиться тут",
  "Room code, QR code and more": "Код кімнати, QR-код та інше",
- "Copy chat": "Копіювати чат"
+ "Copy chat": "Копіювати чат",
+ "Getting your file ready…": "Файл готується…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "Файл усе ще готується. З великими файлами це довше. Не закривайте DropNet",
+ "Your file did not make it": "Файл не вдалося отримати",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Телефон закрив DropNet, поки ви вибирали файл. Так буває з великими файлами, коли мало пам’яті. Закрийте інші програми та виберіть його знову."
 };

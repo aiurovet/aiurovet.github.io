@@ -842,5 +842,9 @@ I18N_DICT["pt"] = {
  "Open rooms of your trusted devices": "Salas abertas dos seus dispositivos confiáveis",
  "When a trusted device opens a room, it appears here": "Quando um dispositivo confiável abrir uma sala, ela aparece aqui",
  "Room code, QR code and more": "Código da sala, código QR e mais",
- "Copy chat": "Copiar conversa"
+ "Copy chat": "Copiar conversa",
+ "Getting your file ready…": "Preparando seu arquivo…",
+ "Still getting your file ready. Big files take longer. Keep DropNet open": "Ainda preparando seu arquivo. Arquivos grandes demoram mais. Mantenha o DropNet aberto",
+ "Your file did not make it": "Seu arquivo não chegou",
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Seu celular fechou o DropNet enquanto você escolhia um arquivo. Isso pode acontecer com arquivos grandes quando há pouca memória. Feche outros apps e escolha de novo."
 };

@@ -1,6 +1,14 @@
 {
- "version": "1.8",
+ "version": "1.9",
  "news": [
+  [
+   "1.9",
+   [
+    "Choosing a big file: DropNet says that your phone is still getting it ready, instead of showing nothing",
+    "Fixed: a big file could fail to appear when one of the same size was in the list already",
+    "If your phone closes DropNet while you choose a file, it tells you what happened"
+   ]
+  ],
   [
    "1.8",
    [
@@ -31,13 +39,6 @@
    "1.5",
    [
     "Your stats as a picture: one Share button instead of two. Copy picture shows only where sharing does not work"
-   ]
-  ],
-  [
-   "1.4",
-   [
-    "The Say thanks button is easier to find: it stays above the files after any pick-up, even of one file, until you tap it",
-    "Fixed: the page could wobble sideways for a moment when a screen slides in"
    ]
   ]
  ]

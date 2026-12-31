@@ -160,6 +160,7 @@ function flyThumb() {
 /* THE SAME FILE TWICE */
 
 const PROBE = 64 * 1024;
+const TWIN_WAIT_MS = 1500;
 
 function twins(file) {
   return [...state.files, ...state.offers, ...state.guestFiles, ...state.rx.files].filter((x) => file.size && x.size === file.size);
@@ -176,7 +177,12 @@ async function sameInside(a, b) {
 
 // Of files that others share, only the name and the size are known here.
 async function isHere(file) {
-  for (const x of twins(file)) if (x.file ? await sameInside(x.file, file).catch(() => false) : x.name === file.name) return true;
+  // Some phones take very long to read from the middle of a big file: then the name decides.
+  const late = new Promise((resolve) => { setTimeout(resolve, TWIN_WAIT_MS, null); });
+  for (const x of twins(file)) {
+    const same = x.file ? await Promise.race([sameInside(x.file, file).catch(() => null), late]) : null;
+    if (same === null ? x.name === file.name : same) return true;
+  }
   return false;
 }
 
