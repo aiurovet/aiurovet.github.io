@@ -36,7 +36,7 @@ function swapShare(entry, file, original) {
   const list = [state.files, state.offers].find((x) => x.includes(entry));
   if (!list) return; // removed meanwhile
   const next = { ...entry, uid: ++state.uidSeq, file, name: swapEnding(entry.name, file.name), size: file.size, mime: typeOf(file) };
-  for (const x of ['thumb', 'sum', 'goodFor', 'takenBy', 'before']) delete next[x]; // these belong to the old one
+  for (const x of ['thumb', 'sum', 'goodFor', 'takenBy', 'got', 'before']) delete next[x]; // these belong to the old one
   if (!original) next.before = entry.before || entry.file;
   list[list.indexOf(entry)] = next;
   if (openOptions.delete(entry.uid)) openOptions.add(next.uid);

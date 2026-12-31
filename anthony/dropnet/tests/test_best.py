@@ -67,7 +67,7 @@ def main():
         ok('odd values are put right', r.evaluate('Object.keys(readPairStats()).length') == 1 and r.evaluate(PAIR + '.out') == 0 and r.evaluate(PAIR + '.in') == 0)
 
         # Personal best
-        x.evaluate("window.__signs = []; const show = eggSign; window.eggSign = (html, ...more) => { __signs.push(html); return show(html, ...more); }; saveStats(emptyStats()); addHistory('in', 'a', 60 * 1048576, '', 9e6); addHistory('in', 'b', 70 * 1048576, '', 2e7)")
+        x.evaluate("clearTimeout(best.timer); best.fast = best.big = 0; window.__signs = []; const show = eggSign; window.eggSign = (html, ...more) => { __signs.push(html); return show(html, ...more); }; saveStats(emptyStats()); addHistory('in', 'a', 60 * 1048576, '', 9e6); addHistory('in', 'b', 70 * 1048576, '', 2e7)")
         x.wait_for_timeout(2000)
         ok('no cheering for the first ones', x.evaluate('__signs.length') == 0)
         x.evaluate("addHistory('in', 'c', 6 * 1048576, '', 1e6); addHistory('in', 'c', 6 * 1048576, '', 3e7); addHistory('in', 'd', 90 * 1048576, '', 4e7)")

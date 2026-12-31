@@ -580,6 +580,7 @@ function sendName(conn) {
 
 function finishSendStatus(conn, uid, entry, startedAt, who, passed) {
   noteSent(conn, entry, startedAt, who);
+  noteTakenBy(entry, who || sendName(conn));
   if (entry.file) addHistory('out', entry.name, entry.size, who || sendName(conn)); // not files we only pass on
   if (entry.file && !passed) countWith(pairOf(conn), 'out', entry.size);
   updateSendStatus(conn, uid, entry.size, entry.size, startedAt, true);

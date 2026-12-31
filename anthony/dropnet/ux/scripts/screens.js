@@ -182,6 +182,7 @@ function editableTarget(target) {
 
 function onGlobalKeydown(e) {
   if (e.defaultPrevented) return;
+  if (e.key === 'Escape' && $('quick-overlay').contains(e.target)) { closeQuick(); e.preventDefault(); return; }
   if (e.key === 'Escape' && $('file-sheet').contains(e.target)) { closeSheet(); e.preventDefault(); return; }
   if (editableTarget(e.target)) return;
   const ov = $('setting-info-overlay');
@@ -194,7 +195,7 @@ function onGlobalKeydown(e) {
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
   for (const [id, close] of [['qr-overlay', closeBigQr], ['ask-overlay', () => answerCard('no')], ['device-overlay', closeDevice], ['pairing-overlay', closePairing], ['blocked-overlay', () => closeCard('blocked-overlay')],
-    ['check-overlay', closeCheck], ['wifi-overlay', closeWifi], ['stats-overlay', closeStatsPicture], ['crop-overlay', closeCrop], ['trim-overlay', closeTrim], ['backup-overlay', closeBackup], ['file-sheet', closeSheet], ['queue-sheet', closeQueueSheet]]) {
+    ['check-overlay', closeCheck], ['wifi-overlay', closeWifi], ['stats-overlay', closeStatsPicture], ['crop-overlay', closeCrop], ['trim-overlay', closeTrim], ['backup-overlay', closeBackup], ['file-sheet', closeSheet], ['queue-sheet', closeQueueSheet], ['quick-overlay', closeQuick]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }
   if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }

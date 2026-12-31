@@ -870,5 +870,13 @@ I18N_DICT["es"] = {
  "Move both devices closer to the Wi-Fi router, and pause other downloads.": "Acerca los dos dispositivos al router wifi y pausa otras descargas.",
  "Part of a file is still here": "Parte de un archivo sigue aquí",
  "Open the room with this file again, and it goes on from there.": "Abre de nuevo la sala con este archivo y continuará desde ahí.",
- "{file} can go on where it stopped. Tap Resume": "{file} puede continuar donde se quedó. Toca Reanudar"
+ "{file} can go on where it stopped. Tap Resume": "{file} puede continuar donde se quedó. Toca Reanudar",
+ "Got it!": "¡Entendido!",
+ "Wait a sec": "Un segundo",
+ "Send more, please": "Envía más, por favor",
+ "Your quick replies": "Tus respuestas rápidas",
+ "One tap sends them. Everyone in the room sees them.": "Se envían con un toque. Las ve toda la sala.",
+ "New reply": "Nueva respuesta",
+ "Picked up by": "Recogido por",
+ "Nobody yet": "Nadie todavía"
 };

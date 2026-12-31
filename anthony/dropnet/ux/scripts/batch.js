@@ -79,6 +79,7 @@ function openQueueSheet() {
 }
 
 function closeQueueSheet() {
+  slideAway('queue-sheet');
   closeCard('queue-sheet');
 }
 

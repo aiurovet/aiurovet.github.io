@@ -870,5 +870,13 @@ I18N_DICT["tr"] = {
  "Move both devices closer to the Wi-Fi router, and pause other downloads.": "İki cihazı da Wi-Fi yönlendiricisine yaklaştırın ve diğer indirmeleri duraklatın.",
  "Part of a file is still here": "Bir dosyanın bir kısmı hâlâ burada",
  "Open the room with this file again, and it goes on from there.": "Bu dosyanın olduğu odayı yeniden açın, kaldığı yerden devam eder.",
- "{file} can go on where it stopped. Tap Resume": "{file} kaldığı yerden devam edebilir. Sürdür’e dokunun"
+ "{file} can go on where it stopped. Tap Resume": "{file} kaldığı yerden devam edebilir. Sürdür’e dokunun",
+ "Got it!": "Anladım!",
+ "Wait a sec": "Bir saniye",
+ "Send more, please": "Lütfen daha fazla gönder",
+ "Your quick replies": "Hızlı yanıtlarınız",
+ "One tap sends them. Everyone in the room sees them.": "Tek dokunuşla gönderilir. Odadaki herkes görür.",
+ "New reply": "Yeni yanıt",
+ "Picked up by": "Alanlar",
+ "Nobody yet": "Henüz kimse"
 };

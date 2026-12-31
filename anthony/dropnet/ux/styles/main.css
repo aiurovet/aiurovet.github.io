@@ -3296,16 +3296,16 @@ html { overflow-x: clip; } /* so that body cuts off what is beside it, not only 
 /* OPTIONS OF A FILE (see sheet.js) */
 .join-request-overlay.file-sheet { align-items: flex-end; padding: 0; }
 .sheet-card { border-radius: 2em 2em 0 0; box-sizing: border-box; margin: 0 auto; max-height: 88vh; max-height: 88dvh; max-width: 34em; overflow-y: auto; overscroll-behavior: contain; padding: 0 1.2em max(1.2em, env(safe-area-inset-bottom)); width: 100%; }
-#sheet-head { cursor: grab; margin: 0 -1.2em; padding: 0.7em 1.2em 0.9em; touch-action: none; }
+.sheet-grab { cursor: grab; margin: 0 -1.2em; padding: 0.7em 1.2em 0.9em; touch-action: none; }
 .sheet-grip { background: var(--outline-variant); border-radius: 1em; display: block; height: 0.3em; margin: 0 auto 0.9em; width: 2.6em; }
 .sheet-title { align-items: center; display: flex; gap: 0.8em; }
 .sheet-title > div { flex: 1; min-width: 0; }
 .sheet-title b { display: block; font-size: 1.1em; overflow-wrap: anywhere; }
 .sheet-title small { color: var(--on-surface-variant); }
-#sheet-picture { align-items: center; background: var(--surface-container); border-radius: 1.4em; display: flex; justify-content: center; margin-bottom: 1em; overflow: hidden; }
-#sheet-picture { height: 30vh; }
-#sheet-picture :is(img, canvas) { display: block; height: 100%; object-fit: contain; width: 100%; }
-#sheet-picture.is-icon { color: var(--primary); font-size: 2.6em; height: 2em; border-radius: 0.55em; margin-bottom: 0.4em; }
+.sheet-picture { align-items: center; background: var(--surface-container); border-radius: 1.4em; display: flex; justify-content: center; margin-bottom: 1em; overflow: hidden; }
+.sheet-picture { height: 30vh; }
+.sheet-picture :is(img, canvas) { display: block; height: 100%; object-fit: contain; width: 100%; }
+.sheet-picture.is-icon { color: var(--primary); font-size: 2.6em; height: 2em; border-radius: 0.55em; margin-bottom: 0.4em; }
 .sheet-card .file-options { gap: 0.8em; padding: 0; }
 .sheet-card .btn.danger { margin: 1.1em 0 0; width: 100%; }
 
@@ -3421,7 +3421,7 @@ html[data-wallpaper="on"] .settings-page-head { background: color-mix(in srgb, v
 .queue-main b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .queue-main small { color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .queue-row .file-btn { flex: none; }
-#queue-list { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; }
+.queue-list { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; }
 #queue-sheet .settings-row { border-top: 1px solid var(--outline-variant); padding-top: 0.9em; }
 .coming-row { align-items: center; background: color-mix(in srgb, var(--on-surface) 7%, var(--surface)); border-radius: var(--shape-m); color: var(--on-surface-variant); display: flex; gap: 0.8em; margin: 0 0 0.4em; padding: 0.7em 0.9em; }
 .coming-row > div { flex: 1; min-width: 0; }
@@ -3438,3 +3438,22 @@ html[data-wallpaper="on"] .settings-page-head { background: color-mix(in srgb, v
 .piece-card .progress { margin: 0.7em 0 0; }
 .sound-row-now { background: color-mix(in srgb, var(--primary) 16%, transparent); border-radius: 1em; }
 .sheet-head { padding: 0.7em 0 0.9em; }
+
+/* LITTLE THINGS (see touches.js) */
+.sheet-ghost { align-items: flex-end; display: flex; inset: 0; justify-content: center; pointer-events: none; position: fixed; z-index: 131; }
+.sheet-ghost .join-request-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / 0.45); opacity: 1; }
+.sheet-ghost .sheet-card { background: var(--surface) !important; box-shadow: none; contain: layout paint; opacity: 1; transform: none; transition: none; will-change: transform; }
+.got-list { font-size: 0.95em; }
+.got-list > div { align-items: baseline; display: flex; gap: 0.7em; justify-content: space-between; padding: 0.2em 0; }
+.got-list b { min-width: 0; overflow-wrap: anywhere; }
+.got-list small { color: var(--on-surface-variant); flex: none; }
+.chat-quick { display: flex; gap: 0.45em; margin: 0 -0.2em; overflow-x: auto; overscroll-behavior-x: contain; padding: 0.2em; scrollbar-width: none; }
+.chat-quick[hidden] { display: none; }
+.chat-quick::-webkit-scrollbar { display: none; }
+.chat-quick .chip { flex: none; margin: 0; max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-edit { line-height: 0; }
+.quick-row { align-items: center; border-bottom: 1px solid var(--outline-variant); display: flex; gap: 0.6em; padding: 0.3em 0; }
+.quick-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.quick-add { display: flex; gap: 0.6em; margin: 0.9em 0 1.1em; }
+.quick-add .text-input { flex: 1; margin: 0; min-width: 0; }
+#quick-overlay .quick-add .btn { flex: none; margin: 0; min-width: 0; }

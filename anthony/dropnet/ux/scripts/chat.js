@@ -58,6 +58,7 @@ function sendChat() {
   if (text.length > MAX_CHAT_LEN) { toast(t('That text is too long')); return; }
   if (!chatOnline()) { toast(t('Not connected')); return; }
   input.value = '';
+  renderQuick();
   postChat(text);
   input.focus();
 }
@@ -174,6 +175,7 @@ function refreshChatButtons() {
   $('btn-chat-photo').hidden = !chatHasExtras();
   $('btn-chat-photo').disabled = !online;
   showVoice();
+  renderQuick();
   const status = $('chat-status');
   status.hidden = online;
   status.textContent = online ? '' : t(state.rx.reconnecting ? 'Connection lost - reconnecting\u2026' : 'Not connected');

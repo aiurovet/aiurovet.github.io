@@ -152,7 +152,7 @@ def main():
         r.fill('#chat-input', 'Hello')
         r.click('#btn-chat-send')
         r.wait_for_timeout(500)
-        ok('  the first message is right above it', r.evaluate("$('chat-input').closest('.chat-compose').getBoundingClientRect().top - $('chat-list').lastElementChild.getBoundingClientRect().bottom") < 40)
+        ok('  the first message is right above it', r.evaluate("$('chat-quick').getBoundingClientRect().top - $('chat-list').lastElementChild.getBoundingClientRect().bottom") < 40)
         for i in range(25):
             r.evaluate(f"postChat('Message {i}')")
         r.wait_for_timeout(500)

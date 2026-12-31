@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '2.2';
+const VERSION = '2.3';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -236,6 +236,7 @@ const DEFAULT_SETTINGS = {
   soundChat: 'none',
   soundDone: 'harp',
   smallFirst: false,
+  quickReplies: null,
   theme: 'system',
   font: 'system',
   textSize: 'medium',

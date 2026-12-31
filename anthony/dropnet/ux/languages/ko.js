@@ -870,5 +870,13 @@ I18N_DICT["ko"] = {
  "Move both devices closer to the Wi-Fi router, and pause other downloads.": "두 기기를 Wi-Fi 공유기에 더 가까이 두고 다른 다운로드를 일시 중지하세요.",
  "Part of a file is still here": "파일의 일부가 아직 남아 있습니다",
  "Open the room with this file again, and it goes on from there.": "이 파일이 있는 방을 다시 열면 그 지점부터 이어집니다.",
- "{file} can go on where it stopped. Tap Resume": "{file}을(를) 멈춘 곳부터 이어받을 수 있습니다. 계속을 누르세요"
+ "{file} can go on where it stopped. Tap Resume": "{file}을(를) 멈춘 곳부터 이어받을 수 있습니다. 계속을 누르세요",
+ "Got it!": "알겠어요!",
+ "Wait a sec": "잠시만요",
+ "Send more, please": "더 보내 주세요",
+ "Your quick replies": "내 빠른 답장",
+ "One tap sends them. Everyone in the room sees them.": "한 번 누르면 전송됩니다. 방의 모두가 볼 수 있습니다.",
+ "New reply": "새 답장",
+ "Picked up by": "받은 기기",
+ "Nobody yet": "아직 없음"
 };

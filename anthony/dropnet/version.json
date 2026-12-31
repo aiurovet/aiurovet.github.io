@@ -1,6 +1,15 @@
 {
- "version": "2.2",
+ "version": "2.3",
  "news": [
+  [
+   "2.3",
+   [
+    "Quick replies in the chat: one tap sends them. Tap the button at the end to write your own",
+    "See who has picked up a file, and when: tap Options next to it",
+    "Panels slide away when they close",
+    "The first time, a file shows by itself that it can be swiped"
+   ]
+  ],
   [
    "2.2",
    [
@@ -34,12 +43,6 @@
     "Choosing a big file: DropNet says that your phone is still getting it ready, instead of showing nothing",
     "Fixed: a big file could fail to appear when one of the same size was in the list already",
     "If your phone closes DropNet while you choose a file, it tells you what happened"
-   ]
-  ],
-  [
-   "1.8",
-   [
-    "Fixed: the options of a file open smoothly, without stuttering"
    ]
   ]
  ]

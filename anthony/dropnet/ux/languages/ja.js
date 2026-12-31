@@ -870,5 +870,13 @@ I18N_DICT["ja"] = {
  "Move both devices closer to the Wi-Fi router, and pause other downloads.": "両方のデバイスをWi-Fiルーターに近づけ、ほかのダウンロードを一時停止してください。",
  "Part of a file is still here": "ファイルの一部がまだ残っています",
  "Open the room with this file again, and it goes on from there.": "このファイルのルームをもう一度開くと、そこから続きます。",
- "{file} can go on where it stopped. Tap Resume": "{file} は止まったところから続けられます。「再開」をタップしてください"
+ "{file} can go on where it stopped. Tap Resume": "{file} は止まったところから続けられます。「再開」をタップしてください",
+ "Got it!": "了解！",
+ "Wait a sec": "ちょっと待って",
+ "Send more, please": "もっと送ってください",
+ "Your quick replies": "クイック返信",
+ "One tap sends them. Everyone in the room sees them.": "タップするだけで送信。ルームの全員に表示されます。",
+ "New reply": "新しい返信",
+ "Picked up by": "受け取った人",
+ "Nobody yet": "まだ誰もいません"
 };

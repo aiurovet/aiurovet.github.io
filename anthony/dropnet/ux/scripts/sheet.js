@@ -37,6 +37,7 @@ function closeSheet() {
   const [uid] = openOptions;
   if (uid === undefined) return;
   if ($('file-sheet').contains(document.activeElement)) document.activeElement.blur(); // what was typed counts
+  slideAway('file-sheet');
   const [now] = openOptions;
   openOptions.clear();
   refreshSheet();
@@ -217,6 +218,7 @@ function startSwipe(e) {
     }
   };
   const finish = (go) => {
+    if (go && s.btn) noteHint(s.way > 0 ? 'pick' : 'remove'); // found by themselves
     removeEventListener('pointermove', move);
     removeEventListener('pointerup', up);
     removeEventListener('pointercancel', cancel);

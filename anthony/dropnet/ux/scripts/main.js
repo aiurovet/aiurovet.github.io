@@ -130,6 +130,7 @@ function init() {
       if (e.data.t === 'dropnet-answer') answerFromNotification(e.data.request, e.data.action);
     });
   }
+  $('chat-input').addEventListener('input', renderQuick);
   $('chat-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
   });

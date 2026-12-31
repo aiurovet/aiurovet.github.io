@@ -870,5 +870,13 @@ I18N_DICT["nl"] = {
  "Move both devices closer to the Wi-Fi router, and pause other downloads.": "Zet beide apparaten dichter bij de wifi-router en pauzeer andere downloads.",
  "Part of a file is still here": "Een deel van een bestand is er nog",
  "Open the room with this file again, and it goes on from there.": "Open de kamer met dit bestand opnieuw, dan gaat het daar verder.",
- "{file} can go on where it stopped. Tap Resume": "{file} kan verder waar het stopte. Tik op Hervatten"
+ "{file} can go on where it stopped. Tap Resume": "{file} kan verder waar het stopte. Tik op Hervatten",
+ "Got it!": "Begrepen!",
+ "Wait a sec": "Momentje",
+ "Send more, please": "Stuur meer, graag",
+ "Your quick replies": "Je snelle antwoorden",
+ "One tap sends them. Everyone in the room sees them.": "Eén tik verstuurt ze. Iedereen in de kamer ziet ze.",
+ "New reply": "Nieuw antwoord",
+ "Picked up by": "Opgehaald door",
+ "Nobody yet": "Nog niemand"
 };

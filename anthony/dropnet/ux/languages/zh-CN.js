@@ -870,5 +870,13 @@ I18N_DICT["zh-CN"] = {
  "Move both devices closer to the Wi-Fi router, and pause other downloads.": "请将两台设备靠近 Wi-Fi 路由器，并暂停其他下载。",
  "Part of a file is still here": "文件的一部分还在这里",
  "Open the room with this file again, and it goes on from there.": "重新打开包含此文件的房间，即可从这里继续。",
- "{file} can go on where it stopped. Tap Resume": "{file} 可以从停止的地方继续。请点按“继续”"
+ "{file} can go on where it stopped. Tap Resume": "{file} 可以从停止的地方继续。请点按“继续”",
+ "Got it!": "收到！",
+ "Wait a sec": "稍等一下",
+ "Send more, please": "请再发一些",
+ "Your quick replies": "您的快捷回复",
+ "One tap sends them. Everyone in the room sees them.": "点按即可发送。房间里的每个人都能看到。",
+ "New reply": "新回复",
+ "Picked up by": "已领取",
+ "Nobody yet": "还没有人"
 };
