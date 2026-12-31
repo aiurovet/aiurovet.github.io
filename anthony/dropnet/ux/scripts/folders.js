@@ -35,7 +35,7 @@ function onGlobalPaste(e) {
     sendChatPhotos(e.clipboardData.files);
     return;
   }
-  if (editableTarget(e.target) || !e.clipboardData) return;
+  if (editableTarget(e.target) || !e.clipboardData || toolOpen()) return;
   const screen = currentScreen();
   const guest = screen === 'browse' && guestCanShare();
   if (screen !== 'drop' && screen !== 'home' && !guest) return;

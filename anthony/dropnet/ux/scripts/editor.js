@@ -25,8 +25,9 @@ function editBox(entry) {
   };
   const el = document.createElement('div');
   el.className = 'file-to';
-  if (EDIT_PHOTO.test(type) && entry.size <= THUMB_SOURCE_MAX) add('Crop and rotate', () => openCrop(entry));
+  if (EDIT_PHOTO.test(type) && entry.size <= THUMB_SOURCE_MAX) { add('Edit photo', () => openTool(entry, 'photo')); add('Crop and rotate', () => openCrop(entry)); }
   else if (/^video\//.test(type)) add('Trim video', () => openTrim(entry));
+  else if (toolFor(entry)) add('Open and edit', () => openTool(entry));
   if (entry.before) add('Back to the original', () => swapShare(entry, entry.before, true));
   return el.childElementCount ? el : null;
 }

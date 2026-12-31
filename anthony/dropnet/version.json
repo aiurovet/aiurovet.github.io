@@ -1,6 +1,16 @@
 {
- "version": "3.2",
+ "version": "3.3",
  "news": [
+  [
+   "3.3",
+   [
+    "Edit any photo: light, contrast, color, warmth, filters, crop, turn, mirror and draw",
+    "Open a PDF in DropNet: read it, sign it, highlight, and turn, move or delete pages",
+    "Open and change text and code, notes, subtitles, drawings and color palettes: just tap the file",
+    "A changed file takes the place of the shared one, or is saved as a copy. The original can always come back",
+    "Photos fill the whole screen, in their own colors"
+   ]
+  ],
   [
    "3.2",
    [
@@ -34,15 +44,6 @@
     "ZIPs are smaller: folders you share and files you save as one ZIP are squeezed, so they arrive sooner",
     "Making a ZIP is much faster, and the page stays smooth meanwhile. This is the first part of DropNet written in Rust",
     "While a big ZIP is being made, you see how far it is"
-   ]
-  ],
-  [
-   "2.8",
-   [
-    "Right-click a chat message to reply, react or copy. The links under each message are gone when you use a mouse",
-    "Click a file and type the first letters of another one to jump to it",
-    "Double-click a file of someone else to pick it up",
-    "Ctrl+Z takes back your last line on the drawing board"
    ]
   ]
  ]

@@ -245,6 +245,8 @@ const Main = {
     showShrinkSwitches();
   },
 
+  onEditPhoto() { openTool(preview.file, 'photo'); },
+
   onStepPhoto(by) {
     stepPhoto(by);
   },

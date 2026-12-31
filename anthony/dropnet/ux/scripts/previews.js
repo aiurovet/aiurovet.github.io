@@ -218,7 +218,7 @@ function fillIcon(row, f) {
     box.classList.add('has-thumb');
   }
   box.classList.toggle('is-film', f.category === 'videos' && !!thumb);
-  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name))) && !couldStreamFile(f)) return;
+  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name))) && !couldStreamFile(f) && !toolFor(f)) return;
   const main = row.querySelector('.file-main');
   main.classList.add('can-preview');
   main.onclick = (e) => {
@@ -227,7 +227,7 @@ function fillIcon(row, f) {
   };
   box.setAttribute('role', 'button');
   box.tabIndex = 0;
-  box.setAttribute('aria-label', t('Preview') + ': ' + f.name);
+  box.setAttribute('aria-label', t(toolFor(f) ? 'Open' : 'Preview') + ': ' + f.name);
   box.onclick = (e) => { if (state.rx.selecting && row.dataset.share !== '1') return; e.stopPropagation(); openPreview(f, row); };
   box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(f, row); } };
 }
@@ -252,6 +252,7 @@ function fullBlob(f) {
 }
 
 let previewUrl = '';
+const preview = { file: null };
 
 /* Moving between the photos of a list */
 
@@ -310,6 +311,7 @@ function installPhotoSwipe() {
 }
 
 function openPreview(f, row = null) {
+  if (toolFor(f)) { openTool(f); return; }
   clearPreview();
   const list = row && isPhoto(f) && row.closest('[id]');
   album.list = list ? list.id : '';
@@ -390,7 +392,7 @@ function openPreview(f, row = null) {
   }
   if (!el) { closePreview(); return; }
   box.appendChild(el);
-  if (el.matches('video, audio')) startPlayer(f, row, el);
+  if (el.matches('video, audio')) startPlayer(f, row, el); else showWholePhoto(f, el);
   showSteps();
   $('preview-name').textContent = f.name;
   say(note);
@@ -461,6 +463,24 @@ function watchSound(el, say) {
   el.addEventListener('timeupdate', check);
 }
 
+// A photo fills the screen, and the buttons around it take its colors.
+function showWholePhoto(f, el) {
+  preview.file = f;
+  const ov = $('preview-overlay');
+  ov.classList.add('is-photo');
+  $('btn-edit-photo').hidden = !canEditPhoto(f);
+  const paint = (seed) => playerColors(seed.weak ? accentSeed() : seed, 'dark').forEach((c, i) => ov.style.setProperty('--pl-' + 'bnpostu'[i], c));
+  const look = () => {
+    if (!el.isConnected) return;
+    el.classList.toggle('is-small', el.src === thumbOf(f)); // the small one is shown as large as the real one will be
+    try { paint(seedOf(el)); } catch (err) { paint(accentSeed()); }
+  };
+  paint(accentSeed());
+  if (el.tagName !== 'IMG') return;
+  el.addEventListener('load', look);
+  if (el.complete && el.naturalWidth) look();
+}
+
 function stopPlayer(el) { // or it goes on loading
   el.onerror = null;
   el.pause();
@@ -482,6 +502,8 @@ function clearPreview() {
   leavePlayer();
   if (media) stopPlayer(media);
   $('preview-body').innerHTML = '';
+  $('preview-overlay').classList.remove('is-photo');
+  preview.file = null;
   forgetBlocks();
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = '';

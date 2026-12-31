@@ -53,7 +53,10 @@ def main():
         r.locator('#rx-file-list .file-name', has_text='clip.webm').click()
         ok('film plays inside DropNet', r.is_visible('#preview-body video'))
         r.evaluate('closePreview()')
-        ok('SVG is never opened', r.evaluate("openPreview(state.rx.files.find((f) => f.name === 'fake.svg')); document.getElementById('preview-overlay').hidden"))
+        r.evaluate("openPreview(state.rx.files.find((f) => f.name === 'fake.svg'))")
+        r.wait_for_timeout(1200)
+        ok('an SVG opens only as a picture without scripts', r.evaluate("$('preview-overlay').hidden && (!toolOpen() || (tool.on.state().written(100).search(/<script|onload|onerror/i) < 0 && !$('tool').querySelector('.tl-view svg')))"))
+        r.evaluate("toolOpen() && closeTool()")
         r.evaluate("onRxData({ t: 'thumb', uid: state.rx.files[3].uid, data: 'javascript:alert(1)' })")
         ok('odd preview data is refused', r.evaluate('state.rx.thumbs.size') == 2)
         # a guest's picture, private to one other guest

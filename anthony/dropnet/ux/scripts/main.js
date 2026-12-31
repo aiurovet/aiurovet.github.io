@@ -118,6 +118,7 @@ function init() {
   showShrinkSwitches();
   installPhotoSwipe();
   installPlayer();
+  installTools();
   $('btn-scan').hidden = $('btn-scan-trust').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   $('btn-show-trust').hidden = !trustAvailable();
   document.addEventListener('paste', onGlobalPaste);
