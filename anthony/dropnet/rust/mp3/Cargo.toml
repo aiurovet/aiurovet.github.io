@@ -1,0 +1,19 @@
+[package]
+name = "dropnet-mp3"
+version = "3.6.0"
+edition = "2021"
+license = "MIT"
+description = "The part of DropNet that writes MP3 files"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+oxideav-mp3 = "=0.1.6"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

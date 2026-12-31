@@ -1,6 +1,15 @@
 {
- "version": "3.5",
+ "version": "3.6",
  "news": [
+  [
+   "3.6",
+   [
+    "Edit a song: cut it, fade it in and out, make it louder or quieter, and change its title, artist and cover",
+    "An MP3 stays as good as it was, because what you keep is not made anew. Other songs become an MP3 with a bit of Rust",
+    "Edit a video: cut it, turn it, take away the sound, make it slower or faster, and save a moment as a photo",
+    "An Edit button in the player"
+   ]
+  ],
   [
    "3.5",
    [
@@ -37,13 +46,6 @@
     "Surprise me changes the look straight away, and again each time you tap it",
     "Better colors in the player: stronger ones, with a second color that really is in the cover or video",
     "The colors go along with a video when the scene changes"
-   ]
-  ],
-  [
-   "3.1",
-   [
-    "Change the look of a video right inside the player, with the new button at the top",
-    "One button to leave the whole screen instead of two"
    ]
   ]
  ]

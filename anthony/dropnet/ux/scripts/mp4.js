@@ -171,6 +171,30 @@ function withLength(view, box, at0, at1, value) {
   return bytes;
 }
 
+// The clock of a track: how many of its ticks are a second.
+function withClock(bytes, box, ticks) {
+  const v = new DataView(bytes.buffer);
+  const head = box.body - box.at;
+  v.setUint32(head + (v.getUint8(head) === 1 ? 20 : 12), Math.max(1, Math.round(ticks)));
+  return bytes;
+}
+
+// A track header (tkhd) that shows the picture turned. The numbers for that are a matrix: [a b, c d, x y].
+function turned(bytes, box, quarters) {
+  if (!quarters) return bytes;
+  const v = new DataView(bytes.buffer);
+  const head = box.body - box.at;
+  const at = head + (v.getUint8(head) === 1 ? 52 : 40);
+  let [a, b, c, d] = [0, 4, 12, 16].map((x) => v.getInt32(at + x));
+  for (let i = 0; i < quarters; i++) [a, b, c, d] = [-b, a, -d, c];
+  const [w, h] = [36, 40].map((x) => v.getUint32(at + x) / 65536);
+  [0, 4, 12, 16].forEach((x, i) => v.setInt32(at + x, [a, b, c, d][i]));
+  // Moved back to where it can be seen
+  v.setInt32(at + 24, -Math.min(0, a * w, c * h, a * w + c * h));
+  v.setInt32(at + 28, -Math.min(0, b * w, d * h, b * w + d * h));
+  return bytes;
+}
+
 // [[how many, value], ...] for values that repeat
 function inRuns(values) {
   const out = [];
@@ -201,7 +225,14 @@ function keptOf(track, from, to) {
   return list;
 }
 
-function trimmed(index, from, to) {
+// How long a video is, in seconds
+function videoLength({ video }) {
+  const last = (i) => video.seconds(i) + video.lasts[i] / video.scale;
+  return Math.max(last(video.count - 1), ...[...video.show.keys()].slice(-20).map(last));
+}
+
+// `turn` is how many quarters to the right. With another `speed`, only the clock of the video changes, so leave out the sound.
+function trimmed(index, from, to, { turn = 0, speed = 1 } = {}) {
   const { view, file, scale } = index;
   const plans = index.tracks.map((track) => ({ track, kept: keptOf(track, from, to), places: [] })).filter((x) => x.kept.length);
   if (!plans.some((x) => x.track.kind === 'vide')) throw cannotTrim('nothing left');
@@ -230,7 +261,7 @@ function trimmed(index, from, to) {
     const last = pieces[pieces.length - 1];
     if (last && last[1] === g.start) last[1] = g.end; else pieces.push([g.start, g.end]);
   }
-  const long = to - from;
+  const long = (to - from) / speed;
   const wide = dataSize > 4000000000;
   const dataHead = wide ? 16 : 8;
   const build = (base) => {
@@ -244,8 +275,8 @@ function trimmed(index, from, to) {
       // The moment "from", counted from the first decoded sample that is kept
       const starts = Math.round((from - track.seconds(first)) * track.scale + track.show[first] - track.decode[first]);
       const edits = [];
-      if (starts < 0) edits.push([Math.round(-starts / track.scale * scale), 0xffffffff]);
-      edits.push([Math.round((long + Math.min(0, starts) / track.scale) * scale), Math.max(0, starts)]);
+      if (starts < 0) edits.push([Math.round(-starts / track.scale / speed * scale), 0xffffffff]);
+      edits.push([Math.round((long + Math.min(0, starts) / track.scale / speed) * scale), Math.max(0, starts)]);
       const stsc = [];
       places.forEach((g, k) => {
         const last = stsc[stsc.length - 1];
@@ -263,8 +294,8 @@ function trimmed(index, from, to) {
       tables.push(wide ? newBox('co64', u32(0, at.length, ...at.flatMap((x) => [Math.floor(x / 4294967296), x % 4294967296]))) : joinBox('stco', [0, at.length], at));
       const minf = [...boxesIn(view, track.minf.body, track.minf.end)].map((x) => (x.type === 'stbl' ? newBox('stbl', ...tables) : oldBox(view, x)));
       const parts = trak.flatMap((x) => {
-        if (x.type === 'tkhd') return [withLength(view, x, 20, 28, long * scale), newBox('edts', newBox('elst', u32(0, edits.length, ...edits.flatMap(([a, b]) => [a, b, 0x00010000]))))];
-        if (x.type === 'mdia') return [newBox('mdia', ...mdia.filter((y) => ['mdhd', 'hdlr', 'minf'].includes(y.type)).map((y) => (y.type === 'mdhd' ? withLength(view, y, 16, 24, length) : y.type === 'minf' ? newBox('minf', ...minf) : oldBox(view, y))))];
+        if (x.type === 'tkhd') return [turned(withLength(view, x, 20, 28, long * scale), x, track.kind === 'vide' ? turn : 0), newBox('edts', newBox('elst', u32(0, edits.length, ...edits.flatMap(([a, b]) => [a, b, 0x00010000]))))];
+        if (x.type === 'mdia') return [newBox('mdia', ...mdia.filter((y) => ['mdhd', 'hdlr', 'minf'].includes(y.type)).map((y) => (y.type === 'mdhd' ? withClock(withLength(view, y, 16, 24, length), y, track.scale * speed) : y.type === 'minf' ? newBox('minf', ...minf) : oldBox(view, y))))];
         return ['tapt'].includes(x.type) ? [oldBox(view, x)] : [];
       });
       return newBox('trak', ...parts);

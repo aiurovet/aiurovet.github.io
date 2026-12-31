@@ -26,7 +26,8 @@ function editBox(entry) {
   const el = document.createElement('div');
   el.className = 'file-to';
   if (EDIT_PHOTO.test(type) && entry.size <= THUMB_SOURCE_MAX) { add('Edit photo', () => openTool(entry, 'photo')); add('Crop and rotate', () => openCrop(entry)); }
-  else if (/^video\//.test(type)) add('Trim video', () => openTrim(entry));
+  else if (/^video\//.test(type)) { if (canEditVideo(entry)) add('Edit video', () => openTool(entry, 'video')); add('Trim video', () => openTrim(entry)); }
+  else if (canEditSong(entry)) add('Edit song', () => openTool(entry, 'song'));
   else if (toolFor(entry)) add('Open and edit', () => openTool(entry));
   if (entry.before) add('Back to the original', () => swapShare(entry, entry.before, true));
   return el.childElementCount ? el : null;
@@ -266,8 +267,7 @@ async function openTrim(entry) {
     index = await readIndex(entry.file);
   } catch (err) { /* said below */ }
   if (run !== trim.run) return;
-  const { video } = index || {};
-  const length = video ? Math.max(video.seconds(video.count - 1) + video.lasts[video.count - 1] / video.scale, ...[...video.show.keys()].slice(-20).map((i) => video.seconds(i) + video.lasts[i] / video.scale)) : 0;
+  const length = index ? videoLength(index) : 0;
   if (!index || length <= TRIM_LEAST) { toast(t('This video cannot be trimmed here. You can still send all of it.'), true); return; }
   Object.assign(trim, { entry, index, length, from: 0, to: length, points: startPoints(index).filter((x) => x <= length - TRIM_LEAST), url: URL.createObjectURL(entry.file), plays: false });
   const el = $('trim-video');
