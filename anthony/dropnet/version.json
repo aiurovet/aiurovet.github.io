@@ -1,6 +1,15 @@
 {
- "version": "3.4",
+ "version": "3.5",
  "news": [
+  [
+   "3.5",
+   [
+    "Settings in the player: the look, colors from the cover or your accent, and the speed",
+    "Songs: a sleep timer",
+    "Videos: how far the skip buttons jump, when the buttons go away, and starting again at the end",
+    "A short tour in the player that points at the real buttons"
+   ]
+  ],
   [
    "3.4",
    [
@@ -35,18 +44,6 @@
    [
     "Change the look of a video right inside the player, with the new button at the top",
     "One button to leave the whole screen instead of two"
-   ]
-  ],
-  [
-   "3.0",
-   [
-    "A new player for songs: it fills the screen and has six looks. Choose yours in Settings, or let it surprise you",
-    "The same for videos, with six looks of their own. The controls go away while you watch",
-    "Songs show their real cover, title and artist, and the colors follow the cover",
-    "Next, previous, shuffle and repeat for all the songs in the list",
-    "Make the player small and it keeps playing while you look around",
-    "Play and pause from the lock screen or with your headphones",
-    "Closing a room in the middle of a big file: the other device now always hears about it"
    ]
   ]
  ]

@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '3.4';
+const VERSION = '3.5';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -232,6 +232,7 @@ const DEFAULT_SETTINGS = {
   codeColor: 'fade',
   codeTiles: false,
   tools: {}, // what was chosen in the settings of the tools for files
+  player: {}, // what was chosen in the settings of the player
   songLook: 'poster',
   filmLook: 'tall',
   soundFiles: 'bells',

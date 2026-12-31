@@ -10,17 +10,31 @@
 
 const SONG_LOOKS = { poster: 'Poster', cookie: 'Cookie', picture: 'Full picture', vinyl: 'Vinyl record', blocks: 'Blocks', loud: 'Loud' };
 const FILM_LOOKS = { tall: 'Tall', stage: 'Stage', strip: 'Film strip', cinema: 'Cinema', frame: 'Frame', dial: 'Dial' };
-const PLAYER_IDLE_MS = 3000;           // then the controls of a film go away
+// The settings of the player. A list has [what is kept, what it says].
+const PLAYER_SETS = {
+  colors: { name: 'Colors', was: 'picture', list: (film) => [['picture', film ? 'From the video' : 'From the cover'], ['accent', 'My accent color']] },
+  skip: { name: 'Skip buttons jump', was: '10', list: () => [['5', '5 s'], ['10', '10 s'], ['30', '30 s']] },
+  hide: { name: 'Hide the buttons after', was: '3', list: () => [['3', '3 s'], ['6', '6 s'], ['0', 'Never']] },
+  again: { name: 'Start again at the end', was: 'off', list: () => [['off', 'Off'], ['on', 'On']] },
+};
+const PLAYER_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const SLEEP_MINUTES = [0, 15, 30, 60];
 const TURN = Math.PI * 2;
 const FAR_TAGS_MAX = 3 * 1024 * 1024;
 const EDGE = 120;                      // points around a shape
 
 const player = {
   el: null, f: null, list: '', uid: 0, film: false, look: '', mini: false, keep: false, shuffle: false, repeat: false,
-  titles: new Map(), title: '', artist: '', cover: '', seed: null, art: 0, fill: null, frame: 0, idle: 0, wave: 0, phase: 0, turn: 0, busy: 0, drag: null, box: { w: 360, h: 740 }, parts: {},
+  rates: { song: 1, film: 1 }, sleep: 0, sleepTimer: 0, titles: new Map(), title: '', artist: '', cover: '', seed: null, art: 0, fill: null, frame: 0, idle: 0, wave: 0, phase: 0, turn: 0, busy: 0, drag: null, box: { w: 360, h: 740 }, parts: {},
 };
 
 const PLAYER_ICONS = {
+  gear: 'M413.09-65.87q-16.26 0-28.68-9.85Q372-85.56 370-101.83l-15-94.56q-15.61-5.31-34.07-15.89-18.45-10.59-31.63-21.33l-85.43 40q-15.7 6.57-31.96 1.78-16.26-4.78-24.82-20.04l-65.92-118.7q-9.13-14.13-5.34-30.1 3.78-15.98 17.47-26.11l79.44-59q-1.44-7.31-1.94-17.11-.5-9.81-.5-17.11 0-7.3.5-17.11.5-9.8 1.94-17.11L93.3-572.65q-14.26-10.13-17.76-26.11-3.5-15.98 5.63-30.67l65.92-118.7q8.56-14.13 24.54-19.48 15.98-5.35 31.67 1.22l87.13 40q12.61-10.18 30.79-20.48 18.17-10.3 33.78-15.17l15-95.57q2-16.83 14.41-26.96 12.42-10.13 28.68-10.13h133.82q16.26 0 28.68 10.13Q588-874.44 590-857.61l15 94.57q15.61 5.87 34.28 15.67 18.68 9.8 31.42 20.98l85.43-40q15.7-6.57 31.46-1.22 15.76 5.35 24.32 19.48l67.48 118.7q8.57 14.69 5.07 31.17-3.5 16.48-17.76 25.61l-80 56.43q1.43 8.31 2.21 18.11.79 9.81.79 18.11 0 8.3-.79 17.61-.78 9.3-2.21 17.61l80 57.43q14.26 9.13 17.76 25.61 3.5 16.48-5.07 31.17l-66.48 118.7q-8.56 14.7-24.54 19.76-15.98 5.07-31.67-1.5l-86.57-40q-13.17 10.74-30.85 21.55-17.67 10.8-34.28 15.67l-15 94.56q-2 16.27-14.41 26.11-12.42 9.85-28.68 9.85H413.09Zm27.43-79.22h78.39l14.57-111.43q33.56-8 63.91-25 30.35-17 54.35-42.7l106 46 34.91-64.65-92.87-67.87q4-17.56 6.78-34.63 2.79-17.06 2.79-34.63 0-17.57-2.29-34.63-2.28-17.07-7.28-34.63l93.44-67.87-35.48-64.65-105.44 46q-23-27.13-53.13-45.48-30.13-18.35-65.69-22.78l-14-110.87h-78.96l-13.43 110.87q-35.13 6.43-65.76 24.28-30.63 17.85-54.2 43.98l-104.87-46-35.48 64.65 92.31 67.3q-4 17.57-6.79 34.92-2.78 17.34-2.78 34.91 0 17.57 2.78 35.2 2.79 17.63 6.79 34.63l-92.31 67.3 35.48 64.65 104.87-46q24.57 25.13 55.2 42.7 30.63 17.56 64.76 25.56l13.43 110.87ZM478.87-350q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38ZM480-480Z',
+  help: 'M512.7-259.72q12.69-12.73 12.69-30.19 0-17.47-12.72-29.8-12.73-12.33-30.12-12.33-17.4 0-29.8 12.36-12.4 12.36-12.4 29.82 0 17.47 12.43 30.16Q465.21-247 482.6-247q17.4 0 30.1-12.72ZM480.34-65.87q-86.2 0-161.5-32.39-75.3-32.4-131.74-88.84-56.44-56.44-88.84-131.73-32.39-75.3-32.39-161.59t32.39-161.67q32.4-75.37 88.75-131.34t131.69-88.62q75.34-32.65 161.67-32.65 86.34 0 161.78 32.61 75.45 32.6 131.37 88.5 55.93 55.89 88.55 131.45 32.63 75.56 32.63 161.87 0 86.29-32.65 161.58t-88.62 131.48q-55.97 56.18-131.42 88.76-75.46 32.58-161.67 32.58Zm.16-79.22q139.24 0 236.83-97.73 97.58-97.73 97.58-237.68 0-139.24-97.4-236.83-97.4-97.58-237.79-97.58-139.02 0-236.83 97.4-97.8 97.4-97.8 237.79 0 139.02 97.73 236.83 97.73 97.8 237.68 97.8ZM480-480Zm1.65-170.96q26.79 0 47.27 16.77 20.47 16.76 20.47 42.26 0 24.1-14.23 42.31-14.24 18.22-32.25 33.1-23 19.56-40.28 43.34-17.28 23.78-17.28 52.79 0 12.44 9.58 19.91 9.59 7.48 22.37 7.48 13.7 0 22.99-9.13t13.23-22.26q3.57-19.31 15.13-34.91 11.56-15.6 27.71-28.22 24.21-19.65 39.64-47.28 15.43-27.63 15.43-58.42 0-51.08-36.93-86-36.93-34.91-87.63-34.91-37.68 0-71.4 15.85-33.73 15.85-56.43 45.98-7.56 11.13-6.81 24.31.74 13.17 11.48 21.34 13.11 8.56 27.32 5.28 14.21-3.28 23.49-15.41 11.62-15.64 29.29-24.91t37.84-9.27Z',
+  back5: 'M523.7-303.78H404.43q-11.56 0-19.13-7.57-7.56-7.56-7.56-18.85 0-11.28 7.85-18.84 7.84-7.57 18.84-7.57h99.18v-55.43h-99.18q-11 0-18.84-7.85-7.85-7.85-7.85-18.85v-104.87q0-11.56 7.85-18.35 7.84-6.78 18.84-6.78h128.14q10 0 17.56 6.78 7.57 6.79 7.57 18.35 0 11.57-7.07 19.13-7.06 7.57-18.06 7.57h-99.74v56.43h99.74q11 0 18.06 7.07 7.07 7.06 7.07 18.06v97.57q0 14-10 24t-24 10ZM333.85-92.17q-68.33-29.13-119.31-80.11-50.98-50.98-80.11-119.02-29.13-68.05-29.13-146.44 0-16.96 11.33-28.28 11.33-11.33 28.28-11.33 16.96 0 28.29 11.33 11.32 11.32 11.32 28.28 0 123.31 86.37 209.11 86.37 85.8 209.11 85.8 122.74 0 209.11-86.08 86.37-86.09 86.37-208.83 0-123.3-83.87-209.11-83.87-85.8-207.18-85.8h-22l46.35 46.35q10.13 10.13 10.13 23.26t-10.13 23.26q-10.13 10.13-23.54 9.85-13.41-.29-23.54-10.42L355.56-746.48q-12.39-11.82-12.39-28.06t12.39-28.07L462.7-910.3q9.13-8.57 23.04-8.85 13.91-.29 23.04 8.85 9.13 9.13 8.85 23.32-.28 14.2-9.41 22.76l-51.79 51.78h23q78.4 0 146.72 29.14 68.33 29.13 119.31 80.1 50.98 50.98 80.11 119.03 29.13 68.04 29.13 146.15t-29.13 146.43q-29.13 68.33-80.11 119.31-50.98 50.98-119.31 80.11Q557.83-63.04 480-63.04q-77.83 0-146.15-29.13Z',
+  back30: 'M409.7-303.78H298.65q-11.57 0-19.13-7.74-7.56-7.74-7.56-18.97 0-11.22 7.93-18.67 7.93-7.45 18.76-7.45h99.96v-54.43h-62.23q-10.63 0-18.03-7-7.39-7-7.39-18 0-9.65 7.39-17.04 7.4-7.4 18.03-7.4h62.23v-55.43H297.52q-11.08 0-18.32-7.6-7.24-7.61-7.24-18.37 0-10.76 7.64-17.96 7.65-7.2 18.49-7.2h111.38q19.23 0 31.73 12.59 12.5 12.6 12.5 31.22v175.64q0 18.62-12.65 31.21-12.65 12.6-31.35 12.6Zm141.04 0q-18.7 0-31.35-12.57-12.65-12.57-12.65-31.15v-177.52q0-18.58 12.65-31.15t31.35-12.57h93.17q18.7 0 31.35 12.57 12.65 12.57 12.65 31.15v177.52q0 18.58-12.65 31.15t-31.35 12.57h-93.17Zm11.09-52.83h71v-159.3h-71v159.3ZM333.85-92.17q-68.33-29.13-119.44-80.12-51.12-50.98-80.11-119.02-29-68.04-29-146.43 0-16.71 11.51-28.16 11.5-11.45 28.28-11.45t28.11 11.45q11.32 11.45 11.32 28.16 0 123.65 86.27 209.28t209.11 85.63q122.84 0 209.21-85.84t86.37-209.07q0-123.65-83.87-209.28t-207.18-85.63h-22l46.35 46.35q10.13 10.13 10.13 23.26t-9.74 23.26q-10.52 10.13-23.93 9.85-13.41-.29-23.49-10.36L355.56-746.48q-12.39-12.08-12.39-28.19t12.39-27.94L462.7-910.3q9.13-8.57 23.04-8.85 13.91-.29 23.39 8.85 8.78 9.13 8.5 23.32-.28 14.2-9.41 22.76l-51.79 51.78h23q78.3 0 146.67 29.14 68.38 29.13 119.36 80.1 50.98 50.98 80.11 119.12 29.13 68.13 29.13 146.15 0 78.02-29.01 146.28-29.01 68.27-80.14 119.42-51.13 51.15-119.25 80.17-68.12 29.02-146.12 29.02-78.01 0-146.33-29.13Z',
+  fwd5: 'M333.85-92.17q-68.33-29.13-119.31-80.11-50.98-50.98-80.11-119.31-29.13-68.32-29.13-146.43 0-78.11 29.13-146.15 29.13-68.05 80.11-119.03 50.98-50.97 119.31-80.1 68.32-29.14 146.72-29.14h23l-50.79-50.78q-9.13-8.56-9.41-22.76-.28-14.19 8.85-23.32 9.13-9.14 22.54-9.35 13.41-.22 22.54 8.35L605-802.61q11.83 11.83 11.83 28.07 0 16.24-11.83 28.06L498.3-640.35q-10.13 10.13-23.54 10.42-13.41.28-23.54-9.85-10.13-10.13-10.13-23.26t10.13-23.26l46.91-46.35h-22.56q-123.31 0-207.18 85.8-83.87 85.81-83.87 209.11 0 122.74 86.37 208.83 86.37 86.08 209.11 86.08 122.74 0 209.11-85.8 86.37-85.8 86.37-209.11 0-16.96 11.32-28.28 11.33-11.33 28.29-11.33 16.95 0 28.28 11.33 11.33 11.32 11.33 28.28 0 78.39-29.13 146.44-29.13 68.04-80.11 119.02-50.98 50.98-119.31 80.11Q557.83-63.04 480-63.04q-77.83 0-146.15-29.13ZM523.7-303.78H404.43q-11.56 0-19.13-7.57-7.56-7.56-7.56-18.85 0-11.28 7.85-18.84 7.84-7.57 18.84-7.57h99.18v-55.43h-99.18q-11 0-18.84-7.85-7.85-7.85-7.85-18.85v-104.87q0-11.56 7.85-18.35 7.84-6.78 18.84-6.78h128.14q10 0 17.56 6.78 7.57 6.79 7.57 18.35 0 11.57-7.07 19.13-7.06 7.57-18.06 7.57h-99.74v56.43h99.74q11 0 18.06 7.07 7.07 7.06 7.07 18.06v97.57q0 14-10 24t-24 10Z',
+  fwd30: 'M333.91-92.06q-68.27-29.02-119.42-80.17-51.15-51.15-80.17-119.3-29.02-68.15-29.02-146.32 0-78.17 29.13-146.27 29.13-68.1 80.11-119.08 50.98-50.97 119.36-80.1 68.37-29.14 146.67-29.14h23l-50.79-50.78q-9.13-8.56-9.41-22.76-.28-14.19 8.5-23.32 9.48-9.14 22.89-9.35 13.41-.22 22.54 8.35L605-802.61q11.83 12.08 11.83 28.19 0 16.12-11.83 27.94L498.3-640.29q-10.13 10.07-23.54 10.36-13.41.28-23.93-9.85-9.74-10.13-9.74-23.26t10.13-23.26l46.91-46.35h-22.56q-123.31 0-207.18 85.63t-83.87 209q0 123.38 86.27 209.29 86.27 85.9 209.11 85.9 122.84 0 209.21-85.63t86.37-209.28q0-16.71 11.5-28.16t28.28-11.45q16.78 0 28.11 11.45 11.33 11.45 11.33 28.16 0 78.39-29 146.43-28.99 68.04-80.11 119.02-51.11 50.99-119.25 80.12-68.13 29.13-146.15 29.13-78.02 0-146.28-29.02Zm75.79-211.72H298.65q-11.57 0-19.13-7.74-7.56-7.74-7.56-18.97 0-11.22 7.93-18.67 7.93-7.45 18.76-7.45h99.96v-54.43h-62.23q-10.63 0-18.03-7-7.39-7-7.39-18 0-9.65 7.39-17.04 7.4-7.4 18.03-7.4h62.23v-55.43H297.52q-11.08 0-18.32-7.6-7.24-7.61-7.24-18.37 0-10.76 7.64-17.96 7.65-7.2 18.49-7.2h111.38q19.23 0 31.73 12.59 12.5 12.6 12.5 31.22v175.64q0 18.62-12.65 31.21-12.65 12.6-31.35 12.6Zm141.04 0q-18.7 0-31.35-12.57-12.65-12.57-12.65-31.15v-177.52q0-18.58 12.65-31.15t31.35-12.57h93.17q18.7 0 31.35 12.57 12.65 12.57 12.65 31.15v177.52q0 18.58-12.65 31.15t-31.35 12.57h-93.17Zm11.09-52.83h71v-159.3h-71v159.3Z',
   play: 'M305.87-250.09v-465.82q0-18.53 11.87-29.35 11.86-10.83 27.5-10.83 5.24 0 10.72 1.28 5.47 1.29 11.1 4.38l366.51 234.52q8.97 6.13 13.75 14.39 4.77 8.26 4.77 18.52t-4.77 18.52q-4.78 8.26-13.75 14.39L367.06-215.57q-5.63 3.09-11.12 4.09-5.49 1-10.74 1-15.68 0-27.5-10.41-11.83-10.42-11.83-29.2Z',
   pause: 'M627.81-174q-32.84 0-56.22-23.44-23.37-23.43-23.37-56.34v-452.44q0-32.91 23.38-56.34Q594.99-786 627.83-786h55q32.83 0 56.11 23.44 23.28 23.43 23.28 56.34v452.44q0 32.91-23.29 56.34Q715.64-174 682.81-174h-55Zm-350.44 0q-32.84 0-56.21-23.44-23.38-23.43-23.38-56.34v-452.44q0-32.91 23.39-56.34Q244.55-786 277.39-786h55q32.84 0 56.12 23.44 23.27 23.43 23.27 56.34v452.44q0 32.91-23.28 56.34Q365.21-174 332.37-174h-55Z',
   next: 'M687.35-253.04v-453.92q0-16.95 11.32-28.28 11.33-11.33 28.29-11.33 16.95 0 28.28 11.33 11.33 11.33 11.33 28.28v453.92q0 16.95-11.33 28.28-11.33 11.33-28.28 11.33-16.96 0-28.29-11.33-11.32-11.33-11.32-28.28Zm-493.92-35.48v-382.96q0-17.96 11.83-28.78 11.83-10.83 27.78-10.83 6.13 0 11.83 2.07 5.69 2.06 10.83 5.63l275.43 190.48q9.26 6.13 13.39 14.89 4.13 8.76 4.13 18.02t-4.13 18.02q-4.13 8.76-13.39 14.89L255.7-256.61q-5.14 3.57-10.83 5.63-5.7 2.07-11.83 2.07-15.95 0-27.78-10.83-11.83-10.82-11.83-28.78Z',
@@ -181,11 +195,13 @@ function startPlayer(f, row, el) {
   player.keep = false;
   pickLook(state.settings[film ? 'filmLook' : 'songLook']);
   el.controls = false;
+  el.defaultPlaybackRate = el.playbackRate = player.rates[film ? 'film' : 'song'];
+  el.loop = film && playerSet('again') === 'on';
   const paint = () => { if (player.el === el) buildPlayer(); };
   el.addEventListener('play', playerState);
   el.addEventListener('pause', playerState);
   el.addEventListener('durationchange', () => { if (player.el === el) { playerMedia(); drawPlayer(); } });
-  el.addEventListener('timeupdate', () => { if (player.el === el && document.hidden) playerMedia(); });
+  el.addEventListener('timeupdate', () => { if (player.el !== el) return; if (document.hidden) playerMedia(); if (player.sleep && Date.now() >= player.sleep) fallAsleep(); });
   el.addEventListener('volumechange', playerState);
   el.addEventListener('ended', () => { if (player.el === el) songOver(); });
   if (film) {
@@ -259,12 +275,14 @@ function seedFrom(url, done, failed) {
 
 function leavePlayer() {
   if (!player.el) return;
+  if (!player.keep) setSleep(0);
   cancelAnimationFrame(player.frame);
   clearTimeout(player.idle);
   if (player.cover) URL.revokeObjectURL(player.cover);
   player.el = null;
   player.cover = '';
   document.documentElement.classList.remove('small-player');
+  player.tour = player.keep && guide.home === $('player') ? $('tl-guide') : null; // goes on with the next song
   $('player').hidden = true;
   $('player').innerHTML = '';
   $('preview-overlay').classList.remove('is-player', 'is-mini', 'is-film', 'is-idle', 'is-whole', 'fills', 'look-frame');
@@ -304,7 +322,7 @@ function songParts() {
   const group = `<div class="pl-group">${plBtn('prev', 'Previous song', off)}${plBtn('play', 'Play', 'class="pl-main"')}${plBtn('next', 'Next song', off)}</div>`;
   const steps = `<div class="pl-group">${plBtn('prev', 'Previous song', off)}${plBtn('next', 'Next song', off)}</div>`;
   const row = `<div class="pl-row">${plBtn('shuffle', 'Shuffle', 'aria-pressed="false"')}${plBtn('repeat', 'Repeat', 'aria-pressed="false"')}<button type="button" class="pl-file" data-act="${file ? 'file' : 'list'}">${escapeHtml(t(file || 'Up next'))}</button></div>`;
-  const top = `<div class="pl-top">${plBtn('small', 'Make it small')}<span class="pl-from" dir="auto">${escapeHtml(whoseFile())}</span>${plBtn('list', 'Up next')}</div>`;
+  const top = `<div class="pl-top">${plBtn('small', 'Make it small')}<span class="pl-from" dir="auto">${escapeHtml(whoseFile())}</span>${plBtn('list', 'Up next')}${plBtn('gear', 'Settings')}${plBtn('help', 'Show me how')}</div>`;
   const title = `<div class="pl-title" data-part="title" dir="auto">${escapeHtml(player.title)}</div>`;
   const artist = `<div class="pl-artist" dir="auto">${escapeHtml(player.artist || (player.f.size ? formatSize(player.f.size) : ''))}</div>`;
   return { cover, clipped, group, steps, row, top, title, artist };
@@ -319,18 +337,25 @@ const SONG_VIEWS = {
   loud: (p) => `${p.top}<div class="pl-huge" data-part="huge" dir="auto"></div><div class="pl-side">${p.artist}${p.clipped}</div><div class="pl-line">${plWave(40)}${plTimes}</div><div class="pl-group"><button type="button" class="pl-main pl-word" data-act="play"><span data-part="word"></span></button>${plBtn('next', 'Next song', songRows().length > 1 ? '' : 'disabled')}</div>${p.row}`,
 };
 
+// The number of seconds is in the picture.
+function skipBtn(act, name) {
+  const n = playerSet('skip');
+  const label = escapeHtml(t(name, { n }));
+  return `<button type="button" data-act="${act}" aria-label="${label}" title="${label}">${plIcon(act + (n === '10' ? '' : n))}</button>`;
+}
+
 function filmParts() {
   const file = fileButton();
   const whole = player.whole ? 'Leave the whole screen' : 'Whole screen';
   const size = player.f.size ? formatSize(player.f.size) : '';
   const from = whoseFile();
   return {
-    top: `<div class="pl-top">${player.whole ? '' : plBtn('small', 'Make it small')}${plBtn('mute', 'Sound')}<span class="pl-from" dir="auto">${escapeHtml(from)}</span>${player.whole ? '' : plBtn('look', 'Look')}${plBtn('fill', 'Fill the screen', 'aria-pressed="false"')}${(player.whole ? plBtn('whole', whole).replace(PLAYER_ICONS.whole, PLAYER_ICONS.unwhole) : plBtn('whole', whole))}</div>`,
+    top: `<div class="pl-top">${player.whole ? '' : plBtn('small', 'Make it small')}${plBtn('mute', 'Sound')}<span class="pl-from" dir="auto">${escapeHtml(from)}</span>${player.whole ? '' : plBtn('gear', 'Settings') + plBtn('help', 'Show me how')}${plBtn('fill', 'Fill the screen', 'aria-pressed="false"')}${(player.whole ? plBtn('whole', whole).replace(PLAYER_ICONS.whole, PLAYER_ICONS.unwhole) : plBtn('whole', whole))}</div>`,
     title: `<div class="pl-title" data-part="title" dir="auto">${escapeHtml(player.title)}</div>`,
     about: `<div class="pl-artist" dir="auto">${escapeHtml([size, from].filter(Boolean).join(' \u00b7 '))}</div>`,
-    back: plBtn('back', 'Back 10 seconds'),
+    back: skipBtn('back', 'Back {n} seconds'),
     play: plBtn('play', 'Play', 'class="pl-main"'),
-    fwd: plBtn('fwd', 'Forward 10 seconds'),
+    fwd: skipBtn('fwd', 'Forward {n} seconds'),
     file: file ? `<button type="button" class="pl-file" data-act="file" aria-label="${escapeHtml(t(file))}" title="${escapeHtml(t(file))}">${plIcon('down')}</button>` : '',
   };
 }
@@ -351,7 +376,7 @@ function paintPlayer() {
   const { film, seed } = player;
   const look = shownLook();
   const kind = film ? (look === 'frame' ? 'light' : 'dark') : look === 'loud' ? 'loud' : look === 'poster' || look === 'vinyl' ? 'light' : 'dark';
-  playerColors(seed && !seed.weak ? seed : accentSeed(), kind).forEach((c, i) => $('preview-overlay').style.setProperty('--pl-' + 'bnpostu'[i], c));
+  playerColors(seed && !seed.weak && playerSet('colors') === 'picture' ? seed : accentSeed(), kind).forEach((c, i) => $('preview-overlay').style.setProperty('--pl-' + 'bnpostu'[i], c));
 }
 
 const shownLook = () => (player.film && player.whole ? 'cinema' : player.flat && !player.film ? 'picture' : player.look);
@@ -361,6 +386,8 @@ function buildPlayer() {
   const box = $('player');
   player.flat = isFlat();
   const look = shownLook();
+  const tour = box.querySelector('.tl-guide') || player.tour;
+  player.tour = null;
   const had = box.contains(document.activeElement) ? document.activeElement.dataset.act || document.activeElement.dataset.part : '';
   paintPlayer();
   box.className = `player is-${film ? 'film' : 'song'} look-${look}`;
@@ -377,6 +404,7 @@ function buildPlayer() {
     const behind = !film && look === 'picture' ? `<div class="pl-behind"><img alt="" src="${escapeHtml(player.cover || drawnCover(player.art))}"></div>` : '';
     box.innerHTML = `${behind}<div class="pl-stage" dir="ltr">${view}</div>`;
   }
+  if (tour && !mini) box.append(tour);
   player.parts = {};
   for (const x of box.querySelectorAll('[data-part]')) (player.parts[x.dataset.part] = player.parts[x.dataset.part] || []).push(x);
   fitPlayer();
@@ -411,6 +439,7 @@ function fitPlayer() {
   stage.classList.toggle('is-column', !player.film && !player.flat && w / z > 440);
   stage.classList.toggle('is-flat', !player.film && player.flat);
   fitWords();
+  if ($('tl-guide') && guide.home === box) { const [part] = guide.steps[guide.at]; const el = [...box.querySelectorAll(part)].find((x) => x.getClientRects().length); if (el) placeGuide(el); }
   for (const svg of player.parts.wave || []) {
     const width = svg.parentElement.clientWidth;
     svg.setAttribute('viewBox', `0 0 ${width} ${svg.parentElement.clientHeight}`);
@@ -497,10 +526,11 @@ function playerState() {
 function wakePlayer() {
   clearTimeout(player.idle);
   $('preview-overlay').classList.remove('is-idle');
-  if (!player.film || player.mini || !playing()) return;
+  const wait = Number(playerSet('hide')) * 1000;
+  if (!player.film || player.mini || !playing() || !wait) return;
   player.idle = setTimeout(() => {
-    if (playing() && !player.drag && !$('player').querySelector('.pl-sheet') && !player.held && !$('player').matches(':has(:focus-visible)')) $('preview-overlay').classList.add('is-idle');
-  }, PLAYER_IDLE_MS);
+    if (playing() && !player.drag && !$('player').querySelector('.pl-sheet, .tl-guide') && !player.held && !$('player').matches(':has(:focus-visible)')) $('preview-overlay').classList.add('is-idle');
+  }, wait);
 }
 
 function playerFrame(now) {
@@ -687,18 +717,26 @@ function songOver() {
   playerState();
 }
 
-// For a song also what comes after it, for a video only its looks.
-function showUpNext() {
-  const { film } = player;
-  const key = film ? 'filmLook' : 'songLook';
+/* THE SHEET at the bottom: what comes next, or the settings */
+
+function openPlayerSheet(kind, name, body) {
   const old = $('player').querySelector('.pl-sheet');
-  if (old) { old.remove(); return; }
+  if (old) old.remove();
+  if (old && old.dataset.kind === kind) return null;
   const sheet = document.createElement('div');
   sheet.className = 'pl-sheet';
+  sheet.dataset.kind = kind;
   sheet.dir = isRtl() ? 'rtl' : 'ltr';
-  sheet.innerHTML = `<div class="pl-sheet-head"><b>${escapeHtml(t(film ? 'Look' : 'Up next'))}</b>${plBtn('list', 'Close').replace(PLAYER_ICONS.list, PLAYER_ICONS.close)}</div>${film ? '' : `<div class="pl-songs"></div><b>${escapeHtml(t('Look'))}</b>`}<div class="pl-looks"></div>`;
-  const rows = songRows();
-  if (!film) sheet.querySelector('.pl-songs').append(...rows.map((row) => {
+  sheet.innerHTML = `<div class="pl-sheet-head"><b>${escapeHtml(t(name))}</b>${plBtn(kind, 'Close').replace(PLAYER_ICONS[kind], PLAYER_ICONS.close)}</div>${body}`;
+  $('player').querySelector('.pl-stage').appendChild(sheet);
+  sheet.querySelector('button').focus({ preventScroll: true });
+  return sheet;
+}
+
+function showUpNext() {
+  const sheet = openPlayerSheet('list', 'Up next', '<div class="pl-songs"></div>');
+  if (!sheet) return;
+  sheet.querySelector('.pl-songs').append(...songRows().map((row) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dir = 'auto';
@@ -707,20 +745,106 @@ function showUpNext() {
     btn.onclick = () => playRow(row);
     return btn;
   }));
-  sheet.querySelector('.pl-looks').append(...Object.entries({ ...(film ? FILM_LOOKS : SONG_LOOKS), surprise: 'Surprise me' }).map(([id, name]) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = t(name);
-    btn.setAttribute('aria-pressed', state.settings[key] === id);
-    btn.onclick = () => {
-      onPlayerLook(key, id);
-      pickLook(id);
-      buildPlayer();
-    };
-    return btn;
-  }));
-  $('player').querySelector('.pl-stage').appendChild(sheet);
-  sheet.querySelector('button').focus({ preventScroll: true });
+}
+
+function playerSet(key) {
+  const value = (state.settings.player || {})[key];
+  const { list, was } = PLAYER_SETS[key];
+  return list().some(([x]) => x === value) ? value : was;
+}
+
+function showPlayerSets() {
+  const { film, el } = player;
+  const sheet = openPlayerSheet('gear', 'Settings', '');
+  if (!sheet) return;
+  const kind = film ? 'film' : 'song';
+  // One row of choices. `pick` gets the one that was tapped.
+  const row = (name, list, now, pick) => {
+    const title = document.createElement('b');
+    title.textContent = t(name);
+    const box = document.createElement('div');
+    box.className = 'pl-looks';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', t(name));
+    box.append(...list.map(([value, label]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = t(label);
+      btn.dataset.value = value;
+      btn.setAttribute('aria-pressed', value === now);
+      btn.onclick = () => {
+        for (const x of box.children) x.setAttribute('aria-pressed', x === btn);
+        pick(value, title);
+      };
+      return btn;
+    }));
+    sheet.append(title, box);
+    return title;
+  };
+  const look = kind + 'Look';
+  row('Look', Object.entries({ ...(film ? FILM_LOOKS : SONG_LOOKS), surprise: 'Surprise me' }), state.settings[look], (id) => { onPlayerLook(look, id); pickLook(id); buildPlayer(); });
+  row('Speed', PLAYER_SPEEDS.map((x) => [x, x + '\u00d7']), player.rates[kind], (x) => { player.rates[kind] = x; el.playbackRate = x; playerMedia(); });
+  if (!film) {
+    const left = player.sleep ? Math.max(1, Math.ceil((player.sleep - Date.now()) / 60000)) : 0;
+    const title = row('Sleep timer', SLEEP_MINUTES.map((x) => [x, x ? x + ' min' : 'Off']), player.sleep ? player.sleepFor : 0, (x, head) => {
+      setSleep(x);
+      head.textContent = t('Sleep timer');
+      if (x) toast(t('It stops playing in {n} minutes', { n: x }));
+    });
+    if (left) title.textContent += ` \u00b7 ${left} min`;
+  }
+  for (const key of film ? ['colors', 'skip', 'hide', 'again'] : ['colors']) {
+    const { name, list } = PLAYER_SETS[key];
+    row(name, list(film), playerSet(key), (value) => {
+      state.settings.player = { ...state.settings.player, [key]: value };
+      saveSettings();
+      if (key === 'colors') paintPlayer();
+      if (key === 'again') el.loop = value === 'on';
+      if (key === 'skip') for (const [act, label] of [['back', 'Back {n} seconds'], ['fwd', 'Forward {n} seconds']]) for (const btn of $('player').querySelectorAll(`[data-act="${act}"]`)) btn.outerHTML = skipBtn(act, label);
+    });
+  }
+}
+
+// Stops the music after some minutes, also when the next song has started by then.
+function setSleep(minutes) {
+  clearTimeout(player.sleepTimer);
+  player.sleepFor = minutes;
+  player.sleep = minutes ? Date.now() + minutes * 60000 : 0;
+  if (minutes) player.sleepTimer = setTimeout(fallAsleep, minutes * 60000);
+}
+
+// It gets quiet slowly.
+function fallAsleep() {
+  setSleep(0);
+  const { el } = player;
+  if (!el || el.paused) return;
+  const was = el.volume;
+  const from = Date.now();
+  const timer = setInterval(() => {
+    const share = (Date.now() - from) / 4000;
+    if (share < 1 && !el.paused && player.el === el) { el.volume = was * (1 - share); return; }
+    clearInterval(timer);
+    el.pause();
+    el.volume = was;
+  }, 100);
+}
+
+function showPlayerGuide() {
+  const sheet = $('player').querySelector('.pl-sheet');
+  if (sheet) sheet.remove();
+  const steps = [
+    ['[data-act="play"]', 'Play or pause here.'],
+    ['.pl-wave, .pl-ring, .pl-strip', 'Slide here to jump to another part.'],
+    ...(player.film
+      ? [['[data-act="back"]', 'Jump back or forward a few seconds.'], ['[data-act="fill"]', 'Fill the screen, or see the whole picture.'], ['[data-act="whole"]', 'Watch on the whole screen. Tap the picture to show or hide the buttons.']]
+      : [['[data-act="next"]:enabled', 'Go to the next song.'], ['[data-act="list"]', 'See which songs come next, and pick one.']]),
+    ['[data-act="small"]', 'Make it small. It plays on while you look around.'],
+    ['[data-act="gear"]', 'Choose a look, the speed and more here.'],
+  ];
+  // Not every look has every button.
+  guide.steps = steps.filter(([part]) => [...$('player').querySelectorAll(part)].some((x) => x.getClientRects().length));
+  wakePlayer();
+  showGuide($('player'));
 }
 
 /* TOUCHING IT */
@@ -757,7 +881,7 @@ function makeSmall(small) {
 function onPlayerClick(e) {
   const btn = e.target.closest('[data-act]');
   if (!btn) {
-    if (e.target.closest('.pl-sheet')) return;
+    if (e.target.closest('.pl-sheet, .tl-guide')) return;
     const sheet = $('player').querySelector('.pl-sheet');
     if (sheet) { sheet.remove(); return; }
     if (player.film && !player.mini && !e.target.closest('input, .pl-ring, .pl-panel, .pl-notch')) {
@@ -768,7 +892,7 @@ function onPlayerClick(e) {
   const { el } = player;
   const acts = {
     play: togglePlay, prev: () => { if (el.currentTime > 4) seekTo(0); else stepSong(-1); }, next: () => stepSong(1),
-    back: () => seekBy(-10), fwd: () => seekBy(10), small: () => makeSmall(true), big: () => makeSmall(false), close: closePreview, list: showUpNext, look: showUpNext, whole: wholeScreen,
+    back: () => seekBy(-Number(playerSet('skip'))), fwd: () => seekBy(Number(playerSet('skip'))), small: () => makeSmall(true), big: () => makeSmall(false), close: closePreview, list: showUpNext, gear: showPlayerSets, help: showPlayerGuide, 'guide-next': stepGuide, 'guide-end': endGuide, whole: wholeScreen,
     shuffle: () => { player.shuffle = !player.shuffle; playerState(); }, repeat: () => { player.repeat = !player.repeat; playerState(); },
     fill: () => { player.fill = !filmFills(); fitFilm(); }, mute: () => { el.muted = !el.muted; if (!el.volume) el.volume = 1; },
     file: () => { Main.onSaveFile(player.uid); },
@@ -835,11 +959,11 @@ function onPlayerKey(e) {
   const onButton = at && at.tagName === 'BUTTON' && $('player').contains(at) && at.matches(':focus-visible');
   const louder = (by) => { el.muted = false; el.volume = Math.min(1, Math.max(0, Math.round((el.volume + by) * 10) / 10)); };
   const keys = {
-    Escape: () => { const sheet = $('player').querySelector('.pl-sheet'); if (sheet) sheet.remove(); else closePreview(); },
+    Escape: () => { if ($('tl-guide')) { endGuide(); return; } const sheet = $('player').querySelector('.pl-sheet'); if (sheet) sheet.remove(); else closePreview(); },
     ' ': togglePlay, k: togglePlay, ArrowLeft: () => seekBy(-5), ArrowRight: () => seekBy(5), ArrowUp: () => louder(0.1), ArrowDown: () => louder(-0.1),
     m: () => { el.muted = !el.muted; }, f: () => { if (player.film) wholeScreen(); }, n: () => { if (!player.film) stepSong(1); }, p: () => { if (!player.film) stepSong(-1); },
   };
-  if (onButton && (e.key === ' ' || e.key === 'Enter')) return true; // presses that button
+  if ((onButton || $('tl-guide')) && (e.key === ' ' || e.key === 'Enter')) return true; // presses that button
   const act = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!act) return true;
   act();

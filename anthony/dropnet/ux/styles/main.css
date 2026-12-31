@@ -3664,9 +3664,14 @@ html[data-motion="full"] #preview-overlay.is-film { transition: opacity 0.2s eas
 .look-loud .pl-group { bottom: 78px; height: 96px; left: 14px; right: 14px; }
 .look-loud .pl-group .pl-word { flex-grow: 3; }
 .pl-word span { font-size: 44px; }
-.pl-sheet { background: var(--pl-s); border-radius: 36px; bottom: max(12px, env(safe-area-inset-bottom)); box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 10px; left: 12px; max-height: calc(100% - 90px); padding: 18px; right: 12px; z-index: 5; }
+.pl-sheet { background: var(--pl-s); border-radius: 36px; bottom: max(12px, env(safe-area-inset-bottom)); box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 10px; left: 12px; max-height: calc(100% - 90px); overflow: auto; overscroll-behavior: contain; padding: 18px; scrollbar-width: none; right: 12px; z-index: 5; }
 .is-roomy .pl-sheet { left: auto; width: 380px; }
 .pl-sheet b { font-size: 18px; font-weight: 800; }
+.pl-sheet[data-kind="gear"] { gap: 7px; padding: 14px 16px 16px; }
+.pl-sheet[data-kind="gear"] > b { font-size: 14px; }
+.pl-sheet[data-kind="gear"] .pl-looks button { height: 40px; padding: 0 10px; }
+.pl-sheet > * { flex: none; }
+.pl-sheet > .pl-songs { flex: 0 1 auto; }
 .pl-sheet-head { align-items: center; display: flex; justify-content: space-between; }
 .pl-sheet-head button { background: var(--pl-b); border-radius: 22px; height: 44px; width: 44px; }
 .pl-songs { display: grid; gap: 4px; min-height: 52px; overflow: auto; }
@@ -3678,6 +3683,7 @@ html[data-motion="full"] #preview-overlay.is-film { transition: opacity 0.2s eas
 
 /* Videos */
 .is-film > .pl-stage > :not(.pl-shade) { transition: opacity 0.35s; }
+.pl-top button { width: 46px; }
 .is-film .pl-top { top: max(14px, env(safe-area-inset-top)); }
 .is-film .pl-from { background: var(--pl-b); border-radius: 22px; flex: 0 1 auto; margin: 0 auto; padding: 11px 16px; }
 .is-film .pl-stage:not(.is-roomy) .pl-from { display: none; }
@@ -4045,15 +4051,18 @@ html[data-motion="reduced"] :is(.tl-panel, .tl-sheet) { animation: none; }
 .tl-switch i::after { background: var(--tl-n); border-radius: 50%; content: ''; height: 16px; inset-inline-start: 8px; position: absolute; top: 8px; transition: 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); width: 16px; }
 .tl-switch[aria-checked="true"] i { background: var(--tl-p); box-shadow: none; }
 .tl-switch[aria-checked="true"] i::after { background: var(--tl-o); height: 24px; inset-inline-start: 26px; top: 4px; width: 24px; }
+.player { --tl-o: var(--pl-o); --tl-p: var(--pl-p); --tl-t: var(--pl-t); }
+.player .tl-guide { z-index: 9; }
 .tl-guide { inset: 0; overflow: hidden; position: absolute; z-index: 4; }
 .tl-guide > i { border-radius: 32px; box-shadow: 0 0 0 4px var(--tl-t), 0 0 0 3000px rgba(0, 0, 0, 0.62); position: absolute; transition: all 0.4s cubic-bezier(0.2, 1.1, 0.4, 1); }
 html[data-motion="reduced"] .tl-guide > i { transition: none; }
 .tl-say { background: var(--tl-p); border-radius: 30px; box-sizing: border-box; color: var(--tl-o); left: 50%; max-width: 420px; padding: 18px 16px 14px 20px; position: absolute; transform: translateX(-50%); width: calc(100% - 32px); }
 .tl-say p { font: 700 19px/1.3 'Player Text', system-ui, sans-serif; margin: 0 0 14px; }
+.tl-say span { white-space: nowrap; }
 .tl-say div { align-items: center; display: flex; gap: 8px; justify-content: space-between; }
-.tool .tl-say button { background: none; border-radius: 23px; height: 46px; padding: 0 16px; }
-.tool .tl-say .is-next { background: var(--tl-o); color: var(--tl-p); padding: 0 26px; }
-.tool .tl-say button:focus-visible { outline-color: var(--tl-o); }
+.tl-guide .tl-say button { background: none; border-radius: 23px; font-weight: 700; height: 46px; padding: 0 12px; }
+.tl-guide .tl-say .is-next { background: var(--tl-o); color: var(--tl-p); padding: 0 26px; }
+.tl-guide .tl-say button:focus-visible { outline-color: var(--tl-o); }
 
 /* Wide windows and phones on their side: the tools stand beside the file. */
 @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {

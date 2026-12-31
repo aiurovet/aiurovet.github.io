@@ -170,14 +170,20 @@ function onToolSetting(btn) {
 
 /* THE TOUR OF A TOOL: points at the real buttons, one after the other. */
 
-const guide = { steps: [], at: 0 };
+const guide = { home: null, steps: [], at: 0 };
 
 function startGuide() {
   closePanel();
   if (document.activeElement && $('tool').contains(document.activeElement)) document.activeElement.blur();
   guide.steps = [...tool.on.tour, ['[data-act="undo"]', 'Went wrong? This takes back the last step.'], ['.tl-main-btn', 'Tap Save when you are ready.'], ['[data-act="gear"]', 'This tool has its own settings here.']];
+  showGuide($('tool'));
+}
+
+// `home` is what the buttons are in, and what gets dark.
+function showGuide(home) {
+  guide.home = home;
   guide.at = -1;
-  $('tool').insertAdjacentHTML('beforeend', `<div class="tl-guide" id="tl-guide"><i></i><div class="tl-say" role="group" aria-live="polite"><p></p><div><button type="button" data-act="guide-end">${escapeHtml(t('Skip'))}</button><span></span><button type="button" class="is-next" data-act="guide-next"></button></div></div></div>`);
+  home.insertAdjacentHTML('beforeend', `<div class="tl-guide" id="tl-guide"><i></i><div class="tl-say" role="group" aria-live="polite"><p></p><div><button type="button" data-act="guide-end">${escapeHtml(t('Skip'))}</button><span></span><button type="button" class="is-next" data-act="guide-next"></button></div></div></div>`);
   stepGuide();
 }
 
@@ -189,8 +195,8 @@ function stepGuide() {
     const step = guide.steps[guide.at];
     if (!step) { endGuide(); return; }
     if (step[2]) { step[2](); syncTool(); }
-    el = $('tool').querySelector(step[0]);
-  } while (!el || !el.getClientRects().length);
+    el = [...guide.home.querySelectorAll(step[0])].find((x) => x.getClientRects().length);
+  } while (!el);
   el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   placeGuide(el);
   const box = $('tl-guide');
@@ -202,7 +208,7 @@ function stepGuide() {
 }
 
 function placeGuide(el) {
-  const all = $('tool').getBoundingClientRect();
+  const all = guide.home.getBoundingClientRect();
   const r = el.getBoundingClientRect();
   const top = Math.max(4, r.top - all.top - 5);
   const end = Math.min(all.height - 4, r.bottom - all.top + 5);
@@ -220,7 +226,7 @@ function placeGuide(el) {
 function endGuide() {
   if (!$('tl-guide')) return;
   $('tl-guide').remove();
-  $('tool').querySelector('[data-act="help"]').focus({ preventScroll: true });
+  guide.home.querySelector('[data-act="help"]').focus({ preventScroll: true });
 }
 
 /* THE KEYBOARD OF A PHONE: only the words, a row of keys and Done stay on the screen. */

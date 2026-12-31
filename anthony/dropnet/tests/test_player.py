@@ -69,9 +69,51 @@ def main():
         ok('repeat starts again with the first', True)
         act(h, 'list')
         ok('up next shows the songs only', h.locator('.pl-songs button').count() == 3)
+        act(h, 'gear')
         h.locator('.pl-looks button', has_text='Vinyl').click()
         ok('another look from there is kept', h.evaluate("player.look === 'vinyl' && JSON.parse(localStorage.getItem(SETTINGS_KEY)).songLook === 'vinyl'"))
         h.screenshot(path=WORK + '/player.png')
+        pick = lambda g, value: g.locator(f'.pl-sheet .pl-looks [data-value="{value}"]').first.click()
+        act(h, 'gear')
+        pick(h, 1.5)
+        pick(h, 'accent')
+        ok('settings: speed, and the accent color', h.evaluate("player.el.playbackRate === 1.5 && state.settings.player.colors === 'accent'"))
+        pick(h, 15)
+        ok('  sleep timer', h.evaluate('Math.round((player.sleep - Date.now()) / 60000)') == 15)
+        act(h, 'gear')
+        ok('  closes with its own button', h.locator('.pl-sheet').count() == 0)
+        if h.evaluate('player.el.paused'):
+            act(h, 'play')
+        act(h, 'next')
+        h.wait_for_function('player.el && !player.el.paused')
+        ok('  the next song keeps both', h.evaluate('player.el.playbackRate === 1.5 && player.sleep > 0'))
+        h.evaluate('player.el.playbackRate = 0.5; player.sleep = Date.now()')
+        h.wait_for_function('player.el.paused', timeout=9000)
+        ok('  then it falls asleep, and is as loud as before', h.evaluate('player.el.volume === 1 && !player.sleep && !player.el.ended'))
+        h.evaluate("state.settings.player = {}; player.rates.song = 1; player.el.playbackRate = 1")
+        act(h, 'play')
+
+        def tour(g):
+            act(g, 'help')
+            seen, good = 0, True
+            while g.locator('#tl-guide').count() and seen < 12:
+                g.wait_for_timeout(450)
+                seen += 1
+                good = good and g.evaluate("(() => { const r = document.querySelector('.tl-say').getBoundingClientRect(), i = document.querySelector('.tl-guide > i').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && i.width > 20 && i.height > 20; })()")
+                g.locator('[data-act="guide-next"]').click()
+            return seen if good else 0
+
+        seen = []
+        for look in h.evaluate('Object.keys(SONG_LOOKS)'):
+            h.evaluate('(l) => { player.look = l; buildPlayer(); }', look)
+            seen.append(tour(h))
+        ok(f'the tour, in every look {seen}', min(seen) >= 6)
+        act(h, 'help')
+        h.evaluate('stepSong(1)')
+        h.wait_for_timeout(500)
+        ok('  it stays when the next song starts', h.locator('#tl-guide').count() == 1)
+        h.locator('[data-act="guide-end"]').click()
+        h.evaluate("player.look = 'vinyl'; buildPlayer()")
         act(h, 'small')
         was = h.evaluate('player.el.currentTime')
         h.wait_for_timeout(700)
@@ -106,14 +148,14 @@ def main():
             ok(f'six video looks fit {size[0]} x {size[1]} {bad}', not bad)
         r.set_viewport_size({'width': 400, 'height': 860})
         r.evaluate("player.look = 'tall'; buildPlayer()")
-        act(r, 'look')
+        act(r, 'gear')
         r.locator('.pl-looks button', has_text='Frame').click()
         ok('another look from inside the video, and it plays on', r.evaluate("player.look === 'frame' && state.settings.filmLook === 'frame' && !player.el.ended && !$('player').querySelector('.pl-sheet')"))
-        act(r, 'look')
+        act(r, 'gear')
         r.locator('.pl-looks button', has_text='Tall').click()
         seen = []
         for _ in range(4):
-            act(r, 'look')
+            act(r, 'gear')
             r.locator('.pl-looks button', has_text='Surprise me').click()
             seen.append(r.evaluate('player.look'))
         ok(f'surprise me changes the look each time {seen}', all(a != b for a, b in zip(['tall'] + seen, seen)))
@@ -156,6 +198,20 @@ def main():
         at = r.evaluate('player.el.currentTime')
         act(r, 'fwd')
         ok('  10 seconds on', r.evaluate('player.el.currentTime') > at + 9)
+        act(r, 'gear')
+        for value in ('5', '0', 'on'):
+            pick(r, value)
+        act(r, 'gear')
+        r.evaluate('seekTo(0)')
+        act(r, 'fwd')
+        ok('settings of a video: skips 5 seconds, buttons stay, starts again', 4.5 < r.evaluate('player.el.currentTime') < 7.5 and r.evaluate("player.el.loop && playerSet('hide') === '0'"))
+        r.wait_for_timeout(3600)
+        ok('  they do stay', not r.evaluate("$('preview-overlay').classList.contains('is-idle')"))
+        seen = []
+        for look in r.evaluate('Object.keys(FILM_LOOKS)'):
+            r.evaluate('(l) => { player.look = l; buildPlayer(); }', look)
+            seen.append(tour(r))
+        ok(f'the tour of a video, in every look {seen}', min(seen) >= 6)
         act(r, 'small')
         b = r.locator('#preview-body video').bounding_box()
         ok('small video in the corner', b['width'] < 260 and b['x'] > 100)
