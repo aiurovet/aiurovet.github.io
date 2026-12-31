@@ -897,5 +897,7 @@ I18N_DICT["ar"] = {
  "Take back your last line": "التراجع عن آخر خط لك",
  "In the chat": "في الدردشة",
  "Reply, react or copy": "الرد أو التفاعل أو النسخ",
- "Right-click a message": "النقر بالزر الأيمن على رسالة"
+ "Right-click a message": "النقر بالزر الأيمن على رسالة",
+ "Folder ready, {n}% smaller": "المجلد جاهز، أصغر بنسبة {n}%",
+ "Download started, {n}% smaller": "بدأ التنزيل، أصغر بنسبة {n}%"
 };

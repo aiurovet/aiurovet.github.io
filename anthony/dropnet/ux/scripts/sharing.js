@@ -431,9 +431,11 @@ async function finishZip() {
   }
   if (!items.length) return;
   try {
-    const url = URL.createObjectURL(await makeZip(items));
+    const blob = await makeZip(items, t('Preparing ZIP…'));
+    const n = zipSaved(items, blob);
+    const url = URL.createObjectURL(blob);
     triggerDownload(url, 'DropNet files.zip');
-    toast(t('Download started'));
+    toast(n ? t('Download started, {n}% smaller', { n }) : t('Download started'));
     setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
   } catch (err) {
     toast(t('Something went wrong - try again'));

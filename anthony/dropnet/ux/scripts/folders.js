@@ -3,7 +3,7 @@
   All rights reserved under MIT license (see LICENSE file)
 */
 
-// Sender: text, paste, folders, ZIP and Android share.
+// Sender: text, paste, folders and Android share.
 
 'use strict';
 
@@ -96,70 +96,13 @@ async function addFolder(name, items) {
   }
   toast(t('Preparing folder…'));
   try {
-    const blob = await makeZip(items);
+    const blob = await makeZip(items, t('Preparing folder…'));
     Main.onFilesChosen([new File([blob], name + '.zip', { type: 'application/zip' })]);
+    const n = zipSaved(items, blob);
+    if (n) toast(t('Folder ready, {n}% smaller', { n }));
   } catch (err) {
     toast(t('Something went wrong - try again'));
   }
-}
-
-let crcTable = null;
-
-function crc32(crc, bytes) {
-  if (!crcTable) {
-    crcTable = new Uint32Array(256);
-    for (let n = 0; n < 256; n++) {
-      let c = n;
-      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
-      crcTable[n] = c >>> 0;
-    }
-  }
-  let c = crc;
-  for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
-  return c;
-}
-
-// Uncompressed ZIP. File contents are referenced, not copied, so big folders stay on disk.
-async function makeZip(items) {
-  const parts = [];
-  const central = [];
-  let offset = 0;
-  for (const { path, file } of items) {
-    let crc = 0xFFFFFFFF;
-    for (let pos = 0; pos < file.size; pos += DISK_BATCH) {
-      crc = crc32(crc, new Uint8Array(await file.slice(pos, pos + DISK_BATCH).arrayBuffer()));
-    }
-    crc = (crc ^ 0xFFFFFFFF) >>> 0;
-    const nameBytes = new TextEncoder().encode(path);
-    const d = new Date(file.lastModified || Date.now());
-    const year = Math.min(Math.max(d.getFullYear(), 1980), 2107);
-    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
-    const date = ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
-    const header = (isCentral) => {
-      const v = new DataView(new ArrayBuffer(isCentral ? 46 : 30));
-      let p = 0;
-      const u16 = (x) => { v.setUint16(p, x, true); p += 2; };
-      const u32 = (x) => { v.setUint32(p, x, true); p += 4; };
-      u32(isCentral ? 0x02014b50 : 0x04034b50);
-      if (isCentral) u16(20);
-      u16(20); u16(0x0800); u16(0); u16(time); u16(date);
-      u32(crc); u32(file.size); u32(file.size);
-      u16(nameBytes.length); u16(0);
-      if (isCentral) { u16(0); u16(0); u16(0); u32(0); u32(offset); }
-      return v.buffer;
-    };
-    central.push(header(true), nameBytes);
-    parts.push(header(false), nameBytes, file);
-    offset += 30 + nameBytes.length + file.size;
-  }
-  const dir = new Blob(central);
-  const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true);
-  end.setUint16(8, items.length, true);
-  end.setUint16(10, items.length, true);
-  end.setUint32(12, dir.size, true);
-  end.setUint32(16, offset, true);
-  return new Blob([...parts, dir, end.buffer], { type: 'application/zip' });
 }
 
 // Items sent from the Android Share menu are parked in a cache by sw.js.

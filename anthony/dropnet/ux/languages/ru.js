@@ -897,5 +897,7 @@ I18N_DICT["ru"] = {
  "Take back your last line": "Отменить свою последнюю линию",
  "In the chat": "В чате",
  "Reply, react or copy": "Ответить, отреагировать или скопировать",
- "Right-click a message": "Щелчок правой кнопкой по сообщению"
+ "Right-click a message": "Щелчок правой кнопкой по сообщению",
+ "Folder ready, {n}% smaller": "Папка готова, на {n}% меньше",
+ "Download started, {n}% smaller": "Загрузка началась, на {n}% меньше"
 };

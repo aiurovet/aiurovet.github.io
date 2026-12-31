@@ -897,5 +897,7 @@ I18N_DICT["de"] = {
  "Take back your last line": "Deinen letzten Strich zurücknehmen",
  "In the chat": "Im Chat",
  "Reply, react or copy": "Antworten, reagieren oder kopieren",
- "Right-click a message": "Rechtsklick auf eine Nachricht"
+ "Right-click a message": "Rechtsklick auf eine Nachricht",
+ "Folder ready, {n}% smaller": "Ordner bereit, {n} % kleiner",
+ "Download started, {n}% smaller": "Download gestartet, {n} % kleiner"
 };

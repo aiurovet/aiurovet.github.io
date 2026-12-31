@@ -1,6 +1,14 @@
 {
- "version": "2.8",
+ "version": "2.9",
  "news": [
+  [
+   "2.9",
+   [
+    "ZIPs are smaller: folders you share and files you save as one ZIP are squeezed, so they arrive sooner",
+    "Making a ZIP is much faster, and the page stays smooth meanwhile. This is the first part of DropNet written in Rust",
+    "While a big ZIP is being made, you see how far it is"
+   ]
+  ],
   [
    "2.8",
    [
@@ -31,14 +39,6 @@
     "Right-click a file to rename it, add a note, pick it up or remove it",
     "Shift or Ctrl and click selects several files at once",
     "New keys for the list of files: arrows, Enter, Delete and more. They are in Settings, under Keyboard shortcuts"
-   ]
-  ],
-  [
-   "2.4",
-   [
-    "On a laptop, the chat stands beside the files, so you see both at once",
-    "Settings has two columns there: the list on one side, its page on the other",
-    "A tablet held sideways gets both too"
    ]
   ]
  ]

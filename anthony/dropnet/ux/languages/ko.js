@@ -897,5 +897,7 @@ I18N_DICT["ko"] = {
  "Take back your last line": "마지막 선 되돌리기",
  "In the chat": "채팅에서",
  "Reply, react or copy": "답장, 반응 또는 복사",
- "Right-click a message": "메시지를 마우스 오른쪽 버튼으로 클릭"
+ "Right-click a message": "메시지를 마우스 오른쪽 버튼으로 클릭",
+ "Folder ready, {n}% smaller": "폴더 준비 완료, {n}% 더 작아짐",
+ "Download started, {n}% smaller": "다운로드 시작됨, {n}% 더 작아짐"
 };

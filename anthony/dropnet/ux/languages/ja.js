@@ -897,5 +897,7 @@ I18N_DICT["ja"] = {
  "Take back your last line": "最後の線を取り消す",
  "In the chat": "チャットで",
  "Reply, react or copy": "返信、リアクション、コピー",
- "Right-click a message": "メッセージを右クリック"
+ "Right-click a message": "メッセージを右クリック",
+ "Folder ready, {n}% smaller": "フォルダーの準備ができました（{n}% 小さくなりました）",
+ "Download started, {n}% smaller": "ダウンロードを開始しました（{n}% 小さくなりました）"
 };

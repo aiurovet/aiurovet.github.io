@@ -897,5 +897,7 @@ I18N_DICT["hi"] = {
  "Take back your last line": "अपनी आखिरी रेखा वापस लें",
  "In the chat": "चैट में",
  "Reply, react or copy": "जवाब दें, प्रतिक्रिया दें या कॉपी करें",
- "Right-click a message": "संदेश पर राइट-क्लिक"
+ "Right-click a message": "संदेश पर राइट-क्लिक",
+ "Folder ready, {n}% smaller": "फ़ोल्डर तैयार है, {n}% छोटा",
+ "Download started, {n}% smaller": "डाउनलोड शुरू हुआ, {n}% छोटा"
 };

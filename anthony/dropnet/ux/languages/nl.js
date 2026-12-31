@@ -897,5 +897,7 @@ I18N_DICT["nl"] = {
  "Take back your last line": "Je laatste lijn terugnemen",
  "In the chat": "In de chat",
  "Reply, react or copy": "Antwoorden, reageren of kopiëren",
- "Right-click a message": "Rechtsklik op een bericht"
+ "Right-click a message": "Rechtsklik op een bericht",
+ "Folder ready, {n}% smaller": "Map klaar, {n}% kleiner",
+ "Download started, {n}% smaller": "Download gestart, {n}% kleiner"
 };

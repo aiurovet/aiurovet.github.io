@@ -897,5 +897,7 @@ I18N_DICT["tr"] = {
  "Take back your last line": "Son çizginizi geri alma",
  "In the chat": "Sohbette",
  "Reply, react or copy": "Yanıtlama, tepki verme veya kopyalama",
- "Right-click a message": "Bir mesaja sağ tıklama"
+ "Right-click a message": "Bir mesaja sağ tıklama",
+ "Folder ready, {n}% smaller": "Klasör hazır, %{n} daha küçük",
+ "Download started, {n}% smaller": "İndirme başladı, %{n} daha küçük"
 };

@@ -897,5 +897,7 @@ I18N_DICT["zh-CN"] = {
  "Take back your last line": "撤销您的最后一笔",
  "In the chat": "在聊天中",
  "Reply, react or copy": "回复、回应或复制",
- "Right-click a message": "右键点击消息"
+ "Right-click a message": "右键点击消息",
+ "Folder ready, {n}% smaller": "文件夹已就绪，缩小了 {n}%",
+ "Download started, {n}% smaller": "下载已开始，缩小了 {n}%"
 };
