@@ -274,7 +274,6 @@ function openFileMenu(e) {
   e.preventDefault();
   if (!(marks.list === row.parentElement.id && marks.uids.has(at.uid))) markRow(row, 'one');
   const all = markedFiles();
-  const menu = $('file-menu');
   const items = [];
   const add = (name, pic, act, danger) => items.push([name, pic, act, danger]);
   if (all.length > 1) {
@@ -292,7 +291,15 @@ function openFileMenu(e) {
     else for (const btn of row.querySelectorAll('.file-btn:not(:disabled), .file-x')) add(btn.textContent === '\u2715' ? 'Cancel' : btn.textContent, btn.dataset.swipe === 'pick' ? 'download' : btn.matches('.file-x') ? 'close' : 'all', () => btn.click());
   }
   if (!items.length) return;
-  menu.replaceChildren(...items.map(([name, pic, act, danger]) => {
+  // With the keyboard there is no place of a pointer
+  const box = row.getBoundingClientRect();
+  showMenu(items, all.length > 1 ? t('{n} selected', { n: all.length }) : at.file.name, e.clientX || box.left + 60, e.clientY || box.top + box.height / 2, () => (row.isConnected ? row : rowOf(at.uid)));
+}
+
+// items: [name, icon, what it does, danger]. back() says where the focus goes afterwards.
+function showMenu(items, label, x, y, back, faces) {
+  const menu = $('file-menu');
+  menu.replaceChildren(...(faces ? [faces] : []), ...items.map(([name, pic, act, danger]) => {
     const btn = document.createElement('button');
     btn.setAttribute('role', 'menuitem');
     btn.innerHTML = icon(pic);
@@ -303,19 +310,67 @@ function openFileMenu(e) {
     btn.onclick = () => { closeFileMenu(); act(); };
     return btn;
   }));
-  menu.setAttribute('aria-label', all.length > 1 ? t('{n} selected', { n: all.length }) : at.file.name);
-  fileMenu.back = row;
+  menu.setAttribute('aria-label', label);
+  fileMenu.back = back;
   menu.hidden = false;
-  // With the keyboard there is no place of a pointer
-  const box = row.getBoundingClientRect();
-  const x = e.clientX || box.left + 60;
-  const y = e.clientY || box.top + box.height / 2;
   const left = Math.max(8, Math.min(isRtl() ? x - menu.offsetWidth : x, innerWidth - menu.offsetWidth - 8));
   const top = y + menu.offsetHeight > innerHeight - 8 ? Math.max(8, y - menu.offsetHeight) : y;
   menu.style.left = left + 'px';
   menu.style.top = top + 'px';
   if (motionOn()) menu.animate([{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: EASE_OUT });
-  menu.firstElementChild.focus({ preventScroll: true });
+  menu.querySelector('button').focus({ preventScroll: true });
+}
+
+/* THE MENU OF A MESSAGE */
+
+function openChatMenu(id, x, y) {
+  const entry = state.chat.find((m) => m.id === id);
+  if (!entry) return;
+  const items = [['Reply', 'chat', () => replyTo(entry)]];
+  if (entry.photo) { if (entry.photo.data) items.push(['Save', 'download', () => saveChatPhoto(entry)]); }
+  else if (!entry.voice) items.push(['Copy', 'paste', () => copyText(entry.text, t('Text copied'))]);
+  let faces = null;
+  if (chatHasExtras()) {
+    faces = document.createElement('div');
+    faces.className = 'menu-faces';
+    faces.setAttribute('role', 'group');
+    faces.setAttribute('aria-label', t('React'));
+    for (const e of REACTIONS) {
+      const btn = document.createElement('button');
+      btn.setAttribute('role', 'menuitem');
+      btn.textContent = e;
+      btn.setAttribute('aria-label', `${t('React')}: ${e}`);
+      btn.classList.toggle('mine', (entry.reacts || []).some((r) => r.me && r.e === e));
+      btn.onclick = () => { closeFileMenu(); reactTo(entry, e); };
+      faces.appendChild(btn);
+    }
+  }
+  const more = () => [...$('chat-list').children].find((el) => el.dataset.id === id)?.querySelector('.chat-more');
+  showMenu(items, t('Message options'), x, y, more, faces);
+}
+
+// The button that shows when the mouse is over a message. It is there for the keyboard too.
+function chatMore(entry) {
+  const btn = document.createElement('button');
+  btn.className = 'chat-more';
+  btn.innerHTML = icon('more');
+  btn.setAttribute('aria-label', t('Message options'));
+  btn.setAttribute('aria-haspopup', 'menu');
+  btn.onclick = () => {
+    const at = btn.getBoundingClientRect();
+    openChatMenu(entry.id, isRtl() ? at.right : at.left, at.bottom + 4);
+  };
+  return btn;
+}
+
+function onChatMenu(e) {
+  const el = e.target.closest('.chat-msg');
+  if (!el || lastPointer === 'touch' || e.target.closest('a')) return;
+  const picked = getSelection();
+  if (!picked.isCollapsed && picked.containsNode(el, true)) return; // the words that were selected are to be copied
+  e.preventDefault();
+  const at = el.getBoundingClientRect();
+  openChatMenu(el.dataset.id, e.clientX || at.left + 30, e.clientY || at.top + 30);
 }
 
 function closeFileMenu() {
@@ -323,17 +378,17 @@ function closeFileMenu() {
   if (menu.hidden) return;
   const inside = menu.contains(document.activeElement);
   menu.hidden = true;
-  if (inside && fileMenu.back) {
-    const row = fileMenu.back.isConnected ? fileMenu.back : rowOf(fileMenu.back.dataset.uid);
-    if (row) row.focus({ preventScroll: true });
-  }
+  const to = inside && fileMenu.back && fileMenu.back();
+  if (to) to.focus({ preventScroll: true });
   fileMenu.back = null;
 }
 
 function onFileMenuKey(e) {
-  const all = [...$('file-menu').children];
+  const all = [...$('file-menu').querySelectorAll('button')];
   const at = all.indexOf(document.activeElement);
-  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];
+  const face = all[at] && all[at].closest('.menu-faces');
+  const side = isRtl() ? -1 : 1;
+  const to = { ArrowDown: face ? face.children.length : at + 1, ArrowUp: face ? -1 : at - 1, ArrowRight: face ? at + side : undefined, ArrowLeft: face ? at - side : undefined, Home: 0, End: all.length - 1 }[e.key];
   if (to !== undefined) all[(to + all.length) % all.length].focus();
   else if (e.key === 'Escape' || e.key === 'Tab') closeFileMenu();
   else return;
@@ -350,6 +405,27 @@ function editInSheet(row, part) {
 }
 
 /* KEYS */
+
+const FIND_MS = 900;                        // a longer rest starts a new word
+const finding = { word: '', at: 0 };
+
+// The first letters of a name lead to that file; the same letter again to the next one with it.
+function findFile(key, row, rows) {
+  const now = performance.now();
+  finding.word = now - finding.at < FIND_MS ? finding.word + key : key;
+  finding.at = now;
+  const low = (x) => x.toLocaleLowerCase();
+  const same = [...finding.word].every((x) => low(x) === low(finding.word[0]));
+  const names = rows.map((x) => low(x.querySelector('.file-name').textContent));
+  const i = rows.indexOf(row);
+  const look = (word, from) => rows.map((x, n) => (n + from) % rows.length).find((n) => names[n].startsWith(low(word)));
+  let to = look(finding.word, finding.word.length > 1 ? i : i + 1);
+  if (to === undefined && same) to = look(finding.word[0], i + 1);
+  if (to === undefined || to === i) return;
+  rows[to].focus({ preventScroll: true });
+  rows[to].scrollIntoView({ block: 'nearest', behavior: 'auto' });
+  markRow(rows[to], 'one');
+}
 
 // True when the key was for the files.
 function onFileKeys(e, screen) {
@@ -392,6 +468,8 @@ function onFileKeys(e, screen) {
   }
   if (row !== at) return false; // a button in the line has these keys itself
   if (e.key === 'F2' && row.dataset.options) { editInSheet(row, 'Name'); return true; }
+  const goes = finding.word && performance.now() - finding.at < FIND_MS;
+  if ([...e.key].length === 1 && (e.key !== ' ' || goes)) { findFile(e.key, row, rows); return true; }
   if (e.key === ' ') { markRow(row, 'toggle'); return true; }
   if (e.key !== 'Enter') return false;
   if (marks.uids.size > 1 && marks.uids.has(Number(row.dataset.uid)) && markedFiles().some(canPick)) pickMarked();
@@ -411,6 +489,11 @@ function installMouse() {
   for (const id of FILE_LISTS) {
     const list = $(id);
     list.addEventListener('contextmenu', openFileMenu);
+    list.addEventListener('dblclick', (e) => {
+      const row = e.target.closest('.file-row[data-uid]');
+      if (!row || lastPointer === 'touch' || !canMark(list) || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('button, input, select, a, .can-preview, .file-icon[role="button"]')) return;
+      if (canPick(fileOfRow(row))) Main.onSaveFile(Number(row.dataset.uid));
+    });
     list.addEventListener('mousedown', (e) => { if (e.shiftKey && !e.target.closest('input')) e.preventDefault(); }); // no text is selected
     list.addEventListener('click', (e) => {
       const row = e.target.closest('.file-row[data-uid]');
@@ -425,8 +508,9 @@ function installMouse() {
   }
   $('drop-file-list').addEventListener('pointerdown', startFileDrag);
   $('drop-file-list').addEventListener('dragstart', (e) => e.preventDefault()); // of a small picture
+  $('chat-list').addEventListener('contextmenu', onChatMenu);
   $('file-menu').addEventListener('keydown', onFileMenuKey);
   $('file-menu').addEventListener('contextmenu', (e) => e.preventDefault());
-  addEventListener('scroll', closeFileMenu, { passive: true });
+  addEventListener('scroll', closeFileMenu, { capture: true, passive: true });
   addEventListener('resize', closeFileMenu);
 }

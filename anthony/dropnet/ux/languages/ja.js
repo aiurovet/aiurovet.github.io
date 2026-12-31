@@ -888,5 +888,14 @@ I18N_DICT["ja"] = {
  "Select several files": "複数のファイルを選択",
  "Arrow keys": "矢印キー",
  "Shift or Ctrl + click": "Shift または Ctrl + クリック",
- "Bring back what you removed": "削除したものを元に戻す"
+ "Bring back what you removed": "削除したものを元に戻す",
+ "Message options": "メッセージのオプション",
+ "Jump to a file": "ファイルに移動",
+ "Type its first letters": "最初の数文字を入力",
+ "Double-click": "ダブルクリック",
+ "On the drawing board": "お絵かきボードで",
+ "Take back your last line": "最後の線を取り消す",
+ "In the chat": "チャットで",
+ "Reply, react or copy": "返信、リアクション、コピー",
+ "Right-click a message": "メッセージを右クリック"
 };

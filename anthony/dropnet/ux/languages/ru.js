@@ -888,5 +888,14 @@ I18N_DICT["ru"] = {
  "Select several files": "Выбрать несколько файлов",
  "Arrow keys": "Стрелки",
  "Shift or Ctrl + click": "Shift или Ctrl + щелчок",
- "Bring back what you removed": "Вернуть то, что вы убрали"
+ "Bring back what you removed": "Вернуть то, что вы убрали",
+ "Message options": "Действия с сообщением",
+ "Jump to a file": "Перейти к файлу",
+ "Type its first letters": "Введите первые буквы",
+ "Double-click": "Двойной щелчок",
+ "On the drawing board": "На доске для рисования",
+ "Take back your last line": "Отменить свою последнюю линию",
+ "In the chat": "В чате",
+ "Reply, react or copy": "Ответить, отреагировать или скопировать",
+ "Right-click a message": "Щелчок правой кнопкой по сообщению"
 };

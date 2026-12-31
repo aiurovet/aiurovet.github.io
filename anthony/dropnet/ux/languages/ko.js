@@ -888,5 +888,14 @@ I18N_DICT["ko"] = {
  "Select several files": "여러 파일 선택",
  "Arrow keys": "화살표 키",
  "Shift or Ctrl + click": "Shift 또는 Ctrl + 클릭",
- "Bring back what you removed": "제거한 항목 되돌리기"
+ "Bring back what you removed": "제거한 항목 되돌리기",
+ "Message options": "메시지 옵션",
+ "Jump to a file": "파일로 이동",
+ "Type its first letters": "처음 몇 글자 입력",
+ "Double-click": "두 번 클릭",
+ "On the drawing board": "그림판에서",
+ "Take back your last line": "마지막 선 되돌리기",
+ "In the chat": "채팅에서",
+ "Reply, react or copy": "답장, 반응 또는 복사",
+ "Right-click a message": "메시지를 마우스 오른쪽 버튼으로 클릭"
 };

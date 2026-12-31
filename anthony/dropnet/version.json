@@ -1,6 +1,15 @@
 {
- "version": "2.7",
+ "version": "2.8",
  "news": [
+  [
+   "2.8",
+   [
+    "Right-click a chat message to reply, react or copy. The links under each message are gone when you use a mouse",
+    "Click a file and type the first letters of another one to jump to it",
+    "Double-click a file of someone else to pick it up",
+    "Ctrl+Z takes back your last line on the drawing board"
+   ]
+  ],
   [
    "2.7",
    [
@@ -30,15 +39,6 @@
     "On a laptop, the chat stands beside the files, so you see both at once",
     "Settings has two columns there: the list on one side, its page on the other",
     "A tablet held sideways gets both too"
-   ]
-  ],
-  [
-   "2.3",
-   [
-    "Quick replies in the chat: one tap sends them. Tap the button at the end to write your own",
-    "See who has picked up a file, and when: tap Options next to it",
-    "Panels slide away when they close",
-    "The first time, a file shows by itself that it can be swiped"
    ]
   ]
  ]

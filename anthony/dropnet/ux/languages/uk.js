@@ -888,5 +888,14 @@ I18N_DICT["uk"] = {
  "Select several files": "Вибрати кілька файлів",
  "Arrow keys": "Стрілки",
  "Shift or Ctrl + click": "Shift або Ctrl + клацання",
- "Bring back what you removed": "Повернути те, що ви прибрали"
+ "Bring back what you removed": "Повернути те, що ви прибрали",
+ "Message options": "Дії з повідомленням",
+ "Jump to a file": "Перейти до файлу",
+ "Type its first letters": "Введіть перші літери",
+ "Double-click": "Подвійне клацання",
+ "On the drawing board": "На дошці для малювання",
+ "Take back your last line": "Скасувати свою останню лінію",
+ "In the chat": "У чаті",
+ "Reply, react or copy": "Відповісти, відреагувати або скопіювати",
+ "Right-click a message": "Клацання правою кнопкою по повідомленню"
 };

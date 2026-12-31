@@ -888,5 +888,14 @@ I18N_DICT["ar"] = {
  "Select several files": "تحديد عدة ملفات",
  "Arrow keys": "مفاتيح الأسهم",
  "Shift or Ctrl + click": "Shift أو Ctrl + نقر",
- "Bring back what you removed": "استعادة ما أزلته"
+ "Bring back what you removed": "استعادة ما أزلته",
+ "Message options": "خيارات الرسالة",
+ "Jump to a file": "الانتقال إلى ملف",
+ "Type its first letters": "اكتب أحرفه الأولى",
+ "Double-click": "نقر مزدوج",
+ "On the drawing board": "على لوحة الرسم",
+ "Take back your last line": "التراجع عن آخر خط لك",
+ "In the chat": "في الدردشة",
+ "Reply, react or copy": "الرد أو التفاعل أو النسخ",
+ "Right-click a message": "النقر بالزر الأيمن على رسالة"
 };

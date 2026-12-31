@@ -888,5 +888,14 @@ I18N_DICT["nl"] = {
  "Select several files": "Meerdere bestanden selecteren",
  "Arrow keys": "Pijltoetsen",
  "Shift or Ctrl + click": "Shift of Ctrl + klik",
- "Bring back what you removed": "Terughalen wat je hebt verwijderd"
+ "Bring back what you removed": "Terughalen wat je hebt verwijderd",
+ "Message options": "Berichtopties",
+ "Jump to a file": "Naar een bestand springen",
+ "Type its first letters": "Typ de eerste letters",
+ "Double-click": "Dubbelklik",
+ "On the drawing board": "Op het tekenbord",
+ "Take back your last line": "Je laatste lijn terugnemen",
+ "In the chat": "In de chat",
+ "Reply, react or copy": "Antwoorden, reageren of kopiëren",
+ "Right-click a message": "Rechtsklik op een bericht"
 };

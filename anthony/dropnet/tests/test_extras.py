@@ -50,7 +50,7 @@ def main():
         ok('  tap to see it large', x.is_visible('#preview-overlay') and x.locator('#preview-body img').count() == 1)
         x.wait_for_timeout(500)
         x.evaluate('Main.onClosePreview()')
-        x.locator('.chat-msg').first.get_by_role('button', name='Save').click()
+        x.locator('.chat-msg').first.evaluate("(q) => [...q.querySelectorAll('.chat-tool')].find((b) => b.textContent === 'Save').click()")
         ok('  Save keeps it: ' + (downloads(x, 1) and x.dl[0].suggested_filename), x.dl[0].suggested_filename.startswith('DropNet photo 20') and x.dl[0].suggested_filename.endswith('.jpg'))
 
         # reactions
@@ -58,7 +58,7 @@ def main():
         for g in (m, x):
             g.wait_for_function('state.chat.length === 3')
         last = lambda g: g.locator('.chat-msg').last
-        last(m).get_by_role('button', name='React', exact=True).click()
+        last(m).evaluate("(q) => [...q.querySelectorAll('.chat-tool')].find((b) => b.textContent === 'React').click()")
         ok('six reactions to choose from', m.locator('.react-choice').count() == 6)
         m.wait_for_timeout(300)
         m.screenshot(path=WORK + '/extras1.png')
@@ -69,7 +69,7 @@ def main():
             g.wait_for_function('(state.chat[2].reacts || []).length === 2')
         ok('everyone sees who reacted', last(h).locator('.react-chip').inner_text() == '👍 2' and sorted(last(h).locator('.react-chip').get_attribute('title').split(', ')) == ['Kim', 'Mum'])
         ok('  my own is marked', 'mine' in last(x).locator('.react-chip').get_attribute('class') and 'mine' not in last(h).locator('.react-chip').get_attribute('class'))
-        last(x).get_by_role('button', name='React', exact=True).click()
+        last(x).evaluate("(q) => [...q.querySelectorAll('.chat-tool')].find((b) => b.textContent === 'React').click()")
         x.locator('.react-choice').nth(1).click()
         h.wait_for_function("state.chat[2].reacts.map((r) => r.e).sort().join() === [REACTIONS[0], REACTIONS[1]].sort().join()")
         ok('one reaction each, a new one replaces it', True)
@@ -81,7 +81,7 @@ def main():
         ok('nothing else gets in', h.evaluate('state.chat[2].reacts.length') == 1)
 
         # replies
-        last(m).get_by_role('button', name='Reply').click()
+        last(m).evaluate("(q) => [...q.querySelectorAll('.chat-tool')].find((b) => b.textContent === 'Reply').click()")
         ok('Reply shows what it is about', m.inner_text('#chat-quote-text') == 'Anthony: Dinner at six?')
         m.fill('#chat-input', 'Yes!')
         m.click('#btn-chat-send')

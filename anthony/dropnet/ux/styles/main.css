@@ -3507,3 +3507,16 @@ body.has-side #screens { padding-bottom: 0; }
 body.has-side #screens > .screen:not(#screen-chat) { padding-bottom: 6em; }
 .shortcut-fixed { display: grid; gap: 0.5em; margin-top: 1.4em; }
 @media (hover: none) { .shortcut-fixed { display: none; } }
+
+/* CHAT MESSAGES WITH A MOUSE */
+.chat-more { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .chat-tools > button { display: none; }
+  .chat-tools:not(:has(> a)) { display: none; }
+  .chat-more { align-items: center; background: none; border: none; border-radius: 1em; color: inherit; cursor: pointer; display: inline-flex; flex: none; font: inherit; font-size: 1.25em; height: 1.5em; justify-content: center; margin: -0.25em -0.4em -0.25em -0.6em; opacity: 0; padding: 0; width: 1.7em; }
+  .chat-msg:hover .chat-more, .chat-more:focus-visible, .chat-more[aria-expanded="true"] { opacity: 1; }
+  .chat-more:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+}
+.menu-faces { display: flex; gap: 0.1em; padding: 0.1em 0.2em 0.3em; }
+.file-menu .menu-faces button { font-size: 1.3em; justify-content: center; min-height: 1.9em; padding: 0; width: 1.9em; }
+.file-menu .menu-faces .mine { box-shadow: inset 0 0 0 2px var(--primary); }

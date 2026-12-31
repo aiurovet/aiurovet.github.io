@@ -888,5 +888,14 @@ I18N_DICT["tr"] = {
  "Select several files": "Birden fazla dosya seçme",
  "Arrow keys": "Ok tuşları",
  "Shift or Ctrl + click": "Shift veya Ctrl + tıklama",
- "Bring back what you removed": "Kaldırdığınızı geri getirme"
+ "Bring back what you removed": "Kaldırdığınızı geri getirme",
+ "Message options": "Mesaj seçenekleri",
+ "Jump to a file": "Bir dosyaya atlama",
+ "Type its first letters": "İlk harflerini yazın",
+ "Double-click": "Çift tıklama",
+ "On the drawing board": "Çizim tahtasında",
+ "Take back your last line": "Son çizginizi geri alma",
+ "In the chat": "Sohbette",
+ "Reply, react or copy": "Yanıtlama, tepki verme veya kopyalama",
+ "Right-click a message": "Bir mesaja sağ tıklama"
 };

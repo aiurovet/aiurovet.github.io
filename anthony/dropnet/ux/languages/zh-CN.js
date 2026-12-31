@@ -888,5 +888,14 @@ I18N_DICT["zh-CN"] = {
  "Select several files": "选择多个文件",
  "Arrow keys": "方向键",
  "Shift or Ctrl + click": "Shift 或 Ctrl + 点击",
- "Bring back what you removed": "恢复您移除的内容"
+ "Bring back what you removed": "恢复您移除的内容",
+ "Message options": "消息选项",
+ "Jump to a file": "跳转到文件",
+ "Type its first letters": "输入文件名开头几个字",
+ "Double-click": "双击",
+ "On the drawing board": "在画板上",
+ "Take back your last line": "撤销您的最后一笔",
+ "In the chat": "在聊天中",
+ "Reply, react or copy": "回复、回应或复制",
+ "Right-click a message": "右键点击消息"
 };

@@ -888,5 +888,14 @@ I18N_DICT["hi"] = {
  "Select several files": "कई फ़ाइलें चुनें",
  "Arrow keys": "तीर कुंजियाँ",
  "Shift or Ctrl + click": "Shift या Ctrl + क्लिक",
- "Bring back what you removed": "हटाई गई चीज़ वापस लाएँ"
+ "Bring back what you removed": "हटाई गई चीज़ वापस लाएँ",
+ "Message options": "संदेश के विकल्प",
+ "Jump to a file": "किसी फ़ाइल पर जाएँ",
+ "Type its first letters": "उसके पहले अक्षर टाइप करें",
+ "Double-click": "डबल-क्लिक",
+ "On the drawing board": "ड्रॉइंग बोर्ड पर",
+ "Take back your last line": "अपनी आखिरी रेखा वापस लें",
+ "In the chat": "चैट में",
+ "Reply, react or copy": "जवाब दें, प्रतिक्रिया दें या कॉपी करें",
+ "Right-click a message": "संदेश पर राइट-क्लिक"
 };

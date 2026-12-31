@@ -214,8 +214,8 @@ function onGlobalKeydown(e) {
     else if (screen !== 'home') { Main.onClickBack(); e.preventDefault(); }
     return;
   }
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z' && ['drop', 'browse'].includes(screen)) {
-    if (undoLast()) e.preventDefault();
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z' && ['drop', 'browse', 'board'].includes(screen)) {
+    if (screen === 'board') { e.preventDefault(); undoLine(); } else if (undoLast()) e.preventDefault();
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey) return;

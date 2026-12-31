@@ -888,5 +888,14 @@ I18N_DICT["it"] = {
  "Select several files": "Selezionare più file",
  "Arrow keys": "Tasti freccia",
  "Shift or Ctrl + click": "Maiusc o Ctrl + clic",
- "Bring back what you removed": "Ripristinare ciò che hai rimosso"
+ "Bring back what you removed": "Ripristinare ciò che hai rimosso",
+ "Message options": "Opzioni del messaggio",
+ "Jump to a file": "Vai a un file",
+ "Type its first letters": "Digita le prime lettere",
+ "Double-click": "Doppio clic",
+ "On the drawing board": "Sulla lavagna",
+ "Take back your last line": "Annullare la tua ultima linea",
+ "In the chat": "Nella chat",
+ "Reply, react or copy": "Rispondere, reagire o copiare",
+ "Right-click a message": "Clic destro su un messaggio"
 };

@@ -212,6 +212,7 @@ function renderChat() {
     if (x.mine) el.querySelector('b').textContent = t('You');
     else showWho(el.querySelector('b'), x.who, x.name);
     el.querySelector('.chat-head > span').textContent = x.mine && !x.sent ? t('sending\u2026') : chatTime(x.at);
+    el.querySelector('.chat-head').appendChild(chatMore(x));
     if (x.quote) el.querySelector('.chat-quoted').textContent = x.quote;
     else el.querySelector('.chat-quoted').remove();
     if (x.voice) {
