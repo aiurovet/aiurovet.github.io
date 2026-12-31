@@ -275,6 +275,7 @@ function renderSettings() {
   renderOwnColor();
   renderCodeStyle();
   renderSounds();
+  renderPlayerLooks();
   for (const seg of document.querySelectorAll('.segmented')) {
     const key = segKeys[seg.id];
     if (!key) continue;

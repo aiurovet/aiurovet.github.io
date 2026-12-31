@@ -355,7 +355,6 @@ function openPreview(f, row = null) {
       if (streaming) note = 'Loading from the other device…';
     } else {
       el = document.createElement(kind);
-      el.controls = true;
       el.playsInline = true;
       el.preload = 'auto';
       if (thumb && kind === 'video') el.poster = thumb;
@@ -391,6 +390,7 @@ function openPreview(f, row = null) {
   }
   if (!el) { closePreview(); return; }
   box.appendChild(el);
+  if (el.matches('video, audio')) startPlayer(f, row, el);
   showSteps();
   $('preview-name').textContent = f.name;
   say(note);
@@ -461,11 +461,11 @@ function watchSound(el, say) {
   el.addEventListener('timeupdate', check);
 }
 
-function stopPlayer(player) { // or it goes on loading
-  player.onerror = null;
-  player.pause();
-  player.removeAttribute('src');
-  player.load();
+function stopPlayer(el) { // or it goes on loading
+  el.onerror = null;
+  el.pause();
+  el.removeAttribute('src');
+  el.load();
 }
 
 function closePreview() {
@@ -478,8 +478,9 @@ function closePreview() {
 }
 
 function clearPreview() {
-  const player = $('preview-body').querySelector('video, audio');
-  if (player) stopPlayer(player);
+  const media = $('preview-body').querySelector('video, audio');
+  leavePlayer();
+  if (media) stopPlayer(media);
   $('preview-body').innerHTML = '';
   forgetBlocks();
   if (previewUrl) URL.revokeObjectURL(previewUrl);

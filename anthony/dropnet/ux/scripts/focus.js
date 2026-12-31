@@ -12,7 +12,7 @@
 const focusBack = { el: null };
 
 function openDialogs() {
-  return [...document.querySelectorAll('.join-request-overlay')].filter((x) => !x.hidden);
+  return [...document.querySelectorAll('.join-request-overlay')].filter((x) => !x.hidden && !x.classList.contains('is-mini'));
 }
 
 function followDialogs() {

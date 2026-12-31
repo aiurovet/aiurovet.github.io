@@ -188,7 +188,8 @@ function onGlobalKeydown(e) {
   const ov = $('setting-info-overlay');
   if (ov && ov.classList.contains('open')) return;
   if (state.activeJoinRequest) return;
-  if (!$('preview-overlay').hidden) {
+  if (onPlayerKey(e)) return;
+  if (!$('preview-overlay').hidden && !player.mini) {
     if (e.key === 'Escape') { closePreview(); e.preventDefault(); }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (stepPhoto(e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault(); }
     return;

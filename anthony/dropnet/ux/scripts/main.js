@@ -117,6 +117,7 @@ function init() {
   $('btn-paste').hidden = !canPasteButton();
   showShrinkSwitches();
   installPhotoSwipe();
+  installPlayer();
   $('btn-scan').hidden = $('btn-scan-trust').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   $('btn-show-trust').hidden = !trustAvailable();
   document.addEventListener('paste', onGlobalPaste);

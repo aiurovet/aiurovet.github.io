@@ -1,6 +1,18 @@
 {
- "version": "2.9",
+ "version": "3.0",
  "news": [
+  [
+   "3.0",
+   [
+    "A new player for songs: it fills the screen and has six looks. Choose yours in Settings, or let it surprise you",
+    "The same for videos, with six looks of their own. The controls go away while you watch",
+    "Songs show their real cover, title and artist, and the colors follow the cover",
+    "Next, previous, shuffle and repeat for all the songs in the list",
+    "Make the player small and it keeps playing while you look around",
+    "Play and pause from the lock screen or with your headphones",
+    "Closing a room in the middle of a big file: the other device now always hears about it"
+   ]
+  ],
   [
    "2.9",
    [
@@ -29,16 +41,6 @@
    "2.6",
    [
     "The App icon menu is gone, from Settings and from the icon itself"
-   ]
-  ],
-  [
-   "2.5",
-   [
-    "Drag your files into the order you want. Everyone in the room sees them that way",
-    "Drag a file onto a device, and only that one gets it",
-    "Right-click a file to rename it, add a note, pick it up or remove it",
-    "Shift or Ctrl and click selects several files at once",
-    "New keys for the list of files: arrows, Enter, Delete and more. They are in Settings, under Keyboard shortcuts"
    ]
   ]
  ]

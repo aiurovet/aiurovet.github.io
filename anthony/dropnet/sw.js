@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '2.9';
+const VERSION = '3.0';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const LAUNCH_CACHE = 'dropnet-menu'; // see ux/scripts/launch.js
@@ -39,6 +39,8 @@ const SHELL = [
   'ux/scripts/trust.js?v=' + VERSION,
   'ux/scripts/stream.js?v=' + VERSION,
   'ux/scripts/previews.js?v=' + VERSION,
+  'ux/scripts/tags.js?v=' + VERSION,
+  'ux/scripts/player.js?v=' + VERSION,
   'ux/scripts/photos.js?v=' + VERSION,
   'ux/scripts/history.js?v=' + VERSION,
   'ux/scripts/nearby.js?v=' + VERSION,
@@ -99,6 +101,10 @@ const SHELL = [
   'ux/images/dropnet-192.png?v=' + VERSION,
   'ux/images/dropnet-512.png?v=' + VERSION,
   'ux/fonts/Varela_Round/VarelaRound-Regular.woff2',
+  'ux/fonts/Google_Sans_Flex/GoogleSansFlex-Title.woff2',
+  'ux/fonts/Google_Sans_Flex/GoogleSansFlex-Title-ext.woff2',
+  'ux/fonts/Google_Sans_Flex/GoogleSansFlex-Text.woff2',
+  'ux/fonts/Google_Sans_Flex/GoogleSansFlex-Text-ext.woff2',
   'ux/fonts/Varela_Round/VarelaRound-Regular.woff',
 ];
 

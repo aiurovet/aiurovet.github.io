@@ -337,6 +337,17 @@ function refreshInstallButton() {
   if (installed) setAboutStatus('install-status', '');
 }
 
+// Closes the connections once the goodbye is through: it waits behind the parts of a file that were sent before it.
+function destroyLater(peer, conns) {
+  const until = Date.now() + 2500;
+  const queued = (conn) => { const dc = conn.dataChannel; return conn.open && ((conn.bufferSize || 0) > 0 || (dc && dc.readyState === 'open' && dc.bufferedAmount > 0)); };
+  const look = () => {
+    if (Date.now() < until && conns.some(queued)) { setTimeout(look, 50); return; }
+    setTimeout(() => { try { peer.destroy(); } catch (err) { /* ignore */ } }, 300);
+  };
+  look();
+}
+
 function stopPeer() {
   dataAgreed = false;
   releaseWakeLock();
@@ -379,7 +390,7 @@ function stopPeer() {
     clearTimeout(joinOv._hideTimer);
   }
   state.peer = null;
-  if (old) setTimeout(() => { try { old.destroy(); } catch (err) { /* ignore */ } }, 300);
+  if (old) destroyLater(old, [...state.conns.values()]);
   state.conns = new Map();
   state.devices = new Map();
   state.sendStatus = new Map();
