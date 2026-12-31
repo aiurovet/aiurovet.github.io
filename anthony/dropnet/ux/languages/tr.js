@@ -879,5 +879,20 @@ I18N_DICT["tr"] = {
  "New reply": "Yeni yanıt",
  "Picked up by": "Alanlar",
  "Nobody yet": "Henüz kimse",
- "Hide chat": "Sohbeti gizle"
+ "Hide chat": "Sohbeti gizle",
+ "Rename": "Yeniden adlandır",
+ "Remove selected": "Seçilenleri kaldır",
+ "{n} selected": "{n} seçildi",
+ "Only for {name}": "Yalnızca {name} için",
+ "Your files are in your own order now": "Dosyalarınız artık kendi sıranızda",
+ "In the list of files": "Dosya listesinde",
+ "Move through the files": "Dosyalar arasında gezinme",
+ "Pick up a file, or open the options of yours": "Dosyayı alma veya kendi dosyanızın seçeneklerini açma",
+ "Remove your file": "Dosyanızı kaldırma",
+ "Rename your file": "Dosyanızı yeniden adlandırma",
+ "Select all files": "Tüm dosyaları seçme",
+ "Move your file up or down": "Dosyanızı yukarı veya aşağı taşıma",
+ "Select several files": "Birden fazla dosya seçme",
+ "Arrow keys": "Ok tuşları",
+ "Shift or Ctrl + click": "Shift veya Ctrl + tıklama"
 };

@@ -51,12 +51,13 @@ function focusTitle() {
 function keepFocus(list, build) {
   const at = document.activeElement;
   const row = at && list.contains(at) ? at.closest('.file-row[data-uid]') : null;
+  const whole = row && row === at;
   const part = row && at.dataset.part;
   const uid = row && row.dataset.uid;
   const before = rowPlaces(list);
   build();
   glideRows(list, before);
-  if (!part) return;
-  const again = list.querySelector(`.file-row[data-uid="${uid}"] [data-part="${part}"]`);
+  if (!part && !whole) return;
+  const again = list.querySelector(`.file-row[data-uid="${uid}"]${whole ? '' : ` [data-part="${part}"]`}`);
   if (again) again.focus({ preventScroll: true });
 }

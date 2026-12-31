@@ -879,5 +879,20 @@ I18N_DICT["zh-CN"] = {
  "New reply": "新回复",
  "Picked up by": "已领取",
  "Nobody yet": "还没有人",
- "Hide chat": "隐藏聊天"
+ "Hide chat": "隐藏聊天",
+ "Rename": "重命名",
+ "Remove selected": "移除所选",
+ "{n} selected": "已选择 {n} 个",
+ "Only for {name}": "仅限 {name}",
+ "Your files are in your own order now": "您的文件现在按您自己的顺序排列",
+ "In the list of files": "在文件列表中",
+ "Move through the files": "在文件间移动",
+ "Pick up a file, or open the options of yours": "领取文件，或打开您文件的选项",
+ "Remove your file": "移除您的文件",
+ "Rename your file": "重命名您的文件",
+ "Select all files": "选择所有文件",
+ "Move your file up or down": "上移或下移您的文件",
+ "Select several files": "选择多个文件",
+ "Arrow keys": "方向键",
+ "Shift or Ctrl + click": "Shift 或 Ctrl + 点击"
 };

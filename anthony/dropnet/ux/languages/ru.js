@@ -879,5 +879,20 @@ I18N_DICT["ru"] = {
  "New reply": "Новый ответ",
  "Picked up by": "Кто забрал",
  "Nobody yet": "Пока никто",
- "Hide chat": "Скрыть чат"
+ "Hide chat": "Скрыть чат",
+ "Rename": "Переименовать",
+ "Remove selected": "Убрать выбранные",
+ "{n} selected": "Выбрано: {n}",
+ "Only for {name}": "Только для {name}",
+ "Your files are in your own order now": "Теперь ваши файлы в вашем порядке",
+ "In the list of files": "В списке файлов",
+ "Move through the files": "Перемещение по файлам",
+ "Pick up a file, or open the options of yours": "Забрать файл или открыть параметры своего",
+ "Remove your file": "Убрать свой файл",
+ "Rename your file": "Переименовать свой файл",
+ "Select all files": "Выбрать все файлы",
+ "Move your file up or down": "Передвинуть свой файл вверх или вниз",
+ "Select several files": "Выбрать несколько файлов",
+ "Arrow keys": "Стрелки",
+ "Shift or Ctrl + click": "Shift или Ctrl + щелчок"
 };

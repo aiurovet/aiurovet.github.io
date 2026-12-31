@@ -3477,3 +3477,40 @@ body.has-panes .settings-main { padding-top: 0.5em; }
 .menu-row[aria-current] :is(small, .menu-go) { color: inherit; opacity: 1; }
 body.has-side .chat-compose textarea { resize: none; }
 body.has-side .chat-msg:not(.mine) { background: var(--surface-container-high); }
+
+/* FILES WITH A MOUSE AND KEYS */
+html[data-glass] body #screens .file-list .file-row.is-marked, html body #screens .file-list .file-row.is-marked { background: color-mix(in srgb, var(--primary) 18%, var(--surface-container)) !important; box-shadow: inset 0 0 0 2px var(--primary); }
+.file-row:focus { outline: none; }
+.file-row:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+.file-list { user-select: none; -webkit-user-select: none; }
+.file-list :is(input, .text-body) { user-select: text; -webkit-user-select: text; }
+.file-row img { -webkit-user-drag: none; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+body.is-dragging .file-row.is-marked { opacity: 0.5; }
+body.is-dragging #live-devices .live-device-card[data-peer] { outline: 2px dashed color-mix(in srgb, var(--primary) 60%, transparent); outline-offset: -2px; }
+body.is-dragging #live-devices .live-device-card.is-target { background: var(--primary-container) !important; color: var(--on-primary-container); outline: 3px solid var(--primary); }
+.drag-ghost { align-items: center; background: var(--primary); border-radius: 1.6em; box-shadow: 0 8px 26px rgb(0 0 0 / 28%); color: var(--on-primary); display: flex; gap: 0.5em; left: 0; max-width: 20em; padding: 0.6em 1.1em; pointer-events: none; position: fixed; top: 0; z-index: 200; }
+.drag-ghost b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drag-ghost svg { flex: none; }
+.drop-line { background: var(--primary); border-radius: 2px; height: 4px; left: 0; pointer-events: none; position: fixed; top: 0; z-index: 190; }
+.file-menu { background: var(--surface-container-high); border: 1px solid var(--bar-edge); border-radius: 1.4em; box-shadow: var(--bar-shadow); box-sizing: border-box; min-width: 13em; max-width: calc(100vw - 16px); padding: 0.4em; position: fixed; transform-origin: 0 0; z-index: 180; }
+.file-menu button { align-items: center; background: none; border: none; border-radius: 1em; color: var(--on-surface); cursor: pointer; display: flex; font: inherit; font-weight: 600; gap: 0.8em; min-height: 2.8em; padding: 0.3em 0.9em; text-align: start; width: 100%; }
+.file-menu button:is(:hover, :focus-visible) { background: var(--primary-container); color: var(--on-primary-container); outline: none; }
+.file-menu svg { color: var(--primary); flex: none; }
+.file-menu button:is(:hover, :focus-visible) svg { color: inherit; }
+.file-menu .danger, .file-menu .danger svg { color: var(--error); }
+.marks-bar { align-items: center; background: var(--inverse-surface, #2b322e); border-radius: 2em; bottom: calc(6.4em + env(safe-area-inset-bottom)); box-shadow: 0 8px 26px rgb(0 0 0 / 28%); box-sizing: border-box; color: var(--inverse-on-surface); display: flex; gap: 0.5em; left: var(--dock-at, 50%); max-width: calc(100vw - 16px); padding: 0.4em 0.5em 0.4em 1.2em; position: fixed; transform: translateX(-50%); width: max-content; z-index: 45; }
+.marks-bar b { margin-inline-end: 0.5em; }
+.marks-bar button { background: color-mix(in srgb, var(--inverse-on-surface) 16%, transparent); border: none; border-radius: 2em; color: inherit; cursor: pointer; font: inherit; font-weight: 700; min-height: 2.6em; padding: 0 1.1em; }
+.shortcut-fixed kbd { background: var(--surface-container-high); border: 1px solid var(--outline-variant); border-radius: 0.6em; font: inherit; font-weight: 600; padding: 0.3em 0.7em; white-space: nowrap; }
+.shortcut-fixed .shortcut-row { gap: 1em; }
+@media (hover: none) { .shortcut-fixed { display: none; } }
+body:has(#marks-bar:not([hidden])) .done-card { display: none; }
+body:has(#undo-bar:not([hidden])) .marks-bar { bottom: calc(10.4em + env(safe-area-inset-bottom)); }
+body.has-side :is(.done-card, .undo-bar) { left: var(--dock-at, 50%); }
+/* The room for the bar is below the files only, or the chat would move along */
+body.has-side #app { padding-bottom: 0.4em; }
+body.has-side #screens { padding-bottom: 0; }
+body.has-side #screens > .screen:not(#screen-chat) { padding-bottom: 6em; }
+.shortcut-fixed { display: grid; gap: 0.5em; margin-top: 1.4em; }
+@media (hover: none) { .shortcut-fixed { display: none; } }

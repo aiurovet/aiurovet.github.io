@@ -879,5 +879,20 @@ I18N_DICT["de"] = {
  "New reply": "Neue Antwort",
  "Picked up by": "Abgeholt von",
  "Nobody yet": "Noch niemand",
- "Hide chat": "Chat ausblenden"
+ "Hide chat": "Chat ausblenden",
+ "Rename": "Umbenennen",
+ "Remove selected": "Auswahl entfernen",
+ "{n} selected": "{n} ausgewählt",
+ "Only for {name}": "Nur für {name}",
+ "Your files are in your own order now": "Deine Dateien haben jetzt deine eigene Reihenfolge",
+ "In the list of files": "In der Dateiliste",
+ "Move through the files": "Durch die Dateien gehen",
+ "Pick up a file, or open the options of yours": "Datei abholen oder Optionen deiner Datei öffnen",
+ "Remove your file": "Deine Datei entfernen",
+ "Rename your file": "Deine Datei umbenennen",
+ "Select all files": "Alle Dateien auswählen",
+ "Move your file up or down": "Deine Datei nach oben oder unten schieben",
+ "Select several files": "Mehrere Dateien auswählen",
+ "Arrow keys": "Pfeiltasten",
+ "Shift or Ctrl + click": "Umschalt oder Strg + Klick"
 };

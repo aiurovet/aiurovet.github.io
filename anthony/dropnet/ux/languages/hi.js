@@ -879,5 +879,20 @@ I18N_DICT["hi"] = {
  "New reply": "नया उत्तर",
  "Picked up by": "किसने पिक अप किया",
  "Nobody yet": "अभी तक किसी ने नहीं",
- "Hide chat": "चैट छिपाएँ"
+ "Hide chat": "चैट छिपाएँ",
+ "Rename": "नाम बदलें",
+ "Remove selected": "चुने हुए हटाएँ",
+ "{n} selected": "{n} चुने गए",
+ "Only for {name}": "केवल {name} के लिए",
+ "Your files are in your own order now": "आपकी फ़ाइलें अब आपके अपने क्रम में हैं",
+ "In the list of files": "फ़ाइलों की सूची में",
+ "Move through the files": "फ़ाइलों के बीच जाएँ",
+ "Pick up a file, or open the options of yours": "फ़ाइल पिक अप करें, या अपनी फ़ाइल के विकल्प खोलें",
+ "Remove your file": "अपनी फ़ाइल हटाएँ",
+ "Rename your file": "अपनी फ़ाइल का नाम बदलें",
+ "Select all files": "सभी फ़ाइलें चुनें",
+ "Move your file up or down": "अपनी फ़ाइल ऊपर या नीचे ले जाएँ",
+ "Select several files": "कई फ़ाइलें चुनें",
+ "Arrow keys": "तीर कुंजियाँ",
+ "Shift or Ctrl + click": "Shift या Ctrl + क्लिक"
 };

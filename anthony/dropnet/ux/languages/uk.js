@@ -879,5 +879,20 @@ I18N_DICT["uk"] = {
  "New reply": "Нова відповідь",
  "Picked up by": "Хто забрав",
  "Nobody yet": "Поки ніхто",
- "Hide chat": "Сховати чат"
+ "Hide chat": "Сховати чат",
+ "Rename": "Перейменувати",
+ "Remove selected": "Прибрати вибрані",
+ "{n} selected": "Вибрано: {n}",
+ "Only for {name}": "Лише для {name}",
+ "Your files are in your own order now": "Тепер ваші файли у вашому порядку",
+ "In the list of files": "У списку файлів",
+ "Move through the files": "Переміщення між файлами",
+ "Pick up a file, or open the options of yours": "Забрати файл або відкрити параметри свого",
+ "Remove your file": "Прибрати свій файл",
+ "Rename your file": "Перейменувати свій файл",
+ "Select all files": "Вибрати всі файли",
+ "Move your file up or down": "Пересунути свій файл угору або вниз",
+ "Select several files": "Вибрати кілька файлів",
+ "Arrow keys": "Стрілки",
+ "Shift or Ctrl + click": "Shift або Ctrl + клацання"
 };

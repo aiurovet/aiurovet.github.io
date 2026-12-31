@@ -94,6 +94,7 @@ function buildDropList() {
     list.appendChild(row);
   }
   refreshSheet();
+  paintMarks();
   hintSoon();
   renderDropTexts();
   const hasItems = state.files.length > 0 || state.texts.length > 0;

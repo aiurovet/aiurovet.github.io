@@ -879,5 +879,20 @@ I18N_DICT["ar"] = {
  "New reply": "رد جديد",
  "Picked up by": "استلمه",
  "Nobody yet": "لا أحد بعد",
- "Hide chat": "إخفاء الدردشة"
+ "Hide chat": "إخفاء الدردشة",
+ "Rename": "إعادة التسمية",
+ "Remove selected": "إزالة المحدد",
+ "{n} selected": "تم تحديد {n}",
+ "Only for {name}": "فقط لـ {name}",
+ "Your files are in your own order now": "ملفاتك الآن بترتيبك الخاص",
+ "In the list of files": "في قائمة الملفات",
+ "Move through the files": "التنقل بين الملفات",
+ "Pick up a file, or open the options of yours": "استلام ملف أو فتح خيارات ملفك",
+ "Remove your file": "إزالة ملفك",
+ "Rename your file": "إعادة تسمية ملفك",
+ "Select all files": "تحديد كل الملفات",
+ "Move your file up or down": "نقل ملفك لأعلى أو لأسفل",
+ "Select several files": "تحديد عدة ملفات",
+ "Arrow keys": "مفاتيح الأسهم",
+ "Shift or Ctrl + click": "Shift أو Ctrl + نقر"
 };

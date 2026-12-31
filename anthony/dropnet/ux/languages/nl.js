@@ -879,5 +879,20 @@ I18N_DICT["nl"] = {
  "New reply": "Nieuw antwoord",
  "Picked up by": "Opgehaald door",
  "Nobody yet": "Nog niemand",
- "Hide chat": "Chat verbergen"
+ "Hide chat": "Chat verbergen",
+ "Rename": "Naam wijzigen",
+ "Remove selected": "Selectie verwijderen",
+ "{n} selected": "{n} geselecteerd",
+ "Only for {name}": "Alleen voor {name}",
+ "Your files are in your own order now": "Je bestanden staan nu in je eigen volgorde",
+ "In the list of files": "In de bestandslijst",
+ "Move through the files": "Door de bestanden gaan",
+ "Pick up a file, or open the options of yours": "Een bestand ophalen of de opties van het jouwe openen",
+ "Remove your file": "Je bestand verwijderen",
+ "Rename your file": "De naam van je bestand wijzigen",
+ "Select all files": "Alle bestanden selecteren",
+ "Move your file up or down": "Je bestand omhoog of omlaag verplaatsen",
+ "Select several files": "Meerdere bestanden selecteren",
+ "Arrow keys": "Pijltoetsen",
+ "Shift or Ctrl + click": "Shift of Ctrl + klik"
 };

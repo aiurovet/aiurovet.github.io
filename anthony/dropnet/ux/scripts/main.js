@@ -221,6 +221,7 @@ function init() {
   installPicking();
   installBatch();
   installSwipe();
+  installMouse();
   installRooms();
   installLaunch();
   $('app-bar-title').addEventListener('click', tapIcon);

@@ -203,6 +203,7 @@ function onGlobalKeydown(e) {
   if (!$('scan-overlay').hidden) { if (e.key === 'Escape') { stopScan(); e.preventDefault(); } return; }
   const screen = currentScreen();
   const sc = getShortcuts();
+  if (onFileKeys(e, screen)) { e.preventDefault(); return; }
 
   if (shortcutMatches(e, sc.share)) {
     if (screen === 'drop' && !state.live) { Main.onClickGoLive(); e.preventDefault(); }
@@ -221,6 +222,8 @@ function onGlobalKeydown(e) {
 }
 
 function showScreen(name) {
+  closeFileMenu();
+  clearMarks();
   closeSheet();
   hidePickHelp();
   forgetUndo();

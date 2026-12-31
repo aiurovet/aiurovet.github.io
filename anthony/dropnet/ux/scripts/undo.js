@@ -15,10 +15,19 @@ let undoTimer = null;
 
 // list is 'files', 'texts' or 'offers'.
 function removeItem(list, uid) {
-  const at = state[list].findIndex((x) => x.uid === uid);
-  if (at < 0) return;
-  const [item] = state[list].splice(at, 1);
-  removed.push({ list, item, at });
+  removeItems(list, [uid]);
+}
+
+function removeItems(list, uids) {
+  let any = false;
+  for (const uid of uids) {
+    const at = state[list].findIndex((x) => x.uid === uid);
+    if (at < 0) continue;
+    const [item] = state[list].splice(at, 1);
+    removed.push({ list, item, at });
+    any = true;
+  }
+  if (!any) return;
   onSharesChanged();
   showUndo();
 }

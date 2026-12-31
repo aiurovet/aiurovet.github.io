@@ -879,5 +879,20 @@ I18N_DICT["ja"] = {
  "New reply": "新しい返信",
  "Picked up by": "受け取った人",
  "Nobody yet": "まだ誰もいません",
- "Hide chat": "チャットを隠す"
+ "Hide chat": "チャットを隠す",
+ "Rename": "名前を変更",
+ "Remove selected": "選択したものを削除",
+ "{n} selected": "{n} 件選択中",
+ "Only for {name}": "{name} 専用",
+ "Your files are in your own order now": "ファイルが自分で決めた順番になりました",
+ "In the list of files": "ファイル一覧で",
+ "Move through the files": "ファイル間を移動",
+ "Pick up a file, or open the options of yours": "ファイルを受け取る、または自分のファイルのオプションを開く",
+ "Remove your file": "自分のファイルを削除",
+ "Rename your file": "自分のファイルの名前を変更",
+ "Select all files": "すべてのファイルを選択",
+ "Move your file up or down": "自分のファイルを上下に移動",
+ "Select several files": "複数のファイルを選択",
+ "Arrow keys": "矢印キー",
+ "Shift or Ctrl + click": "Shift または Ctrl + クリック"
 };

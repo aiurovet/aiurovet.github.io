@@ -240,6 +240,7 @@ function buildRxList() {
     }
   }
   placeRows(list, rows);
+  paintMarks();
   hintSoon();
   renderQueueSheet();
   refreshSheet();

@@ -1,6 +1,16 @@
 {
- "version": "2.4",
+ "version": "2.5",
  "news": [
+  [
+   "2.5",
+   [
+    "Drag your files into the order you want. Everyone in the room sees them that way",
+    "Drag a file onto a device, and only that one gets it",
+    "Right-click a file to rename it, add a note, pick it up or remove it",
+    "Shift or Ctrl and click selects several files at once",
+    "New keys for the list of files: arrows, Enter, Delete and more. They are in Settings, under Keyboard shortcuts"
+   ]
+  ],
   [
    "2.4",
    [
@@ -36,13 +46,6 @@
     "Fixed: the message about a missing file kept coming back after closing it",
     "Fixed: Try another way works while your phone is still busy with the first try, and tells you when it does not open",
     "While your phone gets a big file ready, you see for how long already"
-   ]
-  ],
-  [
-   "2.0",
-   [
-    "If a file you chose does not appear, DropNet says so and offers another way to open it",
-    "When the other way works on your phone, DropNet uses it first from then on"
    ]
   ]
  ]

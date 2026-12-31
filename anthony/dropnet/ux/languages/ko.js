@@ -879,5 +879,20 @@ I18N_DICT["ko"] = {
  "New reply": "새 답장",
  "Picked up by": "받은 기기",
  "Nobody yet": "아직 없음",
- "Hide chat": "채팅 숨기기"
+ "Hide chat": "채팅 숨기기",
+ "Rename": "이름 바꾸기",
+ "Remove selected": "선택 항목 제거",
+ "{n} selected": "{n}개 선택됨",
+ "Only for {name}": "{name} 전용",
+ "Your files are in your own order now": "이제 파일이 내가 정한 순서로 표시됩니다",
+ "In the list of files": "파일 목록에서",
+ "Move through the files": "파일 사이 이동",
+ "Pick up a file, or open the options of yours": "파일 받기 또는 내 파일의 옵션 열기",
+ "Remove your file": "내 파일 제거",
+ "Rename your file": "내 파일 이름 바꾸기",
+ "Select all files": "모든 파일 선택",
+ "Move your file up or down": "내 파일을 위나 아래로 이동",
+ "Select several files": "여러 파일 선택",
+ "Arrow keys": "화살표 키",
+ "Shift or Ctrl + click": "Shift 또는 Ctrl + 클릭"
 };
