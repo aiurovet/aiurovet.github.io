@@ -102,8 +102,8 @@ function init() {
   // Drop screen
   const dz = $('dropzone');
   const input = $('file-input');
-  dz.addEventListener('click', () => input.click());
-  dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') input.click(); });
+  dz.addEventListener('click', () => chooseFiles());
+  dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') chooseFiles(); });
   input.addEventListener('change', () => {
     Main.onFilesChosen(input.files);
     input.value = '';

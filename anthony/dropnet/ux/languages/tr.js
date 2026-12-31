@@ -846,5 +846,9 @@ I18N_DICT["tr"] = {
  "Getting your file ready…": "Dosyanız hazırlanıyor…",
  "Still getting your file ready. Big files take longer. Keep DropNet open": "Dosyanız hâlâ hazırlanıyor. Büyük dosyalar daha uzun sürer. DropNet’i açık tutun",
  "Your file did not make it": "Dosyanız gelmedi",
- "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Siz dosya seçerken telefonunuz DropNet’i kapattı. Bellek azken büyük dosyalarda bu olabilir. Diğer uygulamaları kapatıp yeniden seçin."
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Siz dosya seçerken telefonunuz DropNet’i kapattı. Bellek azken büyük dosyalarda bu olabilir. Diğer uygulamaları kapatıp yeniden seçin.",
+ "Is your file missing?": "Dosyanız eksik mi?",
+ "Try another way": "Başka bir yol deneyin",
+ "Your browser could not open the file": "Tarayıcınız dosyayı açamadı",
+ "Open your file manager, hold down the file, tap Share and choose DropNet. DropNet has to be installed for that.": "Dosya yöneticinizi açın, dosyaya basılı tutun, Paylaş’a dokunun ve DropNet’i seçin. Bunun için DropNet yüklü olmalıdır."
 };

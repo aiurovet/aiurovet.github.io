@@ -846,5 +846,9 @@ I18N_DICT["es"] = {
  "Getting your file ready…": "Preparando tu archivo…",
  "Still getting your file ready. Big files take longer. Keep DropNet open": "Seguimos preparando tu archivo. Los archivos grandes tardan más. Deja DropNet abierto",
  "Your file did not make it": "Tu archivo no llegó",
- "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Tu teléfono cerró DropNet mientras elegías un archivo. Puede pasar con archivos grandes cuando hay poca memoria. Cierra otras apps y elígelo de nuevo."
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Tu teléfono cerró DropNet mientras elegías un archivo. Puede pasar con archivos grandes cuando hay poca memoria. Cierra otras apps y elígelo de nuevo.",
+ "Is your file missing?": "¿Falta tu archivo?",
+ "Try another way": "Probar de otra forma",
+ "Your browser could not open the file": "Tu navegador no pudo abrir el archivo",
+ "Open your file manager, hold down the file, tap Share and choose DropNet. DropNet has to be installed for that.": "Abre tu gestor de archivos, mantén pulsado el archivo, toca Compartir y elige DropNet. Para eso DropNet debe estar instalado."
 };

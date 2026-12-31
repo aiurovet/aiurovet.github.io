@@ -3400,3 +3400,10 @@ html[data-wallpaper="on"] .settings-page-head { background: color-mix(in srgb, v
 .file-sheet .join-request-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / 0.45); transition: none; }
 #file-sheet.join-request-overlay .sheet-card.card, html[data-bounce="on"] #file-sheet.join-request-overlay .sheet-card.card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface) !important; box-shadow: none; contain: layout paint; opacity: 1; transform: none; transition: none; will-change: transform; }
 
+/* A FILE THAT DID NOT ARRIVE (see otherway.js) */
+.pick-help { align-items: center; background: var(--surface); border: 2px solid var(--primary); border-radius: 1.8em; bottom: calc(6.6em + env(safe-area-inset-bottom)); box-shadow: var(--bar-shadow); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 0.5em 0.7em; left: 50%; padding: 0.8em 0.8em 0.8em 1.2em; position: fixed; transform: translateX(-50%); width: min(27em, calc(100vw - 1.6em)); z-index: 45; }
+.pick-help[hidden] { display: none; }
+.pick-help > div { flex: 1 1 60%; min-width: 0; }
+.pick-help b, .pick-help small { display: block; }
+.pick-help small { color: var(--on-surface-variant); font-size: 0.76em; overflow-wrap: anywhere; }
+.pick-help .btn { flex: 1 0 100%; margin: 0; }

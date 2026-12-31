@@ -184,7 +184,7 @@ function shareWith(id) {
   Main.onClickDrop();
   state.share = { name, pairs: [id] };
   showShareBar();
-  $('file-input').click();
+  chooseFiles();
 }
 
 function showShareBar() {

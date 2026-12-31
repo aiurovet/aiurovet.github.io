@@ -846,5 +846,9 @@ I18N_DICT["ja"] = {
  "Getting your file ready…": "ファイルを準備しています…",
  "Still getting your file ready. Big files take longer. Keep DropNet open": "まだファイルを準備しています。大きなファイルは時間がかかります。DropNetを開いたままにしてください",
  "Your file did not make it": "ファイルを読み込めませんでした",
- "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "ファイルを選んでいる間に、スマートフォンがDropNetを閉じました。メモリが少ないと、大きなファイルで起こることがあります。ほかのアプリを閉じて、もう一度選んでください。"
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "ファイルを選んでいる間に、スマートフォンがDropNetを閉じました。メモリが少ないと、大きなファイルで起こることがあります。ほかのアプリを閉じて、もう一度選んでください。",
+ "Is your file missing?": "ファイルが見当たりませんか？",
+ "Try another way": "別の方法で試す",
+ "Your browser could not open the file": "ブラウザーがファイルを開けませんでした",
+ "Open your file manager, hold down the file, tap Share and choose DropNet. DropNet has to be installed for that.": "ファイルマネージャーでファイルを長押しし、「共有」をタップしてDropNetを選んでください。DropNetがインストールされている必要があります。"
 };

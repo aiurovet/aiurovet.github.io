@@ -846,5 +846,9 @@ I18N_DICT["zh-CN"] = {
  "Getting your file ready…": "正在准备文件…",
  "Still getting your file ready. Big files take longer. Keep DropNet open": "仍在准备文件。大文件需要更久。请保持 DropNet 打开",
  "Your file did not make it": "文件没有加载成功",
- "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "您选择文件时，手机关闭了 DropNet。内存不足时，大文件可能会出现这种情况。请关闭其他应用，然后重新选择。"
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "您选择文件时，手机关闭了 DropNet。内存不足时，大文件可能会出现这种情况。请关闭其他应用，然后重新选择。",
+ "Is your file missing?": "文件没有出现？",
+ "Try another way": "换一种方式",
+ "Your browser could not open the file": "浏览器无法打开该文件",
+ "Open your file manager, hold down the file, tap Share and choose DropNet. DropNet has to be installed for that.": "打开文件管理器，长按文件，点按“分享”并选择 DropNet。为此需要安装 DropNet。"
 };

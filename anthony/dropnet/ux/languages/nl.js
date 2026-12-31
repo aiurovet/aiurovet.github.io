@@ -846,5 +846,9 @@ I18N_DICT["nl"] = {
  "Getting your file ready…": "Je bestand wordt klaargezet…",
  "Still getting your file ready. Big files take longer. Keep DropNet open": "Je bestand wordt nog klaargezet. Grote bestanden duren langer. Houd DropNet open",
  "Your file did not make it": "Je bestand is niet aangekomen",
- "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Je telefoon sloot DropNet terwijl je een bestand koos. Dat kan bij grote bestanden gebeuren als er weinig geheugen is. Sluit andere apps en kies het opnieuw."
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "Je telefoon sloot DropNet terwijl je een bestand koos. Dat kan bij grote bestanden gebeuren als er weinig geheugen is. Sluit andere apps en kies het opnieuw.",
+ "Is your file missing?": "Mis je je bestand?",
+ "Try another way": "Anders proberen",
+ "Your browser could not open the file": "Je browser kon het bestand niet openen",
+ "Open your file manager, hold down the file, tap Share and choose DropNet. DropNet has to be installed for that.": "Open je bestandsbeheer, houd het bestand ingedrukt, tik op Delen en kies DropNet. Daarvoor moet DropNet geïnstalleerd zijn."
 };

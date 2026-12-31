@@ -197,7 +197,7 @@ const Main = {
   /* ---- HOST: FILES ---- */
 
   onClickAddFiles() {
-    $('file-input').click();
+    chooseFiles();
   },
 
   onClickQr() {

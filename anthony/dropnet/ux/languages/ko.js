@@ -846,5 +846,9 @@ I18N_DICT["ko"] = {
  "Getting your file ready…": "파일을 준비하는 중…",
  "Still getting your file ready. Big files take longer. Keep DropNet open": "아직 파일을 준비하는 중입니다. 큰 파일은 더 오래 걸립니다. DropNet을 열어 두세요",
  "Your file did not make it": "파일을 가져오지 못했습니다",
- "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "파일을 고르는 동안 휴대폰이 DropNet을 닫았습니다. 메모리가 부족하면 큰 파일에서 생길 수 있습니다. 다른 앱을 닫고 다시 선택하세요."
+ "Your phone closed DropNet while you were choosing a file. That can happen with big files when memory is low. Close other apps, then choose it again.": "파일을 고르는 동안 휴대폰이 DropNet을 닫았습니다. 메모리가 부족하면 큰 파일에서 생길 수 있습니다. 다른 앱을 닫고 다시 선택하세요.",
+ "Is your file missing?": "파일이 보이지 않나요?",
+ "Try another way": "다른 방법으로 시도",
+ "Your browser could not open the file": "브라우저가 파일을 열 수 없었습니다",
+ "Open your file manager, hold down the file, tap Share and choose DropNet. DropNet has to be installed for that.": "파일 관리자를 열고 파일을 길게 누른 뒤 공유를 누르고 DropNet을 선택하세요. DropNet이 설치되어 있어야 합니다."
 };

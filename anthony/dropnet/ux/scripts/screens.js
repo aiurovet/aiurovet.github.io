@@ -221,6 +221,7 @@ function onGlobalKeydown(e) {
 
 function showScreen(name) {
   closeSheet();
+  hidePickHelp();
   forgetUndo();
   if (name !== 'home') iconBack();
   closeSettingInfo();

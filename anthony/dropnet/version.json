@@ -1,6 +1,13 @@
 {
- "version": "1.9",
+ "version": "2.0",
  "news": [
+  [
+   "2.0",
+   [
+    "If a file you chose does not appear, DropNet says so and offers another way to open it",
+    "When the other way works on your phone, DropNet uses it first from then on"
+   ]
+  ],
   [
    "1.9",
    [
@@ -33,12 +40,6 @@
     "Chat: the message box stays at the bottom, like in other chat apps",
     "Pick up files: Scan QR code is next to the code box, and open rooms of your trusted devices are there to join with one tap",
     "Short messages pop up at the top, and you can still tap what is below them"
-   ]
-  ],
-  [
-   "1.5",
-   [
-    "Your stats as a picture: one Share button instead of two. Copy picture shows only where sharing does not work"
    ]
   ]
  ]
