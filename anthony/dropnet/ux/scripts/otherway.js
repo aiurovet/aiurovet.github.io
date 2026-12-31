@@ -10,6 +10,7 @@
 const OTHER_WAY_KEY = 'dropnet-picker';     // '1': the other way worked here, so it comes first
 const HELP_FROM_MS = 1500;                  // away for less: nobody chose a file in that time
 const HELP_STAYS_MS = 30000;
+const OPENS_WITHIN_MS = 3000;
 const help = { timer: 0, details: '' };
 
 function hasOtherWay() {
@@ -28,12 +29,18 @@ function browserName() {
 // `what` is what the browser said, for the one who has to find the cause.
 function showPickHelp(what, ms) {
   help.details = `${what}, ${Math.round(ms / 1000)} s, ${browserName()}, ${VERSION}`;
-  $('pick-help-text').textContent = t('Is your file missing?');
+  $('pick-help-text').textContent = t(what === 'waiting' ? 'Still getting your file ready. Big files take longer. Keep DropNet open' : 'Is your file missing?');
   $('pick-help-details').textContent = help.details;
   $('btn-pick-other').textContent = t('Try another way');
   $('pick-help').hidden = false;
   clearTimeout(help.timer);
   help.timer = setTimeout(hidePickHelp, HELP_STAYS_MS);
+}
+
+// By hand: the file may still come, but it is not asked for again.
+function closePickHelp() {
+  endPicking('closed');
+  hidePickHelp();
 }
 
 function hidePickHelp() {
@@ -42,16 +49,26 @@ function hidePickHelp() {
 }
 
 async function pickOtherWay() {
-  hidePickHelp();
+  closePickHelp();
+  freshFileInput();
   if (!hasOtherWay()) { showShareTip(); return; }
   const from = Date.now();
   let handles = [];
+  // It covers DropNet when it opens. Some browsers just do nothing.
+  let opened = false;
+  const seen = () => { opened = true; };
+  addEventListener('blur', seen, { once: true });
+  document.addEventListener('visibilitychange', seen, { once: true });
+  const watch = setTimeout(() => { if (!opened) showShareTip(`other way: did not open, ${help.details}`); }, OPENS_WITHIN_MS);
+  const settled = () => { clearTimeout(watch); removeEventListener('blur', seen); document.removeEventListener('visibilitychange', seen); };
   try {
     handles = await window.showOpenFilePicker({ multiple: true });
   } catch (err) {
-    if (Date.now() - from >= HELP_FROM_MS || err.name !== 'AbortError') showShareTip(`${err.name}, ${Math.round((Date.now() - from) / 1000)} s`);
+    settled();
+    showShareTip(`other way: ${err.name}, ${Math.round((Date.now() - from) / 1000)} s`);
     return;
   }
+  settled();
   const waiting = setTimeout(() => toast(t('Getting your file ready\u2026'), true), 700);
   const files = [];
   let why = '';

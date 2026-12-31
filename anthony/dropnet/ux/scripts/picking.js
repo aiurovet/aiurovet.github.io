@@ -30,7 +30,7 @@ function endPicking(what) {
   picking.back = 0;
   try { sessionStorage.removeItem(PICKING_KEY); } catch (err) { /* blocked */ }
   if (said) $('toast').hidden = true;
-  if (on && what && Date.now() - at >= HELP_FROM_MS) showPickHelp(what, Date.now() - at);
+  if (on && what && what !== 'closed' && Date.now() - at >= HELP_FROM_MS) showPickHelp(what, Date.now() - at);
   else if (!what) hidePickHelp();
 }
 
@@ -41,21 +41,40 @@ function backFromPicking() {
   const say = () => {
     const ms = Date.now() - picking.back;
     if (!picking.on) return;
-    if (ms > PICKING_LONG_MS) showPickHelp('waiting', Date.now() - picking.at);
     if (ms > PICKING_ENDS_MS) { endPicking(); return; } // an older browser does not say when nothing was chosen
-    if (!document.hidden) toast(t(ms > PICKING_LONG_MS ? 'Still getting your file ready. Big files take longer. Keep DropNet open' : 'Getting your file ready\u2026'), true);
-    picking.timer = setTimeout(say, 2500);
+    if (ms > PICKING_LONG_MS) showPickHelp('waiting', Date.now() - picking.at);
+    else if (!document.hidden) toast(t('Getting your file ready\u2026'), true);
+    picking.timer = setTimeout(say, ms > PICKING_LONG_MS ? 1000 : 2500);
   };
   picking.timer = setTimeout(say, PICKING_SAY_MS);
 }
 
+function watchInput(input) {
+  const now = () => $(input.id) === input; // not one that was given up
+  input.addEventListener('click', startPicking);
+  input.addEventListener('change', () => { if (now() || input.files.length) endPicking(input.files.length ? '' : 'empty'); }, { capture: true });
+  input.addEventListener('cancel', () => { if (now()) endPicking('cancel'); });
+}
+
+function wireFileInput(input) {
+  watchInput(input);
+  input.addEventListener('change', () => {
+    Main.onFilesChosen(input.files);
+    input.value = '';
+  });
+}
+
+// The browser may be busy with the old one for a long time. That one is still listened to, should its file come after all.
+function freshFileInput() {
+  const old = $('file-input');
+  const input = old.cloneNode();
+  input.value = '';
+  old.replaceWith(input);
+  wireFileInput(input);
+}
+
 function installPicking() {
-  for (const id of ['file-input', 'folder-input', 'album-input']) {
-    const input = $(id);
-    input.addEventListener('click', startPicking);
-    input.addEventListener('change', () => endPicking(input.files.length ? '' : 'empty'), { capture: true });
-    input.addEventListener('cancel', () => endPicking('cancel'));
-  }
+  for (const id of ['folder-input', 'album-input']) watchInput($(id)); // file-input: see wireFileInput
   document.addEventListener('visibilitychange', () => { if (picking.on && document.hidden) { clearTimeout(picking.timer); picking.back = 0; } else backFromPicking(); });
   window.addEventListener('focus', backFromPicking);
   // Started again while the file manager was open: the phone needed the memory.

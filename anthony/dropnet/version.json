@@ -1,6 +1,14 @@
 {
- "version": "2.0",
+ "version": "2.1",
  "news": [
+  [
+   "2.1",
+   [
+    "Fixed: the message about a missing file kept coming back after closing it",
+    "Fixed: Try another way works while your phone is still busy with the first try, and tells you when it does not open",
+    "While your phone gets a big file ready, you see for how long already"
+   ]
+  ],
   [
    "2.0",
    [
@@ -29,17 +37,6 @@
     "Sharing, Notifications, Sounds, This device, App icon menu, and Backup and help have pages of their own",
     "Searching settings works as before, and looks through all pages",
     "Fixed in Arabic: switches and the mark in the bottom bar are where they should be"
-   ]
-  ],
-  [
-   "1.6",
-   [
-    "Swipe a file: towards the right to pick it up, towards the left to take out one of your own",
-    "The options of a file open in a panel at the bottom, with a big picture. Pull it down to close it",
-    "Once someone is in your room, the code folds into one line and your files come first. Tap the line for the code, the QR code and Stop sharing",
-    "Chat: the message box stays at the bottom, like in other chat apps",
-    "Pick up files: Scan QR code is next to the code box, and open rooms of your trusted devices are there to join with one tap",
-    "Short messages pop up at the top, and you can still tap what is below them"
    ]
   ]
  ]

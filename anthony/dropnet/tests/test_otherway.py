@@ -40,6 +40,20 @@ def main():
         h.wait_for_timeout(800)
         ok('  also after starting again', h.evaluate('otherWayFirst()') == h.evaluate('hasOtherWay()'))
 
+        # The browser is still busy with the first one
+        h.evaluate("Main.onClickDrop(); try { localStorage.removeItem('dropnet-picker') } catch (e) {} ; window.__old = $('file-input'); startPicking(); picking.at -= 20000; showPickHelp('waiting', 20000); window.showOpenFilePicker = () => new Promise(() => {}); 0")
+        h.click('#btn-pick-other')
+        h.wait_for_timeout(1500)
+        ok('the second try does not bring the message back', h.is_hidden('#pick-help') and h.evaluate("!picking.on && $('file-input') !== __old"))
+        h.wait_for_selector('#ask-overlay:not([hidden])', timeout=4000)
+        ok('  and it says when nothing opens', 'did not open' in h.inner_text('#ask-text'))
+        h.click('#btn-ask-no')
+        n = h.evaluate('state.files.length')
+        h.evaluate("(() => { const d = new DataTransfer(); d.items.add(new File(['late'], 'late.mp4')); __old.files = d.files; __old.dispatchEvent(new Event('change')); })()")
+        ok('  the first one is still welcome', h.evaluate('state.files.length') == n + 1)
+        h.set_input_files('#file-input', [make('again.bin', 777)])
+        ok('  and choosing again works', h.evaluate('state.files.length') == n + 2)
+
         # When that fails as well
         h.evaluate("Main.onClickDrop(); window.showOpenFilePicker = async () => [{ getFile: async () => { throw new DOMException('gone', 'NotReadableError'); } }]; 0")
         h.evaluate('void pickOtherWay()')

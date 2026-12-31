@@ -104,10 +104,7 @@ function init() {
   const input = $('file-input');
   dz.addEventListener('click', () => chooseFiles());
   dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') chooseFiles(); });
-  input.addEventListener('change', () => {
-    Main.onFilesChosen(input.files);
-    input.value = '';
-  });
+  wireFileInput(input);
   installDropAnywhere();
   const folderInput = $('folder-input');
   folderInput.addEventListener('change', () => {
