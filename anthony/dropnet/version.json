@@ -1,6 +1,13 @@
 {
- "version": "3.0",
+ "version": "3.1",
  "news": [
+  [
+   "3.1",
+   [
+    "Change the look of a video right inside the player, with the new button at the top",
+    "One button to leave the whole screen instead of two"
+   ]
+  ],
   [
    "3.0",
    [
@@ -35,12 +42,6 @@
    [
     "Ctrl+Z brings back a file you removed, also when the Undo message is gone",
     "Settings is shorter: what was in This device is now in General"
-   ]
-  ],
-  [
-   "2.6",
-   [
-    "The App icon menu is gone, from Settings and from the icon itself"
    ]
   ]
  ]

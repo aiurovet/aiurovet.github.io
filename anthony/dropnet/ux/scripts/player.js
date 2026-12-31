@@ -36,6 +36,8 @@ const PLAYER_ICONS = {
   mute: 'M791.3-481q0-92.87-52.21-167.59-52.22-74.71-136.65-109.84-13.14-5-18.14-17.14-5-12.13 1.14-24.82 5.56-13.13 18.91-18.2 13.35-5.06 27.48.5 102.13 42.7 163.91 133.83 61.78 91.13 61.78 203.26t-61.78 203.26q-61.78 91.13-163.91 133.83-14.13 5.56-27.48.5-13.35-5.07-18.91-18.2-6.14-12.69-1.14-24.82 5-12.14 18.14-17.7 84.43-34.57 136.65-109.28Q791.3-388.13 791.3-481ZM270.96-345.87H142.65q-17.52 0-28.85-11.33-11.32-11.32-11.32-28.28v-189.04q0-16.96 11.32-28.57 11.33-11.61 28.85-11.61h128.31l152.39-151.82q18.52-19.09 43.24-9.05 24.71 10.05 24.71 36.27v518.04q0 26.78-24.71 36.83-24.72 10.04-43.24-9.05L270.96-345.87ZM677.52-480q0 52.57-26.85 95.41-26.84 42.85-75.54 65.98-9.13 4.57-16.48-1-7.35-5.56-7.35-15.26v-291.26q0-9.7 7.35-14.98 7.35-5.28 16.48-.72 48.7 23.13 75.54 66.7 26.85 43.56 26.85 95.13Z',
   silent: 'M684.39-176.13q-14.74 10.3-30.69 18.89-15.96 8.59-33.13 15.46-13.13 6.13-26.48.28t-18.35-19.54q-4.44-10.44-.35-21.16 4.09-10.71 13.83-16.84 13.3-4.44 25.11-10.59 11.8-6.15 23.1-15.02L483.74-380.04v158.78q0 26.78-24.44 36.83-24.43 10.04-43.52-9.05L263.96-345.87H135.09q-16.96 0-28.29-11.33-11.32-11.32-11.32-28.28v-189.04q0-16.96 11.32-28.57 11.33-11.61 28.29-11.61h116.95L57.56-811.44q-10.13-10.13-9.63-23.47.5-13.35 10.63-23.48 10.14-10.13 23.77-10.13 13.63 0 23.76 10.13l735.69 744.17q10.13 10.13 10.13 23.48t-10.13 23.48q-10.13 10.7-24.26 10.7t-24.26-10.7L684.39-176.13ZM784.3-481q0-92.43-52.21-167.37-52.22-74.93-136.65-110.06-13.14-5-18.14-17.14-5-12.13 1.14-24.82 5.56-13.13 18.91-18.2 13.35-5.06 27.48.5 101.56 42.13 163.63 133.05 62.06 90.91 62.06 204.04 0 38-7.5 74.43-7.5 36.44-22.93 70.87-8.57 18.7-21.2 22.77-12.63 4.06-24.76-1.22-12.13-5.28-18.48-15.92-6.35-10.63-.35-23.32 14.44-28.87 21.44-61.31 7-32.43 7.56-66.3ZM589.57-631.39q38.56 25.82 59.76 65.19 21.19 39.37 21.19 86.2 0 6.3-.28 12.74-.28 6.43-1.15 12.74-1.44 12.82-13.83 16.67-12.39 3.85-22.65-6.98L575-502.43q-6.13-6.14-8.7-13.11-2.56-6.98-2.56-14.68v-85.91q0-10.7 8.35-15.76 8.35-5.07 17.48.5Zm-210.14-70q-6.13-6.13-6.13-14.39 0-8.26 6.13-14.4l36.35-36.34q19.09-19.09 43.52-9.05 24.44 10.05 24.44 36.27v94.91q0 13.39-12.61 18.02-12.61 4.63-21.87-4.63l-69.83-70.39Z',
   fill: 'M702.91-339.09h-101q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5H723.3q16.71 0 28.16-11.45t11.45-28.16v-124.39q0-12.75-8.67-21.37-8.68-8.63-21.5-8.63-12.83 0-21.33 8.63-8.5 8.62-8.5 21.37v104ZM258.09-620.91h101q12.75 0 21.37-8.68 8.63-8.67 8.63-21.5 0-12.82-8.63-21.32-8.62-8.5-21.37-8.5H237.7q-16.71 0-28.16 11.45t-11.45 28.16v124.39q0 12.75 8.67 21.37 8.68 8.63 21.5 8.63 12.83 0 21.33-8.63 8.5-8.62 8.5-21.37v-104Zm-113 475.04q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-509.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h669.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v509.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H145.09Zm0-79.22h669.82v-509.82H145.09v509.82Zm0 0v-509.82 509.82Z',
+  unwhole: 'M244.52-244.52h-99.04q-16.71 0-28.16-11.5t-11.45-28.24q0-16.73 11.45-28.39 11.45-11.65 28.16-11.65h138.65q16.64 0 28.41 11.76 11.76 11.77 11.76 28.41v138.65q0 16.71-11.83 28.16t-28.56 11.45q-16.74 0-28.06-11.45-11.33-11.45-11.33-28.16v-99.04Zm471.52 0v99.04q0 16.71-11.5 28.16t-28.56 11.45q-17.07 0-28.39-11.45-11.33-11.45-11.33-28.16v-138.65q0-16.64 11.45-28.41 11.45-11.76 28.94-11.76h137.87q16.64 0 28.41 11.83t11.77 28.56q0 16.74-11.77 28.06-11.77 11.33-28.41 11.33h-98.48ZM244.52-716.04v-98.48q0-16.64 11.5-28.41t28.24-11.77q16.73 0 28.39 11.77 11.65 11.77 11.65 28.41v137.87q0 17.49-11.76 28.94-11.77 11.45-28.41 11.45H145.48q-16.71 0-28.16-11.5t-11.45-28.57q0-17.06 11.45-28.39 11.45-11.32 28.16-11.32h99.04Zm471.52 0h98.48q16.64 0 28.41 11.5t11.77 28.56q0 17.07-11.77 28.39-11.77 11.33-28.41 11.33H676.65q-17.49 0-28.94-11.45-11.45-11.45-11.45-28.94v-137.87q0-16.64 11.5-28.41t28.57-11.77q17.06 0 28.39 11.77 11.32 11.77 11.32 28.41v98.48Z',
+  look: 'M480-65.87q-84.85 0-160.38-32.63t-132.01-89.11q-56.48-56.48-89.11-132-32.63-75.52-32.63-160.35 0-87.87 32.82-163.28 32.81-75.42 90.32-131.52 57.51-56.11 134.42-88.02 76.92-31.92 164.66-31.92 81.61 0 155.31 27.61 73.71 27.61 129.59 76.61 55.88 49 88.79 116.16 32.92 67.15 32.92 146.19 0 111.39-63.57 179.83-63.56 68.43-173.22 68.43h-65.39q-16.87 0-29.3 13.44-12.44 13.43-12.44 29.87 0 25.86 11.96 39.78 11.96 13.91 11.96 36.65 0 41.39-25.98 67.83Q522.75-65.87 480-65.87ZM480-480Zm-192.91 11q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm123.62-166.16q15.12-15.11 15.12-35.28t-15.12-34.89q-15.11-14.71-35.28-14.71t-34.89 14.71q-14.71 14.72-14.71 34.89t14.71 35.28q14.72 15.12 34.89 15.12t35.28-15.12Zm208.92 0q15.11-15.11 15.11-35.28t-15.11-34.89q-15.11-14.71-35.29-14.71-20.17 0-34.88 14.71-14.72 14.72-14.72 34.89t14.72 35.28q14.71 15.12 34.88 15.12 20.18 0 35.29-15.12ZM746.78-469q15-15 15-35t-15-35q-15-15-35.28-15t-35 15q-14.72 15-14.72 35t14.72 35q14.72 15 35 15t35.28-15ZM477.74-145.09q9.16 0 13.45-3.96 4.29-3.96 4.29-13.09 0-14.25-14.78-24.7-14.79-10.44-14.79-50.03 0-47.79 31.69-85.01 31.68-37.21 79.26-37.21h81.05q74.87 0 115.94-44.21 41.06-44.22 41.06-121.44 0-132-99.2-211.09-99.21-79.08-227.51-79.08-143.56 0-243.34 97.29-99.77 97.3-99.77 237.89 0 139.03 97.5 236.84 97.5 97.8 235.15 97.8Z',
   close: 'M480-424.43 276.78-221.22q-11.82 11.83-27.78 11.83t-27.78-11.83q-11.83-11.82-11.83-27.78t11.83-27.78L424.43-480 221.22-683.22q-11.83-11.82-11.83-27.78t11.83-27.78q11.82-11.83 27.78-11.83t27.78 11.83L480-535.57l203.22-203.21q11.82-11.83 27.78-11.83t27.78 11.83q11.83 11.82 11.83 27.78t-11.83 27.78L535.57-480l203.21 203.22q11.83 11.82 11.83 27.78t-11.83 27.78q-11.82 11.83-27.78 11.83t-27.78-11.83L480-424.43Z',
 };
 
@@ -279,7 +281,7 @@ function filmParts() {
   const size = player.f.size ? formatSize(player.f.size) : '';
   const from = whoseFile();
   return {
-    top: `<div class="pl-top">${plBtn(player.whole ? 'whole' : 'small', player.whole ? whole : 'Make it small')}${plBtn('mute', 'Sound')}<span class="pl-from" dir="auto">${escapeHtml(from)}</span>${plBtn('fill', 'Fill the screen', 'aria-pressed="false"')}${plBtn('whole', whole)}</div>`,
+    top: `<div class="pl-top">${player.whole ? '' : plBtn('small', 'Make it small')}${plBtn('mute', 'Sound')}<span class="pl-from" dir="auto">${escapeHtml(from)}</span>${player.whole ? '' : plBtn('look', 'Look')}${plBtn('fill', 'Fill the screen', 'aria-pressed="false"')}${(player.whole ? plBtn('whole', whole).replace(PLAYER_ICONS.whole, PLAYER_ICONS.unwhole) : plBtn('whole', whole))}</div>`,
     title: `<div class="pl-title" data-part="title" dir="auto">${escapeHtml(player.title)}</div>`,
     about: `<div class="pl-artist" dir="auto">${escapeHtml([size, from].filter(Boolean).join(' \u00b7 '))}</div>`,
     back: plBtn('back', 'Back 10 seconds'),
@@ -445,7 +447,7 @@ function wakePlayer() {
   $('preview-overlay').classList.remove('is-idle');
   if (!player.film || player.mini || !playing()) return;
   player.idle = setTimeout(() => {
-    if (playing() && !player.drag && !player.held && !$('player').matches(':has(:focus-visible)')) $('preview-overlay').classList.add('is-idle');
+    if (playing() && !player.drag && !$('player').querySelector('.pl-sheet') && !player.held && !$('player').matches(':has(:focus-visible)')) $('preview-overlay').classList.add('is-idle');
   }, PLAYER_IDLE_MS);
 }
 
@@ -633,15 +635,18 @@ function songOver() {
   playerState();
 }
 
+// For a song also what comes after it, for a video only its looks.
 function showUpNext() {
+  const { film } = player;
+  const key = film ? 'filmLook' : 'songLook';
   const old = $('player').querySelector('.pl-sheet');
   if (old) { old.remove(); return; }
   const sheet = document.createElement('div');
   sheet.className = 'pl-sheet';
   sheet.dir = isRtl() ? 'rtl' : 'ltr';
-  sheet.innerHTML = `<div class="pl-sheet-head"><b>${escapeHtml(t('Up next'))}</b>${plBtn('list', 'Close').replace(PLAYER_ICONS.list, PLAYER_ICONS.close)}</div><div class="pl-songs"></div><b>${escapeHtml(t('Look'))}</b><div class="pl-looks"></div>`;
+  sheet.innerHTML = `<div class="pl-sheet-head"><b>${escapeHtml(t(film ? 'Look' : 'Up next'))}</b>${plBtn('list', 'Close').replace(PLAYER_ICONS.list, PLAYER_ICONS.close)}</div>${film ? '' : `<div class="pl-songs"></div><b>${escapeHtml(t('Look'))}</b>`}<div class="pl-looks"></div>`;
   const rows = songRows();
-  sheet.querySelector('.pl-songs').append(...rows.map((row) => {
+  if (!film) sheet.querySelector('.pl-songs').append(...rows.map((row) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dir = 'auto';
@@ -650,13 +655,13 @@ function showUpNext() {
     btn.onclick = () => playRow(row);
     return btn;
   }));
-  sheet.querySelector('.pl-looks').append(...Object.entries({ ...SONG_LOOKS, surprise: 'Surprise me' }).map(([id, name]) => {
+  sheet.querySelector('.pl-looks').append(...Object.entries({ ...(film ? FILM_LOOKS : SONG_LOOKS), surprise: 'Surprise me' }).map(([id, name]) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = t(name);
-    btn.setAttribute('aria-pressed', state.settings.songLook === id);
+    btn.setAttribute('aria-pressed', state.settings[key] === id);
     btn.onclick = () => {
-      onPlayerLook('songLook', id);
+      onPlayerLook(key, id);
       if (id !== 'surprise') player.look = id;
       buildPlayer();
     };
@@ -711,7 +716,7 @@ function onPlayerClick(e) {
   const { el } = player;
   const acts = {
     play: togglePlay, prev: () => { if (el.currentTime > 4) seekTo(0); else stepSong(-1); }, next: () => stepSong(1),
-    back: () => seekBy(-10), fwd: () => seekBy(10), small: () => makeSmall(true), big: () => makeSmall(false), close: closePreview, list: showUpNext, whole: wholeScreen,
+    back: () => seekBy(-10), fwd: () => seekBy(10), small: () => makeSmall(true), big: () => makeSmall(false), close: closePreview, list: showUpNext, look: showUpNext, whole: wholeScreen,
     shuffle: () => { player.shuffle = !player.shuffle; playerState(); }, repeat: () => { player.repeat = !player.repeat; playerState(); },
     fill: () => { player.fill = !filmFills(); fitFilm(); }, mute: () => { el.muted = !el.muted; if (!el.volume) el.volume = 1; },
     file: () => { Main.onSaveFile(player.uid); },
