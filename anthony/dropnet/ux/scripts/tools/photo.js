@@ -178,7 +178,7 @@ fileTools.photo = (() => {
       if (mode !== 'draw' || e.button) return;
       c.setPointerCapture(e.pointerId);
       history.push();
-      drawing = { color: pen, width: 0.024 * Math.max(st.box.w, st.box.h), points: [at(e)] };
+      drawing = { color: pen, width: { thin: 0.012, normal: 0.024, thick: 0.05 }[toolSetting('photo', 'pen')] * Math.max(st.box.w, st.box.h), points: [at(e)] };
       st.ink.push(drawing);
       show();
       syncTool();
@@ -219,6 +219,12 @@ fileTools.photo = (() => {
 
   return {
     history,
+    settings: [{ key: 'quality', name: 'Saved photo', was: 'normal', list: [['small', 'Small file'], ['normal', 'Normal'], ['best', 'Best']] }, { key: 'pen', name: 'Pen', was: 'normal', list: [['thin', 'Thin'], ['normal', 'Normal'], ['thick', 'Thick']] }],
+    tour: [
+      ['.tl-filters', 'Tap a look for your photo.'],
+      ['.tl-side > .tl-bar', 'Pick light, color, draw or crop, then use what comes up above.'],
+      ['[data-act="turn"]', 'Turn the photo here, or mirror it with the button beside it.'],
+    ],
     colors: () => { const seed = seedOf(source); return playerColors(seed.weak ? accentSeed() : seed, 'dark'); },
 
     async open(blob, fileName) {
@@ -286,7 +292,7 @@ fileTools.photo = (() => {
       const c = document.createElement('canvas');
       paint(c, 1, st, st.box);
       const to = type === 'image/png' || type === 'image/webp' ? type : seeThrough(c) ? 'image/png' : 'image/jpeg';
-      const blob = await new Promise((resolve) => c.toBlob(resolve, to, 0.93));
+      const blob = await new Promise((resolve) => c.toBlob(resolve, to, { small: 0.75, normal: 0.93, best: 0.98 }[toolSetting('photo', 'quality')]));
       c.width = c.height = 0;
       if (!blob || !blob.size) return null;
       const ending = { 'image/png': '.png', 'image/webp': '.webp', 'image/jpeg': '.jpg' }[blob.type];

@@ -75,15 +75,25 @@ fileTools.drawing = (() => {
       const c = document.createElement('canvas');
       c.width = st.wide;
       c.height = tall(st.wide);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+      const jpg = toolSetting('drawing', 'picture') === 'jpg';
+      const ctx = c.getContext('2d');
+      if (jpg) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); } // a JPG cannot be see-through
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((resolve) => c.toBlob(resolve, jpg ? 'image/jpeg' : 'image/png', 0.93));
       if (!blob) throw new Error('too big');
-      saveCopy(blob, name.replace(/\.svg$/i, '') + '.png');
+      saveCopy(blob, name.replace(/\.svg$/i, '') + (jpg ? '.jpg' : '.png'));
     } catch (err) { toast(t('This drawing cannot be made into a picture'), true); } finally { URL.revokeObjectURL(from); }
   }
 
   return {
     history,
+    settings: [{ key: 'picture', name: 'Save the picture as', was: 'png', list: [['png', 'PNG'], ['jpg', 'JPG']] }, { key: 'squares', name: 'Squares behind the drawing', was: true }],
+    tour: [
+      ['.tl-strip', 'Tap a color to give it another one.'],
+      ['#tl-wide', 'Choose how large the drawing is.'],
+      ['[data-act="png"]', 'Save it as a picture that every app can open.'],
+    ],
+    changed: () => $('tool').querySelector('.tl-view').classList.toggle('no-squares', !toolSetting('drawing', 'squares')),
     colors: () => playerColors({ h: 278, c: 0.13, h2: 88 }, 'light'),
     async open(blob, fileName) {
       const root = clean((await readWords(blob)).words);
@@ -99,7 +109,7 @@ fileTools.drawing = (() => {
       <div class="tl-strip is-colors" ${found().length ? '' : 'hidden'}>${found().map((c) => `<label class="tl-color"><input type="color" data-color="${c}" value="${c}" aria-label="${escapeHtml(t('Color'))} ${c}"></label>`).join('')}</div>
       <div class="tl-counts"><b>${escapeHtml(t('Size'))}</b><b id="tl-size" dir="ltr"></b></div>${tlRange('tl-wide', st.wide, 'Size', 100, 4000)}
       ${tlWords([['none', 'See-through'], ['white', 'White', 'back'], ['dark', 'Dark', 'back']])}${tlFoot('Save', tlBtn('png', 'Save as a picture', 'pic'))}</div>`,
-    mount: show,
+    mount() { this.changed(); show(); },
     sync() {
       $('tl-size').textContent = `${st.wide} \u00d7 ${tall(st.wide)}`;
       if (!live) setRange($('tl-wide'), st.wide);
@@ -187,6 +197,12 @@ fileTools.colors = (() => {
 
   return {
     history,
+    settings: [{ key: 'codes', name: 'Show the codes', was: false }, { key: 'copy', name: 'Copy as', was: 'hex', list: [['hex', '#FF5A7D'], ['rgb', 'rgb(255, 90, 125)']] }],
+    tour: [
+      ['.tl-colors', 'Tap a color to pick it.'],
+      ['.tl-range', 'Slide to change it.'],
+      ['.tl-bar', 'Copy it, add another one, or mix it with the next one.'],
+    ],
     colors: () => playerColors({ h: 300, c: 0.1, h2: 88 }, 'light'),
     async open(blob, fileName) {
       const { words } = await readWords(blob);
@@ -204,7 +220,7 @@ fileTools.colors = (() => {
     sync() {
       const now = list[picked];
       const had = $('tl-colors').contains(document.activeElement);
-      $('tl-colors').innerHTML = list.map((c, i) => `<button type="button" data-pick="${i}" aria-label="${escapeHtml(said(c))} ${c}" aria-pressed="${i === picked}" style="background: ${c}; color: ${inkOn(c)}"></button>`).join('');
+      $('tl-colors').innerHTML = list.map((c, i) => `<button type="button" data-pick="${i}" aria-label="${escapeHtml(said(c))} ${c}" aria-pressed="${i === picked}" style="background: ${c}; color: ${inkOn(c)}">${toolSetting('colors', 'codes') ? `<small>${c.slice(1).toUpperCase()}</small>` : ''}</button>`).join('');
       if (had) $('tl-colors').children[picked].focus();
       $('tl-called').textContent = said(now);
       $('tl-hex').textContent = now.toUpperCase();
@@ -223,7 +239,7 @@ fileTools.colors = (() => {
     change() { live = false; },
     click(act, btn) {
       if (btn.dataset.pick) { pick(Number(btn.dataset.pick)); return; }
-      if (act === 'copy') { copyText(list[picked].toUpperCase(), t('Color copied')); return; }
+      if (act === 'copy') { copyText(toolSetting('colors', 'copy') === 'rgb' ? `rgb(${parts(list[picked]).join(', ')})` : list[picked].toUpperCase(), t('Color copied')); return; }
       if (act === 'png') { picture(); return; }
       if (act === 'del' && list.length < 2) { toast(t('Keep at least one')); return; }
       if ((act === 'add' || act === 'mix') && list.length >= MOST) return;

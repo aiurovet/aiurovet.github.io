@@ -11,8 +11,10 @@
 fileTools.pdf = (() => {
   const LIBS = new URL('ux/scripts/vendor/pdf/', document.baseURI).href;
   const ZOOMS = [1, 1.7, 2.8];
-  const INK = '#14213d';
-  const YELLOW = '#ffd000';
+  const INKS = [['#14213d', 'Dark blue'], ['#111111', 'Black'], ['#1d4fd8', 'Blue']];
+  const MARKS = ['#ffd000', '#5fd35f', '#ff7ab8', '#4db8ff'];
+  const PENS = { thin: 3, normal: 5, thick: 8 };
+  const KEPT = 'dropnet-signature';         // only on this device, and only if it is asked for
   const PAD = [340, 200];                   // what a signature is drawn on
 
   let show = null;                          // PDF.js
@@ -20,7 +22,8 @@ fileTools.pdf = (() => {
   let doc = null;
   let pages = [];                           // { n, turn, art: [{ kind, width, lines }] } with lines in points of the page
   let at = 0;
-  let mode = '';                            // '' | 'sign' | 'mark'
+  let mode = '';                            // '' | 'sign' | 'mark' | 'pages'
+  let marker = MARKS[0];
   let picked = -1;                          // which art is selected
   let zoom = 0;
   let view = null;                          // the page as it is shown: turns points on the screen into points of the page
@@ -32,6 +35,8 @@ fileTools.pdf = (() => {
   const history = new ToolHistory(() => pages, (x) => { pages = x; at = Math.min(at, pages.length - 1); picked = -1; paintAll(); });
 
   const page = () => pages[at];
+  const ink = () => toolSetting('pdf', 'ink');
+  const pen = () => PENS[toolSetting('pdf', 'pen')];
   const copy = (x) => JSON.parse(JSON.stringify(x));
   const path = (lines, turn = (p) => p) => lines.map((line) => 'M' + line.map((p) => turn(p).map((x) => x.toFixed(1)).join(' ')).join('L') + 'l0.01 0').join('');
 
@@ -95,7 +100,7 @@ fileTools.pdf = (() => {
     if (!over || !view || !page()) return;
     over.setAttribute('viewBox', `0 0 ${view.width} ${view.height}`);
     const turn = (p) => view.convertToViewportPoint(...p);
-    let html = page().art.map((a) => `<path d="${path(a.lines, turn)}" fill="none" stroke="${a.kind === 'mark' ? YELLOW : INK}" stroke-opacity="${a.kind === 'mark' ? 0.45 : 1}" stroke-width="${a.width * view.scale}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+    let html = page().art.map((a) => `<path d="${path(a.lines, turn)}" fill="none" stroke="${a.color}" stroke-opacity="${a.kind === 'mark' ? 0.45 : 1}" stroke-width="${a.width * view.scale}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
     const a = page().art[picked];
     if (a) {
       const [x, y, x2, y2] = boxOf(a);
@@ -147,12 +152,13 @@ fileTools.pdf = (() => {
     return paint();
   }
 
-  const paintPad = () => { $('tl-pad').innerHTML = `<path d="${path(pad)}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`; };
+  const paintPad = () => { $('tl-pad').innerHTML = `<path d="${path(pad)}" fill="none" stroke="${ink()}" stroke-width="${pen()}" stroke-linecap="round" stroke-linejoin="round"/>`; };
 
   function go(to) {
     if (!pages[to] || to === at) return false;
     at = to;
     picked = -1;
+    $('tl-strip').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === at));
     $('tl-pdf').scrollTo(0, 0);
     showPicked();
     paint();
@@ -177,8 +183,8 @@ fileTools.pdf = (() => {
         el.setPointerCapture(e.pointerId);
         history.push();
         const line = [view.convertToPdfPoint(x, y)];
-        page().art.push({ kind: 'mark', width: 14, lines: [line] });
-        drag = { line };
+        page().art.push({ kind: 'mark', color: marker, width: 14, lines: [line] });
+        drag = { line, x, y };
         paintArt();
         syncTool();
         return;
@@ -203,7 +209,13 @@ fileTools.pdf = (() => {
     el.addEventListener('pointermove', (e) => {
       if (!drag) return;
       const [x, y] = point(e);
-      if (drag.line) { drag.line.push(view.convertToPdfPoint(x, y)); paintArt(); return; }
+      if (drag.line) {
+        // A line of words is straight, a finger is not.
+        if (toolSetting('pdf', 'straight') && Math.abs(x - drag.x) > 1.2 * Math.abs(y - drag.y)) drag.line.splice(1, Infinity, view.convertToPdfPoint(x, drag.y));
+        else drag.line.push(view.convertToPdfPoint(x, y));
+        paintArt();
+        return;
+      }
       if (!drag.moved) { if (Math.hypot(x - drag.x, y - drag.y) < 3) return; history.push(); drag.moved = true; syncTool(); }
       const a = page().art[picked];
       let to = ([X, Y]) => [X + x - drag.x, Y + y - drag.y];
@@ -247,6 +259,17 @@ fileTools.pdf = (() => {
     for (const x of ['pointerup', 'pointercancel']) sign.addEventListener(x, () => { on = false; });
   }
 
+  function keepSignature() {
+    try {
+      if (toolSetting('pdf', 'keep') && pad.length) localStorage.setItem(KEPT, JSON.stringify(pad.map((line) => line.map((p) => p.map(Math.round)))));
+      if (!toolSetting('pdf', 'keep')) localStorage.removeItem(KEPT);
+    } catch (err) { /* storage blocked */ }
+  }
+
+  function keptSignature() {
+    try { return (toolSetting('pdf', 'keep') && JSON.parse(localStorage.getItem(KEPT))) || []; } catch (err) { return []; }
+  }
+
   // The signature goes near the end of the page, and can be moved from there.
   function putSignature() {
     if (!pad.length || !view) return;
@@ -261,8 +284,9 @@ fileTools.pdf = (() => {
     const k = Math.min(view.width * 0.42 / w, view.height * 0.16 / (h * tall));
     const left = view.width * 0.1;
     const top = view.height * 0.86 - h * k * tall;
-    page().art.push({ kind: 'pen', width: 5 * k / view.scale, lines: pad.map((line) => line.map(([x, y]) => view.convertToPdfPoint(left + (x - x0) * k, top + (y - y0) * k * tall))) });
+    page().art.push({ kind: 'pen', color: ink(), width: pen() * k / view.scale, lines: pad.map((line) => line.map(([x, y]) => view.convertToPdfPoint(left + (x - x0) * k, top + (y - y0) * k * tall))) });
     picked = page().art.length - 1;
+    keepSignature();
     pad = [];
     mode = '';
     toast(t('Drag it where you want it'));
@@ -271,6 +295,7 @@ fileTools.pdf = (() => {
   /* SAVING */
 
   async function save() {
+    const color = (hex) => rgb(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
     const { PDFDocument, degrees, rgb, LineCapStyle } = await writer();
     let from;
     try { from = await PDFDocument.load(bytes); } catch (err) { throw Object.assign(err, { say: 'This PDF is protected and cannot be changed' }); }
@@ -284,7 +309,7 @@ fileTools.pdf = (() => {
       for (const a of p.art) {
         for (const line of a.lines) {
           one.drawSvgPath('M' + line.map(([x, y]) => `${x.toFixed(2)} ${(-y).toFixed(2)}`).join('L') + (line.length < 2 ? 'l0.01 0' : ''), {
-            x: 0, y: 0, borderColor: a.kind === 'mark' ? rgb(1, 0.82, 0) : rgb(0.08, 0.13, 0.24), borderWidth: a.width, borderOpacity: a.kind === 'mark' ? 0.45 : 1, borderLineCap: LineCapStyle.Round,
+            x: 0, y: 0, borderColor: color(a.color), borderWidth: a.width, borderOpacity: a.kind === 'mark' ? 0.45 : 1, borderLineCap: LineCapStyle.Round,
           });
         }
       }
@@ -294,6 +319,19 @@ fileTools.pdf = (() => {
 
   return {
     history,
+    settings: [
+      { key: 'ink', name: 'Color of the signature', was: INKS[0][0], list: INKS },
+      { key: 'pen', name: 'Pen', was: 'normal', list: [['thin', 'Thin'], ['normal', 'Normal'], ['thick', 'Thick']] },
+      { key: 'keep', name: 'Remember my signature on this device', was: false },
+      { key: 'straight', name: 'Straight highlights', was: true },
+    ],
+    tour: [
+      ['[data-act="sign"]', 'Draw your name here, then drag it to the right place.', () => { mode = ''; }],
+      ['[data-act="mark"]', 'Mark words with your finger, in four colors.'],
+      ['[data-act="pages"]', 'Turn, move or delete pages in here.'],
+      ['.tl-pager', 'Go to another page, or zoom in to read.'],
+    ],
+    changed(key) { if (key === 'keep') keepSignature(); paintPad(); },
     colors: () => playerColors({ h: 36, c: 0.15, h2: 128 }, 'light'),
 
     async open(blob) {
@@ -314,32 +352,46 @@ fileTools.pdf = (() => {
     },
 
     html: () => `<div class="tl-view is-pdf" id="tl-pdf"><div id="tl-page" class="tl-page"><canvas width="1" height="1"></canvas><svg id="tl-over" aria-hidden="true"></svg></div><div id="tl-words" class="sr-only"></div></div>
-      <div class="tl-side"><div id="tl-strip" class="tl-strip"></div>
-      <div id="tl-sign" class="tl-sign" hidden><b>${escapeHtml(t('Sign here'))}</b><button type="button" data-act="clear">${escapeHtml(t('Clear'))}</button><i></i><svg id="tl-pad" viewBox="0 0 ${PAD.join(' ')}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(t('Draw your signature here'))}"></svg></div>
-      ${tlBar([['sign', 'Sign'], ['mark', 'Highlight'], ['turn', 'Turn the page'], ['left', 'Move the page earlier'], ['right', 'Move the page later'], ['del', 'Delete the page']])}
-      ${tlFoot('Save', tlBtn('zoom', 'Zoom'))}</div>`,
+      <div class="tl-side"><div class="tl-pager">${tlBtn('before', 'Previous page', 'left')}<b id="tl-at" dir="ltr" role="status"></b>${tlBtn('after', 'Next page', 'right')}${tlBtn('zoom', 'Zoom')}</div>
+      <div id="tl-strip" class="tl-strip"></div>
+      <div id="tl-sign" class="tl-sign"><b>${escapeHtml(t('Sign here'))}</b><button type="button" data-act="clear">${escapeHtml(t('Clear'))}</button><i></i><svg id="tl-pad" viewBox="0 0 ${PAD.join(' ')}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(t('Draw your signature here'))}"></svg></div>
+      <div class="tl-marks"><span>${escapeHtml(t('Slide over the words'))}</span><div class="tl-pens">${MARKS.map((c, i) => `<button type="button" data-mark="${c}" aria-label="${escapeHtml(t('Color'))} ${i + 1}" style="background: ${c}"></button>`).join('')}</div></div>
+      <div class="tl-page-tools">${tlWords([['turn', 'Turn'], ['left', 'Earlier'], ['right', 'Later'], ['del', 'Delete']])}</div>
+      <div class="tl-start">${tlWords([['sign', 'Sign'], ['mark', 'Highlight'], ['pages', 'Pages']])}</div>
+      ${tlFoot('Save', tlBtn('back', 'Back', 'close'))}</div>`,
     mount,
     resize: () => { if (view) paint(); },
+    escape() { if (!mode) return false; mode = ''; pad = []; return true; },
 
     sync() {
-      const signing = mode === 'sign';
-      const was = $('tl-sign').hidden;
-      $('tl-sign').hidden = !signing;
-      $('tl-strip').hidden = signing;
-      if (was === signing && view) paint(); // there is more or less room for the page now
-      $('tool').querySelector('.tl-main-btn').textContent = t(!signing ? 'Save' : pad.length ? 'Put it on the page' : 'Draw your name above');
-      if (signing) paintPad();
+      const parts = { '.tl-pager': mode !== 'sign' && mode !== 'pages', '#tl-strip': mode === 'pages', '#tl-sign': mode === 'sign', '.tl-marks': mode === 'mark', '.tl-page-tools': mode === 'pages', '.tl-start': !mode, '[data-act="back"]': mode === 'sign' };
+      let moved = false;
+      for (const [part, on] of Object.entries(parts)) {
+        const el = $('tool').querySelector(part);
+        if (el.hidden === on) moved = true;
+        el.hidden = !on;
+      }
+      if (moved) { if (mode === 'pages') showPicked(); paint(); } // there is more or less room for the page now
+      const btn = $('tool').querySelector('.tl-main-btn');
+      btn.textContent = mode === 'mark' || mode === 'pages' ? sayDone() : t(!mode ? 'Save' : pad.length ? 'Put it on the page' : 'Draw your name above');
+      btn.disabled = mode === 'sign' && !pad.length;
+      if (mode === 'sign') paintPad();
+      $('tl-at').textContent = `${at + 1} / ${pages.length}`;
       $('tl-strip').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === at));
-      for (const [act, on] of [['left', at > 0], ['right', at < pages.length - 1], ['del', pages.length > 1]]) $('tool').querySelector(`[data-act="${act}"]`).disabled = !on;
+      for (const b of $('tool').querySelectorAll('[data-mark]')) b.setAttribute('aria-pressed', b.dataset.mark === marker);
+      for (const [act, on] of [['left', at > 0], ['right', at < pages.length - 1], ['before', at > 0], ['after', at < pages.length - 1], ['del', pages.length > 1]]) $('tool').querySelector(`[data-act="${act}"]`).disabled = !on;
       paintArt();
     },
-    isOn: (act) => (act === 'sign' || act === 'mark' ? mode === act : act === 'turn' ? page().turn > 0 : act === 'zoom' ? zoom > 0 : undefined),
+    isOn: (act) => (act === 'zoom' ? zoom > 0 : undefined),
 
-    ownSave: () => mode === 'sign',
+    ownSave: () => !!mode,
     click(act, btn) {
       if (btn.dataset.page) { go(Number(btn.dataset.page)); return; }
-      if (act === 'save') putSignature();
-      if (act === 'sign' || act === 'mark') { mode = mode === act ? '' : act; picked = -1; }
+      if (btn.dataset.mark) { marker = btn.dataset.mark; return; }
+      if (act === 'save') { if (mode === 'sign') putSignature(); else mode = ''; return; }
+      if (act === 'sign' || act === 'mark' || act === 'pages') { mode = act; picked = -1; pad = act === 'sign' ? keptSignature() : []; }
+      if (act === 'back') { mode = ''; pad = []; }
+      if (act === 'before' || act === 'after') go(at + (act === 'before' ? -1 : 1));
       if (act === 'clear') pad = [];
       if (act === 'zoom') { zoom = (zoom + 1) % ZOOMS.length; paint(); }
       if (act === 'turn') { history.push(); page().turn = (page().turn + 90) % 360; picked = -1; paintAll(); }

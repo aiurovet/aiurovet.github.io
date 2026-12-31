@@ -1,6 +1,17 @@
 {
- "version": "3.3",
+ "version": "3.4",
  "news": [
+  [
+   "3.4",
+   [
+    "Typing on a phone: when the keyboard opens, only your words, a row of handy keys and Done stay on the screen",
+    "Better search in text, code and notes: every match lights up as you type, with buttons to change one or all of them",
+    "Notes: tap any words to change them, and lists go on by themselves on a new line",
+    "A simpler PDF tool with three buttons: Sign, Highlight in four colors, and Pages",
+    "Simpler subtitles: just the lines, with Earlier and Later",
+    "Settings and a short tour in every tool"
+   ]
+  ],
   [
    "3.3",
    [
@@ -36,14 +47,6 @@
     "Make the player small and it keeps playing while you look around",
     "Play and pause from the lock screen or with your headphones",
     "Closing a room in the middle of a big file: the other device now always hears about it"
-   ]
-  ],
-  [
-   "2.9",
-   [
-    "ZIPs are smaller: folders you share and files you save as one ZIP are squeezed, so they arrive sooner",
-    "Making a ZIP is much faster, and the page stays smooth meanwhile. This is the first part of DropNet written in Rust",
-    "While a big ZIP is being made, you see how far it is"
    ]
   ]
  ]

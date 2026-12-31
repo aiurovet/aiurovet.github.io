@@ -72,6 +72,13 @@ const TOOL_ICONS = {
   add: ['M440.39-440.39H225.48q-16.71 0-28.16-11.5t-11.45-28.29q0-16.78 11.45-28.1 11.45-11.33 28.16-11.33h214.91v-214.91q0-16.71 11.5-28.44 11.5-11.74 28.29-11.74 16.78 0 28.1 11.74 11.33 11.73 11.33 28.44v214.91h214.91q16.71 0 28.44 11.5 11.74 11.5 11.74 28.29 0 16.78-11.74 28.1-11.73 11.33-28.44 11.33H519.61v214.91q0 16.71-11.5 28.16t-28.29 11.45q-16.78 0-28.1-11.45-11.33-11.45-11.33-28.16v-214.91Z'],
   copy: ['M314.7-195.48q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-549.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h429.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v549.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H314.7Zm0-79.22h429.82v-549.82H314.7v549.82ZM175.48-55.69q-32.74 0-56.26-23.53-23.53-23.52-23.53-56.26v-589.43q0-16.71 11.51-28.16 11.5-11.45 28.56-11.45 17.07 0 28.39 11.45 11.33 11.45 11.33 28.16v589.43h469.43q16.71 0 28.16 11.5 11.45 11.51 11.45 28.57 0 17.06-11.45 28.39-11.45 11.33-28.16 11.33H175.48ZM314.7-274.7v-549.82 549.82Z', 'M314.7-195.48q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-549.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h429.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v549.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H314.7ZM175.48-55.69q-32.74 0-56.26-23.53-23.53-23.52-23.53-56.26v-589.43q0-16.96 11.33-28.29 11.33-11.32 28.57-11.32 17.24 0 28.56 11.32 11.33 11.33 11.33 28.29v589.43h469.43q16.96 0 28.29 11.33 11.32 11.32 11.32 28.56T673.2-67.02q-11.33 11.33-28.29 11.33H175.48Z'],
   mix: ['M48-592.37q22.13-53.54 64.39-95.24 53.44-53.43 124.96-73.56 71.52-20.13 144.95-2.53 15.96 2.87 25.85 15.92 9.89 13.04 7.02 29-2.87 15.95-15.63 25.35-12.76 9.39-29.28 6.52-54.61-14.74-108.15-.02-53.54 14.71-93.72 54.89-29.87 30.43-46.3 69.58-16.44 39.16-16.44 82.46 0 42.87 16.44 81.74 16.43 38.87 46.3 68.74 40.18 40.74 93.72 55.67 53.54 14.94 108.15.76 16.52-3.43 29.28 6.24 12.76 9.68 16.2 25.63 2.87 16.52-6.81 29.29-9.67 12.76-25.63 15.63-73.43 18.6-145.45-2.03-72.02-20.63-125.46-74.06-42.26-41.7-64.39-95.24Q25.87-421.17 25.87-480q0-58.83 22.13-112.37Zm864 224.74q-22.13 53.54-64.39 95.24-53.44 53.43-125.74 74.63-72.3 21.2-145.17 2.02-16.53-3.43-25.92-16.48-9.39-13.04-5.95-29 2.87-15.95 15.63-25.63 12.76-9.67 29.28-6.24 54.61 14.18 108.65-.76 54.04-14.93 94.22-55.67 29.87-29.87 45.8-68.74 15.94-38.87 15.94-81.74t-15.94-82.24q-15.93-39.37-45.8-69.8-40.18-40.18-94.22-54.89-54.04-14.72-108.65.02-16.52 3.43-29.28-6.24-12.76-9.68-15.63-25.63-3.44-15.96 5.95-29 9.39-13.05 25.92-15.92 72.87-18.6 145.17 2.03 72.3 20.63 125.74 74.06 42.26 41.7 64.39 95.24 22.13 53.54 22.13 112.37 0 58.83-22.13 112.37ZM467.67-245.52q-5.63-1.78-11.76-6.35-52.52-42.13-81.28-101.15-28.76-59.02-28.76-126.98 0-67.96 28.76-126.98 28.76-59.02 81.28-101.15 6.13-4.57 11.76-6.07t12.33-1.5q6.7 0 12.33 1.5t11.76 6.07q52.52 42.13 81.28 101.15 28.76 59.02 28.76 126.98 0 67.96-28.76 126.98-28.76 59.02-81.28 101.15-6.13 4.57-11.76 6.35-5.63 1.78-12.33 1.78t-12.33-1.78Z'],
+  find: ['M374.61-319.39q-112.12 0-189.87-77.83Q107-475.04 107-585q0-109.96 77.83-187.78 77.82-77.83 188.28-77.83 110.46 0 187.78 77.83 77.33 77.82 77.33 187.93 0 43.98-13.15 83.13-13.16 39.15-39.46 73.59l238.61 236.61q11.82 11.95 11.82 28.84 0 16.9-11.82 28.72-12.39 12.4-29.29 12.4t-28.28-12.4L529.04-371q-29.43 24.3-69.11 37.96-39.67 13.65-85.32 13.65Zm-1-79.22q77.86 0 131.62-54.39Q559-507.39 559-585t-53.77-132q-53.76-54.39-131.62-54.39-78.13 0-132.76 54.39-54.63 54.39-54.63 132t54.63 132q54.63 54.39 132.76 54.39Z'],
+  gear: ['M413.09-65.87q-16.26 0-28.68-9.85Q372-85.56 370-101.83l-15-94.56q-15.61-5.31-34.07-15.89-18.45-10.59-31.63-21.33l-85.43 40q-15.7 6.57-31.96 1.78-16.26-4.78-24.82-20.04l-65.92-118.7q-9.13-14.13-5.34-30.1 3.78-15.98 17.47-26.11l79.44-59q-1.44-7.31-1.94-17.11-.5-9.81-.5-17.11 0-7.3.5-17.11.5-9.8 1.94-17.11L93.3-572.65q-14.26-10.13-17.76-26.11-3.5-15.98 5.63-30.67l65.92-118.7q8.56-14.13 24.54-19.48 15.98-5.35 31.67 1.22l87.13 40q12.61-10.18 30.79-20.48 18.17-10.3 33.78-15.17l15-95.57q2-16.83 14.41-26.96 12.42-10.13 28.68-10.13h133.82q16.26 0 28.68 10.13Q588-874.44 590-857.61l15 94.57q15.61 5.87 34.28 15.67 18.68 9.8 31.42 20.98l85.43-40q15.7-6.57 31.46-1.22 15.76 5.35 24.32 19.48l67.48 118.7q8.57 14.69 5.07 31.17-3.5 16.48-17.76 25.61l-80 56.43q1.43 8.31 2.21 18.11.79 9.81.79 18.11 0 8.3-.79 17.61-.78 9.3-2.21 17.61l80 57.43q14.26 9.13 17.76 25.61 3.5 16.48-5.07 31.17l-66.48 118.7q-8.56 14.7-24.54 19.76-15.98 5.07-31.67-1.5l-86.57-40q-13.17 10.74-30.85 21.55-17.67 10.8-34.28 15.67l-15 94.56q-2 16.27-14.41 26.11-12.42 9.85-28.68 9.85H413.09Zm27.43-79.22h78.39l14.57-111.43q33.56-8 63.91-25 30.35-17 54.35-42.7l106 46 34.91-64.65-92.87-67.87q4-17.56 6.78-34.63 2.79-17.06 2.79-34.63 0-17.57-2.29-34.63-2.28-17.07-7.28-34.63l93.44-67.87-35.48-64.65-105.44 46q-23-27.13-53.13-45.48-30.13-18.35-65.69-22.78l-14-110.87h-78.96l-13.43 110.87q-35.13 6.43-65.76 24.28-30.63 17.85-54.2 43.98l-104.87-46-35.48 64.65 92.31 67.3q-4 17.57-6.79 34.92-2.78 17.34-2.78 34.91 0 17.57 2.78 35.2 2.79 17.63 6.79 34.63l-92.31 67.3 35.48 64.65 104.87-46q24.57 25.13 55.2 42.7 30.63 17.56 64.76 25.56l13.43 110.87ZM478.87-350q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38ZM480-480Z', 'M413.09-65.87q-16.18 0-28.68-9.92-12.51-9.92-14.41-26.04l-15-94.56q-15.61-5.31-34.07-15.89-18.45-10.59-31.63-21.33l-85.43 40q-15.63 6.57-31.82 1.85-16.19-4.72-24.96-20.11l-65.92-118.7q-9.13-14.13-5.34-30.1 3.78-15.98 17.47-26.11l79.44-59q-1.44-7.33-1.94-17.11t-.5-17.11q0-7.33.5-17.11t1.94-17.11L93.3-572.65q-14.26-10.13-17.76-26.11-3.5-15.98 5.63-30.67l66.13-118.81q8.35-14.02 24.33-19.37 15.98-5.35 31.67 1.22l87.13 40q12.61-10.18 30.79-20.48 18.17-10.3 33.78-15.17l15-95.32q2-17.08 14.48-27.21 12.47-10.13 28.61-10.13h133.82q16.18 0 28.68 10.09 12.51 10.08 14.41 27l15 94.57q15.5 5.9 34.23 15.68 18.73 9.79 31.47 20.97l85.43-40q15.7-6.57 31.46-1.22 15.76 5.35 24.26 19.39l67.61 118.87q8.5 14.61 5 31.09t-17.76 25.61l-80 56.43q1.43 8.31 2.21 18.11.79 9.81.79 18.13 0 8.32-.79 17.6-.78 9.28-2.21 17.6l80 57.43q14.26 9.13 17.76 25.61 3.5 16.48-4.99 30.94l-66.56 118.93q-8.77 14.83-24.68 19.83-15.91 5-31.53-1.57l-86.57-40q-13.17 10.74-30.85 21.55-17.67 10.8-34.28 15.67l-15 94.56q-1.9 16.12-14.41 26.04-12.5 9.92-28.68 9.92H413.09ZM478.87-350q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Z'],
+  help: ['M512.7-259.72q12.69-12.73 12.69-30.19 0-17.47-12.72-29.8-12.73-12.33-30.12-12.33-17.4 0-29.8 12.36-12.4 12.36-12.4 29.82 0 17.47 12.43 30.16Q465.21-247 482.6-247q17.4 0 30.1-12.72ZM480.34-65.87q-86.2 0-161.5-32.39-75.3-32.4-131.74-88.84-56.44-56.44-88.84-131.73-32.39-75.3-32.39-161.59t32.39-161.67q32.4-75.37 88.75-131.34t131.69-88.62q75.34-32.65 161.67-32.65 86.34 0 161.78 32.61 75.45 32.6 131.37 88.5 55.93 55.89 88.55 131.45 32.63 75.56 32.63 161.87 0 86.29-32.65 161.58t-88.62 131.48q-55.97 56.18-131.42 88.76-75.46 32.58-161.67 32.58Zm.16-79.22q139.24 0 236.83-97.73 97.58-97.73 97.58-237.68 0-139.24-97.4-236.83-97.4-97.58-237.79-97.58-139.02 0-236.83 97.4-97.8 97.4-97.8 237.79 0 139.02 97.73 236.83 97.73 97.8 237.68 97.8ZM480-480Zm1.65-170.96q26.79 0 47.27 16.77 20.47 16.76 20.47 42.26 0 24.1-14.23 42.31-14.24 18.22-32.25 33.1-23 19.56-40.28 43.34-17.28 23.78-17.28 52.79 0 12.44 9.58 19.91 9.59 7.48 22.37 7.48 13.7 0 22.99-9.13t13.23-22.26q3.57-19.31 15.13-34.91 11.56-15.6 27.71-28.22 24.21-19.65 39.64-47.28 15.43-27.63 15.43-58.42 0-51.08-36.93-86-36.93-34.91-87.63-34.91-37.68 0-71.4 15.85-33.73 15.85-56.43 45.98-7.56 11.13-6.81 24.31.74 13.17 11.48 21.34 13.11 8.56 27.32 5.28 14.21-3.28 23.49-15.41 11.62-15.64 29.29-24.91t37.84-9.27Z', 'M512.7-259.72q12.69-12.73 12.69-30.11 0-17.39-12.72-29.8-12.73-12.41-30.12-12.41-17.4 0-29.8 12.44-12.4 12.44-12.4 29.82 0 17.39 12.43 30.08Q465.21-247 482.6-247q17.4 0 30.1-12.72ZM480.34-65.87q-86.2 0-161.51-32.35-75.31-32.34-131.79-88.82-56.48-56.48-88.82-131.79-32.35-75.3-32.35-161.59t32.35-161.67q32.34-75.39 88.73-131.4 56.39-56 131.74-88.61 75.35-32.6 161.68-32.6 86.34 0 161.79 32.56 75.45 32.56 131.42 88.49 55.96 55.93 88.54 131.5 32.58 75.57 32.58 161.88 0 86.29-32.6 161.59-32.61 75.3-88.61 131.52-56.01 56.23-131.48 88.76-75.46 32.53-161.67 32.53Zm1.31-585.09q26.83 0 47.28 16.81 20.46 16.8 20.46 42.22 0 24.1-14.23 42.31-14.24 18.22-32.25 33.1-23 19.56-40.28 43.34-17.28 23.78-17.28 52.79 0 12.21 9.45 19.8 9.46 7.59 22.45 7.59 13.75 0 23.04-9.13t13.23-22.26q3.57-19.31 15.13-34.91 11.56-15.6 27.71-28.22 24.21-19.65 39.64-47.28 15.43-27.63 15.43-58.42 0-51.08-36.93-86-36.93-34.91-87.63-34.91-37.68 0-71.4 15.85-33.73 15.85-56.43 45.98-7.56 11.13-6.78 24.32.78 13.2 11.45 21.33 13.11 8.56 27.32 5.28 14.21-3.28 23.49-15.41 11.62-15.64 29.22-24.91t37.91-9.27Z'],
+  done: ['m378-346.7 355.65-355.08q11.83-11.83 28.57-11.83 16.74 0 28.56 11.83 11.83 11.82 11.83 28.56t-11.83 28.57L406.35-260.78q-11.83 11.82-28.35 11.82-16.52 0-28.35-11.82L168.78-441.65q-11.82-11.83-11.61-28.57.22-16.74 12.05-28.56 11.82-11.83 28.56-11.83t28.57 11.83L378-346.7Z'],
+  up: ['M480-540.43 310.78-371.22q-11.82 11.83-27.78 11.33t-27.78-12.33q-11.83-11.82-11.83-28.28t11.83-28.28l196.43-196.44q11.83-11.82 28.35-11.82 16.52 0 28.35 11.82l197.43 197.44q11.83 11.82 11.83 27.78t-11.83 27.78q-11.82 11.83-28.28 11.83t-28.28-11.83L480-540.43Z'],
+  pages: ['M314.7-195.48q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-549.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h429.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v549.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H314.7Zm0-79.22h429.82v-549.82H314.7v549.82ZM175.48-55.69q-32.74 0-56.26-23.53-23.53-23.52-23.53-56.26v-589.43q0-16.71 11.51-28.16 11.5-11.45 28.56-11.45 17.07 0 28.39 11.45 11.33 11.45 11.33 28.16v589.43h469.43q16.71 0 28.16 11.5 11.45 11.51 11.45 28.57 0 17.06-11.45 28.39-11.45 11.33-28.16 11.33H175.48ZM314.7-274.7v-549.82 549.82Z', 'M314.7-195.48q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-549.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h429.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v549.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H314.7ZM175.48-55.69q-32.74 0-56.26-23.53-23.53-23.52-23.53-56.26v-589.43q0-16.96 11.33-28.29 11.33-11.32 28.57-11.32 17.24 0 28.56 11.32 11.33 11.33 11.33 28.29v589.43h469.43q16.96 0 28.29 11.33 11.32 11.32 11.32 28.56T673.2-67.02q-11.33 11.33-28.29 11.33H175.48Z'],
+  minus: ['M225.48-440.39q-16.71 0-28.16-11.5t-11.45-28.29q0-16.78 11.45-28.1 11.45-11.33 28.16-11.33h509.04q16.71 0 28.44 11.5 11.74 11.5 11.74 28.29 0 16.78-11.74 28.1-11.73 11.33-28.44 11.33H225.48Z'],
 };
 
 const tlIcon = (name, on) => `<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="${TOOL_ICONS[name][on ? 1 : 0] || TOOL_ICONS[name][0]}"/></svg>`;
@@ -112,6 +119,136 @@ class ToolHistory {
     this.now = now;
     this.set(was);
   }
+}
+
+// On a button it starts with a capital in every language.
+const sayDone = () => { const word = t('Done'); return word.charAt(0).toUpperCase() + word.slice(1); };
+
+/* SETTINGS OF A TOOL: { key, name, was } is a switch, with `list` it is a choice. */
+
+function toolSetting(id, key) {
+  const mine = (state.settings.tools || {})[id] || {};
+  const one = fileTools[id].settings.find((x) => x.key === key);
+  const value = mine[key];
+  return value === undefined || (one.list && !one.list.some(([x]) => x === value)) ? one.was : value;
+}
+
+function changeToolSetting(key, value) {
+  const { id, on } = tool;
+  const all = state.settings.tools || {};
+  state.settings.tools = { ...all, [id]: { ...all[id], [key]: value } };
+  saveSettings();
+  if (on.changed) on.changed(key, value);
+}
+
+const TEXT_SIZES = { key: 'size', name: 'Text size', was: 'normal', list: [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']] };
+
+function openToolSettings() {
+  const { on, id, entry } = tool;
+  const rows = on.settings.map((x) => (x.list
+    ? `<div class="tl-set"><b>${escapeHtml(t(x.name))}</b><div class="tl-bar is-low" role="group" aria-label="${escapeHtml(t(x.name))}">${x.list.map(([value, name], i) => `<button type="button" data-set="${x.key}" data-at="${i}" aria-pressed="${toolSetting(id, x.key) === value}"${/^#/.test(value) ? ` class="is-dye" aria-label="${escapeHtml(t(name))}" style="--dye: ${value}"` : ''}>${/^#/.test(value) ? '' : escapeHtml(t(name))}</button>`).join('')}</div></div>`
+    : `<button type="button" class="tl-switch" data-set="${x.key}" role="switch" aria-checked="${!!toolSetting(id, x.key)}"><span>${escapeHtml(t(x.name))}</span><i></i></button>`)).join('');
+  closePanel();
+  $('tool').insertAdjacentHTML('beforeend', `<div class="tl-panel" id="tl-panel" role="group" aria-label="${escapeHtml(t('Settings'))}"><div class="tl-sheet"><div class="tl-sheet-top"><b>${escapeHtml(t('Settings'))}</b><button type="button" data-act="shut">${escapeHtml(sayDone())}</button></div>${rows}${entry ? `<button type="button" class="tl-switch" data-act="copy-out"><span>${escapeHtml(t('Save to this device'))}</span>${tlIcon('save')}</button>` : ''}</div></div>`);
+  $('tl-panel').addEventListener('click', (e) => { if (e.target.id === 'tl-panel') closePanel(true); });
+  $('tl-panel').querySelector('[data-act="shut"]').focus({ preventScroll: true });
+}
+
+function closePanel(back) {
+  if (!$('tl-panel')) return;
+  $('tl-panel').remove();
+  if (back) $('tool').querySelector('[data-act="gear"]').focus({ preventScroll: true });
+}
+
+function onToolSetting(btn) {
+  const { key, list } = tool.on.settings.find((x) => x.key === btn.dataset.set);
+  const value = list ? list[Number(btn.dataset.at)][0] : btn.getAttribute('aria-checked') !== 'true';
+  if (list) for (const x of btn.parentElement.children) x.setAttribute('aria-pressed', x === btn);
+  else btn.setAttribute('aria-checked', value);
+  changeToolSetting(key, value);
+}
+
+/* THE TOUR OF A TOOL: points at the real buttons, one after the other. */
+
+const guide = { steps: [], at: 0 };
+
+function startGuide() {
+  closePanel();
+  if (document.activeElement && $('tool').contains(document.activeElement)) document.activeElement.blur();
+  guide.steps = [...tool.on.tour, ['[data-act="undo"]', 'Went wrong? This takes back the last step.'], ['.tl-main-btn', 'Tap Save when you are ready.'], ['[data-act="gear"]', 'This tool has its own settings here.']];
+  guide.at = -1;
+  $('tool').insertAdjacentHTML('beforeend', `<div class="tl-guide" id="tl-guide"><i></i><div class="tl-say" role="group" aria-live="polite"><p></p><div><button type="button" data-act="guide-end">${escapeHtml(t('Skip'))}</button><span></span><button type="button" class="is-next" data-act="guide-next"></button></div></div></div>`);
+  stepGuide();
+}
+
+function stepGuide() {
+  let el = null;
+  // A step whose button is not there right now is left out.
+  do {
+    guide.at++;
+    const step = guide.steps[guide.at];
+    if (!step) { endGuide(); return; }
+    if (step[2]) { step[2](); syncTool(); }
+    el = $('tool').querySelector(step[0]);
+  } while (!el || !el.getClientRects().length);
+  el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  placeGuide(el);
+  const box = $('tl-guide');
+  box.querySelector('p').textContent = t(guide.steps[guide.at][1]);
+  box.querySelector('span').textContent = t('{n} of {all}', { n: guide.at + 1, all: guide.steps.length });
+  const next = box.querySelector('.is-next');
+  next.textContent = guide.at === guide.steps.length - 1 ? sayDone() : t('Next');
+  next.focus({ preventScroll: true });
+}
+
+function placeGuide(el) {
+  const all = $('tool').getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const top = Math.max(4, r.top - all.top - 5);
+  const end = Math.min(all.height - 4, r.bottom - all.top + 5);
+  const box = $('tl-guide');
+  Object.assign(box.querySelector('i').style, { left: Math.max(4, r.left - all.left - 5) + 'px', top: top + 'px', width: Math.min(all.width - 8, r.width + 10) + 'px', height: end - top + 'px' });
+  // The words go where there is more room.
+  const say = box.querySelector('.tl-say');
+  const under = all.height - end;
+  say.style.top = say.style.bottom = '';
+  if (Math.max(under, top) < 190) say.style.bottom = '20px';
+  else if (under >= top) say.style.top = end + 12 + 'px';
+  else say.style.bottom = all.height - top + 12 + 'px';
+}
+
+function endGuide() {
+  if (!$('tl-guide')) return;
+  $('tl-guide').remove();
+  $('tool').querySelector('[data-act="help"]').focus({ preventScroll: true });
+}
+
+/* THE KEYBOARD OF A PHONE: only the words, a row of keys and Done stay on the screen. */
+
+const keyboard = { wide: 0, tall: 0 };
+
+function fitKeyboard() {
+  const seen = window.visualViewport;
+  const box = $('tool');
+  if (!seen || !toolOpen() || seen.scale > 1.05) return;
+  if (keyboard.wide !== innerWidth) Object.assign(keyboard, { wide: innerWidth, tall: 0 });
+  keyboard.tall = Math.max(keyboard.tall, seen.height);
+  box.style.top = seen.offsetTop + 'px';
+  box.style.bottom = Math.max(0, innerHeight - seen.height - seen.offsetTop) + 'px';
+  const at = document.activeElement;
+  const writes = !!at && box.contains(at) && at.matches('textarea, input[type="text"]');
+  const up = writes && keyboard.tall - seen.height > 130;
+  box.classList.toggle('is-typing', up);
+  box.classList.toggle('in-field', writes && at.tagName === 'INPUT');
+  if (up && tool.on && tool.on.follow) requestAnimationFrame(() => { if (tool.on && tool.on.follow) tool.on.follow(); });
+}
+
+// The bars of the phone and the page behind take the color of the tool.
+function tintScreen(color) {
+  const root = document.documentElement;
+  root.classList.toggle('has-tool', !!color);
+  root.style.backgroundColor = color || '';
+  document.querySelector('meta[name="theme-color"]').content = color || getComputedStyle(root).getPropertyValue('--surface-container').trim();
 }
 
 // Words from a file, however they were written down, and back the same way
@@ -179,6 +316,7 @@ async function openTool(f, id = toolFor(f)) {
   } catch (err) {
     if (run !== tool.run) return;
     closeCard('tool-overlay');
+    tintScreen('');
     toast(t(err.say || 'This file cannot be opened here'), true);
     return;
   }
@@ -187,16 +325,18 @@ async function openTool(f, id = toolFor(f)) {
 
 function paintTool(colors) {
   colors.forEach((c, i) => $('tool').style.setProperty('--tl-' + 'bnpostu'[i], c));
+  tintScreen(colors[0]);
 }
 
 function buildTool() {
-  const { on, id, name, entry } = tool;
+  const { on, id, name } = tool;
   const box = $('tool');
   paintTool(on.colors());
   box.className = `tool is-${id}`;
-  box.innerHTML = `<div class="tl-top">${tlBtn('close', 'Close')}<b class="tl-name" dir="auto">${escapeHtml(name)}</b>${tlBtn('undo', 'Undo')}${entry ? tlBtn('copy-out', 'Save to this device', 'save') : ''}</div>${on.html()}`;
+  box.innerHTML = `<div class="tl-top">${tlBtn('close', 'Close')}<b class="tl-name" dir="auto">${escapeHtml(name)}</b>${tlBtn('undo', 'Undo')}${tlBtn('gear', 'Settings')}${tlBtn('help', 'Show me how')}<button type="button" class="tl-done" data-act="done">${escapeHtml(sayDone())}</button></div>${on.html()}`;
   on.mount();
   syncTool();
+  fitKeyboard();
   if (motionOn()) box.animate([{ opacity: 0.3, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE_OUT });
 }
 
@@ -227,6 +367,7 @@ function leaveTool() {
   Object.assign(tool, { on: null, f: null, entry: null });
   if (on && on.leave) on.leave();
   $('tool').innerHTML = '';
+  if (!toolOpen()) tintScreen('');
 }
 
 async function closeTool() {
@@ -280,7 +421,14 @@ function onToolClick(e) {
   const { act } = btn.dataset;
   if (act === 'close') { closeTool(); return; }
   if (act === 'undo') { undoTool(); return; }
-  if (act === 'copy-out') { saveTool(true); return; }
+  if (act === 'copy-out') { closePanel(); saveTool(true); return; }
+  if (act === 'gear') { openToolSettings(); return; }
+  if (act === 'shut') { closePanel(true); return; }
+  if (act === 'help') { startGuide(); return; }
+  if (act === 'guide-next') { stepGuide(); return; }
+  if (act === 'guide-end') { endGuide(); return; }
+  if (act === 'done') { document.activeElement.blur(); return; }
+  if (btn.dataset.set) { onToolSetting(btn); syncTool(); return; }
   if (act === 'save' && !(tool.on.ownSave && tool.on.ownSave())) { saveTool(false); return; }
   tool.on.click(act || '', btn);
   syncTool();
@@ -290,7 +438,7 @@ function onToolClick(e) {
 function onToolKey(e) {
   if (!toolOpen() || !$('ask-overlay').hidden) return false;
   const typing = editableTarget(e.target) && e.target.type !== 'range';
-  if (e.key === 'Escape') { closeTool(); e.preventDefault(); } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+  if (e.key === 'Escape' && ($('tl-guide') || $('tl-panel'))) { endGuide(); closePanel(true); e.preventDefault(); } else if (e.key === 'Escape' && tool.on && tool.on.escape && tool.on.escape()) { syncTool(); e.preventDefault(); } else if (e.key === 'Escape') { closeTool(); e.preventDefault(); } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
     const key = e.key.toLowerCase();
     if (key === 's') { e.preventDefault(); saveTool(false); }
     if (key === 'z' && !(typing && tool.on && !tool.on.ownUndo)) { e.preventDefault(); undoTool(); }
@@ -308,8 +456,12 @@ function installTools() {
     syncTool();
   });
   box.addEventListener('change', (e) => { if (tool.on && tool.on.change) { tool.on.change(e.target); syncTool(); } });
-  // Above the keyboard of a phone, not behind it
-  const seen = window.visualViewport;
-  if (seen) seen.addEventListener('resize', () => { if (seen.scale < 1.05) box.style.bottom = Math.max(0, innerHeight - seen.height - seen.offsetTop) + 'px'; });
-  new ResizeObserver(() => { if (tool.on && tool.on.resize) tool.on.resize(); }).observe(box);
+  // A tap on a button must not put the keyboard away.
+  box.addEventListener('mousedown', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && btn.dataset.act !== 'done' && box.contains(document.activeElement) && document.activeElement.matches('textarea, input[type="text"]')) e.preventDefault();
+  });
+  for (const x of ['resize', 'scroll']) if (window.visualViewport) window.visualViewport.addEventListener(x, fitKeyboard);
+  for (const x of ['focusin', 'focusout']) box.addEventListener(x, () => setTimeout(fitKeyboard));
+  new ResizeObserver(() => { if (tool.on && tool.on.resize) tool.on.resize(); if ($('tl-guide') && guide.steps[guide.at]) placeGuide(box.querySelector(guide.steps[guide.at][0])); }).observe(box);
 }

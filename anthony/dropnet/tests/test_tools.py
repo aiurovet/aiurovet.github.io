@@ -39,7 +39,7 @@ def main():
     im.paste((40, 60, 200), (300, 0, 600, 400))
     im.save(photo)
     files = [photo, pdf('contract.pdf'), put('hello.js', 'const name = 1;\r\n// name\r\nconsole.log(Name);\r\n'), put('trip.md', '# Trip\n\n- [ ] Pack **bags**\n- [x] Book\n\n<img src=x onerror="window.bad=1">\n'),
-             put('film.srt', '1\n00:00:01,000 --> 00:00:03,000\nHello\n\n2\n00:00:04,500 --> 00:00:06,000\nBye\n'), put('sign.svg', SVG), put('sun.gpl', 'GIMP Palette\nName: x\n#\n255 0 0\tred\n0 0 255\tblue\n'), put('data.json', '{"a":[1,2]}')]
+             put('film.srt', '1\n00:00:01,000 --> 00:00:03,000\nHello\n\n2\n00:00:04,500 --> 00:00:06,000\n<i>Bye</i>\n'), put('sign.svg', SVG), put('sun.gpl', 'GIMP Palette\nName: x\n#\n255 0 0\tred\n0 0 255\tblue\n'), put('data.json', '{"a":[1,2]}')]
     with Lab() as lab:
         ok = lab.check
         h = lab.host(files, name='Laptop')
@@ -47,7 +47,7 @@ def main():
         row = lambda g, name: g.locator('.file-row[data-uid]', has_text=name).locator('.file-name').first
         ready = "tool.on && !!document.querySelector('#tool .tl-main-btn')"
         go = lambda g, name: (row(g, name).click(), g.wait_for_function(ready, timeout=20000))
-        act = lambda g, a: g.locator(f'#tool [data-act="{a}"]').first.click()
+        act = lambda g, a: g.locator(f'#tool [data-act="{a}"]:visible').first.click()
         shown = lambda g: g.evaluate('tool.on.state()')
         entry = lambda g, name: g.evaluate("(n) => { const f = state.files.find((x) => x.name === n); return { uid: f.uid, size: f.size, before: !!f.before }; }", name)
         words = lambda g, name: g.evaluate("(n) => state.files.find((x) => x.name === n).file.text()", name)
@@ -74,6 +74,7 @@ def main():
         h.click('[data-shape="1"]')
         act(h, 'undo')
         ok('undo gives the whole photo back', shown(h)['box']['w'] == 1)
+        h.wait_for_timeout(200)
         drag(h, '#tl-crop .is-se', [(.5, .5), (-4, .5)])
         act(h, 'flip')
         act(h, 'light')
@@ -89,9 +90,13 @@ def main():
         # PDF
         go(h, 'contract.pdf')
         h.wait_for_function('tool.on.state().view')
+        h.wait_for_timeout(300)
+        ok('the page is large from the start', h.locator('#tl-page').bounding_box()['height'] > 300)
         act(h, 'mark')
-        drag(h, '#tl-page', [(.1, .1), (.6, .1)])
-        act(h, 'mark')
+        drag(h, '#tl-page', [(.1, .1), (.6, .11)])
+        line = shown(h)['pages'][0]['art'][0]['lines'][0]
+        ok('a highlight is straight', len(line) == 2 and abs(line[0][1] - line[1][1]) < .01)
+        act(h, 'save')
         act(h, 'sign')
         ok('no signature yet: nothing to put on the page', h.locator('.tl-main-btn').inner_text() == 'Draw your name above')
         drag(h, '#tl-pad', [(.2, .5), (.4, .3), (.5, .7), (.8, .4)])
@@ -106,12 +111,14 @@ def main():
         h.mouse.up()
         now = shown(h)['pages'][0]['art'][1]['lines'][0][0]
         ok('the signature can be moved', now[0] > was[0] + 5 and now[1] > was[1] + 5)
+        act(h, 'pages')
         h.click('[data-page="2"]')
         act(h, 'left')
         act(h, 'turn')
         h.click('[data-page="2"]')
         act(h, 'del')
         ok('moved, turned and deleted', [(p['n'], p['turn']) for p in shown(h)['pages']] == [(0, 0), (2, 90)])
+        act(h, 'save')
         act(h, 'save')
         h.wait_for_function(gone, timeout=20000)
         go(h, 'contract.pdf')
@@ -129,11 +136,18 @@ def main():
 
         # Code
         go(h, 'hello.js')
+        act(h, 'find')
         h.fill('#tl-find', 'name')
-        ok('finds words', h.locator('#tl-found').inner_text() == 'Found: 3')
-        act(h, 'case')
+        ok('finds words and lights them up', h.locator('#tl-found').inner_text() == '1 / 3' and h.locator('#tl-marks mark').count() == 3)
+        h.locator('#tl-find').press('Enter')
+        ok('goes to the next one', h.locator('#tl-found').inner_text() == '2 / 3')
+        h.evaluate("changeToolSetting('exact', true)")
+        ok('only with the same capitals', h.locator('#tl-marks mark').count() == 2)
         h.fill('#tl-into', 'who')
+        act(h, 'change')
+        ok('changes one', shown(h)['words'].startswith('const who = 1;\n// name'))
         act(h, 'swap')
+        act(h, 'unfind')
         h.locator('#tl-text').press('Control+End')
         h.keyboard.type('done')
         h.keyboard.press('Control+z')
@@ -166,12 +180,34 @@ def main():
 
         # Subtitles
         go(h, 'film.srt')
-        h.evaluate("(() => { const e = $('tl-shift'); e.value = 15; for (const x of ['input', 'change']) e.dispatchEvent(new Event(x, { bubbles: true })); })()")
+        ok('no codes to read', h.locator('.tl-sub textarea').nth(1).input_value() == 'Bye')
+        for _ in range(4):
+            act(h, 'later')
+        act(h, 'sooner')
         h.locator('.tl-sub textarea').nth(1).fill('See you')
-        act(h, 'ital')
         act(h, 'save')
         h.wait_for_function(gone)
         ok('subtitles: later, with other words', words(h, 'film.srt') == '1\n00:00:02,500 --> 00:00:04,500\nHello\n\n2\n00:00:06,000 --> 00:00:07,500\n<i>See you</i>\n')
+
+        # Settings and the tour
+        for name in ('two_sides', 'contract', 'hello', 'trip', 'film', 'sign.svg', 'sun'):
+            h.evaluate("(n) => { const f = state.files.find((x) => x.name.startsWith(n)); openTool(f, n === 'two_sides' ? 'photo' : undefined); }", name)
+            h.wait_for_function(f"{ready} && tool.name.startsWith('{name}')")
+            h.wait_for_timeout(500)
+            act(h, 'help')
+            seen, out = 0, []
+            while h.locator('#tl-guide').count() and seen < 12:
+                h.wait_for_timeout(450)
+                seen += 1
+                out += h.evaluate("(() => { const r = document.querySelector('.tl-say').getBoundingClientRect(), i = document.querySelector('.tl-guide > i').getBoundingClientRect(); return [r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, i.width > 20 && i.height > 20 && i.top >= -1 && i.bottom <= innerHeight + 1]; })()")
+                act(h, 'guide-next')
+            ok(f'tour of {name}: {seen} steps, all on the screen', seen >= 5 and all(out))
+            act(h, 'gear')
+            many = h.locator('#tl-panel [data-set]').count()
+            h.locator('#tl-panel [data-set]').nth(1).click()
+            act(h, 'shut')
+            ok('  its settings', many >= 3 and h.locator('#tl-panel').count() == 0 and h.evaluate("tool.on.history.now === tool.on.history.saved"))
+        h.evaluate("closeTool(); state.settings.tools = {}")
 
         # Drawing and colors
         go(h, 'sign.svg')
@@ -207,6 +243,50 @@ def main():
         ok('a received file is saved as a copy', d.value.suggested_filename == 'hello edited.js' and open(d.value.path(), 'rb').read().startswith(b'// mine\r\nconst who') and words(h, 'hello.js') == h_words)
         act(p, 'close')
         ok('saved: closes without a question', p.evaluate(gone))
+
+        # A phone with its keyboard open
+        m = lab.page('Mobile', ctx=lab.browser.new_context(viewport={'width': 360, 'height': 780}, has_touch=True, is_mobile=True))
+        m.evaluate('Main.onClickDrop()')
+        m.set_input_files('#file-input', files)
+        m.wait_for_function('state.files.length === 8')
+
+        def keyboard(up):
+            m.set_viewport_size({'width': 360, 'height': 440 if up else 780})
+            m.wait_for_function(f"$('tool').classList.contains('is-typing') === {'true' if up else 'false'}")
+
+        go(m, 'trip.md')
+        m.locator('#tl-notes li [data-line]').first.click()
+        ok('a tap on a line of a note: write there', shown(m)['mode'] == 'write' and m.evaluate("wordBox.words.slice(0, wordBox.field().selectionStart).endsWith('Pack **bags**')"))
+        keyboard(True)
+        ok('  most of the screen is for the words', m.locator('#tl-code').bounding_box()['height'] > 280 and m.locator('.tl-keys').is_visible() and not m.locator('.tl-main-btn').is_visible())
+        m.keyboard.press('Enter')
+        m.keyboard.type('Tent')
+        m.keyboard.press('Enter')
+        m.keyboard.press('Enter')
+        ok('  the list goes on, and ends at an empty line', '- [ ] Pack **bags**\n- [ ] Tent\n\n- [x] Book' in shown(m)['words'])
+        act(m, 'head')
+        ok('  a button does not close the keyboard', m.evaluate("document.activeElement.id") == 'tl-text')
+        for _ in range(30):
+            m.keyboard.type('word ')
+            m.keyboard.press('Enter')
+        m.wait_for_timeout(200)
+        spot = m.evaluate("(() => { const b = $('tl-code').getBoundingClientRect(), k = $('tl-code'); return [k.scrollTop > 100, k.scrollHeight - k.scrollTop - b.height]; })()")
+        ok(f'  the cursor stays in sight {spot}', spot[0])
+        act(m, 'done')
+        keyboard(False)
+        ok('  Done brings Save back', m.locator('.tl-main-btn').is_visible())
+        m.evaluate('tool.on.history.saved = tool.on.history.now; closeTool()')
+        go(m, 'hello.js')
+        m.locator('#tl-text').click()
+        keyboard(True)
+        m.locator('#tl-text').press('Control+Home')
+        m.keyboard.press('End')
+        m.locator('#tool [data-key="{}"]').click()
+        m.keyboard.press('Enter')
+        ok('code: a pair of brackets, and the next line starts further in', shown(m)['words'].startswith('const name = 1;{\n  }'))
+        size = m.evaluate("[$('tl-text').offsetWidth === $('tl-colored').offsetWidth, $('tl-text').offsetHeight === $('tl-colored').offsetHeight]")
+        ok('  the letters lie exactly on each other', all(size))
+        m.context.close()
 
         # Every tool on every screen
         bad = []
