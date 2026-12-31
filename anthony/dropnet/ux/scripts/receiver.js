@@ -297,6 +297,7 @@ function onRxData(msg) {
         playArrivalSound();
         haptic([14, 35, 22]);
       }
+      takePiece();
       autoSaveTrusted();
       pumpQueue();
       break;

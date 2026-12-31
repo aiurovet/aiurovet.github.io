@@ -109,7 +109,7 @@ async function clearNext() {
   rx.checking = item;
   const waiting = rx.files.filter((f) => rx.queue.some((q) => q.uid === f.uid));
   const data = await mayUseData(waiting.reduce((sum, f) => sum + f.size, 0));
-  const ok = data && await mayFillDisk(file);
+  const ok = data && await mayFillDisk(file) && await mayUseBattery(waiting.reduce((sum, f) => sum + f.size, 0));
   if (rx.checking !== item) return;         // the room was left meanwhile
   rx.checking = null;
   item.cleared = ok;

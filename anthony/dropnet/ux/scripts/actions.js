@@ -14,6 +14,7 @@ const Main = {
   /* ---- NAVIGATION ---- */
 
   onClickHome() {
+    if (state.role === 'pick' && !(state.rx.conn && state.rx.conn.open)) keepPiece(); // not left on purpose
     Main.stopPeer();
     if (state.role === 'pick') resetReceiver();
     showScreen('home');

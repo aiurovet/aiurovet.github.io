@@ -301,6 +301,7 @@ function renderSettings() {
   $('set-notify-transfers').checked = sset.notifyTransfers;
   $('set-notify-chat').checked = sset.notifyChat;
   $('set-autodl').checked = sset.autoDownload;
+  $('set-smallfirst').checked = !!sset.smallFirst;
   $('set-autotrusted').checked = sset.autoTrusted;
   $('set-findable').checked = sset.findable;
   $('set-history').checked = sset.keepHistory;

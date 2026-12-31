@@ -50,6 +50,7 @@ function refreshTotal() {
   batch.sum = sum;
   if (!sum.running && !batch.over) {
     batch.over = Date.now();
+    if (batch.start && !failedNow().length) soundWhenDone(sum);
     if (batch.start && !failedNow().length) showDone(sum, batch.over - batch.start);
     if (sum.all > 1) setTimeout(refreshTotal, TOTAL_STAYS_MS + 50);
   }
@@ -70,6 +71,11 @@ function paintTotal(el, { done, all, got, size, eta }) {
   el.querySelector('.total-left').textContent = eta && done < all ? formatEta(eta) : '';
   const bar = el.querySelector('.progress');
   bar.setAttribute('aria-label', t('Total progress'));
+  if (['rx-total', 'guest-total'].includes(el.id) && !el.querySelector('.total-more')) {
+    const more = Object.assign(document.createElement('button'), { className: 'total-more link-button', innerHTML: icon('chevron'), title: t('Show what is loading') });
+    more.setAttribute('aria-label', t('Show what is loading'));
+    el.querySelector('.total-text').after(more);
+  }
   bar.setAttribute('aria-valuenow', String(Math.floor(pct)));
   bar.firstElementChild.style.width = pct + '%';
 }

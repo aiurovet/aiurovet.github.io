@@ -21,6 +21,7 @@ function pumpQueue() {
   saveRoom();
   if (rx.active || rx.waiting !== null || rx.queue.length === 0) return;
   if (rx.reconnecting || rx.asking || (rx.token && !rx.conn)) return; // resumes after reconnecting
+  orderQueue();
   if (!rx.queue[0].cleared) { clearNext(); return; }
   const item = rx.queue.shift();
   const uid = item && item.uid ? item.uid : item;
@@ -98,6 +99,9 @@ function updateRxProgress(act) {
     rxDraw.total = now;
     refreshTotal();
   }
+  noteRate(transferStats(act).speed, act.received - (act.base || 0), Date.now() - act.startedAt);
+  lookForSlow(act);
+  renderQueueSheet();
   const row = rxListEl().querySelector(`[data-uid="${act.uid}"]`);
   if (!row || !act) return;
   const fill = row.querySelector('.progress-fill');
@@ -163,7 +167,7 @@ function buildRxList() {
       : requested ? t('Starting transfer\u2026')
       : f.own ? offerStatus(f)
       : rx.failed.has(f.uid) ? `${t('Did not arrive')} \u00b7 ${formatSize(f.size)}`
-      : [formatSize(f.size), f.from ? t('from {name}', { name: state.live ? shownName(f.ownerId, f.from) : f.from }) : '', f.some || toList(f).length > 1 ? t('Not for everyone in the room') : f.forYou || (state.live && f.to) ? t('Only for you') : '', lifeText(f)].filter(Boolean).join(' \u00b7 ');
+      : [formatSize(f.size), saved ? '' : aboutTime(f.size), f.from ? t('from {name}', { name: state.live ? shownName(f.ownerId, f.from) : f.from }) : '', f.some || toList(f).length > 1 ? t('Not for everyone in the room') : f.forYou || (state.live && f.to) ? t('Only for you') : '', lifeText(f)].filter(Boolean).join(' \u00b7 ');
     const isLast = cancelling || (active && active.finishing);
     const look = [subText, !!saved, saved && saved.check, !!held, paused && paused.received, queued, requested, cancelling, rx.selecting, rx.selected.has(f.uid), (thumbOf(f) || '').length, couldStreamFile(f), I18N.current].join('|');
     const old = was.get(f.uid);
@@ -236,6 +240,7 @@ function buildRxList() {
     }
   }
   placeRows(list, rows);
+  renderQueueSheet();
   refreshSheet();
   if (rx.active) updateRxProgress(rx.active);
   if (state.live) return;
@@ -292,6 +297,9 @@ function resetReceiver() {
   for (const act of rx.held.values()) discardDiskFile(act);
   rx.held = new Map();
   rx.failed = new Map();
+  rx.rate = 0;
+  $('slow-tip').hidden = true;
+  closeQueueSheet();
   thanks.uids = [];
   renderThanks();
   rxRows.clear();

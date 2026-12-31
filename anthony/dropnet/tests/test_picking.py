@@ -13,7 +13,7 @@ def main():
         h = lab.page('Phone')
         h.evaluate('Main.onClickDrop()')
         said = "$('toast').hidden ? '' : $('toast').textContent"
-        with h.expect_file_chooser() as fc:
+        with h.expect_file_chooser():
             h.click('#dropzone')
         away(h, True)
         h.wait_for_timeout(1200)
@@ -32,8 +32,16 @@ def main():
         h.locator('#pick-help .file-x').click()
         h.wait_for_timeout(3500)
         ok('  closed, it stays away', h.is_hidden('#pick-help') and h.evaluate(said) == '')
-        fc.value.set_files(make('film.mp4', 9000))
+        ok('  a grey row stays: ' + ' '.join(h.inner_text('.coming-row').split()), h.locator('#coming-drop .coming-row').count() == 1)
+        with h.expect_file_chooser() as other:
+            h.click('#dropzone')
+        other.value.set_files(make('meanwhile.bin', 800))
         h.wait_for_timeout(300)
+        ok('  others can be added meanwhile', h.evaluate('state.files.length') == 1 and h.locator('.coming-row').count() == 1)
+        h.evaluate('state.files.pop(); renderDropList()')
+        h.evaluate("(() => { const d = new DataTransfer(); d.items.add(new File([new Uint8Array(9000)], 'film.mp4')); const { input } = coming.list[0]; input.files = d.files; input.dispatchEvent(new Event('change')); })()")
+        h.wait_for_timeout(300)
+        ok('its row goes when it comes', h.locator('.coming-row').count() == 0)
         ok('there it is', h.evaluate('state.files.length') == 1 and h.evaluate(said) == 'Added 1 file')
         h.wait_for_timeout(4000)
         ok('  and nothing more is said', h.evaluate(said) == '' and h.evaluate('!picking.on'))

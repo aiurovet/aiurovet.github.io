@@ -39,7 +39,7 @@ function showPickHelp(what, ms) {
 
 // By hand: the file may still come, but it is not asked for again.
 function closePickHelp() {
-  endPicking('closed');
+  if (!parkPicking()) endPicking('closed');
   hidePickHelp();
 }
 
@@ -50,7 +50,7 @@ function hidePickHelp() {
 
 async function pickOtherWay() {
   closePickHelp();
-  freshFileInput();
+  if (picking.on || !coming.list.length) freshFileInput();
   if (!hasOtherWay()) { showShareTip(); return; }
   const from = Date.now();
   let handles = [];
@@ -96,5 +96,6 @@ function showShareTip(details = '') {
 
 // Every button that adds files comes here.
 function chooseFiles(usual) {
+  parkPicking(); // others can be added meanwhile
   if (!usual && otherWayFirst()) pickOtherWay(); else $('file-input').click();
 }

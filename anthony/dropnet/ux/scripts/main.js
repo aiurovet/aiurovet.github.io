@@ -218,6 +218,7 @@ function init() {
   installDock();
   installSheet();
   installPicking();
+  installBatch();
   installSwipe();
   installRooms();
   installLaunch();

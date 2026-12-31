@@ -36,9 +36,9 @@ def main():
         ok('  broken photos do no harm', r.evaluate("Promise.all([[0xff, 0xd8, 0xff, 0xe1, 0, 20, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x49, 0x49, 42, 0, 255, 255, 255, 255], [0xff, 0xd8], [1, 2, 3]].map((x) => takenAt(new Blob([new Uint8Array(x)])).catch(() => 0))).then((x) => x.every((v) => v === 0))"))
 
         # The button says what it takes
-        ok('button: everything', r.inner_text('#btn-pick-all') == 'Pick up all files')
+        ok('button: everything', r.inner_text('#btn-pick-all').startswith('Pick up all files \u00b7 '))
         r.evaluate("state.rx.filter = 'images'; renderRxList()")
-        ok('button: only photos', r.inner_text('#btn-pick-all') == 'Pick up: Images (9)')
+        ok('button: only photos', r.inner_text('#btn-pick-all') .startswith('Pick up: Images (9) \u00b7 '))
         r.evaluate("Main.onClickPickUpAll()")
         r.wait_for_function('state.rx.saves.size === 9', timeout=20000)
         r.wait_for_timeout(500)

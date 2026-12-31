@@ -61,6 +61,7 @@ function holdRxFile(act) {
   rx.held.set(act.uid, act);
   rx.active = null;
   if (rx.waiting === act.uid) rx.waiting = null;
+  queueAgain(act);
   tellHeld(act.uid);
   saveRoom();
   renderRxList();
@@ -217,6 +218,7 @@ async function sweepDiskFiles() {
 
 async function finishRxFile(act) {
   const rx = state.rx;
+  noteRate(transferStats(act).speed, act.received - (act.base || 0), Date.now() - act.startedAt);
   if (act.cancelled) { endRxFile(act.uid); return; }
   act.finishing = true;
   let blob = null;
@@ -269,6 +271,7 @@ function dropPartial() {
 function onRxLost(message) {
   const rx = state.rx;
   const canReturn = !!rx.token;
+  if (!canReturn) keepPiece();
   const act = rx.active;
   rx.conn = null;
   rx.asking = false;

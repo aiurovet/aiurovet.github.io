@@ -126,6 +126,7 @@ async function reconnect() {
     } catch (err) {
       if (err && err.type === 'peer-unavailable') missing++;
       if (active() && rx.fresh && missing >= 4) { // reopened, but the room has gone
+        keepPiece();
         Main.onClickHome();
         toast(t('That room is no longer open'));
         return;

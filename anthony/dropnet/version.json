@@ -1,6 +1,18 @@
 {
- "version": "2.1",
+ "version": "2.2",
  "news": [
+  [
+   "2.2",
+   [
+    "Tap the bar with the total to see what is loading and what is next. Get first brings a file to the front, and a big one that is loading makes room for it",
+    "Small files first: a new switch there, and in Settings under Sharing",
+    "Pick up all files says how big it is, and big files say about how long they will take once DropNet knows how fast the room is",
+    "Files your phone is still getting ready are in the list as grey rows, and you can add others meanwhile",
+    "If a room closes before a big file is complete, DropNet keeps what is here for a few hours and goes on when the file is offered again",
+    "A tip when it is slow, and a question before a big pick-up when the battery is low",
+    "A sound for when everything has arrived, and Play all to hear your sounds one after the other"
+   ]
+  ],
   [
    "2.1",
    [
@@ -28,15 +40,6 @@
    "1.8",
    [
     "Fixed: the options of a file open smoothly, without stuttering"
-   ]
-  ],
-  [
-   "1.7",
-   [
-    "A new Settings: one clean list with icons. Tap a line to open its page, and tap Settings at the top to go back to the list",
-    "Sharing, Notifications, Sounds, This device, App icon menu, and Backup and help have pages of their own",
-    "Searching settings works as before, and looks through all pages",
-    "Fixed in Arabic: switches and the mark in the bottom bar are where they should be"
    ]
   ]
  ]

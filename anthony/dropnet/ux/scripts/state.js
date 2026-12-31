@@ -61,6 +61,7 @@ const state = {
     waiting: null,            // uid requested but not started yet
     cancelling: null,         // uid being cancelled
     partial: null,            // interrupted transfer waiting to resume
+    rate: 0,                 // bytes a second in this room, once it was measured
     failed: new Map(),       // uid -> why it did not arrive
     held: new Map(),          // uid -> transfer paused by someone
     token: '',                // lets this device rejoin the same room without a new PIN

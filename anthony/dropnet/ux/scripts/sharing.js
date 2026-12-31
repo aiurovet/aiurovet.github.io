@@ -365,10 +365,12 @@ function refreshSelection() {
   rx.selected = new Set([...rx.selected].filter((u) => live.has(u)));
   $('btn-select').hidden = !has || rx.selecting;
   $('select-bar').hidden = !rx.selecting;
-  const wanted = rx.files.filter((f) => !f.own && !rx.saves.has(f.uid) && (rx.filter === 'all' || f.category === rx.filter)).length;
+  const open = rx.files.filter((f) => !f.own && !rx.saves.has(f.uid) && (rx.filter === 'all' || f.category === rx.filter));
+  const wanted = open.length;
+  const size = wanted ? ` \u00b7 ${formatSize(open.reduce((sum, f) => sum + f.size, 0))}` : '';
   $('btn-pick-all').hidden = rx.selecting || !rx.files.some((f) => !f.own);
   $('btn-pick-all').disabled = rx.filter !== 'all' && !wanted;
-  $('btn-pick-all').textContent = rx.filter === 'all' ? t('Pick up all files') : t('Pick up: {what}', { what: `${t(byCat(rx.filter).name)} (${wanted})` });
+  $('btn-pick-all').textContent = rx.filter === 'all' ? t('Pick up all files') + size : t('Pick up: {what}', { what: `${t(byCat(rx.filter).name)} (${wanted})` }) + size;
   $('btn-pick-selected').textContent = `${t('Pick up selected')} \u00b7 ${rx.selected.size}`;
   $('btn-pick-selected').disabled = $('btn-zip-selected').disabled = !rx.selected.size;
 }

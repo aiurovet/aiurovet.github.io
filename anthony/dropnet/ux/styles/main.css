@@ -3398,7 +3398,7 @@ html[data-wallpaper="on"] .settings-page-head { background: color-mix(in srgb, v
 /* The options panel only slides: nothing behind it is blurred, and nothing in it is see-through. */
 .file-sheet { transition: none; }
 .file-sheet .join-request-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / 0.45); transition: none; }
-#file-sheet.join-request-overlay .sheet-card.card, html[data-bounce="on"] #file-sheet.join-request-overlay .sheet-card.card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface) !important; box-shadow: none; contain: layout paint; opacity: 1; transform: none; transition: none; will-change: transform; }
+.file-sheet.join-request-overlay#file-sheet .sheet-card.card, .file-sheet.join-request-overlay#queue-sheet .sheet-card.card, html[data-bounce="on"] .file-sheet.join-request-overlay:is(#file-sheet, #queue-sheet) .sheet-card.card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface) !important; box-shadow: none; contain: layout paint; opacity: 1; transform: none; transition: none; will-change: transform; }
 
 /* A FILE THAT DID NOT ARRIVE (see otherway.js) */
 .pick-help { align-items: center; background: var(--surface); border: 2px solid var(--primary); border-radius: 1.8em; bottom: calc(6.6em + env(safe-area-inset-bottom)); box-shadow: var(--bar-shadow); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 0.5em 0.7em; left: 50%; padding: 0.8em 0.8em 0.8em 1.2em; position: fixed; transform: translateX(-50%); width: min(27em, calc(100vw - 1.6em)); z-index: 45; }
@@ -3407,3 +3407,34 @@ html[data-wallpaper="on"] .settings-page-head { background: color-mix(in srgb, v
 .pick-help b, .pick-help small { display: block; }
 .pick-help small { color: var(--on-surface-variant); font-size: 0.76em; overflow-wrap: anywhere; }
 .pick-help .btn { flex: 1 0 100%; margin: 0; }
+
+/* PICKING UP BIG FILES (see batch.js, pieces.js and picking.js) */
+#rx-total, #guest-total { cursor: pointer; }
+.total-more { color: var(--on-surface-variant); align-self: center; line-height: 0; margin: 0; order: 3; padding: 0.3em; transform: rotate(90deg); }
+.total-head { flex-wrap: nowrap; }
+.total-head .total-left { margin-inline-start: auto; }
+#sounds-card .wallpaper-actions { margin-bottom: 1em; }
+#queue-sheet .queue-block { margin: 0 0 1em; }
+.queue-row { align-items: center; display: flex; gap: 0.8em; padding: 0.45em 0; }
+.queue-row .file-icon { flex: none; }
+.queue-main { flex: 1; min-width: 0; }
+.queue-main b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-main small { color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.queue-row .file-btn { flex: none; }
+#queue-list { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; }
+#queue-sheet .settings-row { border-top: 1px solid var(--outline-variant); padding-top: 0.9em; }
+.coming-row { align-items: center; background: color-mix(in srgb, var(--on-surface) 7%, var(--surface)); border-radius: var(--shape-m); color: var(--on-surface-variant); display: flex; gap: 0.8em; margin: 0 0 0.4em; padding: 0.7em 0.9em; }
+.coming-row > div { flex: 1; min-width: 0; }
+.coming-row b { display: block; font-weight: 600; }
+.coming-row .progress { margin-top: 0.5em; }
+.slow-tip { align-items: center; background: var(--tertiary-container); border-radius: 1.4em; color: var(--on-tertiary-container); display: flex; gap: 0.8em; margin: 0 0 0.8em; padding: 0.8em 0.6em 0.8em 1.1em; }
+.slow-tip > div { flex: 1; min-width: 0; }
+.slow-tip b { display: block; }
+.piece-card { margin-top: 1em; }
+.piece-card p { margin: 0.5em 0 0.8em; }
+.piece-head { align-items: flex-start; display: flex; gap: 0.8em; }
+.piece-head > div { flex: 1; min-width: 0; }
+.piece-head b { display: block; overflow-wrap: anywhere; }
+.piece-card .progress { margin: 0.7em 0 0; }
+.sound-row-now { background: color-mix(in srgb, var(--primary) 16%, transparent); border-radius: 1em; }
+.sheet-head { padding: 0.7em 0 0.9em; }

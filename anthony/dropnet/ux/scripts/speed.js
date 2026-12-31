@@ -133,6 +133,7 @@ async function runSpeedTest() {
       const delay = await speedDelay(conn);
       const down = going() ? await speedOneWay(conn, true, going) : 0;
       if (going()) numbers.textContent = `\u2193 ${formatSpeed(down)}`;
+      if (down > 0 && conn === state.rx.conn) { state.rx.rate = down; renderRxList(); }
       const up = going() ? await speedOneWay(conn, false, going) : 0;
       if (!going()) return;
       const slow = Math.min(down, up);

@@ -20,7 +20,7 @@ const SOUNDS = {
   harp: ['Harp', [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1318.5].map((f, i) => ({ f, at: i * 0.055, dur: 0.5, vol: 0.045 }))],
   none: ['No sound', []],
 };
-const SOUND_EVENTS = { soundFiles: 'bells', soundJoin: 'two', soundChat: 'none' }; // the settings, and what they start with
+const SOUND_EVENTS = { soundFiles: 'bells', soundJoin: 'two', soundChat: 'none', soundDone: 'harp' }; // the settings, and what they start with
 const OWN_SOUND_KEY = 'dropnet-sound';
 const OWN_SOUND_MS = 3000;
 const ownSound = { buffer: null, from: '', step: '', recorder: null, stream: null, timer: 0, until: 0 };
@@ -182,6 +182,22 @@ function showRecording() {
   $('btn-own-record').classList.toggle('tonal', !on);
   $('own-sound-bar').hidden = !on;
   $('own-sound-bar').firstElementChild.style.transform = `scaleX(${on ? Math.min(1, 1 - (ownSound.until - Date.now()) / OWN_SOUND_MS) : 0})`;
+}
+
+// One after the other, with the buzz that goes with it, to hear whether they are easy to tell apart.
+async function playAllSounds() {
+  const btn = $('btn-play-all');
+  btn.disabled = true;
+  for (const event of Object.keys(SOUND_EVENTS)) {
+    if ($('sounds-card').hidden || currentScreen() !== 'settings') break;
+    const row = $('set-' + event).closest('.settings-row');
+    row.classList.add('sound-row-now');
+    playEvent(event);
+    if (state.settings[event] !== 'none') haptic([14, 35, 22]);
+    await new Promise((resolve) => setTimeout(resolve, state.settings[event] === 'own' ? OWN_SOUND_MS + 200 : state.settings[event] === 'none' ? 500 : 1300));
+    row.classList.remove('sound-row-now');
+  }
+  btn.disabled = false;
 }
 
 function renderSounds() {

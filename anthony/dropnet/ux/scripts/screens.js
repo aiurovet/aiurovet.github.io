@@ -194,7 +194,7 @@ function onGlobalKeydown(e) {
   }
   if (!$('tour-overlay').hidden) { onTourKey(e); return; }
   for (const [id, close] of [['qr-overlay', closeBigQr], ['ask-overlay', () => answerCard('no')], ['device-overlay', closeDevice], ['pairing-overlay', closePairing], ['blocked-overlay', () => closeCard('blocked-overlay')],
-    ['check-overlay', closeCheck], ['wifi-overlay', closeWifi], ['stats-overlay', closeStatsPicture], ['crop-overlay', closeCrop], ['trim-overlay', closeTrim], ['backup-overlay', closeBackup], ['file-sheet', closeSheet]]) {
+    ['check-overlay', closeCheck], ['wifi-overlay', closeWifi], ['stats-overlay', closeStatsPicture], ['crop-overlay', closeCrop], ['trim-overlay', closeTrim], ['backup-overlay', closeBackup], ['file-sheet', closeSheet], ['queue-sheet', closeQueueSheet]]) {
     if (!$(id).hidden) { if (e.key === 'Escape') { close(); e.preventDefault(); } return; }
   }
   if (!$('speed-overlay').hidden) { if (e.key === 'Escape') { closeSpeedTest(); e.preventDefault(); } return; }
@@ -244,7 +244,7 @@ function showScreen(name) {
   }
   if (prev && prev !== name) focusTitle();
   state.firstShow = false;
-  if (name === 'home') refreshLastRoom();
+  if (name === 'home') { refreshLastRoom(); renderPiece(); }
   refreshDock();
   window.scrollTo(0, 0);
   if (name === 'chat') sizeChat();
