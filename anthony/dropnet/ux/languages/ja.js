@@ -878,5 +878,6 @@ I18N_DICT["ja"] = {
  "One tap sends them. Everyone in the room sees them.": "タップするだけで送信。ルームの全員に表示されます。",
  "New reply": "新しい返信",
  "Picked up by": "受け取った人",
- "Nobody yet": "まだ誰もいません"
+ "Nobody yet": "まだ誰もいません",
+ "Hide chat": "チャットを隠す"
 };

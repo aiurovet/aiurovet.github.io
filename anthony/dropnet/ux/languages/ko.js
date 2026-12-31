@@ -878,5 +878,6 @@ I18N_DICT["ko"] = {
  "One tap sends them. Everyone in the room sees them.": "한 번 누르면 전송됩니다. 방의 모두가 볼 수 있습니다.",
  "New reply": "새 답장",
  "Picked up by": "받은 기기",
- "Nobody yet": "아직 없음"
+ "Nobody yet": "아직 없음",
+ "Hide chat": "채팅 숨기기"
 };

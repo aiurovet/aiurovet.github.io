@@ -209,7 +209,7 @@ function onGlobalKeydown(e) {
     return;
   }
   if (shortcutMatches(e, sc.back)) {
-    if (screen === 'settings' && state.settingsTab !== 'menu') { settingsUp(); e.preventDefault(); }
+    if (screen === 'settings' && (isWide() ? SETTINGS_UP[state.settingsTab] : state.settingsTab !== 'menu')) { settingsUp(); e.preventDefault(); }
     else if (screen !== 'home') { Main.onClickBack(); e.preventDefault(); }
     return;
   }
@@ -230,6 +230,7 @@ function showScreen(name) {
   if (name !== 'settings') stopShortcutCapture();
   const prev = state.firstShow ? null : currentScreen();
   for (const el of document.querySelectorAll('.screen')) {
+    if (el.id === 'screen-chat' && hasSide() && sideWanted(name)) continue; // it stays where it is
     el.hidden = el.id !== 'screen-' + name;
   }
   const title = SCREEN_TITLES[name] ? t(SCREEN_TITLES[name]) : null;

@@ -46,7 +46,7 @@ function sizeChat() {
   const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60; // before it gets lower
   const seen = window.visualViewport ? visualViewport.height : innerHeight;
   const bar = document.querySelector('.app-bar').offsetHeight;
-  el.style.setProperty('--chat-high', Math.max(260, Math.round(seen - bar - 42)) + 'px');
+  el.style.setProperty('--chat-high', Math.max(260, Math.round(seen - bar - (hasSide() ? 32 : 42))) + 'px');
   if (atEnd) list.scrollTop = list.scrollHeight;
 }
 
@@ -110,6 +110,7 @@ function joinOpenRoom(id) {
 
 function installRooms() {
   setInterval(askRooms, ROOMS_EVERY_MS);
+  installWide();
   addEventListener('resize', sizeChat);
   if (window.visualViewport) visualViewport.addEventListener('resize', sizeChat);
 }

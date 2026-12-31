@@ -37,6 +37,7 @@ const Main = {
 
   onClickChat() {
     if (!sessionScreen()) return;
+    if (openSideChat()) { $('chat-input').focus(); return; }
     state.chatUnread = 0;
     showScreen('chat');
     renderChat();

@@ -878,5 +878,6 @@ I18N_DICT["ar"] = {
  "One tap sends them. Everyone in the room sees them.": "تُرسل بنقرة واحدة. يراها كل من في الغرفة.",
  "New reply": "رد جديد",
  "Picked up by": "استلمه",
- "Nobody yet": "لا أحد بعد"
+ "Nobody yet": "لا أحد بعد",
+ "Hide chat": "إخفاء الدردشة"
 };

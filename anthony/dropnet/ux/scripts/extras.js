@@ -66,7 +66,7 @@ async function sendChatPhotos(files) {
   for (const file of pictures.slice(0, CHAT_PHOTOS_AT_ONCE)) {
     const photo = await chatPhotoFrom(file).catch(() => null);
     if (!photo) { toast(t('Could not load that image')); continue; }
-    if (currentScreen() !== 'chat') return; // left while the photo was made smaller
+    if (!chatSeen()) return; // left while the photo was made smaller
     if (!chatOnline()) { toast(t('Not connected')); return; }
     postChat('Photo', { photo });
   }
@@ -147,7 +147,7 @@ function hostReact(who, id, e) {
   entry.reacts = (entry.reacts || []).filter((x) => x.who !== who);
   if (e) entry.reacts.push({ who, e, me: who === HOST_ID, name });
   for (const conn of state.conns.values()) sendReacts(conn, entry);
-  if (currentScreen() === 'chat') renderChat();
+  if (chatSeen()) renderChat();
 }
 
 function sendReacts(conn, entry) {
@@ -161,7 +161,7 @@ function takeReacts(msg) {
   const entry = state.chat.find((x) => x.id === msg.id);
   if (!entry) return;
   entry.reacts = cleanReacts(msg.list);
-  if (currentScreen() === 'chat') renderChat();
+  if (chatSeen()) renderChat();
 }
 
 // Under a message: what others chose, and the choices themselves when they are open.

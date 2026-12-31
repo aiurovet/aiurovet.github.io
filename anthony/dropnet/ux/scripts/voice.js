@@ -87,7 +87,7 @@ async function startVoice() {
   voice.began = Date.now();
   haptic([18]);
   voice.timer = setInterval(() => {
-    if (Date.now() - voice.began >= VOICE_MAX_S * 1000 || document.hidden || currentScreen() !== 'chat') endVoice(false);
+    if (Date.now() - voice.began >= VOICE_MAX_S * 1000 || document.hidden || !chatSeen()) endVoice(false);
     else showVoice();
   }, 250);
   showVoice();

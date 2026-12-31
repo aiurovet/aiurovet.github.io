@@ -172,7 +172,7 @@ function onRxData(msg) {
     }
     case 'profile': {
       takeProfile(rx.conn, msg);
-      if (currentScreen() === 'chat') renderChat();
+      if (chatSeen()) renderChat();
       break;
     }
     case 'thanks': {

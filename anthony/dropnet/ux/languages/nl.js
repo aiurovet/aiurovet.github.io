@@ -878,5 +878,6 @@ I18N_DICT["nl"] = {
  "One tap sends them. Everyone in the room sees them.": "Eén tik verstuurt ze. Iedereen in de kamer ziet ze.",
  "New reply": "Nieuw antwoord",
  "Picked up by": "Opgehaald door",
- "Nobody yet": "Nog niemand"
+ "Nobody yet": "Nog niemand",
+ "Hide chat": "Chat verbergen"
 };

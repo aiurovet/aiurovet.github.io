@@ -139,7 +139,7 @@ function sendVoiceTo(conn, id) {
 }
 
 function onNewChat(fresh) {
-  const open = currentScreen() === 'chat';
+  const open = chatSeen();
   if (fresh.length) {
     const last = fresh[fresh.length - 1];
     const name = shownName(last.who, last.name);
@@ -166,7 +166,7 @@ function refreshChatButtons() {
     setWord(id, label);
     $(id).classList.toggle('filled', state.chatUnread > 0);
   }
-  $('btn-chat-rx').hidden = !(state.rx.token || state.chat.length);
+  $('btn-chat-rx').hidden = hasSide() || !(state.rx.token || state.chat.length);
   refreshDock();
   const online = chatOnline();
   $('btn-chat-send').disabled = !online;

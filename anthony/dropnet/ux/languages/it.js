@@ -878,5 +878,6 @@ I18N_DICT["it"] = {
  "One tap sends them. Everyone in the room sees them.": "Si inviano con un tocco. Le vedono tutti nella stanza.",
  "New reply": "Nuova risposta",
  "Picked up by": "Ritirato da",
- "Nobody yet": "Ancora nessuno"
+ "Nobody yet": "Ancora nessuno",
+ "Hide chat": "Nascondi chat"
 };

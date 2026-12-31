@@ -16,6 +16,11 @@ const SETTINGS_PAGES = [
 ];
 const SETTINGS_UP = { shortcuts: 'look' };  // pages that belong to another one
 
+// With two columns there is always a page beside the list.
+function settingsTabNow() {
+  return state.settingsTab === 'menu' && isWide() ? 'general' : state.settingsTab;
+}
+
 function settingsPage(id) {
   return SETTINGS_PAGES.flat().find((x) => x.id === id);
 }
@@ -43,6 +48,7 @@ function renderSettingsMenu() {
       btn.innerHTML = `<span class="menu-icon">${icon(page.icon)}</span><span class="menu-text"><b></b><small></small></span><span class="menu-go">${icon('chevron')}</span>`;
       btn.querySelector('b').textContent = t(page.name);
       btn.querySelector('small').textContent = pageSummary(page);
+      if (isWide() && !state.settingsSearch && [settingsTabNow(), SETTINGS_UP[state.settingsTab]].includes(page.id)) btn.setAttribute('aria-current', 'page');
       btn.onclick = () => openSettingsPage(page.id);
       card.appendChild(btn);
     }
@@ -62,6 +68,7 @@ function openSettingsPage(id, back) {
   const el = id === 'menu' ? $('settings-menu') : $('settings-pages');
   const side = (back ? -1 : 1) * (isRtl() ? -1 : 1);
   if (motionOn()) el.animate([{ opacity: 0, transform: `translateX(${side * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: EASE_OUT });
+  if (isWide() && $('settings-menu').contains(document.activeElement)) return; // the list is still there
   // For the keyboard and for screen readers
   const to = id === 'menu' ? $('settings-menu').querySelector(`[data-page="${from}"]`) : $('settings-page-title');
   if (to) to.focus({ preventScroll: true });
@@ -74,16 +81,18 @@ function settingsUp() {
 
 // Which cards are there: those of the page, or those that were searched for.
 function showSettingsPage(searching) {
-  const id = state.settingsTab;
+  const id = settingsTabNow();
+  const wide = isWide();
   const page = settingsPage(id);
   const list = !searching && !page && !SETTINGS_UP[id];
-  $('settings-menu').hidden = !list;
-  $('settings-search-wrap').hidden = !searching && !list;
+  $('settings-menu').hidden = !list && !wide;
+  $('settings-search-wrap').hidden = !searching && !list && !wide;
+  $('btn-settings-up').hidden = wide && !SETTINGS_UP[id];
   $('settings-page-head').hidden = searching || list;
   $('settings-page-title').textContent = t(id === 'shortcuts' ? 'Keyboard shortcuts' : page ? page.name : 'Settings');
   $('settings-back-text').textContent = t(SETTINGS_UP[id] ? settingsPage(SETTINGS_UP[id]).name : 'Settings');
   for (const group of SETTINGS_PAGES.flat()) if (group.card) $(group.card).classList.toggle('is-page', !searching && group.id === id);
-  if (list) renderSettingsMenu();
+  if (list || wide) renderSettingsMenu();
   if (searching || list) { if (list) for (const x of document.querySelectorAll('#settings-pages > div')) x.hidden = true; return; }
   for (const card of $('settings-general').querySelectorAll('.settings-card')) card.hidden = page && page.card ? card.id !== page.card : card.classList.contains('settings-group');
   if (page && page.card) $(page.card).open = true;

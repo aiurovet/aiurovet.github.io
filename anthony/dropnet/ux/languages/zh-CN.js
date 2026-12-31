@@ -878,5 +878,6 @@ I18N_DICT["zh-CN"] = {
  "One tap sends them. Everyone in the room sees them.": "点按即可发送。房间里的每个人都能看到。",
  "New reply": "新回复",
  "Picked up by": "已领取",
- "Nobody yet": "还没有人"
+ "Nobody yet": "还没有人",
+ "Hide chat": "隐藏聊天"
 };

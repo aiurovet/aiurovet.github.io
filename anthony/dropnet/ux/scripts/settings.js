@@ -334,7 +334,7 @@ function renderSettings() {
     : t('Drifting color behind the glass. Turn off wallpaper to use flow.');
 
   refreshInstallButton();
-  const tab = state.settingsTab;
+  const tab = settingsTabNow();
   const qRaw = String(state.settingsSearch || '').toLowerCase();
   const q = qRaw.trim().replace(/\s+/g, ' ');
   const searching = q.length > 0;

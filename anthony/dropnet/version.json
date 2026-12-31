@@ -1,6 +1,14 @@
 {
- "version": "2.3",
+ "version": "2.4",
  "news": [
+  [
+   "2.4",
+   [
+    "On a laptop, the chat stands beside the files, so you see both at once",
+    "Settings has two columns there: the list on one side, its page on the other",
+    "A tablet held sideways gets both too"
+   ]
+  ],
   [
    "2.3",
    [
@@ -35,14 +43,6 @@
    [
     "If a file you chose does not appear, DropNet says so and offers another way to open it",
     "When the other way works on your phone, DropNet uses it first from then on"
-   ]
-  ],
-  [
-   "1.9",
-   [
-    "Choosing a big file: DropNet says that your phone is still getting it ready, instead of showing nothing",
-    "Fixed: a big file could fail to appear when one of the same size was in the list already",
-    "If your phone closes DropNet while you choose a file, it tells you what happened"
    ]
   ]
  ]

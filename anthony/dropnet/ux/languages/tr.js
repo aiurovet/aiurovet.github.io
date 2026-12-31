@@ -878,5 +878,6 @@ I18N_DICT["tr"] = {
  "One tap sends them. Everyone in the room sees them.": "Tek dokunuşla gönderilir. Odadaki herkes görür.",
  "New reply": "Yeni yanıt",
  "Picked up by": "Alanlar",
- "Nobody yet": "Henüz kimse"
+ "Nobody yet": "Henüz kimse",
+ "Hide chat": "Sohbeti gizle"
 };

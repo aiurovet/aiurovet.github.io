@@ -878,5 +878,6 @@ I18N_DICT["ru"] = {
  "One tap sends them. Everyone in the room sees them.": "Отправляются одним касанием. Их видят все в комнате.",
  "New reply": "Новый ответ",
  "Picked up by": "Кто забрал",
- "Nobody yet": "Пока никто"
+ "Nobody yet": "Пока никто",
+ "Hide chat": "Скрыть чат"
 };

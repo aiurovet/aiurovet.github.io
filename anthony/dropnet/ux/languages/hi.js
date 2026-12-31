@@ -878,5 +878,6 @@ I18N_DICT["hi"] = {
  "One tap sends them. Everyone in the room sees them.": "एक टैप से भेजे जाते हैं। रूम में सब इन्हें देखते हैं।",
  "New reply": "नया उत्तर",
  "Picked up by": "किसने पिक अप किया",
- "Nobody yet": "अभी तक किसी ने नहीं"
+ "Nobody yet": "अभी तक किसी ने नहीं",
+ "Hide chat": "चैट छिपाएँ"
 };

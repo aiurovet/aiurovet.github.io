@@ -30,7 +30,7 @@ function linkOf(text) {
 
 function onGlobalPaste(e) {
   // A picture pasted while chatting goes into the chat.
-  if (currentScreen() === 'chat' && e.clipboardData && e.clipboardData.files.length && chatHasExtras()) {
+  if (typingInChat() && e.clipboardData && e.clipboardData.files.length && chatHasExtras()) {
     e.preventDefault();
     sendChatPhotos(e.clipboardData.files);
     return;
