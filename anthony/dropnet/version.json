@@ -1,6 +1,14 @@
 {
- "version": "3.1",
+ "version": "3.2",
  "news": [
+  [
+   "3.2",
+   [
+    "Surprise me changes the look straight away, and again each time you tap it",
+    "Better colors in the player: stronger ones, with a second color that really is in the cover or video",
+    "The colors go along with a video when the scene changes"
+   ]
+  ],
   [
    "3.1",
    [
@@ -35,13 +43,6 @@
     "Click a file and type the first letters of another one to jump to it",
     "Double-click a file of someone else to pick it up",
     "Ctrl+Z takes back your last line on the drawing board"
-   ]
-  ],
-  [
-   "2.7",
-   [
-    "Ctrl+Z brings back a file you removed, also when the Undo message is gone",
-    "Settings is shorter: what was in This device is now in General"
    ]
   ]
  ]

@@ -111,6 +111,36 @@ def main():
         ok('another look from inside the video, and it plays on', r.evaluate("player.look === 'frame' && state.settings.filmLook === 'frame' && !player.el.ended && !$('player').querySelector('.pl-sheet')"))
         act(r, 'look')
         r.locator('.pl-looks button', has_text='Tall').click()
+        seen = []
+        for _ in range(4):
+            act(r, 'look')
+            r.locator('.pl-looks button', has_text='Surprise me').click()
+            seen.append(r.evaluate('player.look'))
+        ok(f'surprise me changes the look each time {seen}', all(a != b for a, b in zip(['tall'] + seen, seen)))
+        r.evaluate("onPlayerLook('filmLook', 'tall'); pickLook('tall')")
+        ok('the player colors can be read', r.evaluate('''(() => {
+          const lum = (x) => { const v = [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255).map((n) => (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+          const far = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+          const bad = [];
+          for (const kind of ['light', 'dark', 'loud']) for (let h = 0; h < 360; h += 10) for (const c of [0.01, 0.05, 0.2]) for (const h2 of [h + 60, h + 180]) {
+            const [b, n, p, o, s, t2, u] = playerColors({ h, c, h2 }, kind);
+            for (const [x, y] of [[n, b], [o, p], [n, s], [u, t2]]) if (far(x, y) < 4.5) bad.push([kind, h, c, x, y, far(x, y).toFixed(1)]);
+            if (far(p, b) < 3) bad.push([kind, h, 'main on ground', far(p, b).toFixed(1)]);
+          }
+          if (bad.length) console.log('COLORS ' + bad.length + JSON.stringify(bad.slice(0, 6)));
+          window.badColors = bad; return !bad.length; })()'''))
+        two = os.path.join(WORK, 'Two_scenes.mp4')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black:s=320x180:r=25:d=3', '-f', 'lavfi', '-i', 'color=c=0x1040d0:s=320x180:r=25:d=5', '-f', 'lavfi', '-i', 'color=c=0xd02010:s=320x180:r=25:d=12', '-filter_complex', '[0:v][1:v][2:v]concat=n=3:v=1', '-pix_fmt', 'yuv420p', two], check=True)
+        v = lab.page('Films')
+        v.evaluate('Main.onClickDrop()')
+        v.set_input_files('#file-input', [two])
+        go(v, 'Two_scenes')
+        near = '(h) => player.seed && !player.seed.weak && Math.abs((player.seed.h - h + 540) % 360 - 180) < 25'
+        v.wait_for_function(near, arg=264, timeout=20000)
+        v.wait_for_function(near, arg=29, timeout=20000)
+        ok('the colors go along with the film', True)
+        v.context.close()
+        ok('no color in the picture: the accent color of DropNet', r.evaluate("(() => { const near = (id, h) => { state.settings.accentSource = 'manual'; state.settings.accent = id; const s = accentSeed(); return Math.abs((s.h - h + 540) % 360 - 180) < 40 && s.c > .05; }; const was = [state.settings.accentSource, state.settings.accent]; const good = near('green', 142) && near('violet', 300); [state.settings.accentSource, state.settings.accent] = was; return good; })()"))
         r.evaluate('player.whole = true; buildPlayer()')
         ok('one way out of the whole screen', r.locator('#player [data-act="whole"]').count() == 1 and r.locator('#player [data-act="small"]').count() == 0)
         r.evaluate('player.whole = false; buildPlayer()')

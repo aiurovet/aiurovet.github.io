@@ -96,15 +96,30 @@ function lch(l, c, h) {
   }
 }
 
-// [ground, ink, main, on main, soft, other, on other]
-function playerColors({ h, c }, kind) {
-  const k = Math.min(1, c / 0.09); // a grey cover gives a quiet player
-  if (kind === 'light') return [lch(0.92, 0.055 * k, h), lch(0.24, 0.08 * k, h), lch(0.46, 0.17 * k, h), '#ffffff', lch(0.83, 0.1 * k, h), lch(0.83, 0.12 * k, h + 70), lch(0.27, 0.08 * k, h + 70)];
-  if (kind === 'loud') return [lch(0.45, 0.16 * k, h), lch(0.94, 0.06 * k, h), lch(0.88, 0.15 * k, h + 70), lch(0.28, 0.08 * k, h + 70), lch(0.35, 0.12 * k, h), lch(0.94, 0.06 * k, h), lch(0.28, 0.1 * k, h)];
-  return [lch(0.24, 0.055 * k, h), lch(0.92, 0.05 * k, h), lch(0.83, 0.12 * k, h), lch(0.29, 0.09 * k, h), lch(0.37, 0.075 * k, h), lch(0.84, 0.13 * k, h + 70), lch(0.29, 0.08 * k, h + 70)];
+// [ground, ink, main, on main, soft, other, on other]. `h2` is the hue of the other color.
+function playerColors({ h, c, h2 = h + 60 }, kind) {
+  const k = Math.min(1, c / 0.07); // a grey cover gives a quiet player
+  // Yellow and green are at their strongest when they are light, blue and red when they are darker.
+  const strong = (hue) => 0.79 + 0.06 * Math.cos((hue - 115) * Math.PI / 180);
+  const main = strong(h);
+  const other = strong(h2);
+  if (kind === 'light') return [lch(0.93, 0.05 * k, h), lch(0.24, 0.08 * k, h), lch(0.49, 0.22 * k, h), '#ffffff', lch(0.85, 0.09 * k, h), lch(other, 0.19 * k, h2), lch(0.24, 0.08 * k, h2)];
+  if (kind === 'loud') return [lch(0.44, 0.2 * k, h), lch(0.96, 0.04 * k, h), lch(other + 0.03, 0.19 * k, h2), lch(0.25, 0.08 * k, h2), lch(0.35, 0.15 * k, h), lch(0.95, 0.05 * k, h), lch(0.28, 0.12 * k, h)];
+  return [lch(0.21, 0.05 * k, h), lch(0.94, 0.03 * k, h), lch(main, 0.19 * k, h), lch(0.24, 0.08 * k, h), lch(0.36, 0.08 * k, h), lch(other, 0.19 * k, h2), lch(0.24, 0.08 * k, h2)];
 }
 
-// The hue that a picture has most of, counting strong colors more.
+// The accent color of DropNet, for a picture that has no color of its own.
+function accentSeed() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  const { hue, chroma } = getActiveAccent();
+  ctx.fillStyle = `hsl(${hue}, ${70 * (chroma == null ? 1 : chroma)}%, 45%)`;
+  ctx.fillRect(0, 0, 32, 32);
+  return seedOf(canvas);
+}
+
+// The hue that a picture has most of, counting strong colors more, and the next one that is clearly another.
 function seedOf(source) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 32;
@@ -124,17 +139,23 @@ function seedOf(source) {
     const bin = bins[Math.floor(((Math.atan2(b1, a1) / TURN) + 1) % 1 * 24) % 24];
     bin.n += c; bin.a += a1 * c; bin.b += b1 * c;
   }
-  const top = bins.reduce((m, x) => (x.n > m.n ? x : m));
-  if (!top.n) return { h: 260, c: 0.01 };
-  return { h: (Math.atan2(top.b, top.a) * 180 / Math.PI + 360) % 360, c: Math.hypot(top.a, top.b) / top.n };
+  const most = (list) => list.reduce((m, x) => (x.n > m.n ? x : m), { n: 0, a: 0, b: 0 });
+  const hue = (x) => (Math.atan2(x.b, x.a) * 180 / Math.PI + 360) % 360;
+  const top = most(bins);
+  if (top.n < 1.5) return { h: 260, c: 0.01, weak: true };
+  const h = hue(top);
+  // The further away its hue, the better it stands out: the yellow sun, not the green part of a blue sea.
+  const away = (x) => Math.abs((hue(x) - h + 540) % 360 - 180);
+  const next = most(bins.filter((x) => x.n > top.n * 0.04 && away(x) > 45).map((x) => { const k = (away(x) / 90) ** 2; return { n: x.n * k, a: x.a, b: x.b }; }));
+  return { h, c: Math.hypot(top.a, top.b) / top.n, h2: next.n ? hue(next) : h + 60 };
 }
 
 /* COVERS for songs that have none */
 
 const COVER_ARTS = [
-  { seed: { h: 335, c: 0.2 }, svg: `<defs><clipPath id="s"><circle cx="215" cy="205" r="112"/></clipPath><linearGradient id="a" x2="0" y2="1"><stop stop-color="#2a0b57"/><stop offset=".34" stop-color="#8b1f86"/><stop offset=".67" stop-color="#ff5a7d"/><stop offset="1" stop-color="#ffb25e"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient><linearGradient id="c" x2="0" y2="1"><stop stop-color="#5b1470"/><stop offset="1" stop-color="#1c0640"/></linearGradient></defs><rect width="400" height="400" fill="url(#a)"/><circle cx="215" cy="205" r="112" fill="url(#b)"/><g clip-path="url(#s)">${[0, 1, 2, 3, 4].map((i) => `<rect x="90" y="${206 + i * 21}" width="250" height="${4 + i * 2.6}" fill="#d23a80"/>`).join('')}</g><path d="M0 292 L58 236 L96 268 L150 214 L206 280 L262 238 L318 286 L362 248 L400 280V400H0Z" fill="#6a1a78"/><path d="M0 322 L70 282 L140 318 L214 286 L300 326 L400 290V400H0Z" fill="url(#c)"/><path d="M196 312 L204 312 L292 400H108Z" fill="#12032c"/><path d="M200 322V400" stroke="#ffd37a" stroke-width="5" stroke-dasharray="10 12"/>` },
-  { seed: { h: 178, c: 0.12 }, svg: '<defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#0c5a4b"/><stop offset="1" stop-color="#062a2c"/></linearGradient><linearGradient id="b" x2="1" y2="1"><stop stop-color="#d7ff8a"/><stop offset=".5" stop-color="#4fe0c2"/><stop offset="1" stop-color="#0aa7b5"/></linearGradient><linearGradient id="c" x2="1" y2="1"><stop stop-color="#2c8f63"/><stop offset="1" stop-color="#0c5a4b"/></linearGradient></defs><rect width="400" height="400" fill="url(#a)"/><path d="M-20 90C90 20 160 150 270 80S420 60 430 20V-20H-20Z" fill="url(#c)"/><path d="M-20 420C40 250 180 330 200 210S330 120 420 150" fill="none" stroke="#0f7a63" stroke-width="150"/><path d="M-20 420C40 250 180 330 200 210S330 120 420 150" fill="none" stroke="url(#b)" stroke-width="92"/><path d="M-4 400C60 262 190 320 214 214S330 134 420 164" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round" stroke-dasharray="70 34 20 50"/><circle cx="92" cy="118" r="34" fill="#ffcf5c"/><path d="M250 420C260 340 330 300 430 300V430Z" fill="#083f38"/>' },
-  { seed: { h: 48, c: 0.16 }, svg: '<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#2b3a9e"/><stop offset=".33" stop-color="#7d6ad8"/><stop offset=".67" stop-color="#ffb4a0"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient><linearGradient id="b" x2="1" y2="1"><stop stop-color="#ffb35c"/><stop offset="1" stop-color="#e0591f"/></linearGradient><linearGradient id="c" x2="1" y2="1"><stop stop-color="#f47a32"/><stop offset="1" stop-color="#a8300f"/></linearGradient><linearGradient id="d" x2="1" y2="1"><stop stop-color="#7a1f10"/><stop offset="1" stop-color="#3a0b12"/></linearGradient></defs><rect width="400" height="400" fill="url(#a)"/><circle cx="226" cy="104" r="40" fill="#fff3d6"/><path d="M0 236C90 160 190 200 260 232S360 250 400 214V400H0Z" fill="url(#b)"/><path d="M260 232C200 262 150 300 0 300V400H400V214C360 250 320 252 260 232Z" fill="url(#c)"/><path d="M0 330C120 300 200 330 280 372L330 400H0Z" fill="url(#d)"/><path d="M400 300C330 300 270 330 226 400H400Z" fill="#c9481b"/>' },
+  { seed: { h: 335, c: 0.2, h2: 60 }, svg: `<defs><clipPath id="s"><circle cx="215" cy="205" r="112"/></clipPath><linearGradient id="a" x2="0" y2="1"><stop stop-color="#2a0b57"/><stop offset=".34" stop-color="#8b1f86"/><stop offset=".67" stop-color="#ff5a7d"/><stop offset="1" stop-color="#ffb25e"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient><linearGradient id="c" x2="0" y2="1"><stop stop-color="#5b1470"/><stop offset="1" stop-color="#1c0640"/></linearGradient></defs><rect width="400" height="400" fill="url(#a)"/><circle cx="215" cy="205" r="112" fill="url(#b)"/><g clip-path="url(#s)">${[0, 1, 2, 3, 4].map((i) => `<rect x="90" y="${206 + i * 21}" width="250" height="${4 + i * 2.6}" fill="#d23a80"/>`).join('')}</g><path d="M0 292 L58 236 L96 268 L150 214 L206 280 L262 238 L318 286 L362 248 L400 280V400H0Z" fill="#6a1a78"/><path d="M0 322 L70 282 L140 318 L214 286 L300 326 L400 290V400H0Z" fill="url(#c)"/><path d="M196 312 L204 312 L292 400H108Z" fill="#12032c"/><path d="M200 322V400" stroke="#ffd37a" stroke-width="5" stroke-dasharray="10 12"/>` },
+  { seed: { h: 178, c: 0.12, h2: 88 }, svg: '<defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#0c5a4b"/><stop offset="1" stop-color="#062a2c"/></linearGradient><linearGradient id="b" x2="1" y2="1"><stop stop-color="#d7ff8a"/><stop offset=".5" stop-color="#4fe0c2"/><stop offset="1" stop-color="#0aa7b5"/></linearGradient><linearGradient id="c" x2="1" y2="1"><stop stop-color="#2c8f63"/><stop offset="1" stop-color="#0c5a4b"/></linearGradient></defs><rect width="400" height="400" fill="url(#a)"/><path d="M-20 90C90 20 160 150 270 80S420 60 430 20V-20H-20Z" fill="url(#c)"/><path d="M-20 420C40 250 180 330 200 210S330 120 420 150" fill="none" stroke="#0f7a63" stroke-width="150"/><path d="M-20 420C40 250 180 330 200 210S330 120 420 150" fill="none" stroke="url(#b)" stroke-width="92"/><path d="M-4 400C60 262 190 320 214 214S330 134 420 164" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round" stroke-dasharray="70 34 20 50"/><circle cx="92" cy="118" r="34" fill="#ffcf5c"/><path d="M250 420C260 340 330 300 430 300V430Z" fill="#083f38"/>' },
+  { seed: { h: 48, c: 0.16, h2: 285 }, svg: '<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#2b3a9e"/><stop offset=".33" stop-color="#7d6ad8"/><stop offset=".67" stop-color="#ffb4a0"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient><linearGradient id="b" x2="1" y2="1"><stop stop-color="#ffb35c"/><stop offset="1" stop-color="#e0591f"/></linearGradient><linearGradient id="c" x2="1" y2="1"><stop stop-color="#f47a32"/><stop offset="1" stop-color="#a8300f"/></linearGradient><linearGradient id="d" x2="1" y2="1"><stop stop-color="#7a1f10"/><stop offset="1" stop-color="#3a0b12"/></linearGradient></defs><rect width="400" height="400" fill="url(#a)"/><circle cx="226" cy="104" r="40" fill="#fff3d6"/><path d="M0 236C90 160 190 200 260 232S360 250 400 214V400H0Z" fill="url(#b)"/><path d="M260 232C200 262 150 300 0 300V400H400V214C360 250 320 252 260 232Z" fill="url(#c)"/><path d="M0 330C120 300 200 330 280 372L330 400H0Z" fill="url(#d)"/><path d="M400 300C330 300 270 330 226 400H400Z" fill="#c9481b"/>' },
 ];
 
 const drawnCover = (n) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="800" height="800">${COVER_ARTS[n].svg}</svg>`);
@@ -142,6 +163,13 @@ const drawnCover = (n) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns
 /* STARTING AND STOPPING */
 
 const plainName = (name) => String(name).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_+/g, ' ').trim() || String(name);
+
+// A surprise is always another look than the one on the screen.
+function pickLook(choice) {
+  const looks = Object.keys(player.film ? FILM_LOOKS : SONG_LOOKS);
+  const others = looks.filter((x) => x !== player.look);
+  player.look = choice === 'surprise' ? others[Math.floor(Math.random() * others.length)] : looks.includes(choice) ? choice : looks[0];
+}
 
 // previews.js has put `el` into #preview-body and is about to play it.
 function startPlayer(f, row, el) {
@@ -151,9 +179,7 @@ function startPlayer(f, row, el) {
   player.art = [...f.name].reduce((n, ch) => (n * 31 + ch.codePointAt(0)) >>> 0, 7) % COVER_ARTS.length;
   if (!player.keep) player.mini = false;
   player.keep = false;
-  const choice = state.settings[film ? 'filmLook' : 'songLook'];
-  const looks = Object.keys(film ? FILM_LOOKS : SONG_LOOKS);
-  player.look = choice === 'surprise' ? looks.filter((x) => x !== player.look)[Math.floor(Math.random() * (looks.length - (looks.includes(player.look) ? 1 : 0)))] : looks.includes(choice) ? choice : looks[0];
+  pickLook(state.settings[film ? 'filmLook' : 'songLook']);
   el.controls = false;
   const paint = () => { if (player.el === el) buildPlayer(); };
   el.addEventListener('play', playerState);
@@ -164,7 +190,25 @@ function startPlayer(f, row, el) {
   el.addEventListener('ended', () => { if (player.el === el) songOver(); });
   if (film) {
     el.addEventListener('resize', () => { if (player.el === el) fitFilm(); });
-    el.addEventListener('loadeddata', () => { if (player.el === el && !player.seed) { try { player.seed = seedOf(el); paint(); } catch (err) { /* the usual colors do */ } } });
+    // The colors go along with the film: to a new one once two looks in a row, two seconds apart, agree on it.
+    let looked = -9;
+    let maybe = null;
+    const apart = (a, b) => Math.abs((a.h - b.h + 540) % 360 - 180);
+    const look = () => {
+      if (player.el !== el || document.hidden || Math.abs(el.currentTime - looked) < 2) return;
+      looked = el.currentTime;
+      try {
+        const now = seedOf(el);
+        const old = player.seed;
+        if (now.weak && old) return;
+        if (old && !old.weak && (apart(now, old) < 25 || !maybe || apart(now, maybe) > 25)) { maybe = now; return; }
+        maybe = null;
+        player.seed = now;
+        paintPlayer();
+      } catch (err) { /* keeps the ones it has */ }
+    };
+    el.addEventListener('loadeddata', look);
+    el.addEventListener('timeupdate', look);
     const thumb = thumbOf(f);
     if (thumb) seedFrom(thumb, paint);
   } else {
@@ -303,14 +347,22 @@ const FILM_VIEWS = {
 // A phone on its side: too low for the tall looks of songs.
 const isFlat = () => innerHeight < 500 && innerWidth > innerHeight * 1.3;
 
+function paintPlayer() {
+  const { film, seed } = player;
+  const look = shownLook();
+  const kind = film ? (look === 'frame' ? 'light' : 'dark') : look === 'loud' ? 'loud' : look === 'poster' || look === 'vinyl' ? 'light' : 'dark';
+  playerColors(seed && !seed.weak ? seed : accentSeed(), kind).forEach((c, i) => $('preview-overlay').style.setProperty('--pl-' + 'bnpostu'[i], c));
+}
+
+const shownLook = () => (player.film && player.whole ? 'cinema' : player.flat && !player.film ? 'picture' : player.look);
+
 function buildPlayer() {
   const { film, mini } = player;
   const box = $('player');
   player.flat = isFlat();
-  const look = film && player.whole ? 'cinema' : player.flat && !film ? 'picture' : player.look;
+  const look = shownLook();
   const had = box.contains(document.activeElement) ? document.activeElement.dataset.act || document.activeElement.dataset.part : '';
-  const kind = film ? (look === 'frame' ? 'light' : 'dark') : look === 'loud' ? 'loud' : look === 'poster' || look === 'vinyl' ? 'light' : 'dark';
-  playerColors(player.seed || { h: 285, c: 0.1 }, kind).forEach((c, i) => $('preview-overlay').style.setProperty('--pl-' + 'bnpostu'[i], c));
+  paintPlayer();
   box.className = `player is-${film ? 'film' : 'song'} look-${look}`;
   const ov = $('preview-overlay').classList;
   ov.toggle('is-film', film);
@@ -662,7 +714,7 @@ function showUpNext() {
     btn.setAttribute('aria-pressed', state.settings[key] === id);
     btn.onclick = () => {
       onPlayerLook(key, id);
-      if (id !== 'surprise') player.look = id;
+      pickLook(id);
       buildPlayer();
     };
     return btn;
