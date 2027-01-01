@@ -33,7 +33,7 @@ fileTools.layers = (() => {
   const upOf = (x) => { const all = []; for (let y = byId(x.up); y; y = byId(y.up)) all.push(y); return all; };
 
   // Some things can only be drawn by Photoshop. They are in the picture it saved, but not in one that is put together here.
-  const missing = () => !same() && doc.list.some((x) => (x.fx || x.kind === 'change' || x.kind === 'pattern') && !isOff(x.i) && !upOf(x).some((y) => isOff(y.i)));
+  const missing = () => !same() && doc.list.some((x) => x.lack && !isOff(x.i) && !upOf(x).some((y) => isOff(y.i)));
 
   // As large as there is room for
   function fit() {
@@ -169,6 +169,7 @@ fileTools.layers = (() => {
         eye.querySelector('path').setAttribute('d', TOOL_ICONS[off ? 'eyeoff' : 'eye'][0]);
       }
       const x = byId(pick);
+      if (x) for (const act of ['only', 'out']) $('tool').querySelector(`[data-act="${act}"]`).disabled = x.kind === 'change' && !alone;
       if (x && !sliding) { setRange($('ly-thick'), Math.round(thickOf(x) / 2.55)); $('ly-much').textContent = Math.round(thickOf(x) / 2.55) + '%'; }
     },
     isOn: (act) => (act === 'only' ? !!alone : undefined),

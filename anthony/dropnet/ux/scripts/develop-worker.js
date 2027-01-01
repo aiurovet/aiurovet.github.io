@@ -7,7 +7,7 @@
 
 'use strict';
 
-importScripts('photo-tags.js' + self.location.search, 'raw-read.js' + self.location.search, 'psd-read.js' + self.location.search);
+importScripts('photo-tags.js' + self.location.search, 'raw-read.js' + self.location.search, 'psd-effects.js' + self.location.search, 'psd-read.js' + self.location.search);
 
 const bytesOf = async (file) => new Uint8Array(await file.arrayBuffer());
 const bitmapOf = (one) => createImageBitmap(new ImageData(one.data, one.w, one.h));
@@ -51,7 +51,7 @@ const jobs = {
     held = { doc, step: stepFor(doc, side), parts: new Map(), saved: null, colors: psdFile.webColors(doc) };
     held.saved = await psdFile.merged(doc).then((x) => x && psdFile.smaller(x, held.step));
     const list = [];
-    const walk = (all, deep, up) => { for (const x of [...all].reverse()) { list.push({ i: x.i, name: x.name, kind: x.kind, fx: x.fx, deep, up, hidden: x.hidden, opacity: x.opacity, clip: x.clip, size: x.w * x.h }); if (x.children) walk(x.children, deep + 1, x.i); } };
+    const walk = (all, deep, up) => { for (const x of [...all].reverse()) { list.push({ i: x.i, name: x.name, kind: x.kind, lack: psdFile.lacks(doc, x), deep, up, hidden: x.hidden, opacity: x.opacity, clip: x.clip, size: x.w * x.h }); if (x.children) walk(x.children, deep + 1, x.i); } };
     walk(doc.tree, 0, -1);
     return { w: doc.w, h: doc.h, kind: psdFile.kinds[doc.mode], depth: doc.depth, list, saved: !!held.saved, canWrite: psdFile.canWrite(doc) };
   },
@@ -67,8 +67,13 @@ const jobs = {
   async layer({ i, side }) {
     const { doc } = held;
     const x = doc.layers[i];
-    const own = x.kind === 'group' ? psdFile.empty(doc, held.step) : await pixelsOf(x, side ? held.step : 1);
-    if (x.kind === 'group') await psdFile.together(doc, x.children, own, held.step, (y) => pixelsOf(y, held.step), (y) => y);
+    const step = side || x.kind === 'group' ? held.step : 1;
+    let own;
+    if (x.kind === 'group' || x.effects) { // as it looks by itself
+      own = psdFile.empty(doc, step);
+      await psdFile.together(doc, [{ ...x, clip: false, blend: 'norm' }], own, step, (y) => pixelsOf(y, step), (y) => (y.i === x.i ? { hidden: false, opacity: 255 } : y));
+      own = trimmed(own);
+    } else own = await pixelsOf(x, step);
     if (!own) return { none: true };
     let one = { ...own, data: own.data.slice() };
     if (side) one = psdFile.smaller({ ...trimmed(one) }, Math.max(1, Math.floor(Math.max(one.w, one.h) / side)));

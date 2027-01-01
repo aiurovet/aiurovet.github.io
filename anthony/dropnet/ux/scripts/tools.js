@@ -21,6 +21,7 @@ const TOOL_KINDS = [
   { id: 'comic', script: 'unzip book', ends: /\.cbz$/i, max: 2000 * 1024 * 1024 },
   { id: 'model', script: 'unzip model', ends: /\.(stl|obj|glb|gltf|3mf)$/i, max: 250 * 1024 * 1024 },
   { id: 'layers', script: 'layers', ends: /\.(psd|psb)$/i, max: 400 * 1024 * 1024 },
+  { id: 'font', script: 'font', ends: /\.(ttf|otf|ttc|otc|woff2?)$/i, max: 60 * 1024 * 1024 },
   { id: 'notes', script: 'text', ends: /\.(md|markdown)$/i, max: TEXT_TOOL_MAX },
   { id: 'subtitles', script: 'text', ends: /\.(srt|vtt)$/i, max: TEXT_TOOL_MAX },
   { id: 'drawing', script: 'drawing', ends: /\.svg$/i, max: TEXT_TOOL_MAX },

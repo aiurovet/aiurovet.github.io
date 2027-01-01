@@ -205,7 +205,7 @@ const psdFile = (() => {
     const version = r.u16();
     if (version !== 1 && version !== 2) throw BAD();
     r.at += 6;
-    const doc = { b, large: version === 2, channels: r.u16(), h: r.u32(), w: r.u32(), depth: r.u16(), mode: r.u16(), layers: [], clearColor: -1, real: true, profile: null, ownAlpha: false };
+    const doc = { b, large: version === 2, channels: r.u16(), h: r.u32(), w: r.u32(), depth: r.u16(), mode: r.u16(), layers: [], clearColor: -1, real: true, profile: null, light: 120, lightUp: 30, patterns: new Map(), ownAlpha: false };
     if (!MODES[doc.mode] || ![1, 8, 16, 32].includes(doc.depth) || !doc.w || !doc.h || !doc.channels) throw BAD();
     let n = r.u32();
     doc.colors = b.subarray(r.at, r.at + 768);
@@ -218,6 +218,8 @@ const psdFile = (() => {
       const name = r.u8();
       r.at += name + (name % 2 ? 0 : 1);
       const size = r.u32();
+      if (id === 1037 && size >= 4) doc.light = new DataView(b.buffer, b.byteOffset + r.at, 4).getInt32(0);
+      if (id === 1049 && size >= 4) doc.lightUp = new DataView(b.buffer, b.byteOffset + r.at, 4).getInt32(0);
       if (id === 1039) doc.profile = b.subarray(r.at, r.at + size);
       if (id === 1047 && size >= 2) doc.clearColor = b[r.at] * 256 + b[r.at + 1];
       if (id === 1057 && size >= 5) { doc.realAt = r.at + 4; doc.real = !!b[r.at + 4]; }
@@ -232,7 +234,7 @@ const psdFile = (() => {
         const next = r.at + size;
         if (size) records(doc, r);
         r.at = next;
-        if (r.at + 4 <= over) { r.at += r.u32(); blocks(doc, r, over, (key, at, len) => { if (/^(Lr16|Lr32|Layr)$/.test(key) && len && !doc.layers.length) { const s = reader(b); s.at = at; records(doc, s); } if (key === 'Mt16' || key === 'Mt32' || key === 'Mtrn') doc.ownAlpha = true; }, 4); }
+        if (r.at + 4 <= over) { r.at += r.u32(); blocks(doc, r, over, (key, at, len) => { if (/^(Lr16|Lr32|Layr)$/.test(key) && len && !doc.layers.length) { const s = reader(b); s.at = at; records(doc, s); } if (/^Pat[t23]$/.test(key)) for (const [id, x] of psdEffects.patternsIn(b, at, len, { unpackRow, mixed })) doc.patterns.set(id, x); if (key === 'Mt16' || key === 'Mt32' || key === 'Mtrn') doc.ownAlpha = true; }, 4); }
       } catch (err) { if (!(err instanceof RangeError)) throw err; }
     }
     doc.dataAt = over;
@@ -279,6 +281,7 @@ const psdFile = (() => {
           if (has & 1) one.mask.thick = r.u8();
           if (has & 2) { one.mask.soft = new DataView(b.buffer, b.byteOffset + r.at, 8).getFloat64(0); r.at += 8; }
           if (has & 4) one.mask.lineThick = r.u8();
+          if (has & 8) one.mask.lineSoft = new DataView(b.buffer, b.byteOffset + r.at, 8).getFloat64(0);
         }
       }
       r.at = next;
@@ -293,12 +296,19 @@ const psdFile = (() => {
         if (key === 'luni') { const len = s.u32(); let name = ''; for (let k = 0; k < len && s.at < at + size; k++) name += String.fromCharCode(s.u16()); one.name = name.replace(/\0+$/, ''); } else if (key === 'lsct' || key === 'lsdk') { one.group = s.u32(); if (size >= 12) { s.at += 4; one.blend = s.text(4); } } else if (key === 'iOpa') one.fill = s.u8();
         else if (key === 'TySh' || key === 'tySh') one.kind = 'text';
         else if (key === 'SoLd' || key === 'PlLd' || key === 'SoLE') one.kind = 'smart';
-        else if (CHANGES.has(key)) one.kind = 'change';
-        else if (key === 'SoCo') { one.kind = 'fill'; one.color = plainColor(b.subarray(at, at + size)); } else if (key === 'GdFl' || key === 'PtFl') one.kind = 'pattern';
+        else if (CHANGES.has(key)) { one.kind = 'change'; if (!one.change || key === 'CgEd') one.change = { key, bytes: b.subarray(at, at + size) }; }
+        else if (key === 'SoCo') { one.kind = 'fill'; one.color = plainColor(b.subarray(at, at + size)); } else if (key === 'GdFl' || key === 'PtFl') { one.kind = 'pattern'; try { one.ink = { key, set: psdEffects.listIn(b.subarray(at, at + size), 4) }; } catch (err) { /* nothing to paint with */ } }
         else if (key === 'vscg') { one.kind = 'fill'; one.color = one.color || plainColor(b.subarray(at, at + size)); }
         else if (key === 'vmsk' || key === 'vsms') one.shape = b.subarray(at, at + size);
-        else if (key === 'lfx2' || key === 'lmfx') one.fx = one.fx || hasEffects(b.subarray(at, at + size));
+        else if (key === 'lfx2' ? !one.effects : key === 'lmfx' || key === 'lfxs') one.effects = psdEffects.read(b.subarray(at, at + size), key !== 'lfx2');
+        else if (key === 'artb' || key === 'artd') { try { one.board = psdEffects.listIn(b.subarray(at, at + size), 4); } catch (err) { /* a group then */ } }
+        else if (key === 'clbl') one.apart = !b[at];
+        else if (key === 'infx') one.baked = !!b[at];
+        else if (key === 'tsly') one.shapes = !!b[at];
+        else if (key === 'fxrp' && size >= 16) { const v = new DataView(b.buffer, b.byteOffset + at, 16); one.fixed = [v.getFloat64(0), v.getFloat64(8)]; }
       });
+      if (one.effects && !one.effects.list.length) one.effects = null;
+      one.fx = !!one.effects;
       r.at = end;
       doc.layers.push(one);
     }
@@ -317,13 +327,6 @@ const psdFile = (() => {
     const ink = ['Cyn ', 'Mgnt', 'Ylw ', 'Blck'].map(number);
     if (ink.every((x) => x !== null)) { const out = []; fromInk(...ink.map((x) => x / 100), out, 0); return out; }
     return null;
-  }
-
-  function hasEffects(b) {
-    const all = findText(b, 'masterFXSwitchbool');
-    if (all >= 0 && !b[all + 18]) return false;
-    for (let at = findText(b, 'enabbool'); at >= 0; at = findText(b, 'enabbool', at + 8)) if (b[at + 8]) return true;
-    return false;
   }
 
   // Groups come as two records, from the bottom to the top: where it ends, and then the folder itself.
@@ -426,6 +429,7 @@ const psdFile = (() => {
     const part = (id) => one.parts.find((x) => x.id === id);
     let [x, y, w, h] = [one.x, one.y, one.w, one.h];
     let data;
+    let cover_ = null;
     const load = async (p, pw, ph) => (p && p.size > 2 ? plane(doc, doc.b[p.at] * 256 + doc.b[p.at + 1], p.at + 2, p.at + p.size, pw, ph) : null);
     if (w && h && w * h < 4e8) {
       const main = mainOf(doc);
@@ -433,21 +437,37 @@ const psdFile = (() => {
       for (let c = 0; c < main; c++) all.push(await load(part(c), w, h) || new Uint8Array(w * h));
       data = mixed(doc, all, await load(part(-1), w, h), w * h);
       if (one.shape && one.kind !== 'fill' && one.kind !== 'pattern' && !(one.mask && one.mask.flags & 8)) cutShape(doc, one, data, x, y, w, h);
-    } else if (one.color) {
+    } else if (one.color || one.ink) {
       [x, y, w, h] = [0, 0, doc.w, doc.h];
       data = new Uint8ClampedArray(w * h * 4);
-      for (let i = 0; i < data.length; i += 4) { data[i] = one.color[0]; data[i + 1] = one.color[1]; data[i + 2] = one.color[2]; data[i + 3] = 255; }
-      if (one.shape) cutShape(doc, one, data, 0, 0, w, h);
+      if (one.color) for (let i = 0; i < data.length; i += 4) { data[i] = one.color[0]; data[i + 1] = one.color[1]; data[i + 2] = one.color[2]; data[i + 3] = 255; }
+      let box = { x: 0, y: 0, w, h };
+      if (one.shape) {
+        const cover = one.color ? data : new Uint8ClampedArray(data.length).fill(255);
+        cutShape(doc, one, cover, 0, 0, w, h);
+        if (one.ink) { box = boundsOf({ x: 0, y: 0, w, h, data: cover }); for (let i = 3; i < data.length; i += 4) data[i] = cover[i]; }
+      } else if (one.ink) for (let i = 3; i < data.length; i += 4) data[i] = 255;
+      if (one.ink) {
+        const { set } = one.ink;
+        const color = one.ink.key === 'GdFl' ? psdEffects.gradientInk(set, set.Algn === false ? { x: 0, y: 0, w, h } : box, 1, fromInk) : psdEffects.patternInk(set, box, 1, doc, one.fixed);
+        if (!color) return null;
+        const c = [0, 0, 0, 0];
+        cover_ = data.slice();
+        for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i += 4) { if (!data[i + 3]) continue; color(k, j, c); data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] *= c[3]; }
+      }
     } else return null;
+    if (data && !cover_ && one.ink && one.shape && one.effects) { cover_ = new Uint8ClampedArray(w * h * 4).fill(255); cutShape(doc, one, cover_, x, y, w, h); }
     const m = one.mask;
     const own = part(-2);
     // (8: Photoshop made this one of everything that hides the layer. The pixels of a shape may have it already.)
     const twice = m && m.flags & 8 && one.kind === 'fill' && m.x === one.x && m.y === one.y && m.w === one.w && m.h === one.h;
     if (m && !(m.flags & 2) && own && !twice) {
       const at = await maskOf(doc, m.flags & 8 ? { ...m, thick: part(-3) ? 255 : m.lineThick, soft: 0 } : m, own);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = at(x + i, y + j); if (v < 1) data[(j * w + i) * 4 + 3] *= v; }
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = at(x + i, y + j); if (v < 1) { const o = (j * w + i) * 4 + 3; data[o] *= v; if (cover_) cover_[o] *= v; } }
     }
-    return smaller({ x, y, w, h, data }, s);
+    const out = smaller({ x, y, w, h, data }, s);
+    if (cover_) out.cover = smaller({ x, y, w, h, data: cover_ }, s);
+    return out;
   }
 
   // How much of a place a mask lets through, from 0 to 1
@@ -455,7 +475,8 @@ const psdFile = (() => {
     let { x, y, w, h } = m;
     let cover = w && h && part.size > 2 ? await plane(doc, doc.b[part.at] * 256 + doc.b[part.at + 1], part.at + 2, part.at + part.size, w, h) : null;
     const soft = Math.min(250, m.soft);
-    if (cover && soft >= 0.5) { // three times the middle of its neighbors is soft enough
+    if (cover && soft >= 0.5 && x <= 0 && y <= 0 && x + w >= doc.w && y + h >= doc.h) cover = psdEffects.blurred(Float32Array.from(cover), w, h, soft);
+    else if (cover && soft >= 0.5) { // three times the middle of its neighbors is soft enough
       const room = Math.ceil(soft * 2.5);
       const [W, H] = [w + room * 2, h + room * 2];
       let now = new Float32Array(W * H).fill(m.rest);
@@ -517,6 +538,12 @@ const psdFile = (() => {
     });
     const cover = ctx.getImageData(0, 0, w, h).data;
     const thick = mask ? mask.lineThick : 255;
+    if (mask && mask.lineSoft >= 0.5) {
+      let line = new Float32Array(w * h);
+      for (let i = 0; i < line.length; i++) line[i] = cover[i * 4 + 3];
+      line = psdEffects.blurred(line, w, h, mask.lineSoft);
+      for (let i = 0; i < line.length; i++) cover[i * 4 + 3] = line[i];
+    }
     for (let i = 3; i < data.length; i += 4) data[i] = data[i] * (255 - (flags & 1 ? cover[i] : 255 - cover[i]) * thick / 255) / 255;
   }
 
@@ -591,6 +618,102 @@ const psdFile = (() => {
     }
   }
 
+  // The part of a picture that is not empty
+  function boundsOf(one) {
+    let [x0, y0, x1, y1] = [one.w, one.h, -1, -1];
+    for (let y = 0, i = 3; y < one.h; y++) for (let x = 0; x < one.w; x++, i += 4) if (one.data[i] > 3) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+    return x1 < 0 ? { x: one.x, y: one.y, w: 0, h: 0 } : { x: one.x + x0, y: one.y + y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  }
+
+  // In these ways of mixing Fill makes the color itself weaker and not the layer see-through
+  const WEAKER = { 'idiv': 1, 'lbrn': 1, 'div ': 0, 'lddg': 0, 'diff': 0, 'vLit': 0.5, 'lLit': 0.5 };
+
+  // Puts a layer on what is below it, with its effects. `clips` puts the layers on it that are clipped to it.
+  // Photoshop first mixes all colors inside of the layer, and only then how solid its edge and the whole layer are.
+  async function place(doc, one, own, to, s, opacity, blend, keep, clips) {
+    let fill = one.fill / 255;
+    if (fill < 1 && WEAKER[blend] !== undefined && one.shapes !== false && !(clips && !one.apart)) {
+      const rest = WEAKER[blend] * 255 * (1 - fill);
+      own = copyOf(own);
+      for (let i = 0; i < own.data.length; i += 4) for (let k = 0; k < 3; k++) own.data[i + k] = own.data[i + k] * fill + rest;
+      fill = 1;
+    }
+    const alone = clips && one.apart && blend !== 'norm' ? clips : null; // these look at what is under the layer too
+    const early = one.baked && one.effects; // the effects are part of the layer, before anything is mixed
+    if (clips && !alone && !(early && one.apart)) own = await clips(copyOf(own));
+    if (early) {
+      const all = psdEffects.draw(doc, one.effects, own, s, fromInk, boundsOf(own), one.fixed);
+      own = copyOf(own);
+      for (const x of all) if (x.inside) put(own, x, x.mode, x.opacity, true);
+      if (clips && !alone && one.apart) own = await clips(own);
+    }
+    if (!one.effects && !alone) { put(to, own, blend, opacity * fill, keep); return; }
+    const box = boundsOf(own.cover || own);
+    if (!box.w || opacity <= 0) return;
+    const fx = one.effects ? psdEffects.draw(doc, one.effects, own, s, fromInk, box, one.fixed).filter((x) => !early || !x.inside) : [];
+    const before = blend !== 'norm' || fill < 1 || (own.cover && fx.length) || fx.some((x) => x.inside) || alone ? partOf(to, box) : null;
+    for (const x of fx) if (x.under) { put(to, x, x.mode, x.opacity * opacity, keep); if (before && x.through) put(before, x, x.mode, x.opacity); }
+    if (!before) put(to, own, blend, opacity, keep);
+    else {
+      const full = partOf(own, box);
+      const shape = partOf(own.cover || own, box);
+      for (let i = 3; i < full.data.length; i += 4) if (full.data[i]) full.data[i] = own.cover ? full.data[i] * 255 / shape.data[i] : 255;
+      put(before, full, blend, fill, keep);
+      if (alone) await alone(before);
+      for (const x of fx) if (x.inside) put(before, x, x.mode, x.opacity, keep);
+      const [x0, y0, x1, y1] = [Math.max(0, box.x - to.x), Math.max(0, box.y - to.y), Math.min(to.w, box.x - to.x + box.w), Math.min(to.h, box.y - to.y + box.h)];
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0, i = (y * to.w + x0) * 4, j = ((y + to.y - box.y) * box.w + x0 + to.x - box.x) * 4; x < x1; x++, i += 4, j += 4) {
+          const k = shape.data[j + 3] / 255 * opacity;
+          if (!k) continue;
+          const [p, q] = [to.data[i + 3] * (1 - k), before.data[j + 3] * k];
+          const sum = p + q;
+          if (!sum) continue;
+          for (let c = 0; c < 3; c++) to.data[i + c] = (to.data[i + c] * p + before.data[j + c] * q) / sum;
+          if (!keep) to.data[i + 3] = sum;
+        }
+      }
+    }
+    for (const x of fx) if (!x.under && !x.inside) put(to, x, x.mode, x.opacity * opacity, keep);
+  }
+
+  function partOf(one, box) {
+    const data = new Uint8ClampedArray(box.w * box.h * 4);
+    for (let y = Math.max(box.y, one.y); y < Math.min(box.y + box.h, one.y + one.h); y++) {
+      const [x0, x1] = [Math.max(box.x, one.x), Math.min(box.x + box.w, one.x + one.w)];
+      if (x1 > x0) data.set(one.data.subarray(((y - one.y) * one.w + x0 - one.x) * 4, ((y - one.y) * one.w + x1 - one.x) * 4), ((y - box.y) * box.w + x0 - box.x) * 4);
+    }
+    return { x: box.x, y: box.y, w: box.w, h: box.h, data };
+  }
+
+  // A layer that only changes the colors below it
+  async function recolor(doc, one, to, s, strength) {
+    const how = changer(doc, one);
+    if (!how || strength <= 0) return;
+    const now = copyOf(to);
+    how(now.data);
+    const part = one.mask && !(one.mask.flags & 2) && one.parts.find((x) => x.id === -2);
+    const at = part ? await maskOf(doc, one.mask, part) : null;
+    let shape = null;
+    if (one.shape && !(one.mask && one.mask.flags & 8)) { const d = new Uint8ClampedArray(doc.w * doc.h * 4).fill(255); cutShape(doc, one, d, 0, 0, doc.w, doc.h); shape = smaller({ x: 0, y: 0, w: doc.w, h: doc.h, data: d }, s); }
+    for (let y = 0, i = 3; y < now.h; y++) {
+      for (let x = 0; x < now.w; x++, i += 4) {
+        let v = at ? at((x + now.x) * s, (y + now.y) * s) : 1;
+        if (shape) { const [px, py] = [x + now.x, y + now.y]; v *= px >= 0 && py >= 0 && px < shape.w && py < shape.h ? shape.data[(py * shape.w + px) * 4 + 3] / 255 : 0; }
+        now.data[i] = v * 255 + 0.5;
+      }
+    }
+    put(to, now, one.blend, strength, true);
+  }
+  function changer(doc, one) {
+    if (one.changer === undefined) { try { one.changer = psdEffects.change(one.change.key, one.change.bytes, fromInk, doc.mode); } catch (err) { one.changer = null; } }
+    return one.changer;
+  }
+
+  // Something in this layer can only be drawn by Photoshop
+  const lacks = (doc, one) => !!(one.effects && one.effects.lack) || (one.kind === 'change' && !changer(doc, one)) || (one.kind === 'pattern' && !(one.w && one.h) && (!one.ink || (one.ink.key === 'GdFl' && !(one.ink.set.Grad || {}).Clrs)))
+    || [one.ink && one.ink.key === 'PtFl' ? one.ink.set : null, ...(one.effects ? one.effects.list.map((x) => (x.kind === 'pattern' || x.set.PntT === 'Ptrn' ? x.set : null)) : [])].some((x) => x && !doc.patterns.has((x.Ptrn || {}).Idnt));
+
   const empty = (doc, s) => { const [w, h] = [Math.ceil(doc.w / s), Math.ceil(doc.h / s)]; return { x: 0, y: 0, w, h, data: new Uint8ClampedArray(w * h * 4) }; };
   const copyOf = (one) => ({ ...one, data: one.data.slice() });
 
@@ -601,32 +724,50 @@ const psdFile = (() => {
       const on = [];
       while (i + 1 < list.length && list[i + 1].clip) on.push(list[++i]);
       if (say(one).hidden) continue;
-      const strength = say(one).opacity / 255 * one.fill / 255;
+      const opacity = say(one).opacity / 255;
+      const strength = opacity * one.fill / 255;
+      if (one.kind === 'change') { await recolor(doc, one, to, s, strength); continue; }
+      const live = on.some((x) => !say(x).hidden);
+      const clips = live ? async (x) => { await clipped(doc, on, x, s, get, say); return x; } : null;
       if (one.kind === 'group') {
         const mask = one.mask && !(one.mask.flags & 2) && one.parts.find((x) => x.id === -2);
-        const through = one.blend === 'pass' && !on.length;
+        const through = one.blend === 'pass' && !on.length && !one.effects && !one.board && one.fill === 255;
         if (through && strength >= 1 && !mask) { await together(doc, one.children, to, s, get, say); continue; }
         const box = through ? copyOf(to) : empty(doc, s);
+        if (one.board) floor(one.board, box, s);
         await together(doc, one.children, box, s, get, say);
+        if (one.board) floor(one.board, box, s, through ? to : true);
         if (mask) await cutGroup(doc, one, mask, box, through ? to : null, s);
         if (through) { // somewhere between before and after
           for (let k = 0; k < box.data.length; k++) to.data[k] += (box.data[k] - to.data[k]) * strength;
           continue;
         }
-        await clipped(doc, on, box, s, get, say);
-        put(to, box, one.blend === 'pass' ? 'norm' : one.blend, strength);
+        await place(doc, one, box, to, s, opacity, one.blend === 'pass' ? 'norm' : one.blend, false, clips);
         continue;
       }
-      let own = await get(one);
-      if (!own) continue;
-      if (on.some((x) => !say(x).hidden)) { own = copyOf(own); await clipped(doc, on, own, s, get, say); }
-      put(to, own, one.blend, strength);
+      const own = await get(one);
+      if (own) await place(doc, one, own, to, s, opacity, one.blend, false, clips);
+    }
+  }
+
+  // An artboard has a color of its own, and nothing of it can be seen outside
+  function floor(board, box, s, after) {
+    const at = board.artboardRect;
+    if (!at) return;
+    const [x0, y0, x1, y1] = [at.Left, at['Top '], at.Rght, at.Btom].map((x) => Math.round(x / s));
+    const color = { 1: [255, 255, 255], 2: [0, 0, 0], 4: psdEffects.colorOf(board['Clr '], fromInk) }[board.artboardBackgroundType];
+    for (let y = 0, i = 0; y < box.h; y++) {
+      for (let x = 0; x < box.w; x++, i += 4) {
+        const inside = x >= x0 && x < x1 && y >= y0 && y < y1;
+        if (after) { if (!inside) box.data[i + 3] = 0; } else if (inside && color) { box.data[i] = color[0]; box.data[i + 1] = color[1]; box.data[i + 2] = color[2]; box.data[i + 3] = 255; }
+      }
     }
   }
 
   async function clipped(doc, list, to, s, get, say) {
     for (const one of list) {
       if (say(one).hidden) continue;
+      if (one.kind === 'change') { await recolor(doc, one, to, s, say(one).opacity / 255 * one.fill / 255); continue; }
       let own = null;
       if (one.kind === 'group') {
         own = empty(doc, s);
@@ -634,7 +775,7 @@ const psdFile = (() => {
         const mask = one.mask && !(one.mask.flags & 2) && one.parts.find((x) => x.id === -2);
         if (mask) await cutGroup(doc, one, mask, own, null, s);
       } else own = await get(one);
-      put(to, own, one.blend === 'pass' ? 'norm' : one.blend, say(one).opacity / 255 * one.fill / 255, true);
+      if (own) await place(doc, one, own, to, s, say(one).opacity / 255, one.blend === 'pass' ? 'norm' : one.blend, true, null);
     }
   }
 
@@ -689,5 +830,5 @@ const psdFile = (() => {
 
   const webColors = (doc) => (MODES[doc.mode] === 'RGB' && doc.profile ? toWeb(doc.profile) : null);
 
-  return { open, merged, smaller, pixels, together, empty, canWrite, write, webColors, kinds: MODES };
+  return { open, lacks, merged, smaller, pixels, together, empty, canWrite, write, webColors, kinds: MODES };
 })();

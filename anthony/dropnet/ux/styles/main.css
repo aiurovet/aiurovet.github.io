@@ -4336,6 +4336,36 @@ html[data-motion="reduced"] .tl-guide > i { transition: none; }
 .ly-row.is-off :is(.ly-name:not([aria-pressed="true"]), .ly-eye) { opacity: 0.5; }
 .ly-row.is-off .ly-pic { opacity: 0.5; }
 .ly-none { margin: 0; padding: 14px; text-align: center; }
+/* FONTS */
+.fn-view { background: var(--tl-s); border-radius: 28px; display: flex; flex: 1; flex-direction: column; gap: 10px; height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
+.fn-view.is-white { background: #fff; color: #1b1b1f; }
+.fn-view.is-black { background: #101014; color: #fff; }
+.is-font.tl-view { display: flex; }
+.fn-view :is(textarea, .fn-all button, #fn-big) { font-family: var(--fn), 'Player Text', system-ui, sans-serif; font-variation-settings: var(--fn-moved); font-weight: var(--fn-weight); font-synthesis: none; }
+.tool .fn-view textarea { background: none; border: 0; box-sizing: border-box; color: inherit; flex: 1; font-size: var(--fn-size); letter-spacing: normal; line-height: 1.35; margin: 0; min-height: 0; outline: none; overflow: auto; overflow-wrap: anywhere; padding: 22px 24px; resize: none; width: 100%; }
+.fn-view textarea::placeholder { color: inherit; opacity: 0.4; }
+.fn-one { align-items: center; display: flex; flex: none; gap: 16px; padding: 14px 16px 0; }
+#fn-big { align-items: center; display: flex; flex: 1; font-size: 92px; height: 132px; justify-content: center; line-height: 1.2; min-width: 0; overflow: hidden; }
+.fn-one > div { display: grid; flex: none; gap: 6px; justify-items: stretch; }
+#fn-code { font-variant-numeric: tabular-nums; font-weight: 800; text-align: center; }
+.tool .fn-one button { background: var(--tl-p); border-radius: 22px; color: var(--tl-o); font-size: 14px; font-weight: 700; gap: 8px; height: 44px; justify-content: flex-start; padding: 0 16px 0 12px; }
+.fn-one button svg { height: 20px; width: 20px; }
+.fn-groups { display: flex; flex: none; gap: 6px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+.tool .fn-groups button { background: rgb(127 127 140 / 0.18); border-radius: 12px; color: inherit; flex: 1 0 auto; font-size: 14px; font-weight: 700; height: 38px; padding: 0 12px; }
+.tool .fn-groups button[aria-pressed="true"] { background: var(--tl-t); border-radius: 19px; color: var(--tl-u); }
+.fn-all { align-content: start; display: grid; flex: 1; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 16px 16px; scrollbar-width: thin; }
+.tool .fn-all button { background: rgb(127 127 140 / 0.12); border-radius: 12px; color: inherit; font-size: 25px; height: 50px; line-height: 1.2; overflow: hidden; padding: 0; }
+.tool .fn-all button[aria-pressed="true"] { background: var(--tl-p); border-radius: 25px; color: var(--tl-o); }
+.fn-all i { height: 1px; }
+.fn-info { display: grid; gap: 2px; margin: 0; overflow: auto; padding: 18px 22px; }
+.fn-info dt { font-size: 13px; font-weight: 700; margin-top: 10px; opacity: 0.7; }
+.fn-info dd { font-size: 17px; font-weight: 600; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.fn-sliders { display: grid; gap: 6px; max-height: 30vh; overflow: auto; scrollbar-width: none; }
+.fn-sliders .bk-way span { flex: none; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; width: 6em; }
+.fn-fonts { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.tool .fn-fonts button { border-radius: 14px; flex: none; font-weight: 700; height: 44px; padding: 0 16px; }
+.tool .fn-fonts button[aria-pressed="true"] { background: var(--tl-p); border-radius: 22px; color: var(--tl-o); }
+.is-typing.is-font :is(.fn-sliders, .fn-fonts, .tl-bar) { display: none; }
 /* Wide windows and phones on their side: the tools stand beside the file. */
 @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
   .tool { column-gap: 16px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(400px, 46vw); }

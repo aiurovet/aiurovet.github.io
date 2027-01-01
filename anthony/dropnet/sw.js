@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '4.2';
+const VERSION = '4.3';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const LAUNCH_CACHE = 'dropnet-menu'; // see ux/scripts/launch.js

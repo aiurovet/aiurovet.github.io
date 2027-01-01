@@ -65,8 +65,37 @@ function thumbAfterPickup(f, blob) {
   }).catch(() => {});
 }
 
+const FONT_ENDS = /\.(ttf|otf|woff2?)$/i;
+
+// Two letters of a font, or its first signs when it has no letters
+async function fontThumb(file) {
+  const family = `dropnet-thumb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const face = new FontFace(family, await file.arrayBuffer());
+  await face.load();
+  document.fonts.add(face);
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = THUMB_SIDE;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#f3eefc';
+    ctx.fillRect(0, 0, THUMB_SIDE, THUMB_SIDE);
+    ctx.fillStyle = '#2b2140';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `${THUMB_SIDE * 0.56}px "${family}"`;
+    const m = ctx.measureText('Aa');
+    const [up, down] = [m.actualBoundingBoxAscent, m.actualBoundingBoxDescent];
+    if (!(up + down > 4) || !(m.width > 4)) return null;
+    const k = Math.min(1.3, THUMB_SIDE * 0.72 / Math.max(m.width, up + down));
+    ctx.font = `${THUMB_SIDE * 0.56 * k}px "${family}"`;
+    ctx.fillText('Aa', THUMB_SIDE / 2, THUMB_SIDE / 2 + (up - down) * k / 2);
+    return canvas;
+  } finally { document.fonts.delete(face); }
+}
+
 async function thumbData(file, name) {
-  const canvas = await drawThumb(file, typeOf(file, name)).catch(() => null);
+  const font = FONT_ENDS.test(name || file.name || '') && file.size <= 20 * 1024 * 1024;
+  const canvas = await (font ? fontThumb(file) : drawThumb(file, typeOf(file, name))).catch(() => null);
   if (!canvas) return '';
   for (const quality of [0.72, 0.5, 0.3]) {
     const data = canvas.toDataURL('image/jpeg', quality);
