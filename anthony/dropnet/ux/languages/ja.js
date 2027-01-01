@@ -1231,5 +1231,19 @@ I18N_DICT["ja"] = {
  "This model needs other files that are not here": "このモデルには、ここにない別のファイルが必要です",
  "Tip over": "前に倒す",
  "Tip sideways": "横に倒す",
- "Triangles": "三角形"
+ "Triangles": "三角形",
+ "How solid": "不透明度",
+ "Layer": "レイヤー",
+ "Only this one": "これだけ",
+ "Open the group": "グループを開く",
+ "Save as": "保存形式",
+ "Save this layer": "このレイヤーを保存",
+ "Show this layer": "このレイヤーを表示",
+ "Shows only the layer you chose. Tap again to see all.": "選んだレイヤーだけを表示します。もう一度タップするとすべて表示されます。",
+ "Some effects are only shown by Photoshop.": "一部の効果はPhotoshopでのみ表示されます。",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "レイヤーをタップして選びます。透明にしたり、画像として保存したりできます。",
+ "The eye turns a layer on or off.": "目のボタンでレイヤーの表示を切り替えます。",
+ "There is no picture in this layer": "このレイヤーには画像がありません",
+ "This file has only one picture and no layers.": "このファイルには画像が1枚だけで、レイヤーはありません。",
+ "This picture is too large to open here": "この画像は大きすぎてここでは開けません"
 };

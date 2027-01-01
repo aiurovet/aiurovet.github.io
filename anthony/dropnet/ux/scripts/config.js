@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '4.1';
+const VERSION = '4.2';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -208,7 +208,7 @@ const CATEGORIES = [
 const EXT_CATEGORY = {};
 (function () {
   const byCat = {
-    images: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'heic', 'heif', 'hif', 'avif', 'tif', 'tiff', 'ico', 'raw'],
+    images: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'heic', 'heif', 'hif', 'avif', 'tif', 'tiff', 'ico', 'raw', 'psd', 'psb', 'dng', 'cr2', 'cr3', 'crw', 'nef', 'nrw', 'arw', 'sr2', 'srf', 'orf', 'raf', 'rw2', 'rwl', 'pef', 'srw', 'x3f', 'mrw', '3fr', 'fff', 'iiq', 'mos', 'mef', 'erf', 'kdc', 'dcr', 'gpr'],
     videos: ['mp4', 'mov', 'mkv', 'webm', 'avi', 'm4v', 'wmv', 'flv', 'mpg', 'mpeg', '3gp'],
     audio: ['mp3', 'wav', 'ogg', 'oga', 'flac', 'm4a', 'aac', 'opus', 'wma', 'aiff', 'mid'],
     documents: ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'odt', 'ods', 'odp', 'txt', 'rtf', 'md', 'epub', 'cbz', 'csv', 'pages', 'key', 'numbers'],

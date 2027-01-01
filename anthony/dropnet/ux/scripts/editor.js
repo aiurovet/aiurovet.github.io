@@ -9,7 +9,7 @@
 
 /* WHAT CAN BE CHANGED */
 
-const EDIT_PHOTO = /^image\/(jpeg|png|webp|heic|heif|avif|bmp)$/;
+const EDIT_PHOTO = /^image\/(jpeg|png|webp|heic|heif|avif|bmp|x-raw|vnd\.adobe\.photoshop)$/;
 const EDIT_VIDEO = /^video\/(mp4|quicktime|x-m4v|3gpp)$/;
 
 function editBox(entry) {
@@ -25,7 +25,7 @@ function editBox(entry) {
   };
   const el = document.createElement('div');
   el.className = 'file-to';
-  if (EDIT_PHOTO.test(type) && entry.size <= THUMB_SOURCE_MAX) { add('Edit photo', () => openTool(entry, 'photo')); add('Crop and rotate', () => openCrop(entry)); if (isHeic(entry.file, entry.name)) add('Turn into JPG', () => shareAsJpg(entry)); if (canClean(entry.file, entry.name)) add('Photo info', () => openDetails(entry)); }
+  if (EDIT_PHOTO.test(type) && entry.size <= photoMax(entry.file, entry.name)) { if (toolFor(entry)) add('Open and edit', () => openTool(entry)); add('Edit photo', () => openTool(entry, 'photo')); add('Crop and rotate', () => openCrop(entry)); if (hasJpg(entry.file, entry.name)) add('Turn into JPG', () => shareAsJpg(entry)); if (canClean(entry.file, entry.name) || isRaw(entry.file, entry.name)) add('Photo info', () => openDetails(entry)); }
   else if (/^video\//.test(type)) { if (canEditVideo(entry)) add('Edit video', () => openTool(entry, 'video')); add('Trim video', () => openTrim(entry)); }
   else if (canEditSong(entry)) add('Edit song', () => openTool(entry, 'song'));
   else if (toolFor(entry)) add('Open and edit', () => openTool(entry));
@@ -65,7 +65,7 @@ const crop = { entry: null, source: null, turn: 0, flip: false, ratio: 0, box: n
 
 async function openCrop(entry) {
   const run = ++crop.run;
-  const source = await openPhoto(entry.file);
+  const source = await openPhoto(entry.file, entry.name);
   if (run !== crop.run) return;
   if (!source || !source.width) { toast(t('This photo cannot be opened here'), true); return; }
   Object.assign(crop, { entry, source, turn: 0, flip: false, ratio: 0, box: { x: 0, y: 0, w: 1, h: 1 } });

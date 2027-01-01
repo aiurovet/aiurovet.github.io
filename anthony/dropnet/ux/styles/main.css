@@ -4310,6 +4310,32 @@ html[data-motion="reduced"] .tl-guide > i { transition: none; }
 .tool #md-inks button svg { height: 24px; width: 24px; }
 .tool #md-inks button[aria-pressed="true"] { border-radius: 15px; box-shadow: inset 0 0 0 4px var(--tl-n); }
 
+/* PHOTOSHOP FILES */
+.is-layers.tl-view { display: flex; flex-direction: column; gap: 6px; }
+.ly-view { display: grid; flex: 1; min-height: 0; min-width: 0; overflow: hidden; place-items: center; }
+.ly-view canvas { background: repeating-conic-gradient(#fff 0 25%, #dfe1ea 0 50%) 0 0 / 18px 18px; border-radius: 24px; }
+.ly-note { font-size: 13px; font-weight: 600; margin: 0; opacity: 0.85; text-align: center; }
+.ly-list { display: flex; flex-direction: column; gap: 4px; max-height: 34vh; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 2px; scrollbar-width: thin; }
+.ly-row { align-items: center; display: flex; flex: none; gap: 4px; padding-inline-start: calc(var(--deep) * 14px); }
+.tool .ly-row button { flex: none; height: 50px; }
+.tool .ly-fold { background: none; margin-inline-end: -4px; padding: 0; width: 30px; }
+.ly-fold svg { transition: transform 0.25s; }
+.ly-fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
+[dir="rtl"] .ly-fold[aria-expanded="false"] svg { transform: rotate(90deg); }
+.tool .ly-row .ly-name { border-radius: 14px; flex: 1; font-weight: 600; gap: 12px; justify-content: flex-start; min-width: 0; padding: 0 14px 0 6px; text-align: start; }
+.ly-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool .ly-name[aria-pressed="true"] { background: var(--tl-p); border-radius: 25px; color: var(--tl-o); }
+.ly-pic { align-items: center; border-radius: 10px; display: flex; flex: none; height: 40px; justify-content: center; overflow: hidden; width: 40px; }
+.ly-pic canvas { display: none; max-height: 100%; max-width: 100%; }
+.ly-pic svg { height: 20px; opacity: 0.8; width: 20px; }
+.has-pic .ly-pic { background: repeating-conic-gradient(#8b90a5 0 25%, #a3a8bb 0 50%) 0 0 / 10px 10px; }
+.has-pic .ly-pic canvas { display: block; }
+.has-pic .ly-pic svg { display: none; }
+.tool .ly-row .ly-eye { border-radius: 14px; padding: 0; width: 50px; }
+.tool .ly-eye[aria-pressed="true"] { background: var(--tl-s); color: inherit; }
+.ly-row.is-off :is(.ly-name:not([aria-pressed="true"]), .ly-eye) { opacity: 0.5; }
+.ly-row.is-off .ly-pic { opacity: 0.5; }
+.ly-none { margin: 0; padding: 14px; text-align: center; }
 /* Wide windows and phones on their side: the tools stand beside the file. */
 @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
   .tool { column-gap: 16px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(400px, 46vw); }

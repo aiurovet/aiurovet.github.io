@@ -203,7 +203,7 @@ const DATED = /^(image|video)\//;
 async function noteTaken(entries) {
   let news = false;
   for (const x of entries) {
-    if (typeOf(x.file, x.name) !== 'image/jpeg' && !isHeic(x.file, x.name)) continue;
+    if (typeOf(x.file, x.name) !== 'image/jpeg' && !isHeic(x.file, x.name) && !isRaw(x.file, x.name)) continue;
     const at = await takenAt(x.file, x.name).catch(() => 0);
     if (at && at !== x.taken) { x.taken = at; news = true; }
   }

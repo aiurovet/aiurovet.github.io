@@ -77,48 +77,7 @@ function jpgWith(blob, exif) {
   return [new Uint8Array([0xff, 0xd8, 0xff, 0xe1, size >> 8, size & 255, 0x45, 0x78, 0x69, 0x66, 0, 0]), tiff, blob.slice(2)];
 }
 
-/* READING THE DETAILS */
-
-// Every number, text and place in them, by its number. `at` is where its value is.
-function tagsIn(bytes) {
-  const tags = {};
-  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (v.byteLength < 14) return tags;
-  const little = v.getUint16(0) === 0x4949;
-  const sizes = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
-  const read = (dir, base) => {
-    if (!dir || dir + 2 > v.byteLength) return;
-    const many = Math.min(v.getUint16(dir, little), 500);
-    for (let i = 0; i < many && dir + 14 + i * 12 <= v.byteLength; i++) {
-      const p = dir + 2 + i * 12;
-      const kind = v.getUint16(p + 2, little);
-      const count = v.getUint32(p + 4, little);
-      const length = (sizes[kind] || 0) * count;
-      const at = length > 4 ? v.getUint32(p + 8, little) : p + 8;
-      if (!length || at + length > v.byteLength) continue;
-      const one = (k) => {
-        const q = at + k * sizes[kind];
-        if (kind === 3) return v.getUint16(q, little);
-        if (kind === 4 || kind === 9) return v.getUint32(q, little);
-        if (kind === 5) return v.getUint32(q, little) / v.getUint32(q + 4, little);
-        if (kind === 10) return v.getInt32(q, little) / v.getInt32(q + 4, little);
-        if (kind === 11) return v.getFloat32(q, little);
-        if (kind === 12) return v.getFloat64(q, little);
-        return v.getUint8(q);
-      };
-      tags[base + v.getUint16(p, little)] = {
-        at, little,
-        value: kind === 2 ? new TextDecoder().decode(bytes.subarray(at, at + Math.min(count, 300))).split('\0')[0].trim() : Array.from({ length: Math.min(count, 4) }, (_, k) => one(k)),
-      };
-    }
-  };
-  read(v.getUint32(4, little), 0);
-  const number = (id) => (tags[id] && Array.isArray(tags[id].value) ? tags[id].value[0] : 0);
-  const [more, place] = [number(0x8769), number(0x8825)];
-  read(more, 0);
-  read(place, 0x10000); // the numbers of a place are 1, 2, 3 and so on
-  return tags;
-}
+/* READING THE DETAILS (the list itself is read in photo-tags.js) */
 
 const startsWith = (b, text, at = 0) => [...text].every((c, i) => b[at + i] === c.charCodeAt(0));
 
@@ -167,6 +126,7 @@ const jpgDetails = (b, [mark, at]) => mark === 0xe1 && startsWith(b, 'Exif', at 
 async function exifOf(file, name) {
   const type = typeOf(file, name);
   if (/hei[cf]|avif/.test(type)) return (await askHeic('details', file)).exif;
+  if (type === RAW_TYPE) return (await developer.ask('details', { file })).exif;
   // In a JPEG they are near the start, in the others they can be at the end.
   const b = new Uint8Array(await (type === 'image/jpeg' ? file.slice(0, 256 * 1024) : file).arrayBuffer());
   const parts = photoParts(b) || [];
@@ -357,7 +317,8 @@ async function openDetails(f) {
   openCard('details-overlay');
   $('btn-details-close').focus();
   const tags = tagsIn(await exifOf(blob, f.name).catch(() => new Uint8Array()));
-  const clean = await withoutDetails(blob, f.name).catch(() => null);
+  const raw = isRaw(blob, f.name);          // these keep their details; a JPG made of one can lose them
+  const clean = raw ? null : await withoutDetails(blob, f.name).catch(() => null);
   if (run !== photoInfo.run) return;
   const about = { ...photoDetails(tags), hidden: clean !== blob };
   paintDetails(about, blob);
@@ -366,7 +327,7 @@ async function openDetails(f) {
     if (run !== photoInfo.run) return;
     paintDetails(about, blob);
   }
-  const source = await openPhoto(isHeic(blob, f.name) && heic.last && heic.last.file === blob ? heic.last.made : blob);
+  const source = await openPhoto(raw && developer.last && developer.last.file === blob ? developer.last.made : isHeic(blob, f.name) && heic.last && heic.last.file === blob ? heic.last.made : blob, raw && !(developer.last && developer.last.file === blob) ? f.name : undefined);
   if (!source) return;
   about.sides = `${source.width} \u00d7 ${source.height}`;
   if (source.close) source.close();
@@ -393,7 +354,7 @@ function paintDetails({ taken, place, city, camera, how, sides, hidden }, blob, 
   }
   const own = ownShare(photoInfo.file);
   $('details-note').textContent = waiting ? '' : !hidden ? t('Nothing is hidden in this photo.') : place ? t('Anyone who gets this photo can see where it was taken.') : t('Anyone who gets this photo can see these details.');
-  $('btn-details-clean').hidden = waiting || !hidden;
+  $('btn-details-clean').hidden = waiting || !hidden || isRaw(blob, photoInfo.file.name);
   $('btn-details-clean').textContent = t(own ? 'Remove hidden details' : 'Save a copy without them');
 }
 
@@ -422,13 +383,13 @@ function saveMade(file) {
 }
 
 async function saveAsJpg(f) {
-  const jpg = await heicJpg(fullBlob(f)).catch(() => null);
+  const jpg = await photoJpg(fullBlob(f), f.name).catch(() => null);
   if (!jpg) toast(t('This photo cannot be opened here'), true);
   else saveMade(new File([jpg], swapEnding(f.name, jpg.name), { type: jpg.type }));
 }
 
 async function shareAsJpg(entry) {
-  const jpg = await heicJpg(entry.file).catch(() => null);
+  const jpg = await photoJpg(entry.file, entry.name).catch(() => null);
   if (!jpg) toast(t('This photo cannot be opened here'), true);
   else swapShare(entry, jpg);
 }

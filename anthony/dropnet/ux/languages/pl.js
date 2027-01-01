@@ -1231,5 +1231,19 @@ I18N_DICT["pl"] = {
  "This model needs other files that are not here": "Ten model potrzebuje innych plików, których tu nie ma",
  "Tip over": "Przewróć",
  "Tip sideways": "Przewróć na bok",
- "Triangles": "Trójkąty"
+ "Triangles": "Trójkąty",
+ "How solid": "Krycie",
+ "Layer": "Warstwa",
+ "Only this one": "Tylko ta",
+ "Open the group": "Otwórz grupę",
+ "Save as": "Zapisz jako",
+ "Save this layer": "Zapisz tę warstwę",
+ "Show this layer": "Pokaż tę warstwę",
+ "Shows only the layer you chose. Tap again to see all.": "Pokazuje tylko wybraną warstwę. Dotknij jeszcze raz, aby zobaczyć wszystkie.",
+ "Some effects are only shown by Photoshop.": "Niektóre efekty pokazuje tylko Photoshop.",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "Dotknij warstwy, aby ją wybrać. Potem możesz ją zrobić przezroczystą lub zapisać jako obraz.",
+ "The eye turns a layer on or off.": "Oko włącza i wyłącza warstwę.",
+ "There is no picture in this layer": "W tej warstwie nie ma obrazu",
+ "This file has only one picture and no layers.": "Ten plik ma tylko jeden obraz i żadnych warstw.",
+ "This picture is too large to open here": "Ten obraz jest za duży, aby go tu otworzyć"
 };

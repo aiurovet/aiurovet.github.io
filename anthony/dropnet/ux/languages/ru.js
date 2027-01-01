@@ -1231,5 +1231,19 @@ I18N_DICT["ru"] = {
  "This model needs other files that are not here": "Этой модели нужны другие файлы, которых здесь нет",
  "Tip over": "Опрокинуть",
  "Tip sideways": "Положить набок",
- "Triangles": "Треугольники"
+ "Triangles": "Треугольники",
+ "How solid": "Непрозрачность",
+ "Layer": "Слой",
+ "Only this one": "Только этот",
+ "Open the group": "Открыть группу",
+ "Save as": "Сохранить как",
+ "Save this layer": "Сохранить этот слой",
+ "Show this layer": "Показать этот слой",
+ "Shows only the layer you chose. Tap again to see all.": "Показывает только выбранный слой. Нажмите ещё раз, чтобы увидеть все.",
+ "Some effects are only shown by Photoshop.": "Некоторые эффекты показывает только Photoshop.",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "Нажмите на слой, чтобы выбрать его. Затем его можно сделать прозрачным или сохранить как картинку.",
+ "The eye turns a layer on or off.": "Глаз включает и выключает слой.",
+ "There is no picture in this layer": "В этом слое нет картинки",
+ "This file has only one picture and no layers.": "В этом файле только одна картинка и нет слоёв.",
+ "This picture is too large to open here": "Эта картинка слишком велика, чтобы открыть её здесь"
 };

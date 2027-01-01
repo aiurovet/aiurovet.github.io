@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '4.1';
+const VERSION = '4.2';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const LAUNCH_CACHE = 'dropnet-menu'; // see ux/scripts/launch.js
@@ -42,7 +42,9 @@ const SHELL = [
   'ux/scripts/tags.js?v=' + VERSION,
   'ux/scripts/player.js?v=' + VERSION,
   'ux/scripts/tools.js?v=' + VERSION,
+  'ux/scripts/photo-tags.js?v=' + VERSION,
   'ux/scripts/details.js?v=' + VERSION,
+  'ux/scripts/develop.js?v=' + VERSION,
   'ux/scripts/photos.js?v=' + VERSION,
   'ux/scripts/history.js?v=' + VERSION,
   'ux/scripts/nearby.js?v=' + VERSION,

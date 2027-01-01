@@ -1231,5 +1231,19 @@ I18N_DICT["uk"] = {
  "This model needs other files that are not here": "Цій моделі потрібні інші файли, яких тут немає",
  "Tip over": "Перекинути",
  "Tip sideways": "Покласти набік",
- "Triangles": "Трикутники"
+ "Triangles": "Трикутники",
+ "How solid": "Непрозорість",
+ "Layer": "Шар",
+ "Only this one": "Лише цей",
+ "Open the group": "Відкрити групу",
+ "Save as": "Зберегти як",
+ "Save this layer": "Зберегти цей шар",
+ "Show this layer": "Показати цей шар",
+ "Shows only the layer you chose. Tap again to see all.": "Показує лише вибраний шар. Торкніться ще раз, щоб побачити всі.",
+ "Some effects are only shown by Photoshop.": "Деякі ефекти показує лише Photoshop.",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "Торкніться шару, щоб вибрати його. Потім його можна зробити прозорим або зберегти як зображення.",
+ "The eye turns a layer on or off.": "Око вмикає та вимикає шар.",
+ "There is no picture in this layer": "У цьому шарі немає зображення",
+ "This file has only one picture and no layers.": "У цьому файлі лише одне зображення й немає шарів.",
+ "This picture is too large to open here": "Це зображення завелике, щоб відкрити його тут"
 };

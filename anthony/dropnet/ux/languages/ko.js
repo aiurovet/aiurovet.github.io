@@ -1231,5 +1231,19 @@ I18N_DICT["ko"] = {
  "This model needs other files that are not here": "이 모델에는 여기에 없는 다른 파일이 필요합니다",
  "Tip over": "앞으로 눕히기",
  "Tip sideways": "옆으로 눕히기",
- "Triangles": "삼각형"
+ "Triangles": "삼각형",
+ "How solid": "불투명도",
+ "Layer": "레이어",
+ "Only this one": "이것만",
+ "Open the group": "그룹 열기",
+ "Save as": "저장 형식",
+ "Save this layer": "이 레이어 저장",
+ "Show this layer": "이 레이어 보기",
+ "Shows only the layer you chose. Tap again to see all.": "고른 레이어만 보여 줍니다. 다시 누르면 모두 보입니다.",
+ "Some effects are only shown by Photoshop.": "일부 효과는 Photoshop에서만 보입니다.",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "레이어를 눌러 고르세요. 그런 다음 투명하게 하거나 그림으로 저장할 수 있습니다.",
+ "The eye turns a layer on or off.": "눈 모양은 레이어를 켜거나 끕니다.",
+ "There is no picture in this layer": "이 레이어에는 그림이 없습니다",
+ "This file has only one picture and no layers.": "이 파일에는 그림 한 장만 있고 레이어가 없습니다.",
+ "This picture is too large to open here": "이 그림은 너무 커서 여기서 열 수 없습니다"
 };

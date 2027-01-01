@@ -228,7 +228,7 @@ fileTools.photo = (() => {
     colors: () => { const seed = seedOf(source); return playerColors(seed.weak ? accentSeed() : seed, 'dark'); },
 
     async open(blob, fileName) {
-      const photo = await openPhoto(blob);
+      const photo = await openPhoto(blob, fileName);
       if (!photo || !photo.width) throw Object.assign(new Error('photo'), { say: 'This photo cannot be opened here' });
       const k = Math.min(1, Math.sqrt(PIXELS / (photo.width * photo.height)));
       source = document.createElement('canvas');

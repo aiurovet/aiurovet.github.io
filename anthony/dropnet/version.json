@@ -1,6 +1,13 @@
 {
- "version": "4.1",
+ "version": "4.2",
  "news": [
+  [
+   "4.2",
+   [
+    "Open Photoshop files (PSD and PSB): turn layers on and off, make them see-through and save the picture or a single layer",
+    "See camera photos (RAW) from nearly every camera, and the DNG photos of phones and drones. You can edit them or turn them into JPG"
+   ]
+  ],
   [
    "4.1",
    [
@@ -27,15 +34,6 @@
     "iPhone photos (HEIC) open on every device, and you can turn them into JPG",
     "See what is hidden in a photo, like where and when it was taken, and remove it. The picture stays just as good",
     "New in Settings, under Sharing: send iPhone photos as JPG, and remove hidden details from photos"
-   ]
-  ],
-  [
-   "3.7",
-   [
-    "Change Word files: write, make words bold, slanted, underlined or marked, and add lists and headings. The rest of the file stays as it was",
-    "Change Excel files: numbers, words, formulas, colors, money and rows. DropNet works out more than 80 kinds of formulas",
-    "Look inside a ZIP: open and change the files in it, add more, rename them, take them out or remove them",
-    "Slower and faster videos keep their sound, with the same voices or changed ones"
    ]
   ]
  ]

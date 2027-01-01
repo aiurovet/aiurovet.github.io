@@ -1231,5 +1231,19 @@ I18N_DICT["zh-CN"] = {
  "This model needs other files that are not here": "此模型需要其他文件，但它们不在这里",
  "Tip over": "翻倒",
  "Tip sideways": "侧翻",
- "Triangles": "三角形"
+ "Triangles": "三角形",
+ "How solid": "不透明度",
+ "Layer": "图层",
+ "Only this one": "只看这一层",
+ "Open the group": "打开图层组",
+ "Save as": "存储为",
+ "Save this layer": "保存此图层",
+ "Show this layer": "显示此图层",
+ "Shows only the layer you chose. Tap again to see all.": "只显示您选择的图层。再点一次可查看全部。",
+ "Some effects are only shown by Photoshop.": "有些效果只有 Photoshop 才能显示。",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "点按图层即可选中它，然后可以让它变透明或另存为图片。",
+ "The eye turns a layer on or off.": "点按眼睛可显示或隐藏图层。",
+ "There is no picture in this layer": "此图层中没有图片",
+ "This file has only one picture and no layers.": "此文件只有一张图片，没有图层。",
+ "This picture is too large to open here": "此图片太大，无法在这里打开"
 };

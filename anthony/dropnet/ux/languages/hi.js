@@ -1231,5 +1231,19 @@ I18N_DICT["hi"] = {
  "This model needs other files that are not here": "इस मॉडल को दूसरी फ़ाइलें चाहिए जो यहाँ नहीं हैं",
  "Tip over": "पलटें",
  "Tip sideways": "बगल में लिटाएँ",
- "Triangles": "त्रिकोण"
+ "Triangles": "त्रिकोण",
+ "How solid": "अपारदर्शिता",
+ "Layer": "परत",
+ "Only this one": "सिर्फ़ यही",
+ "Open the group": "समूह खोलें",
+ "Save as": "इस रूप में सहेजें",
+ "Save this layer": "यह परत सहेजें",
+ "Show this layer": "यह परत दिखाएँ",
+ "Shows only the layer you chose. Tap again to see all.": "सिर्फ़ चुनी हुई परत दिखाता है। सब देखने के लिए फिर टैप करें।",
+ "Some effects are only shown by Photoshop.": "कुछ प्रभाव सिर्फ़ Photoshop दिखाता है।",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "परत चुनने के लिए उस पर टैप करें। फिर उसे पारदर्शी बना सकते हैं या चित्र के रूप में सहेज सकते हैं।",
+ "The eye turns a layer on or off.": "आँख से परत दिखती या छिपती है।",
+ "There is no picture in this layer": "इस परत में कोई चित्र नहीं है",
+ "This file has only one picture and no layers.": "इस फ़ाइल में सिर्फ़ एक चित्र है और कोई परत नहीं।",
+ "This picture is too large to open here": "यह चित्र यहाँ खोलने के लिए बहुत बड़ा है"
 };

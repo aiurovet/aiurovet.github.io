@@ -25,9 +25,12 @@ const TYPE_BY_ENDING = {
 };
 
 function typeOf(file, name) {
+  const called = String(name || file.name || '');
+  if (RAW_ENDS.test(called)) return RAW_TYPE;
+  if (PSD_ENDS.test(called)) return PSD_TYPE;
   const type = file.type || '';
   if (type && type !== 'application/octet-stream') return type;
-  const ending = String(name || file.name || '').toLowerCase().split('.').pop();
+  const ending = called.toLowerCase().split('.').pop();
   return TYPE_BY_ENDING[ending] || type;
 }
 
@@ -73,6 +76,7 @@ async function thumbData(file, name) {
 }
 
 async function drawThumb(file, type) {
+  if (type === RAW_TYPE || type === PSD_TYPE) return file.size <= ODD_MAX ? oddThumb(file) : null;
   if (/^image\/(?!svg)/.test(type) && file.size <= THUMB_SOURCE_MAX) {
     const other = /hei[cf]/.test(type);
     if (other && heic.needed) return heicThumb(file);
@@ -85,6 +89,11 @@ async function drawThumb(file, type) {
   }
   if (type.startsWith('video/')) return videoFrame(file, type);
   return null;
+}
+
+async function oddThumb(file) {
+  const photo = await oddPhoto(file, THUMB_SIDE);
+  try { return shrink(photo, photo.width, photo.height); } finally { if (photo.close) photo.close(); }
 }
 
 async function heicThumb(file) {
@@ -359,10 +368,12 @@ function openPreview(f, row = null) {
       const full = new Image();
       const shown = el;
       full.onload = () => { if (shown.isConnected) { shown.src = src; if (streaming) say('Shown from the other device. Pick up the file to keep it.'); } };
-      // Most browsers cannot show an iPhone photo, so they get it as a JPG.
+      // Most browsers cannot show an iPhone photo, and none a camera photo or a Photoshop file, so they get it as a JPG.
+      const odd = type === RAW_TYPE || type === PSD_TYPE;
       const other = async () => {
         if (!streaming) say('Opening the photo…');
-        const jpg = await heicJpg(blob || await (await fetch(src)).blob());
+        const whole = blob || await (await fetch(src)).blob();
+        const jpg = await (odd ? oddJpg(whole, true) : heicJpg(whole));
         if (!shown.isConnected) return;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = URL.createObjectURL(jpg);
@@ -370,10 +381,10 @@ function openPreview(f, row = null) {
         say(streaming ? 'Shown from the other device. Pick up the file to keep it.' : '');
       };
       const broken = () => { if (shown.isConnected) failed(); };
-      const heicHere = /hei[cf]/.test(type);
+      const heicHere = odd || /hei[cf]/.test(type);
       full.onerror = () => { if (!shown.isConnected) return; if (heicHere) other().catch(broken); else failed(); };
       if (streaming) note = 'Loading from the other device…';
-      if (heicHere && heic.needed) { if (!streaming) note = 'Opening the photo…'; other().catch(broken); } else full.src = src;
+      if (odd || (heicHere && heic.needed)) { if (!streaming) note = 'Opening the photo…'; other().catch(broken); } else full.src = src;
     } else {
       el = document.createElement(kind);
       el.playsInline = true;
@@ -489,8 +500,8 @@ function showWholePhoto(f, el) {
   ov.classList.add('is-photo');
   const blob = fullBlob(f);
   $('btn-edit-photo').hidden = !canEditPhoto(f);
-  $('btn-photo-info').hidden = !blob || !canClean(blob, f.name);
-  $('btn-save-jpg').hidden = !blob || !isHeic(blob, f.name);
+  $('btn-photo-info').hidden = !blob || !(canClean(blob, f.name) || isRaw(blob, f.name));
+  $('btn-save-jpg').hidden = !blob || !hasJpg(blob, f.name);
   const paint = (seed) => playerColors(seed.weak ? accentSeed() : seed, 'dark').forEach((c, i) => ov.style.setProperty('--pl-' + 'bnpostu'[i], c));
   const look = () => {
     if (!el.isConnected) return;

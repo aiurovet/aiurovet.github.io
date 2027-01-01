@@ -41,7 +41,8 @@ async function smallerPhoto(file) {
   }
 }
 
-async function openPhoto(file) {
+async function openPhoto(file, name) {
+  if (isOdd(file, name)) return oddPhoto(file).catch(() => null);
   const other = isHeic(file);
   if (other && heic.needed) return heicBitmap(file).catch(() => null);
   try { return await createImageBitmap(file); } catch (err) { /* Safari opens HEIC photos only as below */ }

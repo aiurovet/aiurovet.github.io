@@ -1231,5 +1231,19 @@ I18N_DICT["tr"] = {
  "This model needs other files that are not here": "Bu model burada olmayan başka dosyalara ihtiyaç duyuyor",
  "Tip over": "Devir",
  "Tip sideways": "Yana yatır",
- "Triangles": "Üçgenler"
+ "Triangles": "Üçgenler",
+ "How solid": "Opaklık",
+ "Layer": "Katman",
+ "Only this one": "Yalnızca bu",
+ "Open the group": "Grubu aç",
+ "Save as": "Farklı kaydet",
+ "Save this layer": "Bu katmanı kaydet",
+ "Show this layer": "Bu katmanı göster",
+ "Shows only the layer you chose. Tap again to see all.": "Yalnızca seçtiğiniz katmanı gösterir. Hepsini görmek için yeniden dokunun.",
+ "Some effects are only shown by Photoshop.": "Bazı efektleri yalnızca Photoshop gösterir.",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "Seçmek için bir katmana dokunun. Sonra onu saydam yapabilir veya resim olarak kaydedebilirsiniz.",
+ "The eye turns a layer on or off.": "Göz bir katmanı açar veya kapatır.",
+ "There is no picture in this layer": "Bu katmanda resim yok",
+ "This file has only one picture and no layers.": "Bu dosyada yalnızca bir resim var, katman yok.",
+ "This picture is too large to open here": "Bu resim burada açılamayacak kadar büyük"
 };

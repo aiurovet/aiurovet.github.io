@@ -1231,5 +1231,19 @@ I18N_DICT["ar"] = {
  "This model needs other files that are not here": "يحتاج هذا المجسم إلى ملفات أخرى غير موجودة هنا",
  "Tip over": "قلب",
  "Tip sideways": "إمالة إلى الجانب",
- "Triangles": "المثلثات"
+ "Triangles": "المثلثات",
+ "How solid": "درجة العتامة",
+ "Layer": "طبقة",
+ "Only this one": "هذه فقط",
+ "Open the group": "فتح المجموعة",
+ "Save as": "حفظ بصيغة",
+ "Save this layer": "حفظ هذه الطبقة",
+ "Show this layer": "إظهار هذه الطبقة",
+ "Shows only the layer you chose. Tap again to see all.": "يُظهر الطبقة التي اخترتها فقط. اضغط مرة أخرى لرؤية الكل.",
+ "Some effects are only shown by Photoshop.": "بعض التأثيرات لا يعرضها إلا Photoshop.",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "اضغط على طبقة لاختيارها. يمكنك بعدها جعلها شفافة أو حفظها كصورة.",
+ "The eye turns a layer on or off.": "العين تُظهر الطبقة أو تخفيها.",
+ "There is no picture in this layer": "لا توجد صورة في هذه الطبقة",
+ "This file has only one picture and no layers.": "في هذا الملف صورة واحدة فقط ولا توجد طبقات.",
+ "This picture is too large to open here": "هذه الصورة كبيرة جدًا لفتحها هنا"
 };

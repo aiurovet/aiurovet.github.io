@@ -1231,5 +1231,19 @@ I18N_DICT["nl"] = {
  "This model needs other files that are not here": "Dit model heeft andere bestanden nodig die hier niet zijn",
  "Tip over": "Omkantelen",
  "Tip sideways": "Opzij kantelen",
- "Triangles": "Driehoeken"
+ "Triangles": "Driehoeken",
+ "How solid": "Dekking",
+ "Layer": "Laag",
+ "Only this one": "Alleen deze",
+ "Open the group": "Groep openen",
+ "Save as": "Opslaan als",
+ "Save this layer": "Deze laag opslaan",
+ "Show this layer": "Deze laag tonen",
+ "Shows only the layer you chose. Tap again to see all.": "Toont alleen de gekozen laag. Tik nog eens om alles te zien.",
+ "Some effects are only shown by Photoshop.": "Sommige effecten toont alleen Photoshop.",
+ "Tap a layer to choose it. Then you can make it see-through or save it as a picture.": "Tik op een laag om die te kiezen. Daarna kun je hem doorzichtig maken of als afbeelding opslaan.",
+ "The eye turns a layer on or off.": "Het oog zet een laag aan of uit.",
+ "There is no picture in this layer": "Er zit geen afbeelding in deze laag",
+ "This file has only one picture and no layers.": "Dit bestand heeft maar één afbeelding en geen lagen.",
+ "This picture is too large to open here": "Deze afbeelding is te groot om hier te openen"
 };
