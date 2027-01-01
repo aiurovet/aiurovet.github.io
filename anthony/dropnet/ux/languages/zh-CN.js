@@ -1178,5 +1178,6 @@ I18N_DICT["zh-CN"] = {
  "Send iPhone photos as JPG": "以 JPG 发送 iPhone 照片",
  "HEIC photos become JPG, which every device can open": "HEIC 照片会变成任何设备都能打开的 JPG",
  "Remove hidden details from photos": "移除照片中的隐藏信息",
- "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "例如拍摄的地点和时间，在发送之前移除。画质不变，原件保持原样。视频不会更改"
+ "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "例如拍摄的地点和时间，在发送之前移除。画质不变，原件保持原样。视频不会更改",
+ "Near {place}": "{place}附近"
 };

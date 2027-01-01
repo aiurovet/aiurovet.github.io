@@ -81,6 +81,9 @@ def main():
         # What is hidden in it
         h.click('#btn-photo-info')
         h.wait_for_function("$('details-list').textContent.includes('1600')", timeout=20000)
+        ok('names the city', 'Near Melbourne, Australia' in h.inner_text('#details-list'))
+        places = h.evaluate("""(async () => { const out = []; for (const x of [[-33.857, 151.215], [-38.15, 144.36], [37.8, -122.27], [48.858, 2.294], [1.29, 103.85], [-17.75, 177.45], [-40, -120], [0, 0], [-16.8, -179.99]]) out.push(await cityNear(x)); return out; })()""")
+        ok(f'  all over the world {places}', places[:5] == ['Near Sydney, Australia', 'Near Geelong, Australia', 'Near Oakland, United States', 'Near Paris, France', 'Near Singapore'] and places[6:8] == ['', ''])
         text = h.inner_text('#details-list')
         ok('shows when, where and how: ' + text.replace('\n', ' | '), all(x in text for x in ['25', 'December', '2026', '37.8136° S', '144.9631° E', 'Apple iPhone 15 Pro', 'ƒ/1.8', '1/120 s', 'ISO 64', '1600 × 1200']))
         ok('  says who can see it', 'where it was taken' in h.inner_text('#details-note') and h.get_attribute('#details-list a', 'href').startswith('https://www.openstreetmap.org/?mlat=-37.81361&mlon=144.96311'))

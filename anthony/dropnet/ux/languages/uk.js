@@ -1178,5 +1178,6 @@ I18N_DICT["uk"] = {
  "Send iPhone photos as JPG": "Надсилати фото з iPhone як JPG",
  "HEIC photos become JPG, which every device can open": "Фото HEIC стають JPG, який відкриває будь-який пристрій",
  "Remove hidden details from photos": "Видаляти приховані дані з фото",
- "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Наприклад, де й коли їх знято, перед надсиланням. Якість не змінюється, оригінали лишаються такими самими. Відео не змінюються"
+ "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Наприклад, де й коли їх знято, перед надсиланням. Якість не змінюється, оригінали лишаються такими самими. Відео не змінюються",
+ "Near {place}": "Поруч: {place}"
 };

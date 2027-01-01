@@ -208,6 +208,29 @@ function photoDetails(tags) {
   };
 }
 
+// The name of a city for a place. The list is part of DropNet, so nobody is asked and nobody learns the place.
+const cities = { list: null };
+
+async function cityNear([north, east]) {
+  cities.list = cities.list || fetch(`ux/data/cities.txt?v=${VERSION}`).then((res) => { if (!res.ok) throw new Error('no list'); return res.text(); });
+  const text = await cities.list.catch((err) => { cities.list = null; throw err; });
+  let [land, large, close] = ['', null, null];
+  for (const line of text.split('\n')) {
+    if (line[0] === '=') { land = line.slice(1); continue; }
+    const [name, a, b, people] = line.split('\t');
+    if (!people || Math.abs(a / 100 - north) > 1) continue;
+    const km = 111.2 * Math.hypot(a / 100 - north, ((b / 100 - east + 540) % 360 - 180) * Math.cos(north * Math.PI / 180));
+    // In and around a large city its own name says more than that of a suburb.
+    if (km < 3 + Math.sqrt(people / 10) && (!large || Number(people) > large.people)) large = { name, land, people: Number(people) };
+    if (km < 80 && (!close || km < close.km)) close = { name, land, km };
+  }
+  const city = large || close;
+  if (!city) return '';
+  let country = '';
+  try { country = new Intl.DisplayNames([I18N.current], { type: 'region' }).of(city.land); } catch (err) { /* only the city then */ }
+  return t('Near {place}', { place: country && country !== city.name ? `${city.name}, ${country}` : city.name });
+}
+
 /* TAKING THEM OUT. The picture itself is not touched, so it stays exactly as good. */
 
 const canClean = (file, name) => /^image\/(jpeg|png|webp|hei[cf]|avif)/.test(typeOf(file, name)) && file.size <= THUMB_SOURCE_MAX;
@@ -338,6 +361,11 @@ async function openDetails(f) {
   if (run !== photoInfo.run) return;
   const about = { ...photoDetails(tags), hidden: clean !== blob };
   paintDetails(about, blob);
+  if (about.place) {
+    about.city = await cityNear(about.place).catch(() => '');
+    if (run !== photoInfo.run) return;
+    paintDetails(about, blob);
+  }
   const source = await openPhoto(isHeic(blob, f.name) && heic.last && heic.last.file === blob ? heic.last.made : blob);
   if (!source) return;
   about.sides = `${source.width} \u00d7 ${source.height}`;
@@ -345,7 +373,7 @@ async function openDetails(f) {
   if (run === photoInfo.run) paintDetails(about, blob);
 }
 
-function paintDetails({ taken, place, camera, how, sides, hidden }, blob, waiting) {
+function paintDetails({ taken, place, city, camera, how, sides, hidden }, blob, waiting) {
   const side = (x, plus, minus) => `${Math.abs(x).toLocaleString(I18N.current, { maximumFractionDigits: 4 })}\u00b0 ${x < 0 ? minus : plus}`;
   const values = {
     Taken: taken && new Date(taken).toLocaleString(I18N.current, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }),
@@ -356,6 +384,8 @@ function paintDetails({ taken, place, camera, how, sides, hidden }, blob, waitin
   };
   $('details-list').innerHTML = PHOTO_ROWS.filter((k) => values[k]).map((k) => `<div data-row="${k}"><dt>${escapeHtml(t(k))}</dt><dd>${escapeHtml(values[k])}</dd></div>`).join('');
   if (place) {
+    const row = $('details-list').querySelector('[data-row="Place"] dd');
+    if (city) row.innerHTML = `${escapeHtml(city)}<small>${row.innerHTML}</small>`;
     const [a, b] = place.map((x) => x.toFixed(5));
     const link = document.createElement('a');
     Object.assign(link, { className: 'btn small tonal', href: `https://www.openstreetmap.org/?mlat=${a}&mlon=${b}#map=16/${a}/${b}`, target: '_blank', rel: 'noopener noreferrer', textContent: t('Show on a map') });

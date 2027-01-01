@@ -1178,5 +1178,6 @@ I18N_DICT["ja"] = {
  "Send iPhone photos as JPG": "iPhoneの写真をJPGで送る",
  "HEIC photos become JPG, which every device can open": "HEICの写真を、どの端末でも開けるJPGにします",
  "Remove hidden details from photos": "写真から隠れた情報を削除",
- "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "撮影場所や日時などを、送る前に削除します。画質は変わらず、元の写真もそのままです。動画は変更されません"
+ "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "撮影場所や日時などを、送る前に削除します。画質は変わらず、元の写真もそのままです。動画は変更されません",
+ "Near {place}": "{place}の近く"
 };

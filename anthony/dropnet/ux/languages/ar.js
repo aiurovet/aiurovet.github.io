@@ -1178,5 +1178,6 @@ I18N_DICT["ar"] = {
  "Send iPhone photos as JPG": "إرسال صور iPhone بصيغة JPG",
  "HEIC photos become JPG, which every device can open": "تتحول صور HEIC إلى JPG الذي يفتحه كل جهاز",
  "Remove hidden details from photos": "إزالة التفاصيل المخفية من الصور",
- "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "مثل مكان التقاطها ووقته، قبل إرسالها. تبقى الصور بالجودة نفسها وتبقى صورك الأصلية كما هي. لا تتغير مقاطع الفيديو"
+ "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "مثل مكان التقاطها ووقته، قبل إرسالها. تبقى الصور بالجودة نفسها وتبقى صورك الأصلية كما هي. لا تتغير مقاطع الفيديو",
+ "Near {place}": "بالقرب من {place}"
 };

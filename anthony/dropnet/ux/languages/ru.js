@@ -1178,5 +1178,6 @@ I18N_DICT["ru"] = {
  "Send iPhone photos as JPG": "Отправлять фото с iPhone как JPG",
  "HEIC photos become JPG, which every device can open": "Фото HEIC становятся JPG, который открывается на любом устройстве",
  "Remove hidden details from photos": "Удалять скрытые данные из фото",
- "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Например, где и когда они сняты, перед отправкой. Качество не меняется, оригиналы остаются прежними. Видео не изменяются"
+ "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Например, где и когда они сняты, перед отправкой. Качество не меняется, оригиналы остаются прежними. Видео не изменяются",
+ "Near {place}": "Рядом: {place}"
 };

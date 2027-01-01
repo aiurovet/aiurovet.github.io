@@ -1178,5 +1178,6 @@ I18N_DICT["hi"] = {
  "Send iPhone photos as JPG": "iPhone की फ़ोटो JPG में भेजें",
  "HEIC photos become JPG, which every device can open": "HEIC फ़ोटो JPG बन जाती हैं, जो हर डिवाइस पर खुलती है",
  "Remove hidden details from photos": "फ़ोटो से छिपी जानकारी हटाएँ",
- "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "जैसे वे कहाँ और कब ली गईं, भेजने से पहले। तस्वीरें उतनी ही अच्छी रहती हैं और आपकी मूल फ़ोटो नहीं बदलतीं। वीडियो नहीं बदले जाते"
+ "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "जैसे वे कहाँ और कब ली गईं, भेजने से पहले। तस्वीरें उतनी ही अच्छी रहती हैं और आपकी मूल फ़ोटो नहीं बदलतीं। वीडियो नहीं बदले जाते",
+ "Near {place}": "{place} के पास"
 };

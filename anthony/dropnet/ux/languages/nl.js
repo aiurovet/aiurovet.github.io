@@ -1178,5 +1178,6 @@ I18N_DICT["nl"] = {
  "Send iPhone photos as JPG": "iPhone-foto’s als JPG versturen",
  "HEIC photos become JPG, which every device can open": "HEIC-foto’s worden JPG, dat elk apparaat kan openen",
  "Remove hidden details from photos": "Verborgen gegevens uit foto’s verwijderen",
- "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Zoals waar en wanneer ze zijn gemaakt, voor het versturen. De foto’s blijven even goed en je originelen veranderen niet. Video’s worden niet aangepast"
+ "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Zoals waar en wanneer ze zijn gemaakt, voor het versturen. De foto’s blijven even goed en je originelen veranderen niet. Video’s worden niet aangepast",
+ "Near {place}": "In de buurt van {place}"
 };
