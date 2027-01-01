@@ -1179,5 +1179,20 @@ I18N_DICT["ru"] = {
  "HEIC photos become JPG, which every device can open": "Фото HEIC становятся JPG, который открывается на любом устройстве",
  "Remove hidden details from photos": "Удалять скрытые данные из фото",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Например, где и когда они сняты, перед отправкой. Качество не меняется, оригиналы остаются прежними. Видео не изменяются",
- "Near {place}": "Рядом: {place}"
+ "Near {place}": "Рядом: {place}",
+ "New slide": "Новый слайд",
+ "Smaller words": "Мельче текст",
+ "Larger words": "Крупнее текст",
+ "Change picture": "Заменить картинку",
+ "No color": "Без цвета",
+ "Snap to the middle": "Притягивать к центру",
+ "This file has no slides": "В этом файле нет слайдов",
+ "Chart": "Диаграмма",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "Нажмите на элемент, чтобы выбрать его. Перетащите, чтобы передвинуть. Нажмите на текст ещё раз, чтобы изменить его.",
+ "All slides are here. Tap one to open it.": "Здесь все слайды. Нажмите на любой, чтобы открыть.",
+ "Put words or a picture on this slide.": "Добавьте на этот слайд текст или картинку.",
+ "Shows the slides on the whole screen. Tap to go on.": "Показывает слайды на весь экран. Нажимайте, чтобы идти дальше.",
+ "Write a note": "Написать заметку",
+ "Number list": "Нумерованный список",
+ "Crossed out": "Зачёркнутый"
 };

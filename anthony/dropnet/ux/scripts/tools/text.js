@@ -372,7 +372,7 @@ fileTools.code = (() => {
 
 fileTools.notes = (() => {
   const TODO = /^(\s*[-*+]\s+\[)([ xX])(\]\s+)(.*)/;
-  const STYLES = [['bold', 'Bold'], ['head', 'Heading'], ['list', 'List'], ['todo', 'To-do']];
+  const STYLES = [['bold', 'Bold'], ['head', 'Heading'], ['list', 'List'], ['count', 'Number list'], ['todo', 'To-do'], ['strike', 'Crossed out']];
   let name = '';
   let lines = '\n';
   let mode = 'read';
@@ -426,9 +426,10 @@ fileTools.notes = (() => {
   }
   const rowText = () => wordBox.words.slice(...row());
 
-  function boldHere() {
+  const MARKS = { bold: ['**', /\*\*([^*]+)\*\*/g], strike: ['~~', /~~([^~]+)~~/g] };
+  function markHere(act) {
     const at = wordBox.field().selectionStart - row()[0];
-    return [...rowText().matchAll(/\*\*([^*]+)\*\*/g)].find((m) => at >= m.index && at <= m.index + m[0].length);
+    return [...rowText().matchAll(MARKS[act][1])].find((m) => at >= m.index && at <= m.index + m[0].length);
   }
 
   function put(text, from, to = from) {
@@ -437,19 +438,20 @@ fileTools.notes = (() => {
     wordBox.follow();
   }
 
-  function bold() {
+  function mark(act) {
+    const [sign] = MARKS[act];
     const { words } = wordBox;
     const el = wordBox.field();
     const [from, end] = row();
-    const m = boldHere();
+    const m = markHere(act);
     if (m) { const a = from + m.index; put(words.slice(0, a) + m[1] + words.slice(a + m[0].length), a, a + m[1].length); return; }
     let [a, b] = [el.selectionStart, el.selectionEnd];
     if (a === b) { while (a > from && /\S/.test(words[a - 1])) a--; while (b < end && /\S/.test(words[b])) b++; }
-    const word = words.slice(a, b) || t('bold');
-    put(`${words.slice(0, a)}**${word}**${words.slice(b)}`, a + 2, a + 2 + word.length);
+    const word = words.slice(a, b) || t(act === 'bold' ? 'bold' : 'Words');
+    put(`${words.slice(0, a)}${sign}${word}${sign}${words.slice(b)}`, a + 2, a + 2 + word.length);
   }
 
-  const kinds = { head: /^#{1,6}\s/, todo: TODO, list: /^\s*[-*+]\s+(?!\[[ xX]\]\s)/ };
+  const kinds = { head: /^#{1,6}\s/, todo: TODO, list: /^\s*[-*+]\s+(?!\[[ xX]\]\s)/, count: /^\s*\d+[.)]\s/ };
 
   // The next item of a list. null: this one was empty, so the list is over.
   function nextItem(line) {
@@ -487,7 +489,7 @@ fileTools.notes = (() => {
     },
     html: () => `<div class="tl-view is-words is-notes" id="tl-both"><div class="tl-modes">${tlWords([['read', 'Read'], ['write', 'Write'], ['find', 'Search']])}</div>${wordBox.finder()}
       ${wordBox.html(name)}<div class="tl-paper"><div id="tl-notes" class="tl-notes" dir="auto"></div></div></div>
-      <div class="tl-side"><div class="tl-keys">${STYLES.map((x) => tlBtn(...x)).join('')}${tlBtn('back-one', 'Left', 'left')}${tlBtn('on-one', 'Right', 'right')}</div><div class="tl-styles">${tlWords(STYLES)}</div>${tlFoot()}</div>`,
+      <div class="tl-side"><div class="tl-keys">${STYLES.map((x) => tlBtn(...x)).join('')}${tlBtn('back-one', 'Left', 'left')}${tlBtn('on-one', 'Right', 'right')}</div><div class="tl-styles">${tlWords(STYLES.slice(0, 3))}<div class="sd-gap"></div>${tlWords(STYLES.slice(3))}</div>${tlFoot()}</div>`,
     mount() {
       $('tl-both').dataset.mode = mode;
       wordBox.mount();
@@ -503,7 +505,7 @@ fileTools.notes = (() => {
     changed() { wordBox.style(); $('tl-notes').dataset.size = toolSetting('notes', 'size'); },
     input: (el) => wordBox.input(el),
     sync() { $('tl-both').dataset.mode = mode; $('tool').querySelector('.tl-styles').hidden = mode === 'read'; },
-    isOn: (act) => (act === 'read' || act === 'write' ? mode === act : act === 'find' ? wordBox.finding() : act === 'bold' ? !!boldHere() : kinds[act] ? kinds[act].test(rowText()) : undefined),
+    isOn: (act) => (act === 'read' || act === 'write' ? mode === act : act === 'find' ? wordBox.finding() : MARKS[act] ? !!markHere(act) : kinds[act] ? kinds[act].test(rowText()) : undefined),
     click(act, btn) {
       if (btn.dataset.todo) {
         const all = wordBox.words.split('\n');
@@ -517,12 +519,13 @@ fileTools.notes = (() => {
       if (act === 'write') { write(); return; }
       if (act === 'find') { mode = 'write'; this.sync(); }
       if (wordBox.click(act, btn)) return;
-      if (act === 'bold') { bold(); return; }
-      const start = { head: '## ', list: '- ', todo: '- [ ] ' }[act];
+      if (MARKS[act]) { mark(act); return; }
+      const before = /^\s*(\d+)[.)]\s/.exec(wordBox.words.slice(0, Math.max(0, row()[0] - 1)).split('\n').pop());
+      const start = { head: '## ', list: '- ', count: `${before ? Number(before[1]) + 1 : 1}. `, todo: '- [ ] ' }[act];
       if (!start) return;
       const [from, end] = row();
       const text = rowText();
-      const line = (kinds[act].test(text) ? '' : start) + text.replace(/^\s*(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?)/, '');
+      const line = (kinds[act].test(text) ? '' : start) + text.replace(/^\s*(#{1,6}\s+|\d+[.)]\s+|[-*+]\s+(\[[ xX]\]\s+)?)/, '');
       put(wordBox.words.slice(0, from) + line + wordBox.words.slice(end), from + line.length);
     },
     escape: () => wordBox.closeFinder(),

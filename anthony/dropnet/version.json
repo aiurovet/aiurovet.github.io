@@ -1,6 +1,13 @@
 {
- "version": "3.9",
+ "version": "4.0",
  "news": [
+  [
+   "4.0",
+   [
+    "Open and change PowerPoint files: words, pictures, colors and the order of the slides. Play shows them on the whole screen",
+    "Write a note: tap Text or link, then Write a note. It can have headings, lists with numbers and boxes to tick off"
+   ]
+  ],
   [
    "3.9",
    [
@@ -31,15 +38,6 @@
     "An MP3 stays as good as it was, because what you keep is not made anew. Other songs become an MP3 with a bit of Rust",
     "Edit a video: cut it, turn it, take away the sound, make it slower or faster, and save a moment as a photo",
     "An Edit button in the player"
-   ]
-  ],
-  [
-   "3.5",
-   [
-    "Settings in the player: the look, colors from the cover or your accent, and the speed",
-    "Songs: a sleep timer",
-    "Videos: how far the skip buttons jump, when the buttons go away, and starting again at the end",
-    "A short tour in the player that points at the real buttons"
    ]
   ]
  ]

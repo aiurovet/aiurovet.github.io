@@ -1179,5 +1179,20 @@ I18N_DICT["pt"] = {
  "HEIC photos become JPG, which every device can open": "As fotos HEIC passam a JPG, que qualquer dispositivo abre",
  "Remove hidden details from photos": "Remover os detalhes ocultos das fotos",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Como onde e quando foram tiradas, antes de as enviar. As imagens ficam igualmente boas e os originais não mudam. Os vídeos não são alterados",
- "Near {place}": "Perto de {place}"
+ "Near {place}": "Perto de {place}",
+ "New slide": "Novo diapositivo",
+ "Smaller words": "Letra menor",
+ "Larger words": "Letra maior",
+ "Change picture": "Mudar a imagem",
+ "No color": "Sem cor",
+ "Snap to the middle": "Ajustar ao centro",
+ "This file has no slides": "Este ficheiro não tem diapositivos",
+ "Chart": "Gráfico",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "Toque em algo para o escolher. Arraste para mover. Toque outra vez no texto para o alterar.",
+ "All slides are here. Tap one to open it.": "Todos os diapositivos estão aqui. Toque num para o abrir.",
+ "Put words or a picture on this slide.": "Ponha texto ou uma imagem neste diapositivo.",
+ "Shows the slides on the whole screen. Tap to go on.": "Mostra os diapositivos no ecrã inteiro. Toque para avançar.",
+ "Write a note": "Escrever uma nota",
+ "Number list": "Lista numerada",
+ "Crossed out": "Riscado"
 };

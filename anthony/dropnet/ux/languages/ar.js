@@ -1179,5 +1179,20 @@ I18N_DICT["ar"] = {
  "HEIC photos become JPG, which every device can open": "تتحول صور HEIC إلى JPG الذي يفتحه كل جهاز",
  "Remove hidden details from photos": "إزالة التفاصيل المخفية من الصور",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "مثل مكان التقاطها ووقته، قبل إرسالها. تبقى الصور بالجودة نفسها وتبقى صورك الأصلية كما هي. لا تتغير مقاطع الفيديو",
- "Near {place}": "بالقرب من {place}"
+ "Near {place}": "بالقرب من {place}",
+ "New slide": "شريحة جديدة",
+ "Smaller words": "نص أصغر",
+ "Larger words": "نص أكبر",
+ "Change picture": "تغيير الصورة",
+ "No color": "بلا لون",
+ "Snap to the middle": "المحاذاة إلى الوسط",
+ "This file has no slides": "لا توجد شرائح في هذا الملف",
+ "Chart": "مخطط",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "اضغط على شيء لاختياره. اسحبه لنقله. اضغط على النص مرة أخرى لتغييره.",
+ "All slides are here. Tap one to open it.": "كل الشرائح هنا. اضغط على واحدة لفتحها.",
+ "Put words or a picture on this slide.": "ضع نصًا أو صورة على هذه الشريحة.",
+ "Shows the slides on the whole screen. Tap to go on.": "يعرض الشرائح على الشاشة كاملة. اضغط للمتابعة.",
+ "Write a note": "كتابة ملاحظة",
+ "Number list": "قائمة مرقمة",
+ "Crossed out": "يتوسطه خط"
 };

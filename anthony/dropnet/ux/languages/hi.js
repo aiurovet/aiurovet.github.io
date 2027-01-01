@@ -1179,5 +1179,20 @@ I18N_DICT["hi"] = {
  "HEIC photos become JPG, which every device can open": "HEIC फ़ोटो JPG बन जाती हैं, जो हर डिवाइस पर खुलती है",
  "Remove hidden details from photos": "फ़ोटो से छिपी जानकारी हटाएँ",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "जैसे वे कहाँ और कब ली गईं, भेजने से पहले। तस्वीरें उतनी ही अच्छी रहती हैं और आपकी मूल फ़ोटो नहीं बदलतीं। वीडियो नहीं बदले जाते",
- "Near {place}": "{place} के पास"
+ "Near {place}": "{place} के पास",
+ "New slide": "नई स्लाइड",
+ "Smaller words": "छोटे अक्षर",
+ "Larger words": "बड़े अक्षर",
+ "Change picture": "चित्र बदलें",
+ "No color": "कोई रंग नहीं",
+ "Snap to the middle": "बीच में जोड़ें",
+ "This file has no slides": "इस फ़ाइल में कोई स्लाइड नहीं है",
+ "Chart": "चार्ट",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "चुनने के लिए किसी चीज़ पर टैप करें। हिलाने के लिए खींचें। शब्द बदलने के लिए उन पर फिर टैप करें।",
+ "All slides are here. Tap one to open it.": "सभी स्लाइड यहाँ हैं। खोलने के लिए किसी पर टैप करें।",
+ "Put words or a picture on this slide.": "इस स्लाइड पर शब्द या चित्र डालें।",
+ "Shows the slides on the whole screen. Tap to go on.": "स्लाइड पूरी स्क्रीन पर दिखाता है। आगे बढ़ने के लिए टैप करें।",
+ "Write a note": "नोट लिखें",
+ "Number list": "क्रमांकित सूची",
+ "Crossed out": "कटा हुआ"
 };

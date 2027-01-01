@@ -1179,5 +1179,20 @@ I18N_DICT["ko"] = {
  "HEIC photos become JPG, which every device can open": "HEIC 사진이 모든 기기에서 열리는 JPG로 바뀝니다",
  "Remove hidden details from photos": "사진에서 숨은 정보 삭제",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "찍은 장소와 시간 등을 보내기 전에 삭제합니다. 화질은 그대로이고 원본도 바뀌지 않습니다. 동영상은 바뀌지 않습니다",
- "Near {place}": "{place} 근처"
+ "Near {place}": "{place} 근처",
+ "New slide": "새 슬라이드",
+ "Smaller words": "글자 작게",
+ "Larger words": "글자 크게",
+ "Change picture": "그림 바꾸기",
+ "No color": "색 없음",
+ "Snap to the middle": "가운데에 맞추기",
+ "This file has no slides": "이 파일에는 슬라이드가 없습니다",
+ "Chart": "차트",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "눌러서 선택하고 끌어서 옮기세요. 글자는 한 번 더 누르면 바꿀 수 있습니다.",
+ "All slides are here. Tap one to open it.": "모든 슬라이드가 여기 있습니다. 눌러서 여세요.",
+ "Put words or a picture on this slide.": "이 슬라이드에 글자나 그림을 넣으세요.",
+ "Shows the slides on the whole screen. Tap to go on.": "슬라이드를 전체 화면으로 보여 줍니다. 눌러서 넘기세요.",
+ "Write a note": "메모 쓰기",
+ "Number list": "번호 목록",
+ "Crossed out": "취소선"
 };

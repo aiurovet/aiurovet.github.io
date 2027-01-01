@@ -1179,5 +1179,20 @@ I18N_DICT["uk"] = {
  "HEIC photos become JPG, which every device can open": "Фото HEIC стають JPG, який відкриває будь-який пристрій",
  "Remove hidden details from photos": "Видаляти приховані дані з фото",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Наприклад, де й коли їх знято, перед надсиланням. Якість не змінюється, оригінали лишаються такими самими. Відео не змінюються",
- "Near {place}": "Поруч: {place}"
+ "Near {place}": "Поруч: {place}",
+ "New slide": "Новий слайд",
+ "Smaller words": "Дрібніший текст",
+ "Larger words": "Більший текст",
+ "Change picture": "Замінити зображення",
+ "No color": "Без кольору",
+ "Snap to the middle": "Притягувати до центру",
+ "This file has no slides": "У цьому файлі немає слайдів",
+ "Chart": "Діаграма",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "Торкніться елемента, щоб вибрати його. Перетягніть, щоб пересунути. Торкніться тексту ще раз, щоб змінити його.",
+ "All slides are here. Tap one to open it.": "Тут усі слайди. Торкніться будь-якого, щоб відкрити.",
+ "Put words or a picture on this slide.": "Додайте на цей слайд текст або зображення.",
+ "Shows the slides on the whole screen. Tap to go on.": "Показує слайди на весь екран. Торкайтеся, щоб іти далі.",
+ "Write a note": "Написати нотатку",
+ "Number list": "Нумерований список",
+ "Crossed out": "Закреслений"
 };

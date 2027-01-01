@@ -279,6 +279,21 @@ const Main = {
     if (!box.hidden) $('text-draft').focus();
   },
 
+  // A new note, with what was typed already. It opens, ready to be written in.
+  onClickWriteNote() {
+    if (isGuest() && !guestCanShare()) { toast(t('Not connected')); return; }
+    const names = myShares().map((f) => f.name);
+    let name = `${t('Note')}.md`;
+    for (let n = 2; names.includes(name); n++) name = `${t('Note')} ${n}.md`;
+    const file = new File([$('text-draft').value.trim() || `# ${t('Note')}\n\n`], name, { type: 'text/markdown', lastModified: Date.now() });
+    Main.addFiles([file], true);
+    const entry = myShares().find((f) => f.name === name);
+    if (!entry) return;
+    $('text-draft').value = '';
+    Main.onClickAddText();
+    openTool(entry).then(() => { if (tool.entry === entry) tool.on.click('write', $('tool')); });
+  },
+
   onClickSaveText() {
     if (addText($('text-draft').value)) {
       $('text-draft').value = '';

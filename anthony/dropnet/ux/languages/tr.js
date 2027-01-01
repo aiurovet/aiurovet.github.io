@@ -1179,5 +1179,20 @@ I18N_DICT["tr"] = {
  "HEIC photos become JPG, which every device can open": "HEIC fotoğraflar her cihazın açabildiği JPG’ye dönüşür",
  "Remove hidden details from photos": "Fotoğraflardan gizli bilgileri kaldır",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Nerede ve ne zaman çekildikleri gibi, göndermeden önce. Görüntüler aynı kalitede kalır, asılların değişmez. Videolar değiştirilmez",
- "Near {place}": "{place} yakınlarında"
+ "Near {place}": "{place} yakınlarında",
+ "New slide": "Yeni slayt",
+ "Smaller words": "Daha küçük yazı",
+ "Larger words": "Daha büyük yazı",
+ "Change picture": "Resmi değiştir",
+ "No color": "Renk yok",
+ "Snap to the middle": "Ortaya hizala",
+ "This file has no slides": "Bu dosyada slayt yok",
+ "Chart": "Grafik",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "Seçmek için bir şeye dokunun. Taşımak için sürükleyin. Değiştirmek için yazıya bir kez daha dokunun.",
+ "All slides are here. Tap one to open it.": "Tüm slaytlar burada. Açmak için birine dokunun.",
+ "Put words or a picture on this slide.": "Bu slayta yazı veya resim ekleyin.",
+ "Shows the slides on the whole screen. Tap to go on.": "Slaytları tam ekranda gösterir. İlerlemek için dokunun.",
+ "Write a note": "Not yaz",
+ "Number list": "Numaralı liste",
+ "Crossed out": "Üstü çizili"
 };

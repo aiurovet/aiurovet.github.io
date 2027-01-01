@@ -1179,5 +1179,20 @@ I18N_DICT["zh-CN"] = {
  "HEIC photos become JPG, which every device can open": "HEIC 照片会变成任何设备都能打开的 JPG",
  "Remove hidden details from photos": "移除照片中的隐藏信息",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "例如拍摄的地点和时间，在发送之前移除。画质不变，原件保持原样。视频不会更改",
- "Near {place}": "{place}附近"
+ "Near {place}": "{place}附近",
+ "New slide": "新建幻灯片",
+ "Smaller words": "缩小文字",
+ "Larger words": "放大文字",
+ "Change picture": "更换图片",
+ "No color": "无颜色",
+ "Snap to the middle": "对齐到中间",
+ "This file has no slides": "此文件没有幻灯片",
+ "Chart": "图表",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "点按即可选中，拖动即可移动。再点一次文字即可修改。",
+ "All slides are here. Tap one to open it.": "所有幻灯片都在这里。点按一张即可打开。",
+ "Put words or a picture on this slide.": "在这张幻灯片上添加文字或图片。",
+ "Shows the slides on the whole screen. Tap to go on.": "全屏显示幻灯片。点按继续。",
+ "Write a note": "写笔记",
+ "Number list": "编号列表",
+ "Crossed out": "删除线"
 };

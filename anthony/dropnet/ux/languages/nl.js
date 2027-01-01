@@ -1179,5 +1179,20 @@ I18N_DICT["nl"] = {
  "HEIC photos become JPG, which every device can open": "HEIC-foto’s worden JPG, dat elk apparaat kan openen",
  "Remove hidden details from photos": "Verborgen gegevens uit foto’s verwijderen",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "Zoals waar en wanneer ze zijn gemaakt, voor het versturen. De foto’s blijven even goed en je originelen veranderen niet. Video’s worden niet aangepast",
- "Near {place}": "In de buurt van {place}"
+ "Near {place}": "In de buurt van {place}",
+ "New slide": "Nieuwe dia",
+ "Smaller words": "Kleinere letters",
+ "Larger words": "Grotere letters",
+ "Change picture": "Afbeelding wijzigen",
+ "No color": "Geen kleur",
+ "Snap to the middle": "Uitlijnen op het midden",
+ "This file has no slides": "Dit bestand heeft geen dia’s",
+ "Chart": "Grafiek",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "Tik op iets om het te kiezen. Sleep om het te verplaatsen. Tik nog eens op tekst om die te wijzigen.",
+ "All slides are here. Tap one to open it.": "Hier staan alle dia’s. Tik er een aan om die te openen.",
+ "Put words or a picture on this slide.": "Zet tekst of een afbeelding op deze dia.",
+ "Shows the slides on the whole screen. Tap to go on.": "Toont de dia’s op het hele scherm. Tik om verder te gaan.",
+ "Write a note": "Notitie schrijven",
+ "Number list": "Genummerde lijst",
+ "Crossed out": "Doorgestreept"
 };

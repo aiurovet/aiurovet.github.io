@@ -1179,5 +1179,20 @@ I18N_DICT["ja"] = {
  "HEIC photos become JPG, which every device can open": "HEICの写真を、どの端末でも開けるJPGにします",
  "Remove hidden details from photos": "写真から隠れた情報を削除",
  "Like where and when they were taken, before you send them. The pictures stay just as good, and your originals stay as they are. Videos are not changed": "撮影場所や日時などを、送る前に削除します。画質は変わらず、元の写真もそのままです。動画は変更されません",
- "Near {place}": "{place}の近く"
+ "Near {place}": "{place}の近く",
+ "New slide": "新しいスライド",
+ "Smaller words": "文字を小さく",
+ "Larger words": "文字を大きく",
+ "Change picture": "画像を変更",
+ "No color": "色なし",
+ "Snap to the middle": "中央に合わせる",
+ "This file has no slides": "このファイルにはスライドがありません",
+ "Chart": "グラフ",
+ "Tap something to choose it. Drag it to move it. Tap words once more to change them.": "タップして選び、ドラッグで動かします。文字はもう一度タップすると変更できます。",
+ "All slides are here. Tap one to open it.": "すべてのスライドがここにあります。タップして開きます。",
+ "Put words or a picture on this slide.": "このスライドに文字や画像を入れます。",
+ "Shows the slides on the whole screen. Tap to go on.": "スライドを全画面で表示します。タップで次へ進みます。",
+ "Write a note": "メモを書く",
+ "Number list": "番号付きリスト",
+ "Crossed out": "取り消し線"
 };
