@@ -17,19 +17,6 @@ function canShrink(file) {
   return /^image\/(jpeg|png|webp|heic|heif|avif|bmp)$/.test(typeOf(file)) && file.size >= PHOTO_MIN && file.size <= THUMB_SOURCE_MAX;
 }
 
-// One after another: phones run out of memory when many large photos are open at once.
-async function smallerPhotos(files) {
-  const out = [];
-  let before = 0;
-  let after = 0;
-  for (const file of files) {
-    const small = canShrink(file) ? await smallerPhoto(file).catch(() => null) : null;
-    out.push(small || file);
-    if (small) { before += file.size; after += small.size; }
-  }
-  return { files: out, before, after };
-}
-
 // A new JPEG, or null when the photo should be sent as it is. The original is only read.
 async function smallerPhoto(file) {
   const source = await openPhoto(file);
@@ -55,6 +42,8 @@ async function smallerPhoto(file) {
 }
 
 async function openPhoto(file) {
+  const other = isHeic(file);
+  if (other && heic.needed) return heicBitmap(file).catch(() => null);
   try { return await createImageBitmap(file); } catch (err) { /* Safari opens HEIC photos only as below */ }
   const url = URL.createObjectURL(file);
   try {
@@ -63,7 +52,7 @@ async function openPhoto(file) {
     await img.decode();
     return img;
   } catch (err) {
-    return null;
+    return other ? heicBitmap(file).catch(() => null) : null;
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }

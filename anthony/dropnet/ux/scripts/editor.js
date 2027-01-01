@@ -25,7 +25,7 @@ function editBox(entry) {
   };
   const el = document.createElement('div');
   el.className = 'file-to';
-  if (EDIT_PHOTO.test(type) && entry.size <= THUMB_SOURCE_MAX) { add('Edit photo', () => openTool(entry, 'photo')); add('Crop and rotate', () => openCrop(entry)); }
+  if (EDIT_PHOTO.test(type) && entry.size <= THUMB_SOURCE_MAX) { add('Edit photo', () => openTool(entry, 'photo')); add('Crop and rotate', () => openCrop(entry)); if (isHeic(entry.file, entry.name)) add('Turn into JPG', () => shareAsJpg(entry)); if (canClean(entry.file, entry.name)) add('Photo info', () => openDetails(entry)); }
   else if (/^video\//.test(type)) { if (canEditVideo(entry)) add('Edit video', () => openTool(entry, 'video')); add('Trim video', () => openTrim(entry)); }
   else if (canEditSong(entry)) add('Edit song', () => openTool(entry, 'song'));
   else if (toolFor(entry)) add('Open and edit', () => openTool(entry));

@@ -96,6 +96,11 @@ async function addFolder(name, items) {
   }
   toast(t('Preparing folder…'));
   try {
+    if (items.some((it) => needsReady(it.file, false))) { // chosen in Settings, so it counts for photos in folders too
+      const made = await readyPhotos(items.map((it) => it.file), false);
+      items = items.map((it, i) => (made.files[i] === it.file ? it : { path: swapEnding(it.path, made.files[i].name), file: made.files[i] }));
+      if (made.not) sayReady(made);
+    }
     const blob = await makeZip(items, t('Preparing folder…'));
     Main.onFilesChosen([new File([blob], name + '.zip', { type: 'application/zip' })]);
     const n = zipSaved(items, blob);

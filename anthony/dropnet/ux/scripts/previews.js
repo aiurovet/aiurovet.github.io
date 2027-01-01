@@ -19,7 +19,7 @@ const PLAYABLE = /^(image\/(?!svg)|video\/|audio\/)/;
 // Phones do not always say what kind of file it is, so fall back to the ending of its name.
 const TYPE_BY_ENDING = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif',
-  bmp: 'image/bmp', heic: 'image/heic', heif: 'image/heif',
+  bmp: 'image/bmp', heic: 'image/heic', heif: 'image/heif', hif: 'image/heif',
   mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', '3gp': 'video/3gpp',
   mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac',
 };
@@ -74,15 +74,22 @@ async function thumbData(file, name) {
 
 async function drawThumb(file, type) {
   if (/^image\/(?!svg)/.test(type) && file.size <= THUMB_SOURCE_MAX) {
+    const other = /hei[cf]/.test(type);
+    if (other && heic.needed) return heicThumb(file);
     try {
       const bmp = await createImageBitmap(file);
       try { return shrink(bmp, bmp.width, bmp.height); } finally { bmp.close(); }
     } catch (err) {
-      return imageElement(file, type); // Safari opens HEIC photos only this way
+      return (await imageElement(file, type)) || (other ? heicThumb(file) : null); // Safari opens HEIC photos only this way
     }
   }
   if (type.startsWith('video/')) return videoFrame(file, type);
   return null;
+}
+
+async function heicThumb(file) {
+  const bmp = await heicBitmap(file, THUMB_SIDE);
+  try { return shrink(bmp, bmp.width, bmp.height); } finally { bmp.close(); }
 }
 
 function imageElement(file, type) {
@@ -352,9 +359,21 @@ function openPreview(f, row = null) {
       const full = new Image();
       const shown = el;
       full.onload = () => { if (shown.isConnected) { shown.src = src; if (streaming) say('Shown from the other device. Pick up the file to keep it.'); } };
-      full.onerror = () => { if (shown.isConnected) failed(); };
-      full.src = src;
+      // Most browsers cannot show an iPhone photo, so they get it as a JPG.
+      const other = async () => {
+        if (!streaming) say('Opening the photo…');
+        const jpg = await heicJpg(blob || await (await fetch(src)).blob());
+        if (!shown.isConnected) return;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(jpg);
+        shown.src = previewUrl;
+        say(streaming ? 'Shown from the other device. Pick up the file to keep it.' : '');
+      };
+      const broken = () => { if (shown.isConnected) failed(); };
+      const heicHere = /hei[cf]/.test(type);
+      full.onerror = () => { if (!shown.isConnected) return; if (heicHere) other().catch(broken); else failed(); };
       if (streaming) note = 'Loading from the other device…';
+      if (heicHere && heic.needed) { if (!streaming) note = 'Opening the photo…'; other().catch(broken); } else full.src = src;
     } else {
       el = document.createElement(kind);
       el.playsInline = true;
@@ -468,7 +487,10 @@ function showWholePhoto(f, el) {
   preview.file = f;
   const ov = $('preview-overlay');
   ov.classList.add('is-photo');
+  const blob = fullBlob(f);
   $('btn-edit-photo').hidden = !canEditPhoto(f);
+  $('btn-photo-info').hidden = !blob || !canClean(blob, f.name);
+  $('btn-save-jpg').hidden = !blob || !isHeic(blob, f.name);
   const paint = (seed) => playerColors(seed.weak ? accentSeed() : seed, 'dark').forEach((c, i) => ov.style.setProperty('--pl-' + 'bnpostu'[i], c));
   const look = () => {
     if (!el.isConnected) return;

@@ -199,40 +199,12 @@ async function withoutTwins(list) {
 
 const DATED = /^(image|video)\//;
 
-// From the photo itself. A JPEG keeps it near its start; for others the date of the file is used.
-async function takenAt(file) {
-  const v = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
-  if (v.byteLength < 12 || v.getUint16(0) !== 0xffd8) return 0;
-  for (let at = 2; at + 4 < v.byteLength && v.getUint8(at) === 0xff;) {
-    const mark = v.getUint8(at + 1);
-    if (mark === 0xe1 && v.getUint32(at + 4) === 0x45786966) return dateIn(new DataView(v.buffer, at + 10));
-    if (mark === 0xda) return 0;
-    at += 2 + v.getUint16(at + 2);
-  }
-  return 0;
-}
-
-function dateIn(v) {
-  const little = v.getUint16(0) === 0x4949;
-  const find = (dir, tag) => {
-    for (let i = 0; i < v.getUint16(dir, little); i++) if (v.getUint16(dir + 2 + i * 12, little) === tag) return v.getUint32(dir + 10 + i * 12, little);
-    return 0;
-  };
-  const first = v.getUint32(4, little);
-  const more = find(first, 0x8769);
-  const at = (more && find(more, 0x9003)) || find(first, 0x0132);
-  if (!at) return 0;
-  const text = String.fromCharCode(...[...Array(19).keys()].map((i) => v.getUint8(at + i)));
-  const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/.exec(text);
-  const time = m ? new Date(m[1], m[2] - 1, m[3], m[4], m[5], m[6]).getTime() : 0;
-  return time > 0 ? time : 0;
-}
-
+// From the photo itself (see details.js). For other files the date of the file is used.
 async function noteTaken(entries) {
   let news = false;
   for (const x of entries) {
-    if (typeOf(x.file, x.name) !== 'image/jpeg') continue;
-    const at = await takenAt(x.file).catch(() => 0);
+    if (typeOf(x.file, x.name) !== 'image/jpeg' && !isHeic(x.file, x.name)) continue;
+    const at = await takenAt(x.file, x.name).catch(() => 0);
     if (at && at !== x.taken) { x.taken = at; news = true; }
   }
   if (news) onSharesChanged();

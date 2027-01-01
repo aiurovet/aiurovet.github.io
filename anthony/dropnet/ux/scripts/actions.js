@@ -245,6 +245,11 @@ const Main = {
     showShrinkSwitches();
   },
 
+  onChangePhotos(what, on) {
+    state.settings[what] = on;
+    saveSettings();
+  },
+
   onEditPhoto() { openTool(preview.file, 'photo'); },
 
   onStepPhoto(by) {
@@ -288,15 +293,15 @@ const Main = {
 
   async onFilesChosen(fileList) {
     if (isGuest() && !guestCanShare()) { toast(t('Not connected')); return; }
-    if (state.settings.shrinkPhotos && [...fileList].some(canShrink)) {
+    if ([...fileList].some((f) => needsReady(f))) {
       const chosen = [...fileList]; // the input is emptied meanwhile
       const guest = isGuest();
       const room = state.rx.token;
-      toast(t('Making photos smaller\u2026'));
-      const made = await smallerPhotos(chosen);
+      toast(t('Getting photos ready\u2026'));
+      const made = await readyPhotos(chosen);
       if (guest !== isGuest() || (guest && (!guestCanShare() || room !== state.rx.token))) return; // left meanwhile
       Main.addFiles(made.files);
-      if (made.before) toast(t('Photos made smaller: {a} to {b}', { a: formatSize(made.before), b: formatSize(made.after) }));
+      sayReady(made);
       return;
     }
     Main.addFiles(fileList);

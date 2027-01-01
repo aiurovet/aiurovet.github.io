@@ -1,6 +1,14 @@
 {
- "version": "3.7",
+ "version": "3.8",
  "news": [
+  [
+   "3.8",
+   [
+    "iPhone photos (HEIC) open on every device, and you can turn them into JPG",
+    "See what is hidden in a photo, like where and when it was taken, and remove it. The picture stays just as good",
+    "New in Settings, under Sharing: send iPhone photos as JPG, and remove hidden details from photos"
+   ]
+  ],
   [
    "3.7",
    [
@@ -37,16 +45,6 @@
     "A simpler PDF tool with three buttons: Sign, Highlight in four colors, and Pages",
     "Simpler subtitles: just the lines, with Earlier and Later",
     "Settings and a short tour in every tool"
-   ]
-  ],
-  [
-   "3.3",
-   [
-    "Edit any photo: light, contrast, color, warmth, filters, crop, turn, mirror and draw",
-    "Open a PDF in DropNet: read it, sign it, highlight, and turn, move or delete pages",
-    "Open and change text and code, notes, subtitles, drawings and color palettes: just tap the file",
-    "A changed file takes the place of the shared one, or is saved as a copy. The original can always come back",
-    "Photos fill the whole screen, in their own colors"
    ]
   ]
  ]

@@ -184,6 +184,7 @@ function onGlobalKeydown(e) {
   if (e.defaultPrevented) return;
   if (onToolKey(e)) return;
   if (e.key === 'Escape' && $('quick-overlay').contains(e.target)) { closeQuick(); e.preventDefault(); return; }
+  if (!$('details-overlay').hidden) { if (e.key === 'Escape') { closeDetails(); e.preventDefault(); } return; }
   if (e.key === 'Escape' && $('file-sheet').contains(e.target)) { closeSheet(); e.preventDefault(); return; }
   if (editableTarget(e.target)) return;
   const ov = $('setting-info-overlay');

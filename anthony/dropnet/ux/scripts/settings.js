@@ -298,6 +298,8 @@ function renderSettings() {
   if (!knowsMobileData()) $('data-row')?.remove();
   else $('set-data').checked = sset.dataWarning;
   showShrinkSwitches();
+  $('set-clean').checked = sset.cleanPhotos;
+  $('set-jpg').checked = sset.photosToJpg;
   $('set-notify').checked = sset.notifyFiles;
   $('set-notify-transfers').checked = sset.notifyTransfers;
   $('set-notify-chat').checked = sset.notifyChat;

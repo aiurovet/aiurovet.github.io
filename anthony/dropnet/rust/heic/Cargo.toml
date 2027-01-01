@@ -1,0 +1,19 @@
+[package]
+name = "dropnet-heic"
+version = "3.8.0"
+edition = "2021"
+license = "MIT"
+description = "The part of DropNet that opens iPhone photos (HEIC)"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+heifer = { version = "=1.12.1", default-features = false, features = ["heic"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

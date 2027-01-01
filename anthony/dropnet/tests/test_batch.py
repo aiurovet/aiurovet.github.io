@@ -60,15 +60,13 @@ def main():
         ok('  not while charging, nor for small files', r.evaluate("(async () => { const a = await mayUseBattery(1e6); __b.charging = true; return a && await mayUseBattery(1e9); })()"))
 
         # The room closes in the middle of a big file
-        again = make('again.bin', 100 * MB)
+        again = make('again.bin', 160 * MB)
         r.evaluate("window.mayFillDisk = async () => true; 0") # this browser has little room
         h.set_input_files('#file-input', [again])
         r.wait_for_function('state.rx.files.length === 7', timeout=10000)
         r.evaluate("onSmallFirst(false); Main.onSaveFile(state.rx.files.find((f) => f.name === 'again.bin').uid)")
-        r.wait_for_function('state.rx.active && state.rx.active.received > 2e7', timeout=20000)
-        h.evaluate('Main.onClickStop()')
-        if h.is_visible('#ask-overlay'):
-            h.click('#btn-ask-yes')
+        r.wait_for_function('state.rx.active && state.rx.active.received > 8e6', timeout=20000)
+        h.evaluate("Main.onClickStop(); if (!$('ask-overlay').hidden) $('btn-ask-yes').click(); 0") # a click would take so long that the file is complete
         r.wait_for_function('!!readPiece()', timeout=15000)
         r.evaluate('Main.onClickHome()')
         ok('half a file is kept: ' + ' '.join(r.inner_text('#piece-card').split())[:70], r.is_visible('#piece-card') and 'again.bin' in r.inner_text('#piece-name'))
