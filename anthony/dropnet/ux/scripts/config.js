@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '4.0';
+const VERSION = '4.1';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -211,7 +211,7 @@ const EXT_CATEGORY = {};
     images: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'heic', 'heif', 'hif', 'avif', 'tif', 'tiff', 'ico', 'raw'],
     videos: ['mp4', 'mov', 'mkv', 'webm', 'avi', 'm4v', 'wmv', 'flv', 'mpg', 'mpeg', '3gp'],
     audio: ['mp3', 'wav', 'ogg', 'oga', 'flac', 'm4a', 'aac', 'opus', 'wma', 'aiff', 'mid'],
-    documents: ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'odt', 'ods', 'odp', 'txt', 'rtf', 'md', 'epub', 'csv', 'pages', 'key', 'numbers'],
+    documents: ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'odt', 'ods', 'odp', 'txt', 'rtf', 'md', 'epub', 'cbz', 'csv', 'pages', 'key', 'numbers'],
     archives: ['zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz', 'zst', 'iso', 'dmg'],
     software: ['exe', 'msi', 'msix', 'apk', 'deb', 'rpm', 'appimage', 'pkg', 'ipa', 'jar', 'app'],
     code: ['js', 'ts', 'py', 'html', 'htm', 'css', 'json', 'xml', 'yml', 'yaml', 'java', 'c', 'cpp', 'h', 'cs', 'sh', 'bash', 'ps1', 'bat', 'cmd', 'swift', 'kt', 'rs', 'go', 'rb', 'php', 'sql', 'dart', 'toml', 'ini'],
