@@ -1304,5 +1304,17 @@ I18N_DICT["tr"] = {
  "Darken": "Karart",
  "Animation speed": "Animasyon hızı",
  "Calm": "Sakin",
- "Quick": "Hızlı"
+ "Quick": "Hızlı",
+ "Vibration": "Titreşim",
+ "Gentle": "Hafif",
+ "Strong": "Güçlü",
+ "Size of smaller photos": "Küçültülen fotoğrafların boyutu",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "Göndermeden önce fotoğrafları küçültme açıkken kullanılır. Küçük sohbetlere uygundur, büyük hâlâ iyi basılır",
+ "Names of saved files": "Kaydedilen dosyaların adları",
+ "Adds something to the name when you save a file you picked up": "Aldığın bir dosyayı kaydederken ada bir şey ekler",
+ "As they are": "Olduğu gibi",
+ "Date": "Tarih",
+ "Sender": "Gönderen",
+ "{name} from {who}": "{name} - {who} gönderdi",
+ "For example: {name}": "Örneğin: {name}"
 };

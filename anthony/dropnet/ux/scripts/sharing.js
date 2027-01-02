@@ -392,7 +392,7 @@ function pickSelected(asZip) {
   for (const uid of uids) {
     if (rx.saves.has(uid)) {
       if (asZip) rx.zip.left.delete(uid);
-      else triggerDownload(rx.saves.get(uid).url, nameOf(uid));
+      else { const save = rx.saves.get(uid); triggerDownload(save.url, savedName(nameOf(uid), save.from, save.at)); }
       continue;
     }
     if (rx.waiting === uid || (rx.active && rx.active.uid === uid) || rx.queue.some((q) => q.uid === uid)) continue;
@@ -422,7 +422,7 @@ async function finishZip() {
   for (const uid of zip.uids) {
     const save = rx.saves.get(uid);
     if (!save) continue;
-    const name = (save.name || 'file').replace(/[\\/]/g, '_');
+    const name = savedName(save.name || 'file', save.from, save.at).replace(/[\\/]/g, '_');
     const dot = name.lastIndexOf('.') > 0 ? name.lastIndexOf('.') : name.length;
     let path = name;
     for (let n = 2; used.has(path.toLowerCase()); n++) path = `${name.slice(0, dot)} (${n})${name.slice(dot)}`;

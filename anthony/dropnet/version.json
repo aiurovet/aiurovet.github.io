@@ -1,6 +1,14 @@
 {
- "version": "4.5",
+ "version": "4.6",
  "news": [
+  [
+   "4.6",
+   [
+    "Choose how loud the sounds are and how strong the vibration is",
+    "Choose how small photos become before you send them",
+    "Add the date or the sender to the names of files you save"
+   ]
+  ],
   [
    "4.5",
    [
@@ -31,13 +39,6 @@
    [
     "Open Photoshop files (PSD and PSB): turn layers on and off, make them see-through and save the picture or a single layer",
     "See camera photos (RAW) from nearly every camera, and the DNG photos of phones and drones. You can edit them or turn them into JPG"
-   ]
-  ],
-  [
-   "4.1",
-   [
-    "Read e-books (EPUB) and comics (CBZ). DropNet keeps your place, and you can search, set bookmarks and change the size of the words",
-    "Open 3D models (STL, OBJ, GLB and 3MF): turn them with your finger, lay them on another side, change their size and take a picture"
    ]
   ]
  ]

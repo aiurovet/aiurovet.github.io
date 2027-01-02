@@ -59,7 +59,7 @@ function playSound(id, otherwise = 'bells') {
         gain.gain.exponentialRampToValueAtTime(tone.vol * level, start + 0.014);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + tone.dur);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(soundOut(ctx));
         osc.start(start);
         osc.stop(start + tone.dur + 0.02);
       }
@@ -108,7 +108,7 @@ async function playOwnSound() {
     gain.gain.value = Math.min(8, 0.5 / Math.max(0.02, top));
     source.buffer = buffer;
     source.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(soundOut(ctx));
     source.start(0, from, OWN_SOUND_MS / 1000);
     return true;
   } catch (err) { return false; }

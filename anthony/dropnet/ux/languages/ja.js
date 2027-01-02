@@ -1304,5 +1304,17 @@ I18N_DICT["ja"] = {
  "Darken": "暗くする",
  "Animation speed": "アニメーションの速さ",
  "Calm": "ゆったり",
- "Quick": "速い"
+ "Quick": "速い",
+ "Vibration": "振動",
+ "Gentle": "弱",
+ "Strong": "強",
+ "Size of smaller photos": "縮小した写真のサイズ",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "送る前に写真を小さくする設定がオンのときに使われます。小はチャット向き、大は印刷にも十分です",
+ "Names of saved files": "保存するファイルの名前",
+ "Adds something to the name when you save a file you picked up": "受け取ったファイルを保存するとき、名前に追加します",
+ "As they are": "そのまま",
+ "Date": "日付",
+ "Sender": "送信者",
+ "{name} from {who}": "{name}（{who} から）",
+ "For example: {name}": "例: {name}"
 };

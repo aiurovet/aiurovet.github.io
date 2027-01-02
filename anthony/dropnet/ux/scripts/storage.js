@@ -245,9 +245,10 @@ async function finishRxFile(act) {
   if (rx.active !== act) { if (act.diskName) removeDiskFile(act.diskName); return; } // left the room meanwhile
   const url = URL.createObjectURL(blob);
   const source = rx.files.find((f) => f.uid === act.uid) || {};
-  addHistory('in', act.name, act.size, (state.live && source.ownerId ? shownName(source.ownerId, source.from) : source.from) || (state.live ? '' : sendName(rx.conn)), transferStats(act).speed);
+  const from = (state.live && source.ownerId ? shownName(source.ownerId, source.from) : source.from) || (state.live ? '' : sendName(rx.conn));
+  addHistory('in', act.name, act.size, from, transferStats(act).speed);
   countWith(state.live ? pairOf(ownerConn(source)) : source.from ? null : pairOf(rx.conn), 'in', act.size, transferStats(act).speed);
-  rx.saves.set(act.uid, { url, diskName: act.diskName, blob, name: act.name });
+  rx.saves.set(act.uid, { url, diskName: act.diskName, blob, name: act.name, from, at: Date.now() });
   if (source.uid) thanks.uids.push(source.uid);
   greetCat(act.name, act.mime);
   checkArrival(act.uid); // before 'got', after which the sender may let go of the file
@@ -257,7 +258,7 @@ async function finishRxFile(act) {
   if (settleZip(act.uid)) {
     // goes into the ZIP instead
   } else if (state.settings.autoDownload || act.manual) {
-    triggerDownload(url, act.name);
+    triggerDownload(url, savedName(act.name, from));
     if (act.manual && !state.settings.autoDownload) toast(t('Download started'));
   }
   endRxFile(act.uid);

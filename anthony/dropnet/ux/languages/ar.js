@@ -1304,5 +1304,17 @@ I18N_DICT["ar"] = {
  "Darken": "تعتيم",
  "Animation speed": "سرعة الحركة",
  "Calm": "هادئة",
- "Quick": "سريعة"
+ "Quick": "سريعة",
+ "Vibration": "الاهتزاز",
+ "Gentle": "خفيف",
+ "Strong": "قوي",
+ "Size of smaller photos": "حجم الصور المصغّرة",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "يُستخدم عند تفعيل تصغير الصور قبل الإرسال. الصغير مناسب للدردشة، والكبير ما زال جيدًا للطباعة",
+ "Names of saved files": "أسماء الملفات المحفوظة",
+ "Adds something to the name when you save a file you picked up": "يضيف شيئًا إلى الاسم عند حفظ ملف استلمته",
+ "As they are": "كما هي",
+ "Date": "التاريخ",
+ "Sender": "المرسل",
+ "{name} from {who}": "{name} من {who}",
+ "For example: {name}": "مثلًا: {name}"
 };

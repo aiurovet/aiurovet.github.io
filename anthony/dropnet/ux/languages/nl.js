@@ -1304,5 +1304,17 @@ I18N_DICT["nl"] = {
  "Darken": "Donkerder",
  "Animation speed": "Snelheid van animaties",
  "Calm": "Rustig",
- "Quick": "Snel"
+ "Quick": "Snel",
+ "Vibration": "Trillen",
+ "Gentle": "Licht",
+ "Strong": "Sterk",
+ "Size of smaller photos": "Grootte van verkleinde foto’s",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "Geldt als foto’s verkleinen voor het verzenden aanstaat. Klein past bij chats en groot is nog goed af te drukken",
+ "Names of saved files": "Namen van bewaarde bestanden",
+ "Adds something to the name when you save a file you picked up": "Voegt iets aan de naam toe als je een opgehaald bestand bewaart",
+ "As they are": "Ongewijzigd",
+ "Date": "Datum",
+ "Sender": "Afzender",
+ "{name} from {who}": "{name} van {who}",
+ "For example: {name}": "Bijvoorbeeld: {name}"
 };

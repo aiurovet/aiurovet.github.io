@@ -1304,5 +1304,17 @@ I18N_DICT["zh-CN"] = {
  "Darken": "变暗",
  "Animation speed": "动画速度",
  "Calm": "舒缓",
- "Quick": "快速"
+ "Quick": "快速",
+ "Vibration": "振动",
+ "Gentle": "轻",
+ "Strong": "强",
+ "Size of smaller photos": "缩小后照片的尺寸",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "在开启“发送前缩小照片”时使用。小尺寸适合聊天，大尺寸仍可清晰打印",
+ "Names of saved files": "保存文件的名称",
+ "Adds something to the name when you save a file you picked up": "保存你收取的文件时，在名称中添加内容",
+ "As they are": "保持原样",
+ "Date": "日期",
+ "Sender": "发送者",
+ "{name} from {who}": "{name} 来自 {who}",
+ "For example: {name}": "例如：{name}"
 };

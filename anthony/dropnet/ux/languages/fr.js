@@ -1304,5 +1304,17 @@ I18N_DICT["fr"] = {
  "Darken": "Assombrir",
  "Animation speed": "Vitesse des animations",
  "Calm": "Calme",
- "Quick": "Rapide"
+ "Quick": "Rapide",
+ "Vibration": "Vibration",
+ "Gentle": "Légère",
+ "Strong": "Forte",
+ "Size of smaller photos": "Taille des photos réduites",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "Utilisée quand la réduction des photos avant l’envoi est activée. Petite convient aux discussions, grande s’imprime encore bien",
+ "Names of saved files": "Noms des fichiers enregistrés",
+ "Adds something to the name when you save a file you picked up": "Ajoute quelque chose au nom quand vous enregistrez un fichier récupéré",
+ "As they are": "Inchangés",
+ "Date": "Date",
+ "Sender": "Expéditeur",
+ "{name} from {who}": "{name} de {who}",
+ "For example: {name}": "Par exemple : {name}"
 };

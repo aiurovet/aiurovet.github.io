@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '4.5';
+const VERSION = '4.6';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -252,6 +252,10 @@ const DEFAULT_SETTINGS = {
   speed: 'normal',
   looks: [],
   lookUsed: '',
+  volume: 50, // 50 is as loud as the sounds were made
+  vibration: 'light',
+  photoSize: 'medium',
+  nameAdd: 'none', // what is added to the names of saved files
   font: 'system',
   textSize: 'medium',
   corners: 'natural',

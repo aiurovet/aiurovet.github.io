@@ -1304,5 +1304,17 @@ I18N_DICT["ru"] = {
  "Darken": "Затемнение",
  "Animation speed": "Скорость анимации",
  "Calm": "Спокойная",
- "Quick": "Быстрая"
+ "Quick": "Быстрая",
+ "Vibration": "Вибрация",
+ "Gentle": "Лёгкая",
+ "Strong": "Сильная",
+ "Size of smaller photos": "Размер уменьшенных фото",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "Действует, когда включено уменьшение фото перед отправкой. Маленький подходит для чатов, большой ещё хорошо печатается",
+ "Names of saved files": "Имена сохранённых файлов",
+ "Adds something to the name when you save a file you picked up": "Добавляет к имени файла, который вы забрали и сохраняете",
+ "As they are": "Как есть",
+ "Date": "Дата",
+ "Sender": "Отправитель",
+ "{name} from {who}": "{name} от {who}",
+ "For example: {name}": "Например: {name}"
 };

@@ -1304,5 +1304,17 @@ I18N_DICT["hi"] = {
  "Darken": "गहरा करें",
  "Animation speed": "ऐनिमेशन की गति",
  "Calm": "शांत",
- "Quick": "तेज़"
+ "Quick": "तेज़",
+ "Vibration": "कंपन",
+ "Gentle": "हल्का",
+ "Strong": "तेज़ कंपन",
+ "Size of smaller photos": "छोटी की गई फ़ोटो का आकार",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "भेजने से पहले फ़ोटो छोटी करना चालू होने पर इस्तेमाल होता है। छोटा चैट के लिए ठीक है, बड़ा अब भी अच्छा छपता है",
+ "Names of saved files": "सहेजी गई फ़ाइलों के नाम",
+ "Adds something to the name when you save a file you picked up": "जब आप ली हुई फ़ाइल सहेजते हैं तो नाम में कुछ जोड़ता है",
+ "As they are": "जैसे हैं",
+ "Date": "तारीख",
+ "Sender": "भेजने वाला",
+ "{name} from {who}": "{name} {who} से",
+ "For example: {name}": "उदाहरण: {name}"
 };

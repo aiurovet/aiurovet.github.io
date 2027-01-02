@@ -1304,5 +1304,17 @@ I18N_DICT["ko"] = {
  "Darken": "어둡게 하기",
  "Animation speed": "애니메이션 속도",
  "Calm": "차분하게",
- "Quick": "빠르게"
+ "Quick": "빠르게",
+ "Vibration": "진동",
+ "Gentle": "약하게",
+ "Strong": "강하게",
+ "Size of smaller photos": "줄인 사진의 크기",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "보내기 전에 사진 줄이기가 켜져 있을 때 사용합니다. 작게는 채팅에 알맞고 크게는 인쇄해도 좋습니다",
+ "Names of saved files": "저장한 파일의 이름",
+ "Adds something to the name when you save a file you picked up": "받은 파일을 저장할 때 이름에 덧붙입니다",
+ "As they are": "그대로",
+ "Date": "날짜",
+ "Sender": "보낸 사람",
+ "{name} from {who}": "{name} - {who}에게서",
+ "For example: {name}": "예: {name}"
 };

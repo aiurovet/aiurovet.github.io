@@ -1304,5 +1304,17 @@ I18N_DICT["uk"] = {
  "Darken": "Затемнення",
  "Animation speed": "Швидкість анімації",
  "Calm": "Спокійна",
- "Quick": "Швидка"
+ "Quick": "Швидка",
+ "Vibration": "Вібрація",
+ "Gentle": "Легка",
+ "Strong": "Сильна",
+ "Size of smaller photos": "Розмір зменшених фото",
+ "Used when “Make photos smaller before sending” is on. Small suits chats, and large still prints well": "Діє, коли ввімкнено зменшення фото перед надсиланням. Малий підходить для чатів, великий ще добре друкується",
+ "Names of saved files": "Назви збережених файлів",
+ "Adds something to the name when you save a file you picked up": "Додає щось до назви файлу, який ви забрали й зберігаєте",
+ "As they are": "Як є",
+ "Date": "Дата",
+ "Sender": "Відправник",
+ "{name} from {who}": "{name} від {who}",
+ "For example: {name}": "Наприклад: {name}"
 };

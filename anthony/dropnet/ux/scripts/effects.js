@@ -41,7 +41,8 @@ function unlockAudio() {
 }
 
 function haptic(pattern) {
-  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) { /* ignore */ }
+  const buzz = buzzOf(pattern);
+  try { if (buzz && navigator.vibrate) navigator.vibrate(buzz); } catch (err) { /* ignore */ }
 }
 
 function playChime(kind) {

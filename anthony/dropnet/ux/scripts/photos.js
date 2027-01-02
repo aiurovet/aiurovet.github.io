@@ -9,8 +9,6 @@
 
 /* SMALLER PHOTOS */
 
-const PHOTO_SIDE = 2048;
-const PHOTO_QUALITY = 0.82;
 const PHOTO_MIN = 400 * 1024;               // smaller files are left alone
 
 function canShrink(file) {
@@ -24,7 +22,8 @@ async function smallerPhoto(file) {
   try {
     const w = source.width;
     const h = source.height;
-    const k = Math.min(1, PHOTO_SIDE / Math.max(w, h));
+    const [side, quality] = PHOTO_SIZES[state.settings.photoSize];
+    const k = Math.min(1, side / Math.max(w, h));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(w * k));
     canvas.height = Math.max(1, Math.round(h * k));
@@ -32,7 +31,7 @@ async function smallerPhoto(file) {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
     if (!/jpeg$/.test(typeOf(file)) && seeThrough(canvas)) return null; // a JPEG would lose that
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', PHOTO_QUALITY));
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
     canvas.width = canvas.height = 0;
     if (!blob || blob.type !== 'image/jpeg' || blob.size > file.size * 0.9) return null;
     return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg', lastModified: file.lastModified });

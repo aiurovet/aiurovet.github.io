@@ -271,9 +271,10 @@ function renderSettings() {
     else if (sset.accentSource === 'wallpaper') note.textContent = t('Accent is matched to the selected site wallpaper.');
     else note.textContent = t(sset.accentSource === 'own' ? 'Using your own color.' : 'Using a manual accent color.');
   }
-  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow', 'codefont-seg': 'codeFont', 'codecolor-seg': 'codeColor', 'speed-seg': 'speed' };
+  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow', 'codefont-seg': 'codeFont', 'codecolor-seg': 'codeColor', 'speed-seg': 'speed', 'vibration-seg': 'vibration', 'photosize-seg': 'photoSize', 'nameadd-seg': 'nameAdd' };
   renderOwnColor();
   renderMyLook();
+  renderChoices();
   renderCodeStyle();
   renderSounds();
   renderPlayerLooks();
@@ -424,6 +425,7 @@ function loadSettings() {
   delete state.settings.mode; // 0.2.x mode selector removed
   cleanYours(state.settings);
   cleanMyLook(state.settings);
+  cleanChoices(state.settings);
   if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;
   state.settings.customAccentHue = ((Number(state.settings.customAccentHue) % 360) + 360) % 360;
   if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;

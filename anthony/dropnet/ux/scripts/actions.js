@@ -566,7 +566,7 @@ const Main = {
     unlockAudio();
     const saved = state.rx.saves.get(uid);
     if (saved) {
-      triggerDownload(saved.url, nameOf(uid));
+      triggerDownload(saved.url, savedName(nameOf(uid), saved.from, saved.at));
       return;
     }
     if (!state.rx.reconnecting && (!state.rx.conn || !state.rx.conn.open)) {
