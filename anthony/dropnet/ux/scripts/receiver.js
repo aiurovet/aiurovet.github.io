@@ -292,10 +292,8 @@ function onRxData(msg) {
       renderRxList();
       if (firstDrop) {
         rx.dropAnimated = true;
-        spawnRipple('top');
         animateFilesDropIn();
-        playArrivalSound();
-        haptic([14, 35, 22]);
+        greetRoom();
       }
       takePiece();
       autoSaveTrusted();

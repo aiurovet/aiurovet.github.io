@@ -1,6 +1,17 @@
 {
- "version": "4.8",
+ "version": "4.9",
  "news": [
+  [
+   "4.9",
+   [
+    "A bold new look: large letters, strong colors and shapes. Choose Bold, Both or Glass in Settings, under Appearance. Glass looks as it did before",
+    "Choose your own shape and how strong the colors are. A tiny DropNet shows every change, and how it was before",
+    "A big animation with its own sound when someone joins, and a goodbye when someone leaves",
+    "Five new sets of sounds that belong together",
+    "Files grow out of their shape when you open them, and empty pages take a nap",
+    "A new About page: what DropNet has in common with AirDrop and Quick Share, and everything it opens"
+   ]
+  ],
   [
    "4.8",
    [
@@ -35,14 +46,6 @@
     "Dark at night, at the times you choose, and a true black theme",
     "Easy to read: stronger colors, clear borders and nothing see-through",
     "Blur or darken your wallpaper, and choose how fast things move"
-   ]
-  ],
-  [
-   "4.4",
-   [
-    "Join several PDFs and photos into one PDF, or add pages to a PDF that you have open",
-    "Open TIFF photos and scans, also with many pages",
-    "The list of layers of a Photoshop file uses the whole window on a computer"
    ]
   ]
  ]

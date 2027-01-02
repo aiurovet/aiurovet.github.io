@@ -49,10 +49,6 @@ function playChime(kind) {
   playEvent(kind === 'pair' ? 'soundJoin' : 'soundFiles');
 }
 
-function playArrivalSound() {
-  playChime('arrival');
-}
-
 function spawnRipple(origin) {
   if (!motionOn()) return;
   const fromTop = origin === 'top';

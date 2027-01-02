@@ -273,8 +273,9 @@ function renderSettings() {
     else if (sset.accentSource === 'wallpaper') note.textContent = t('Accent is matched to the selected site wallpaper.');
     else note.textContent = t(sset.accentSource === 'own' ? 'Using your own color.' : 'Using a manual accent color.');
   }
-  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow', 'codefont-seg': 'codeFont', 'codecolor-seg': 'codeColor', 'speed-seg': 'speed', 'vibration-seg': 'vibration', 'photosize-seg': 'photoSize', 'nameadd-seg': 'nameAdd', 'tapown-seg': 'tapOwn', 'tapgot-seg': 'tapGot' };
+  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow', 'codefont-seg': 'codeFont', 'codecolor-seg': 'codeColor', 'speed-seg': 'speed', 'style-seg': 'style', 'power-seg': 'power', 'vibration-seg': 'vibration', 'photosize-seg': 'photoSize', 'nameadd-seg': 'nameAdd', 'tapown-seg': 'tapOwn', 'tapgot-seg': 'tapGot' };
   renderOwnColor();
+  renderBold();
   renderMyLook();
   renderChoices();
   renderTiles();
@@ -426,6 +427,7 @@ function loadSettings() {
   if (!['off', 'soft', 'deep', 'ultra'].includes(state.settings.glass)) state.settings.glass = 'soft';
   if (!I18N_LANGS.some((l) => l.id === state.settings.lang)) state.settings.lang = 'auto';
   delete state.settings.mode; // 0.2.x mode selector removed
+  if (!('soundLeave' in saved) && saved.soundJoin === 'two') state.settings.soundJoin = 'meet'; // what it starts with is new since 4.9
   cleanYours(state.settings);
   cleanMyLook(state.settings);
   cleanChoices(state.settings);

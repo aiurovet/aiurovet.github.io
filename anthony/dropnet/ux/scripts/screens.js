@@ -259,6 +259,9 @@ function showScreen(name) {
   if (name === 'home') { refreshLastRoom(); renderPiece(); }
   refreshDock();
   window.scrollTo(0, 0);
+  followTitle();
+  followAbout();
+  followTiny();
   if (name === 'chat') sizeChat();
   if (name === 'pick') askRooms();
 }

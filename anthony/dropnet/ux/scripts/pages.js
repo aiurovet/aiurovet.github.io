@@ -63,6 +63,9 @@ function openSettingsPage(id, back) {
   state.settingsTab = id;
   state.settingsSearch = '';
   renderSettings();
+  followTitle();
+  followAbout();
+  followTiny();
   if (from === id) return;
   window.scrollTo(0, 0);
   const el = id === 'menu' ? $('settings-menu') : $('settings-pages');

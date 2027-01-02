@@ -20,13 +20,14 @@ const SOUNDS = {
   harp: ['Harp', [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1318.5].map((f, i) => ({ f, at: i * 0.055, dur: 0.5, vol: 0.045 }))],
   none: ['No sound', []],
 };
-const SOUND_EVENTS = { soundFiles: 'bells', soundJoin: 'two', soundChat: 'none', soundDone: 'harp' }; // the settings, and what they start with
+const SOUND_IDS = () => [...Object.entries(SOUND_SETS), ...Object.entries(SOUNDS).map(([id, [name]]) => [id, name])];
+const SOUND_EVENTS = { soundFiles: 'bells', soundJoin: 'meet', soundLeave: 'meet', soundChat: 'none', soundDone: 'harp' }; // the settings, and what they start with
 const OWN_SOUND_KEY = 'dropnet-sound';
 const OWN_SOUND_MS = 3000;
 const ownSound = { buffer: null, from: '', step: '', recorder: null, stream: null, timer: 0, until: 0 };
 
 function playEvent(event) {
-  playSound(state.settings[event], SOUND_EVENTS[event]);
+  playSound(state.settings[event], SOUND_EVENTS[event], event);
 }
 
 function readyAudio() {
@@ -37,9 +38,10 @@ function readyAudio() {
   return audioCtx;
 }
 
-function playSound(id, otherwise = 'bells') {
+function playSound(id, otherwise = 'bells', event = 'soundFiles') {
+  if (SOUND_SETS[id]) { playSet(id, event); return; }
   if (id === 'own') {
-    playOwnSound().then((ok) => { if (!ok) playSound(otherwise); });
+    playOwnSound().then((ok) => { if (!ok) playSound(otherwise, 'bells', event); });
     return;
   }
   try {
@@ -204,9 +206,10 @@ function renderSounds() {
   const own = !!ownSoundData();
   for (const event of Object.keys(SOUND_EVENTS)) {
     const el = $('set-' + event);
-    el.replaceChildren(...[...Object.entries(SOUNDS).map(([id, [name]]) => [id, name]), ...(own ? [['own', 'My sound']] : [])].map(([id, name]) => new Option(t(name), id)));
+    el.replaceChildren(...[...SOUND_IDS(), ...(own ? [['own', 'My sound']] : [])].map(([id, name]) => new Option(t(name), id)));
     el.value = state.settings[event] === 'own' && !own ? SOUND_EVENTS[event] : state.settings[event];
   }
+  renderSoundSets();
   $('own-sound').hidden = !canRecordVoice();
   $('btn-own-play').hidden = $('btn-own-forget').hidden = !own;
   showRecording();

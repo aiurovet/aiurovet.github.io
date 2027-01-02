@@ -653,7 +653,7 @@ const Main = {
       applySettings(prop !== 'lang');
       renderSettings();
     };
-    if (prop === 'theme') spreadColors(show); else show();
+    if (['theme', 'style', 'power'].includes(prop)) spreadColors(show); else show();
     if (prop === 'sort' || prop.startsWith('tap')) {
       const screen = currentScreen();
       if (screen === 'drop') renderDropList();

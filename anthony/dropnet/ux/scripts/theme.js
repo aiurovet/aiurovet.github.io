@@ -138,7 +138,8 @@ function applySettings(onlyLook) {
   const sat = (v) => Math.round(v * c);
   const dark = isDarkNow(sset);
   const black = dark && sset.trueBlack;
-  const glass = sset.easyRead ? 'off' : sset.glass;
+  const bold = isBold(sset);
+  const glass = sset.easyRead || (bold && sset.style === 'bold') ? 'off' : sset.glass;
   const html = document.documentElement;
   html.dataset.scheme = dark ? 'dark' : 'light';
   html.dataset.motion = sset.bounce ? 'full' : 'reduced';
@@ -152,9 +153,12 @@ function applySettings(onlyLook) {
   html.dataset.compact = sset.compactList ? 'on' : 'off';
   const rootStyle = html.style;
   const palette = buildPalette(accent, dark, black);
+  if (bold) Object.assign(palette, boldColors(accent, dark, black, sset.power));
+  else for (const [k, v] of Object.entries(boldColors(accent, dark, black, 'vivid'))) if (k.startsWith('--bo-')) palette[k] = v;
+  applyBold(bold);
   if (sset.easyRead) strongColors(palette, dark);
   applyWallSoft();
-  document.querySelector('meta[name="theme-color"]').content = palette['--surface-container'];
+  document.querySelector('meta[name="theme-color"]').content = palette[bold ? '--bo-b' : '--surface-container'];
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
   rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
   const [frost, body] = { soft: ['14px', '68%'], deep: ['24px', '56%'], ultra: ['38px', '44%'] }[glass] || ['14px', '68%'];
@@ -184,6 +188,6 @@ function applySettings(onlyLook) {
   html.dataset.text = sset.textSize;
   rootStyle.setProperty('--font-scale', PAGE_TEXT[sset.textSize] || PAGE_TEXT.medium);
   rootStyle.setProperty('--font-body', FONT_FAMILIES[sset.font] || FONT_FAMILIES.system);
-  applyCodeStyle(dark);
+  applyCodeStyle(dark || bold, bold);
   applyButtons();
 }

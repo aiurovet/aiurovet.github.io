@@ -89,7 +89,7 @@ def main():
         r.evaluate("Main.onClickSettings(); Main.onClickSettingsTab('sounds'); __played = []")
         r.click('#btn-play-all')
         r.wait_for_function("!$('btn-play-all').disabled", timeout=9000)
-        ok('Play all: one after the other', r.evaluate('__played') == ['bells', 'two', 'none', 'harp'] and r.locator('.sound-row-now').count() == 0)
+        ok('Play all: one after the other', r.evaluate('__played') == ['bells', 'meet', 'meet', 'none', 'harp'] and r.locator('.sound-row-now').count() == 0)
         return finish(lab)
 
 

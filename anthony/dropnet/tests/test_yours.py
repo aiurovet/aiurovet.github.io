@@ -31,7 +31,7 @@ def main():
                 for hue in range(0, 360, 20):
                     h.evaluate('([h, s]) => { state.settings.ownHue = h; state.settings.ownStrength = s; applySettings(true); }', [hue, strong])
                     worst = min(worst, *(h.evaluate(CONTRAST, x) for x in (['--primary', '--on-primary'], ['--primary', '--surface'], ['--primary-container', '--on-primary-container'], ['--tertiary', '--surface'])),
-                                *(h.evaluate(CONTRAST, [f'--rain-{i}', '--surface-container']) for i in range(5)))
+                                *(h.evaluate(CONTRAST, [f'--rain-{i}', '--bo-field']) for i in range(5)))
         ok(f'any color can be read ({worst:.1f})', worst >= 4.5)
         h.evaluate("state.settings.theme = 'light'; state.settings.ownHue = 55; state.settings.ownStrength = 80; saveSettings(); applySettings()")
         h.reload()
@@ -110,7 +110,7 @@ def main():
         ok('  and can be chosen', r.evaluate("state.settings.soundJoin === 'own'"))
         ok('  it is not in a backup', r.evaluate("!JSON.stringify(makeBackup(['settings', 'history'])).includes('base64')"))
         r.click('#btn-own-forget')
-        ok('  removed: back to the usual one', r.evaluate("state.settings.soundJoin") == 'two' and r.is_hidden('#btn-own-play'))
+        ok('  removed: back to the usual one', r.evaluate("state.settings.soundJoin") == 'meet' and r.is_hidden('#btn-own-play'))
 
         # Stats
         r.evaluate('Main.onClickBack(); Main.onClickPickUpAll()')

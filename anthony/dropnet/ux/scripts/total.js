@@ -67,6 +67,7 @@ function refreshTotal() {
 
 function paintTotal(el, { done, all, got, size, eta }) {
   const pct = size ? Math.min(100, got / size * 100) : done / all * 100;
+  el.dataset.pct = Math.floor(pct) + '%';
   el.querySelector('.total-text').textContent = t('{n} of {all} files', { n: done, all });
   el.querySelector('.total-left').textContent = eta && done < all ? formatEta(eta) : '';
   const bar = el.querySelector('.progress');

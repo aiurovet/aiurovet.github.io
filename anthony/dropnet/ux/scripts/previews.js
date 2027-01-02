@@ -458,6 +458,7 @@ function openPreview(f, row = null) {
   $('preview-name').textContent = f.name;
   say(note);
   $('preview-overlay').hidden = false;
+  growFile($('preview-overlay'), $('preview-body'));
   requestAnimationFrame(() => $('preview-overlay').classList.add('open'));
 }
 
@@ -555,6 +556,7 @@ function stopPlayer(el) { // or it goes on loading
 function closePreview() {
   const ov = $('preview-overlay');
   if (ov.hidden) return false;
+  shrinkPhoto();
   ov.classList.remove('open');
   ov.hidden = true;
   clearPreview();

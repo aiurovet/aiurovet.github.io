@@ -13,6 +13,7 @@ const LOOKS_MAX = 6;
 const LOOK_PICS_KEY = 'dropnet-look-pictures';
 // What each one may be: a list, [from, to] for numbers, or true for on and off
 const LOOK_RULES = {
+  style: { list: ['bold', 'both', 'glass'] }, power: { list: ['calm', 'vivid', 'loud'] }, shape: { list: ['cookie', 'clover', 'flower', 'star', 'circle'] }, photoShapes: {},
   theme: { list: ['system', 'light', 'dark', 'night'] }, nightFrom: { to: 1439 }, nightTo: { to: 1439 }, trueBlack: {},
   accent: { list: ACCENTS.map((x) => x.id) }, accentSource: { list: ['manual', 'device', 'wallpaper', 'own'] }, customAccentHue: { to: 360 }, ownHue: { to: 359 }, ownStrength: { to: 100 },
   codeFont: { list: CODE_FONTS }, codeColor: { list: CODE_COLORS }, codeTiles: {},
@@ -30,7 +31,7 @@ const cleanLook = (from) => Object.fromEntries(Object.keys(LOOK_RULES).map((k) =
 
 // A backup can come from anywhere, so nothing is taken as it is.
 function cleanMyLook(s) {
-  for (const k of ['theme', 'nightFrom', 'nightTo', 'trueBlack', 'wallBlur', 'wallDim', 'speed', 'font', 'corners', 'blobs']) if (!fitsLook(k, s[k])) s[k] = DEFAULT_SETTINGS[k];
+  for (const k of ['style', 'power', 'shape', 'photoShapes', 'theme', 'nightFrom', 'nightTo', 'trueBlack', 'wallBlur', 'wallDim', 'speed', 'font', 'corners', 'blobs']) if (!fitsLook(k, s[k])) s[k] = DEFAULT_SETTINGS[k];
   s.easyRead = s.easyRead === true;
   s.looks = (Array.isArray(s.looks) ? s.looks : []).filter((x) => x && typeof x === 'object' && /^\w{1,20}$/.test(x.id)).slice(0, LOOKS_MAX)
     .map((x) => ({ id: x.id, name: String(x.name || '').trim().slice(0, 30) || t('My look'), set: cleanLook(x.set) }));
@@ -139,6 +140,7 @@ function surpriseLook() {
       ...cleanLook(was), accentSource: 'own', ownHue: hue, ownStrength: 55 + Math.round(Math.random() * 45),
       wallpaper: Math.random() < 0.5 ? anyOf(walls) : 'none', wallBlur: 0, wallDim: 0, blobs: true, glow: anyOf(Object.keys(GLOW_LEVELS)),
       font: anyOf(LOOK_RULES.font.list), corners: anyOf(LOOK_RULES.corners.list), glass: anyOf(['soft', 'deep', 'ultra']),
+      style: was.style === 'glass' ? 'glass' : anyOf(['bold', 'both', 'both']), power: anyOf(['calm', 'vivid', 'vivid', 'loud']), shape: anyOf(Object.keys(MY_SHAPES)),
       codeFont: anyOf(CODE_FONTS), codeColor: anyOf(CODE_COLORS), codeTiles: Math.random() < 0.4,
     },
   });
@@ -156,16 +158,22 @@ function lookBack() {
 function lookPicture(look) {
   const { set } = look;
   const accent = getActiveAccent(set);
+  const bold = isBold(set);
   const colors = buildPalette(accent, isDarkNow(set), set.trueBlack);
+  if (bold) Object.assign(colors, boldColors(accent, isDarkNow(set), set.trueBlack && isDarkNow(set), set.power));
   const el = document.createElement('i');
   const wall = set.wallpaper === 'custom' ? (looks.pics[look.id] ? `url("${looks.pics[look.id]}")` : '') : (WALLPAPERS[set.wallpaper] || {}).css;
-  el.style.background = colors['--surface'];
+  el.style.background = colors[bold ? '--bo-b' : '--surface'];
   if (wall) el.style.backgroundImage = wall;
   el.style.borderRadius = { natural: '16px', full: '26px', sharp: '5px' }[set.corners];
   el.style.fontFamily = FONT_FAMILIES[set.font];
   el.innerHTML = '<u></u><s>Aa</s><em></em>';
   const [bar, card, btn] = el.children;
-  bar.style.background = colors['--primary-container'];
+  bar.style.background = colors[bold ? '--primary' : '--primary-container'];
+  if (bold) {
+    el.classList.add('is-bold');
+    btn.style.clipPath = `var(--round-${set.shape})`;
+  }
   card.style.background = colors['--surface-container-high'];
   card.style.color = colors['--on-surface'];
   btn.style.background = colors['--primary'];
@@ -238,6 +246,7 @@ function applyWallSoft() {
 function renderMyLook() {
   const s = state.settings;
   renderLooks();
+  renderTiny();
   $('night-times').hidden = s.theme !== 'night';
   $('night-from').value = toClock(s.nightFrom);
   $('night-to').value = toClock(s.nightTo);

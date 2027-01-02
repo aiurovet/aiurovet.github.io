@@ -108,7 +108,7 @@ class Lab:
         h.wait_for_function('state.live', timeout=20000)
         return h
 
-    def join(self, h, g, accept=True):
+    def join(self, h, g, accept=True, show=False):
         g.evaluate('Main.onClickPick()')
         g.fill('#code-input', h.evaluate('state.code'))
         g.click('#btn-join')
@@ -118,6 +118,8 @@ class Lab:
             h.evaluate('Main.onAcceptJoin()')
             g.wait_for_function('!!state.rx.token', timeout=10000)
             g.wait_for_timeout(300)
+            for x in () if show else (h, g): # the show of joining would lie over the page
+                x.evaluate('endArrival()')
 
 
 def add_each_other(h, g):

@@ -65,13 +65,13 @@ function showCode(el, code) {
   }));
 }
 
-function applyCodeStyle(dark) {
+function applyCodeStyle(dark, bold) {
   const { dataset, style } = document.documentElement;
   dataset.codeFont = state.settings.codeFont;
   dataset.codeColor = state.settings.codeColor;
   dataset.codeTiles = state.settings.codeTiles ? 'on' : 'off';
   // Each as light as it can be while it is still easy to read
-  const rain = [350, 28, 140, 210, 280].map((h) => (dark ? hsl(h, 80, 74) : hsl(h, 75, readable(h, 75, 45))));
+  const rain = [350, 28, 140, 210, 280].map((h) => (dark ? hsl(h, 80, bold ? 83 : 74) : hsl(h, 75, readable(h, 75, 45))));
   rain.forEach((c, i) => style.setProperty('--rain-' + i, c));
   style.setProperty('--rainbow', `linear-gradient(95deg, ${rain.join(', ')})`);
   if (state.live) fitCode();
@@ -93,7 +93,7 @@ function cleanYours(s) {
   if (!CODE_FONTS.includes(s.codeFont)) s.codeFont = 'round';
   if (!CODE_COLORS.includes(s.codeColor)) s.codeColor = 'fade';
   s.codeTiles = s.codeTiles === true;
-  for (const [event, first] of Object.entries(SOUND_EVENTS)) if (!Object.hasOwn(SOUNDS, s[event]) && s[event] !== 'own') s[event] = first;
+  for (const [event, first] of Object.entries(SOUND_EVENTS)) if (!Object.hasOwn(SOUNDS, s[event]) && !Object.hasOwn(SOUND_SETS, s[event]) && s[event] !== 'own') s[event] = first;
 }
 
 /* YOUR STATS */

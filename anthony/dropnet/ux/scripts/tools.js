@@ -352,6 +352,7 @@ async function openTool(f, id = toolFor(f)) {
   paintTool(playerColors(accentSeed(), 'dark'));
   $('tool').setAttribute('aria-label', f.name);
   openCard('tool-overlay');
+  growFile($('tool-overlay'));
   try {
     for (const name of (MORE_TOOLS[id] || TOOL_KINDS.find((x) => x.id === id).script).split(' ')) await toolScript(name);
     const on = fileTools[id];

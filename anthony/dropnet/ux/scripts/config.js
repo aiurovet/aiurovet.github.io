@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '4.8';
+const VERSION = '4.9';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -238,12 +238,17 @@ const DEFAULT_SETTINGS = {
   songLook: 'poster',
   filmLook: 'tall',
   soundFiles: 'bells',
-  soundJoin: 'two',
+  soundJoin: 'meet',
+  soundLeave: 'meet',
   soundChat: 'none',
   soundDone: 'harp',
   smallFirst: false,
   quickReplies: null,
   sideChat: true,
+  style: 'both', // bold | both | glass: glass is how DropNet looked before
+  power: 'vivid',
+  shape: 'cookie',
+  photoShapes: true,
   theme: 'system',
   nightFrom: 1140, // minutes of the day: dark from 7 in the evening
   nightTo: 420,

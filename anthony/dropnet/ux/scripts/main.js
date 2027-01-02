@@ -65,6 +65,8 @@ function init() {
   addShortcutHints();
   loadSettings();
   applySettings();
+  installBold();
+  installAbout();
   installMyLook();
   installButtons();
   installGlassSheen();

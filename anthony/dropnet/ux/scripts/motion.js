@@ -30,7 +30,7 @@ function isRtl() {
 
 // Further in comes from the right, back comes from the left.
 function slideScreen(name, prev) {
-  if (!motionOn()) return;
+  if (!motionOn() || growPage(name)) return;
   const el = $('screen-' + name);
   const side = Math.sign(SCREEN_ORDER[name] - SCREEN_ORDER[prev]) * (isRtl() ? -1 : 1);
   el.animate([{ opacity: 0, transform: `translateX(${side * 36}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE_OUT });

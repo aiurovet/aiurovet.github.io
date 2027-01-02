@@ -49,9 +49,14 @@ function reviveHostPeer(peer) {
   try { peer.reconnect(); } catch (err) { /* the next 'disconnected' retries */ }
 }
 
+// Android also runs on laptops. Those have a mouse and no small screen; a tablet with a finger on it has not.
+const isLaptop = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches && Math.max(screen.width, screen.height) >= 1100;
+
 function platformInfo(ua = navigator.userAgent) {
   if (/iPhone/i.test(ua)) return { label: 'iPhone', icon: 'phone' };
   if (/iPad|Tablet/i.test(ua)) return { label: 'Tablet', icon: 'phone' };
+  if (/CrOS/.test(ua)) return { label: 'Chromebook', icon: 'monitor' };
+  if (/Googlebook/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua) && isLaptop())) return { label: 'Googlebook', icon: 'monitor' };
   if (/Android/i.test(ua)) return { label: 'Android', icon: 'phone' };
   if (/Windows/i.test(ua)) return { label: t('Windows PC'), icon: 'monitor' };
   if (/Macintosh|Mac OS/i.test(ua)) return { label: 'Mac', icon: 'monitor' };
@@ -196,14 +201,12 @@ function acceptJoinRequest() {
   const { conn, info } = req;
   unlockAudio();
   dismissJoinRequest({ animate: true });
-  spawnRipple('bottom');
-  playChime('pair');
-  haptic([18, 40, 26]);
   const back = !!req.token && state.members.has(req.token);
   const trust = !$('join-trust').hidden && $('join-trust-check').checked;
   admit(conn, info.name, back ? req.token : '');
   if (trust && conn.open) offerTrust(conn, info.name);
   highlightPairedDevice(conn.peer);
+  greetDevice(shownName(conn._memberId, info.name), !back && state.devices.size === 1);
   if (!trust) toast(t(back ? '{name} reconnected' : '{name} joined', { name: shownName(conn._memberId, info.name) }));
 }
 
@@ -261,6 +264,18 @@ function admit(conn, name, oldToken) {
   noteRoomNetwork(conn);
 }
 
+const deviceBox = (peerId) => [...document.querySelectorAll('#live-devices .live-device-card')].find((x) => x.dataset.peer === peerId)?.getBoundingClientRect();
+
+// It closed the room over there. The connection ends by itself.
+function sayGoodbye(conn) {
+  const member = memberOf(conn);
+  state.members.delete(conn._token);
+  if (!state.live || !member || member.conn !== conn) return;
+  const name = shownName(member.id, member.name);
+  showLeaving(name, deviceBox(conn.peer));
+  toast(t('{name} left', { name }));
+}
+
 // The device dropped out without leaving. Short hiccups pass silently; after that the sender is told.
 function onDeviceLost(conn, file) {
   const member = state.members.get(conn._token);
@@ -271,6 +286,7 @@ function onDeviceLost(conn, file) {
     if (!state.live || member.conn !== conn || state.members.get(conn._token) !== member) return;
     member.away = true;
     const text = t('{name} has disconnected', { name: shownName(member.id, member.name) });
+    showLeaving(shownName(member.id, member.name), deviceBox(conn.peer));
     toast(member.file ? t('{name} has disconnected. The transfer carries on when it is back.', { name: shownName(member.id, member.name) }) : text);
     notifyHidden('transfers', text, member.file ? `${member.file} \u00b7 ${t('Paused')}` : t('Disconnected'), 'device-' + conn._token.slice(0, 12), 'drop');
     if (!supports(conn, '0.2.61')) state.members.delete(conn._token); // older versions cannot come back by themselves
@@ -369,7 +385,7 @@ function onHostConnection(conn) {
     if (msg.t === 'range-data') onRangeData(conn, msg);
     if (msg.t === 'offer') takeOffers(conn, msg.files);
     if (msg.t === 'thumb') takeGuestThumb(conn, msg);
-    if (msg.t === 'leave') state.members.delete(conn._token);
+    if (msg.t === 'leave') sayGoodbye(conn);
     if (msg.t === 'chat') hostChat(conn, msg.msg);
     if (msg.t === 'react' && memberOf(conn)) hostReact(idOf(conn), msg.id, msg.e);
     if (msg.t === 'draw') hostDraw(conn, msg);

@@ -105,7 +105,7 @@ def main():
 
         # True black
         h.evaluate("Main.onClickSetting('theme', 'dark'); Main.onClickSetting('trueBlack', true)")
-        ok('True black is black, with nothing drifting over it', h.evaluate(LIGHT, '--surface') == [0, 0, 0] and h.evaluate('document.documentElement.dataset.blobs') == 'off')
+        ok('True black is black, with nothing drifting over it', h.evaluate(LIGHT, '--bo-b') == [0, 0, 0] and h.evaluate('document.documentElement.dataset.blobs') == 'off')
         h.evaluate("Main.onClickSetting('theme', 'light')")
         ok('and does nothing in the light', min(h.evaluate(LIGHT, '--surface')) > 240)
 

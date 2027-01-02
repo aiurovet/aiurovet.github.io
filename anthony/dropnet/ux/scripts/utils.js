@@ -62,7 +62,7 @@ function guessDeviceName() {
   let base = 'Device';
   if (/iPhone/i.test(ua)) base = 'iPhone';
   else if (/iPad/i.test(ua)) base = 'iPad';
-  else if (/Android/i.test(ua)) base = 'Android';
+  else if (/CrOS|Googlebook|Android/i.test(ua)) base = platformInfo(ua).label;
   else if (/Windows/i.test(ua)) base = 'Windows PC';
   else if (/Macintosh|Mac OS/i.test(ua)) base = 'Mac';
   else if (/Linux/i.test(ua)) base = 'Linux PC';
