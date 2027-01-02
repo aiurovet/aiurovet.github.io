@@ -1,6 +1,16 @@
 {
- "version": "4.4",
+ "version": "4.5",
  "news": [
+  [
+   "4.5",
+   [
+    "Save up to six looks with their colors, wallpaper, glass and letters, and switch with one tap",
+    "Surprise me mixes a new look. Your old one comes back with one tap",
+    "Dark at night, at the times you choose, and a true black theme",
+    "Easy to read: stronger colors, clear borders and nothing see-through",
+    "Blur or darken your wallpaper, and choose how fast things move"
+   ]
+  ],
   [
    "4.4",
    [
@@ -28,13 +38,6 @@
    [
     "Read e-books (EPUB) and comics (CBZ). DropNet keeps your place, and you can search, set bookmarks and change the size of the words",
     "Open 3D models (STL, OBJ, GLB and 3MF): turn them with your finger, lay them on another side, change their size and take a picture"
-   ]
-  ],
-  [
-   "4.0",
-   [
-    "Open and change PowerPoint files: words, pictures, colors and the order of the slides. Play shows them on the whole screen",
-    "Write a note: tap Text or link, then Write a note. It can have headings, lists with numbers and boxes to tick off"
    ]
   ]
  ]

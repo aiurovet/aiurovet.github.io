@@ -29,6 +29,7 @@ function makeBackup(chosen) {
   const parts = {};
   if (chosen.includes('settings')) parts.settings = Object.fromEntries(Object.keys(DEFAULT_SETTINGS).filter((k) => !NOT_IN_BACKUP.includes(k)).map((k) => [k, state.settings[k]]));
   if (chosen.includes('wallpaper') && state.wallpaperData) parts.wallpaper = state.wallpaperData;
+  if (chosen.includes('wallpaper') && Object.keys(looks.pics).length) parts.lookPics = looks.pics;
   if (chosen.includes('history')) parts.history = readHistory();
   return { app: 'DropNet', kind: 'backup', format: BACKUP_FORMAT, version: VERSION, at: Date.now(), from: myDevice(), parts };
 }
@@ -53,6 +54,8 @@ function cleanBackup(raw) {
     }
   }
   if (typeof parts.wallpaper === 'string' && PICTURE_FORMAT.test(parts.wallpaper)) out.wallpaper = parts.wallpaper;
+  const pics = cleanPics(parts.lookPics);
+  if (Object.keys(pics).length) out.lookPics = pics;
   if (list(parts.history)) {
     out.history = list(parts.history).map((x) => ({ dir: x.dir === 'out' ? 'out' : 'in', name: text(x.name, 300), size: Number(x.size) || 0, who: text(x.who, 80), at: Number(x.at) || 0 })).filter((x) => x.name && x.at > 0 && x.at < 8e15);
   }
@@ -67,6 +70,7 @@ function applyBackup(data, chosen, replace) {
   let full = false;
   const keep = (key, value) => { try { localStorage.setItem(key, value); } catch (err) { full = true; } };
   if (has('wallpaper')) { keep(WALLPAPER_KEY, parts.wallpaper); state.customWallpaperHue = undefined; }
+  if (chosen.includes('wallpaper') && parts.lookPics) keep(LOOK_PICS_KEY, JSON.stringify({ ...looks.pics, ...parts.lookPics }));
   const settings = { ...state.settings, ...(has('settings') ? parts.settings : {}) };
   if (settings.wallpaper === 'custom' && !localStorage.getItem(WALLPAPER_KEY)) settings.wallpaper = 'none';
   keep(SETTINGS_KEY, JSON.stringify(settings));
@@ -92,7 +96,7 @@ function openBackup(step, data = null) {
   const box = $('backup-parts');
   box.replaceChildren();
   for (const part of BACKUP_PARTS) {
-    if (restore ? !data.parts[part.id] : part.id === 'wallpaper' && !state.wallpaperData) continue;
+    if (restore ? !data.parts[part.id] && !(part.id === 'wallpaper' && data.parts.lookPics) : part.id === 'wallpaper' && !state.wallpaperData && !Object.keys(looks.pics).length) continue;
     const row = document.createElement('label');
     row.className = 'backup-part';
     const tick = document.createElement('input');

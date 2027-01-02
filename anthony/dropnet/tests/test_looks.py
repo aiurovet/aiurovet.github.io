@@ -29,6 +29,7 @@ def main():
         h.evaluate("Main.onClickSetting('corners', 'natural')")
         h.wait_for_timeout(700)
         rest = h.evaluate(radius)
+        h.locator('#btn-match-device').scroll_into_view_if_needed()
         b = h.locator('#btn-match-device').bounding_box()
         h.mouse.move(b['x'] + 20, b['y'] + 10)
         h.mouse.down()

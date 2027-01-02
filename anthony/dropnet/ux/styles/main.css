@@ -4459,3 +4459,38 @@ html.has-tool, html:has(#preview-overlay.is-photo:not([hidden])) { overflow: hid
 @media (pointer: coarse) { .tool * { scrollbar-width: none !important; } .tool ::-webkit-scrollbar { display: none; } }
 /* Inside a tool everything has the colors of that tool. */
 .tool, .tool * { scrollbar-color: color-mix(in srgb, var(--tl-p) 65%, transparent) transparent; }
+
+/* SAVED LOOKS (see mylook.js) */
+.look-tiles { display: grid; gap: 0.8em; grid-template-columns: repeat(auto-fill, minmax(6em, 1fr)); margin: 0.9em 0 0.2em; }
+.look-tile { background: none; border: 0; color: var(--on-surface); cursor: pointer; font: inherit; font-size: 0.86em; font-weight: 600; min-width: 0; padding: 0; text-align: center; }
+.look-tile > span { display: block; margin-top: 0.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.look-tile > i { background-position: center !important; background-size: cover !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--outline) 45%, transparent); box-sizing: border-box; display: flex; flex-direction: column; font-style: normal; gap: 6px; height: 6.6em; justify-content: space-between; padding: 8px; transition: transform var(--dur-med) var(--ease-spring); }
+.look-tile:active > i { transform: scale(0.94); }
+.look-tile[aria-pressed="true"] > i { outline: 3px solid var(--primary); outline-offset: 3px; }
+.look-tile[aria-pressed="true"] > span { color: var(--primary); }
+.look-tile u { border-radius: inherit; height: 12px; text-decoration: none; }
+.look-tile s { border-radius: inherit; flex: 1; font-size: 1.15em; font-weight: 700; line-height: 1; padding: 6px 8px; text-align: start; text-decoration: none; }
+.look-tile em { align-self: flex-end; border-radius: 2em; height: 13px; width: 55%; }
+.look-tile > .look-plus { align-items: center; border: 2px dashed var(--outline); border-radius: 16px; box-shadow: none; color: var(--primary); font-size: 2.2em; height: 3em; justify-content: center; }
+.look-edit { align-items: center; display: flex; gap: 0.6em; margin-top: 0.9em; }
+.look-edit[hidden] { display: none; }
+.look-edit .text-input { flex: 1; min-width: 0; }
+.look-edit .btn { flex: none; margin: 0; }
+.night-times { display: flex; gap: 0.8em; margin-top: 0.9em; }
+.night-times[hidden] { display: none; }
+.night-times label { flex: 1; font-weight: 600; min-width: 0; }
+.night-times input { box-sizing: border-box; margin-top: 0.3em; width: 100%; }
+#theme-seg ~ .settings-row { margin-top: 0.6em; }
+#theme-seg button { min-width: 0; padding-inline: 0.3em; }
+.wall-soft { margin-top: 1em; }
+.wall-soft input { accent-color: var(--primary); display: block; margin: 0.5em 0 0.8em; width: 100%; }
+html[data-wallpaper="on"] body::before { background-image: linear-gradient(var(--wall-dim, transparent), var(--wall-dim, transparent)), var(--wallpaper-image) !important; filter: blur(var(--wall-blur, 0px)) !important; inset: calc(var(--wall-blur, 0px) * -2) !important; }
+
+/* EASY TO READ: nothing see-through, and a clear line around everything */
+html[data-easy="on"] body { --on-wall: var(--surface); --on-surface-variant: inherit; }
+html[data-easy="on"] :is(.card, .app-bar, .dock-bar, .dock-menu, .join-request-scrim, .toast, .done-card, .join-request-overlay, .setting-info-overlay) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-easy="on"] :is(.card, .app-bar, .dock-bar, .dock-menu) { background-color: var(--surface) !important; }
+html[data-easy="on"] #screens :is(.card, .file-row, .chip, .segmented button, .dropzone, .menu-card, .text-input, .btn:not(.filled)),
+html[data-easy="on"] :is(.app-bar, .dock-bar, .dock-menu, .join-request-card) { box-shadow: inset 0 0 0 1.5px var(--outline) !important; }
+html[data-easy="on"] #screens .action-card { box-shadow: inset 0 0 0 2px var(--primary) !important; }
+html[data-easy="on"] :is(.action-card-desc, .version-tag, .settings-desc, .file-sub, .footnote) { opacity: 1 !important; }

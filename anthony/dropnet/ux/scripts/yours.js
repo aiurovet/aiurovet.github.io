@@ -34,7 +34,7 @@ function onOwnColor(save) {
     applySettings(true);
     renderOwnColor();
   });
-  if (save) saveSettings();
+  if (save) { saveSettings(); renderLooks(); }
 }
 
 function renderOwnColor() {

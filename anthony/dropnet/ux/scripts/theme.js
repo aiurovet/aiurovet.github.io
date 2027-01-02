@@ -29,7 +29,7 @@ function readable(h, s, l) {
   return 1.05 / (light + 0.05) >= 5.2 || l <= 10 ? l : readable(h, s, l - 1);
 }
 
-function buildPalette(accent, dark) {
+function buildPalette(accent, dark, black = false) {
   const h = accent.hue;
   const c = accent.chroma == null ? 1 : accent.chroma;
   const s = (v) => Math.round(v * c);
@@ -61,14 +61,16 @@ function buildPalette(accent, dark) {
     '--tertiary-container': hsl(h3, s(70), 90), '--on-tertiary-container': hsl(h3, s(65), 16),
   });
   if (dark) {
+    // True black saves power on many phones
+    const low = black ? [0, 5, 10, 15] : [7, 11, 15, 19];
     return {
       '--primary': hsl(h, s(70), 72), '--on-primary': hsl(h, s(85), 16),
       '--primary-container': hsl(h, s(55), h > 35 && h < 110 ? 26 : 30), '--primary-container-hover': hsl(h, s(55), 36),
       '--on-primary-container': hsl(h, s(80), 90),
       '--primary-shadow': 'rgba(0,0,0,0.4)',
       '--secondary-container': hsl(h, s(25), 32), '--on-secondary-container': hsl(h, s(60), 88),
-      '--surface': hsl(h, S, 7), '--surface-container': hsl(h, S + 2, 11),
-      '--surface-container-high': hsl(h, S + 2, 15), '--surface-container-highest': hsl(h, S + 2, 19),
+      '--surface': hsl(h, S, low[0]), '--surface-container': hsl(h, S + 2, low[1]),
+      '--surface-container-high': hsl(h, S + 2, low[2]), '--surface-container-highest': hsl(h, S + 2, low[3]),
       '--on-surface': hsl(h, s(12), 92), '--on-surface-variant': hsl(h, s(10), 72),
       '--outline': hsl(h, s(8), 55), '--outline-variant': hsl(h, s(8), 28),
       '--error': hsl(8, 75, 72), '--inverse-surface': hsl(h, s(12), 90),
@@ -92,6 +94,13 @@ function buildPalette(accent, dark) {
   };
 }
 
+// For "Easy to read"
+function strongColors(palette, dark) {
+  return Object.assign(palette, dark
+    ? { '--on-surface': '#ffffff', '--on-surface-variant': '#e6e6e6', '--outline': '#b4b4b4', '--outline-variant': '#8c8c8c' }
+    : { '--on-surface': '#000000', '--on-surface-variant': '#262626', '--outline': '#4d4d4d', '--outline-variant': '#737373' });
+}
+
 function wallpaperEnabled() {
   return state.settings.wallpaper && state.settings.wallpaper !== 'none';
 }
@@ -107,8 +116,7 @@ function introStyleDetail(style) {
   return (INTRO_STYLES[style] || INTRO_STYLES['standard-glow']).detail;
 }
 
-function getActiveAccent() {
-  const sset = state.settings;
+function getActiveAccent(sset = state.settings) {
   if (sset.accentSource === 'own') {
     const chroma = sset.ownStrength / 100;
     return { id: 'own', name: t('Your own color'), hue: sset.ownHue, chroma, swatch: [sset.ownHue, Math.round(60 * chroma), 45] };
@@ -128,37 +136,41 @@ function applySettings(onlyLook) {
   const h = accent.hue;
   const c = accent.chroma == null ? 1 : accent.chroma;
   const sat = (v) => Math.round(v * c);
-  const dark = sset.theme === 'dark' ||
-    (sset.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = isDarkNow(sset);
+  const black = dark && sset.trueBlack;
+  const glass = sset.easyRead ? 'off' : sset.glass;
   const html = document.documentElement;
   html.dataset.scheme = dark ? 'dark' : 'light';
   html.dataset.motion = sset.bounce ? 'full' : 'reduced';
   html.dataset.bounce = sset.bounce ? 'on' : 'off';
-  html.dataset.glass = sset.glass === 'off' ? 'off' : 'on';
+  html.dataset.easy = sset.easyRead ? 'on' : 'off';
+  html.dataset.glass = glass === 'off' ? 'off' : 'on';
   const wallOn = wallpaperEnabled() && !!getWallpaperCss();
-  html.dataset.blobs = (!wallOn && sset.blobs) ? 'on' : 'off';
+  html.dataset.blobs = (!wallOn && !black && !sset.easyRead && sset.blobs) ? 'on' : 'off';
   html.dataset.wallpaper = wallOn ? 'on' : 'off';
   html.dataset.corners = sset.corners;
   html.dataset.compact = sset.compactList ? 'on' : 'off';
   const rootStyle = html.style;
-  const palette = buildPalette(accent, dark);
+  const palette = buildPalette(accent, dark, black);
+  if (sset.easyRead) strongColors(palette, dark);
+  applyWallSoft();
   document.querySelector('meta[name="theme-color"]').content = palette['--surface-container'];
   for (const [k, v] of Object.entries(palette)) rootStyle.setProperty(k, v);
   rootStyle.setProperty('--wallpaper-image', wallOn ? getWallpaperCss() : 'none');
-  const [frost, body] = { soft: ['14px', '68%'], deep: ['24px', '56%'], ultra: ['38px', '44%'] }[sset.glass] || ['14px', '68%'];
+  const [frost, body] = { soft: ['14px', '68%'], deep: ['24px', '56%'], ultra: ['38px', '44%'] }[glass] || ['14px', '68%'];
   rootStyle.setProperty('--glass-frost', frost);
   rootStyle.setProperty('--glass-body', body);
-  rootStyle.setProperty('--glass-blur', GLASS_BLURS[sset.glass] || GLASS_BLURS.soft);
-  rootStyle.setProperty('--glass-blur-mobile', GLASS_BLURS_MOBILE[sset.glass] || GLASS_BLURS_MOBILE.soft);
-  rootStyle.setProperty('--glass-optics', GLASS_OPTICS[sset.glass] || GLASS_OPTICS.soft);
-  rootStyle.setProperty('--glass-sheen', GLASS_SHEEN[sset.glass] || GLASS_SHEEN.soft);
+  rootStyle.setProperty('--glass-blur', GLASS_BLURS[glass] || GLASS_BLURS.soft);
+  rootStyle.setProperty('--glass-blur-mobile', GLASS_BLURS_MOBILE[glass] || GLASS_BLURS_MOBILE.soft);
+  rootStyle.setProperty('--glass-optics', GLASS_OPTICS[glass] || GLASS_OPTICS.soft);
+  rootStyle.setProperty('--glass-sheen', GLASS_SHEEN[glass] || GLASS_SHEEN.soft);
   const glassNote = $('glass-note');
   if (glassNote) glassNote.textContent = GLASS_NOTES[sset.glass] || GLASS_NOTES.soft;
-  if (sset.glass === 'ultra') {
+  if (glass === 'ultra') {
     rootStyle.setProperty('--glass-surface', dark ? hsla(h, 18, 18, 0.6) : hsla(h, 22, 96, 0.66));
     rootStyle.setProperty('--glass-bar', dark ? hsla(h, 14, 10, 0.28) : hsla(h, 18, 98, 0.36));
     rootStyle.setProperty('--glass-tint', dark ? hsla(h, 38, 24, 0.52) : hsla(h, 45, 92, 0.6));
-  } else if (sset.glass === 'deep') {
+  } else if (glass === 'deep') {
     rootStyle.setProperty('--glass-surface', dark ? hsla(h, 16, 16, 0.5) : hsla(h, 20, 96, 0.56));
     rootStyle.setProperty('--glass-bar', dark ? hsla(h, 12, 9, 0.42) : hsla(h, 16, 98, 0.48));
     rootStyle.setProperty('--glass-tint', dark ? hsla(h, 34, 22, 0.46) : hsla(h, 40, 90, 0.54));

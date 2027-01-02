@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '4.4';
+const VERSION = '4.5';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -243,6 +243,15 @@ const DEFAULT_SETTINGS = {
   quickReplies: null,
   sideChat: true,
   theme: 'system',
+  nightFrom: 1140, // minutes of the day: dark from 7 in the evening
+  nightTo: 420,
+  trueBlack: false,
+  easyRead: false,
+  wallBlur: 0,
+  wallDim: 0,
+  speed: 'normal',
+  looks: [],
+  lookUsed: '',
   font: 'system',
   textSize: 'medium',
   corners: 'natural',

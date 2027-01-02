@@ -65,6 +65,7 @@ function init() {
   addShortcutHints();
   loadSettings();
   applySettings();
+  installMyLook();
   installGlassSheen();
   installSettingsInfoHandlers();
   document.addEventListener('keydown', onGlobalKeydown);

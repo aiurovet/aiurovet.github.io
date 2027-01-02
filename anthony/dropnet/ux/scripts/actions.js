@@ -664,6 +664,7 @@ const Main = {
   onChangeMotion(on) {
     state.settings.bounce = on;
     saveSettings();
+    renderLooks();
   },
 
   onChangeIntro(on) {
@@ -789,6 +790,7 @@ const Main = {
     state.settings.blobs = on;
     saveSettings();
     applySettings();
+    renderLooks();
   },
 
   onChangeAutoJoin(on) {
@@ -997,8 +999,8 @@ const Main = {
   },
 
   onClickResetSettings() {
-    const { deviceName } = state.settings; // what others call this device is not a setting to reset
-    state.settings = { ...DEFAULT_SETTINGS, deviceName };
+    const { deviceName, looks: kept } = state.settings; // the name for others and the saved looks are no settings to reset
+    state.settings = { ...DEFAULT_SETTINGS, deviceName, looks: kept };
     saveSettings();
     applySettings();
     renderSettings();
