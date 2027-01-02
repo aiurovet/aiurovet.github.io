@@ -181,6 +181,8 @@ function applySettings(onlyLook) {
   rootStyle.setProperty('--blob-2', dark ? hsla((h + 45) % 360, sat(40), 24, g2) : hsla((h + 45) % 360, sat(55), 90, g2));
   rootStyle.setProperty('--flow-dur', (FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) + 's');
   rootStyle.setProperty('--flow-dur2', Math.round((FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) * 1.25) + 's');
+  html.dataset.text = sset.textSize;
+  rootStyle.setProperty('--font-scale', PAGE_TEXT[sset.textSize] || PAGE_TEXT.medium);
   rootStyle.setProperty('--font-body', FONT_FAMILIES[sset.font] || FONT_FAMILIES.system);
   applyCodeStyle(dark);
   applyButtons();

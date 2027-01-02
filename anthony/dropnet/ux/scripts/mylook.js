@@ -229,7 +229,8 @@ function onWallSlider(save) {
 }
 
 function applyWallSoft() {
-  const { style } = document.documentElement;
+  const { style, dataset } = document.documentElement;
+  dataset.soft = state.settings.wallBlur || state.settings.wallDim ? 'on' : 'off';
   style.setProperty('--wall-blur', state.settings.wallBlur * 0.3 + 'px');
   style.setProperty('--wall-dim', `rgba(0, 0, 0, ${(state.settings.wallDim * 0.0075).toFixed(3)})`);
 }
@@ -245,6 +246,47 @@ function renderMyLook() {
   $('wall-soft').hidden = !wallpaperEnabled();
   $('wall-blur').value = s.wallBlur;
   $('wall-dim').value = s.wallDim;
+}
+
+// A finger that scrolls over a slider must not move it. Only a tap or a move to the side does.
+function installSteadySliders() {
+  const held = { el: null, was: '', x: 0, y: 0, way: '' };
+  const screen = $('screen-settings');
+  const say = (what) => held.el.dispatchEvent(new Event(what, { bubbles: true }));
+  screen.addEventListener('touchstart', (e) => {
+    const el = e.target.closest('input[type="range"]');
+    const at = e.touches[0];
+    Object.assign(held, { el, was: el ? el.value : '', x: at.clientX, y: at.clientY, way: '' });
+  }, { capture: true, passive: true });
+  screen.addEventListener('touchmove', (e) => {
+    if (!held.el || held.way) return;
+    const dx = Math.abs(e.touches[0].clientX - held.x);
+    const dy = Math.abs(e.touches[0].clientY - held.y);
+    if (Math.max(dx, dy) > 8) held.way = dx > dy ? 'side' : 'page';
+  }, { capture: true, passive: true });
+  for (const what of ['input', 'change']) {
+    screen.addEventListener(what, (e) => {
+      if (!held.el || e.target !== held.el || held.way === 'side' || held.way === 'tap') return;
+      held.el.value = held.was;
+      e.stopImmediatePropagation();
+    }, true);
+  }
+  const end = (e) => {
+    const { el } = held;
+    if (!el) return;
+    if (!held.way && e.type === 'touchend') {
+      held.way = 'tap';
+      const box = el.getBoundingClientRect();
+      const share = Math.min(1, Math.max(0, (held.x - box.left) / box.width));
+      el.value = Number(el.min) + (Number(el.max) - Number(el.min)) * (getComputedStyle(el).direction === 'rtl' ? 1 - share : share);
+      say('input');
+      say('change');
+      held.was = el.value;
+      held.way = '';
+    }
+    setTimeout(() => { if (held.el === el) { if (held.way !== 'side') el.value = held.was; held.el = null; } }, 60); // the browser's own events come after this one
+  };
+  for (const what of ['touchend', 'touchcancel']) screen.addEventListener(what, end, { capture: true, passive: true });
 }
 
 /* HOW FAST THINGS MOVE */
@@ -272,6 +314,7 @@ function installPace() {
 
 function installMyLook() {
   installPace();
+  installSteadySliders();
   let dark = isDarkNow(state.settings);
   const look = () => {
     const now = isDarkNow(state.settings);

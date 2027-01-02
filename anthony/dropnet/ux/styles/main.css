@@ -4484,7 +4484,7 @@ html.has-tool, html:has(#preview-overlay.is-photo:not([hidden])) { overflow: hid
 #theme-seg button { min-width: 0; padding-inline: 0.3em; }
 .wall-soft { margin-top: 1em; }
 .wall-soft input { accent-color: var(--primary); display: block; margin: 0.5em 0 0.8em; width: 100%; }
-html[data-wallpaper="on"] body::before { background-image: linear-gradient(var(--wall-dim, transparent), var(--wall-dim, transparent)), var(--wallpaper-image) !important; filter: blur(var(--wall-blur, 0px)) !important; inset: calc(var(--wall-blur, 0px) * -2) !important; }
+html[data-wallpaper="on"][data-soft="on"] body::before { background-image: linear-gradient(var(--wall-dim, transparent), var(--wall-dim, transparent)), var(--wallpaper-image) !important; filter: blur(var(--wall-blur, 0px)) !important; inset: calc(var(--wall-blur, 0px) * -2) !important; }
 
 /* EASY TO READ: nothing see-through, and a clear line around everything */
 html[data-easy="on"] body { --on-wall: var(--surface); --on-surface-variant: inherit; }
@@ -4526,3 +4526,12 @@ html[data-hand="left"]:not([dir="rtl"]) .app-bar-action { order: -1; }
 html[data-hand="left"]:not([dir="rtl"]) #btn-close { order: -2; }
 #setting-info-body .segmented { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; border: none; box-shadow: none; padding: 0; }
 #setting-info-body .segmented:is(::before, ::after) { content: none; }
+html[data-wallpaper="on"] body::before { will-change: auto; }
+#screen-settings input[type="range"] { touch-action: pan-y; }
+@media (max-width: 480px) {
+  html[data-text="large"] .tiles { gap: 0.4em; grid-template-columns: repeat(auto-fit, minmax(4.3em, 1fr)); }
+  html[data-text="large"] .file-row { gap: 0.5em; padding-inline: 0.6em; }
+  html[data-text="large"] .file-row .file-more { padding-inline: 0.65em; }
+  html[data-text="large"] .file-row .file-icon.has-thumb { height: 2.9em; width: 2.9em; }
+  html[data-text="large"] .file-row .file-x { padding-inline: 0.2em; }
+}

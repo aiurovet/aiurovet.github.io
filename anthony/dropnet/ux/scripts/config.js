@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '4.7';
+const VERSION = '4.8';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -87,6 +87,7 @@ const SHAPES = {
 
 const FONT_SIZES = { small: '14px', medium: '16px', large: '18.5px' };
 
+const PAGE_TEXT = { small: '14.5px', medium: '16px', large: '17.6px' };
 const FONT_FAMILIES = {
   system: '"Segoe UI", system-ui, -apple-system, sans-serif',
   rounded: '"Varela Round", system-ui, sans-serif',

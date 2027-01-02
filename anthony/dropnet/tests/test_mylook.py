@@ -123,6 +123,54 @@ def main():
         h.evaluate("Main.onClickWallpaper('none')")
         ok('and gone without one', h.is_hidden('#wall-soft'))
 
+        # A finger that only scrolls
+        c = lab.context(is_mobile=True, has_touch=True)
+        p = lab.page('Phone', c)
+        p.evaluate("Main.onClickSettings(); openSettingsPage('look'); Main.onClickWallpaper('sunset')")
+        touch = c.new_cdp_session(p)
+
+        def swipe(el, dx, dy):
+            p.evaluate("(x) => $(x).scrollIntoView({ block: 'center' })", el)
+            p.wait_for_timeout(250)
+            b = p.locator('#' + el).bounding_box()
+            x, y = b['x'] + b['width'] * 0.5, b['y'] + b['height'] / 2
+            touch.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+            for i in range(1, 13 if dx or dy else 1):
+                touch.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x + dx * i / 12, 'y': y + dy * i / 12}]})
+                p.wait_for_timeout(16)
+            touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            p.wait_for_timeout(300)
+            return p.evaluate("(x) => Number($(x).value)", el)
+        got = [swipe(el, 3, dy) for el in ('wall-dim', 'wall-blur') for dy in (-180, -60, 30, 160)]
+        ok(f'Scrolling over a slider leaves it alone {got}', got == [0] * 8 and p.evaluate('state.settings.wallDim + state.settings.wallBlur') == 0)
+        side = swipe('wall-dim', 60, 4)
+        ok(f'To the side it moves ({side})', side > 50 and p.evaluate('state.settings.wallDim') == side)
+        ok('and a tap works too', abs(swipe('wall-dim', 0, 0) - 50) <= 2 and abs(p.evaluate('state.settings.wallDim') - 50) <= 2)
+
+        # Settings that once did nothing
+        sizes = []
+        for x in ('small', 'medium', 'large'):
+            h.evaluate("(x) => Main.onClickSetting('textSize', x)", x)
+            sizes.append(h.evaluate("parseFloat(getComputedStyle(document.querySelector('.settings-title')).fontSize)"))
+        ok(f'Text size {sizes}', sizes[0] < sizes[1] < sizes[2])
+        for w in (320, 390, 1280):
+            h.set_viewport_size({'width': w, 'height': 760})
+            bad = []
+            for s in ('home', 'drop', 'pick', 'learn', 'settings'):
+                h.evaluate("(s) => { s === 'settings' ? Main.onClickSettings() : showScreen(s); }", s)
+                for tab in (('menu', 'look', 'sharing', 'sounds', 'buttons') if s == 'settings' else ('',)):
+                    if tab:
+                        h.evaluate('(x) => openSettingsPage(x)', tab)
+                    h.wait_for_timeout(150)
+                    if not h.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.segmented button')].every((x) => x.scrollWidth <= x.clientWidth + 1)"):
+                        bad.append(s + tab)
+            ok(f'{w}: large letters fit {bad}', not bad)
+        h.evaluate("Main.onClickSetting('textSize', 'medium'); openSettingsPage('look')")
+        h.evaluate('Main.onChangeMotion(false)')
+        off = h.evaluate('document.documentElement.dataset.motion')
+        h.evaluate('Main.onChangeMotion(true)')
+        ok('Bounce turns off and on right away', off == 'reduced' and h.evaluate('document.documentElement.dataset.motion') == 'full')
+
         # Speed
         rate = lambda: h.evaluate("document.body.animate([{ opacity: 1 }, { opacity: 1 }], 300).playbackRate")
         plain = rate()

@@ -1,6 +1,14 @@
 {
- "version": "4.7",
+ "version": "4.8",
  "news": [
+  [
+   "4.8",
+   [
+    "Text size in the settings works again",
+    "Scrolling over a slider in the settings no longer moves it, so the wallpaper does not get darker by accident",
+    "Bounce effects turn on and off right away"
+   ]
+  ],
   [
    "4.7",
    [
@@ -35,13 +43,6 @@
     "Join several PDFs and photos into one PDF, or add pages to a PDF that you have open",
     "Open TIFF photos and scans, also with many pages",
     "The list of layers of a Photoshop file uses the whole window on a computer"
-   ]
-  ],
-  [
-   "4.3",
-   [
-    "Open a font file (TTF, OTF, WOFF, WOFF2 or TTC) and try your own words in it. See all its letters, copy one, and turn a web font into a plain one",
-    "Photoshop files keep their shadows, glows, outlines, gradients and color changes when you turn layers on or off"
    ]
   ]
  ]

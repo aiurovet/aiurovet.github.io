@@ -664,6 +664,7 @@ const Main = {
   onChangeMotion(on) {
     state.settings.bounce = on;
     saveSettings();
+    applySettings(true);
     renderLooks();
   },
 
