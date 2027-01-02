@@ -93,6 +93,8 @@ function buildDropList() {
     fileOptions(row, f, () => [['Name', nameBox(f)], ['Note', noteBox(f)], ['Edit', editBox(f)], ['Send to', state.live ? recipientPicker(f) : null], ['How long this file is available', lifePicker(f)], ['Category', categoryPicker(f)], ['Picked up by', state.live ? gotBox(f) : null]]);
     list.appendChild(row);
   }
+  renderPile();
+  renderFlickHint();
   refreshSheet();
   paintMarks();
   hintSoon();

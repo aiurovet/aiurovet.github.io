@@ -206,7 +206,7 @@ function acceptJoinRequest() {
   admit(conn, info.name, back ? req.token : '');
   if (trust && conn.open) offerTrust(conn, info.name);
   highlightPairedDevice(conn.peer);
-  greetDevice(shownName(conn._memberId, info.name), !back && state.devices.size === 1);
+  greetDevice(shownName(conn._memberId, info.name), !back && state.devices.size === 1, lookOf(conn._memberId, info.name));
   if (!trust) toast(t(back ? '{name} reconnected' : '{name} joined', { name: shownName(conn._memberId, info.name) }));
 }
 
@@ -247,6 +247,7 @@ function admit(conn, name, oldToken) {
   conn._token = token;
   conn._memberId = member.id;
   if (conn._pair) member.pairId = conn._pair.id;
+  if (conn._profile && conn._profile.look) member.look = conn._profile.look;
   state.conns.set(conn.peer, conn);
   state.devices.set(conn.peer, member.name);
   renderDevices();
@@ -272,7 +273,7 @@ function sayGoodbye(conn) {
   state.members.delete(conn._token);
   if (!state.live || !member || member.conn !== conn) return;
   const name = shownName(member.id, member.name);
-  showLeaving(name, deviceBox(conn.peer));
+  showLeaving(name, deviceBox(conn.peer), false, member.look || guessWho(member.name));
   toast(t('{name} left', { name }));
 }
 
@@ -286,7 +287,7 @@ function onDeviceLost(conn, file) {
     if (!state.live || member.conn !== conn || state.members.get(conn._token) !== member) return;
     member.away = true;
     const text = t('{name} has disconnected', { name: shownName(member.id, member.name) });
-    showLeaving(shownName(member.id, member.name), deviceBox(conn.peer));
+    showLeaving(shownName(member.id, member.name), deviceBox(conn.peer), false, member.look || guessWho(member.name));
     toast(member.file ? t('{name} has disconnected. The transfer carries on when it is back.', { name: shownName(member.id, member.name) }) : text);
     notifyHidden('transfers', text, member.file ? `${member.file} \u00b7 ${t('Paused')}` : t('Disconnected'), 'device-' + conn._token.slice(0, 12), 'drop');
     if (!supports(conn, '0.2.61')) state.members.delete(conn._token); // older versions cannot come back by themselves
@@ -473,6 +474,7 @@ function renderDevices() {
     pills[i].after(note);
   });
   el.querySelectorAll('.live-device-card').forEach((card, i) => {
+    addRing(card, state.conns.get(entries[i][0]), entries[i][1]);
     const btn = card.querySelector('.live-device-cancel');
     if (btn) btn.onclick = () => { btn.disabled = true; Main.onCancelSend(entries[i][0]); };
     const conn = state.conns.get(entries[i][0]);
@@ -524,6 +526,7 @@ function paintSendProgress(peerId) {
   text.textContent = `${st.name} \u00b7 ${formatSize(received)} / ${formatSize(total)} \u00b7 ${eta ? `${formatSpeed(speed)} \u00b7 ${formatEta(eta)}` : t('sending\u2026')}`;
   card.querySelector('.live-device-progress').classList.toggle('is-indeterminate', pct < 2);
   card.querySelector('.live-device-progress .progress-fill').style.width = Math.max(pct, 2) + '%';
+  paintRing(card, state.conns.get(peerId));
   return true;
 }
 

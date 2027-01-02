@@ -67,6 +67,9 @@ function init() {
   applySettings();
   installBold();
   installAbout();
+  installPeople();
+  installLooks();
+  installTry();
   installMyLook();
   installButtons();
   installGlassSheen();

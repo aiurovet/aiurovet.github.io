@@ -355,7 +355,9 @@ const Main = {
       toast(added === 1 ? t('Added 1 file') : t('Added {n} files', { n: added }));
       if (!isGuest()) state.filter = 'all';
       markShare(entries);
+      if (!isGuest() && added >= pile.from) { pile.on = true; $('drop-pile').dataset.key = ''; }
       onSharesChanged();
+      if (!isGuest() && added >= pile.from) renderPile(true);
       makeThumbs(entries);
       noteTaken(entries);
       deliverShare();

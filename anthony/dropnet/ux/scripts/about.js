@@ -76,12 +76,14 @@ function renderAbout() {
     <div class="card settings-card ab-side"><div class="settings-title">${e('Side by side')}</div><table><thead><tr><td></td>${[['DropNet', 'upload'], ['Quick Share', 'link'], ['AirDrop', 'radar']].map(([name, pic]) => `<th scope="col"><i>${aboutIcon(pic)}</i>${name}</th>`).join('')}</tr></thead><tbody>${ABOUT_TABLE.map(([name, ...has]) => `<tr><th scope="row">${e(name)}</th>${has.map((v, i) => `<td>${v === 2 ? `<em>${e('Some')}</em>` : (v ? yes : no)(['DropNet', 'Quick Share', 'AirDrop'][i])}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="settings-desc">${e('“Some” means it works with newer phones that can do both.')}</p></div>
     <h3 class="ab-title">${e('How it works')}</h3>
     <ol class="ab-steps">${ABOUT_STEPS.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${e(a)}</b><small>${e(b)}</small></span></li>`).join('')}</ol>
+    <button class="ab-try"><i>${icon('finger')}</i><span><b>${e('Try it alone')}</b><small>${e('With a pretend phone beside yours')}</small></span>${icon('chevron')}</button>
     <h3 class="ab-title">${e('Opens all of these')}</h3><p class="ab-note">${e('Tap one to see its endings and where to find it.')}</p>
     <div class="ab-belt">${row(ABOUT_TYPES.slice(0, half), 0)}${row(ABOUT_TYPES.slice(half), half)}</div>
     <div class="card settings-card"><div class="settings-title">${e('Can it open this?')}</div><label class="ab-dot"><b>.</b><input id="about-ending" placeholder="cr3" aria-label="${e('Ending of the file')}" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div id="about-answer" role="status"></div></div>
     <p class="ab-tiny">${e('AirDrop belongs to Apple and Quick Share to Google. DropNet is not connected to either of them.')}</p>`;
   for (const btn of box.querySelectorAll('.ab-belt button')) btn.onclick = () => openTypeCard(Number(btn.dataset.type));
   const [joins, leaves] = box.querySelectorAll('.ab-duo button');
+  box.querySelector('.ab-try').onclick = openTry;
   joins.onclick = () => showArrivalOr('Nia');
   leaves.onclick = () => showLeaving('Nia', null, true);
   $('about-ending').oninput = answerEnding;
@@ -212,15 +214,7 @@ function answerEnding() {
 const tiny = { before: null, held: null };
 
 function renderTiny() {
-  const box = $('tiny-screens');
-  if (!box.children.length) {
-    const page = (inner, at) => `<div class="ti-page ti-${at}"><u></u>${inner}<div class="ti-dock">${'<i></i>'.repeat(3)}</div></div>`;
-    const line = (n) => `<div class="ti-row"><i class="ti-pic${n}"></i><s></s></div>`;
-    box.innerHTML = page('<div class="ti-a"><i></i><b></b></div><div class="ti-b"><i></i><b></b></div>', 1) + page(`<div class="ti-add"><i></i><s></s></div>${line(1)}${line(2)}${line(3)}`, 2) + page('<p>Aa</p><p>Abc</p><p class="me">Aa</p><p class="me">Abc</p>', 3);
-  }
-  const words = box.querySelectorAll('.ti-a b, .ti-b b');
-  words[0].textContent = t('Drop');
-  words[1].textContent = t('Pick up');
+  renderMini();
   if (tiny.held) return;
   const same = !tiny.before || (JSON.stringify(tiny.before.set) === JSON.stringify(lookNow().set) && tiny.before.pic === lookNow().pic && tiny.before.text === state.settings.textSize);
   $('btn-tiny').disabled = same;
@@ -261,12 +255,9 @@ function followTiny() {
 
 function installAbout() {
   const btn = $('btn-tiny');
-  // The button, or the little screens, which stay in sight
-  for (const el of [btn, $('tiny-screens')]) {
-    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); holdTiny(true); });
-    el.addEventListener('contextmenu', (e) => e.preventDefault());
-    for (const what of ['pointerup', 'pointercancel']) el.addEventListener(what, () => holdTiny(false));
-  }
+  btn.addEventListener('pointerdown', (e) => { btn.setPointerCapture(e.pointerId); holdTiny(true); });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  for (const what of ['pointerup', 'pointercancel']) btn.addEventListener(what, () => holdTiny(false));
   for (const what of ['blur', 'keyup']) btn.addEventListener(what, () => holdTiny(false));
   btn.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); holdTiny(true); } });
   window.addEventListener('scroll', () => { $('tiny').classList.toggle('is-small', window.scrollY > 150); }, { passive: true });

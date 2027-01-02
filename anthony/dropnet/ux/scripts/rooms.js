@@ -57,12 +57,13 @@ const ROOMS_EVERY_MS = 4000;
 const openRooms = new Map();                // pair id -> { code, at }
 
 function askRooms() {
-  if (currentScreen() !== 'pick' || document.hidden) return;
+  if (!['pick', 'home'].includes(currentScreen()) || document.hidden) return;
   for (const [id, room] of openRooms) if (Date.now() - room.at > ROOMS_EVERY_MS * 3 || !linksOf(id).length) openRooms.delete(id);
   for (const link of nearby.links.values()) {
     if (link.conn.open && link.version && compareVersions(link.version, ROOMS_SINCE) >= 0) link.conn.send({ t: 'rooms?' });
   }
   renderRooms();
+  renderHomeRoom();
 }
 
 // Told only to a device that may come in without asking, and not when the room is meant for someone else.
@@ -75,6 +76,7 @@ function onRoomsAsked(link) {
 function onRoomTold(link, code) {
   if (/^[A-Z0-9]{5}$/.test(code)) openRooms.set(link.pair.id, { code, at: Date.now() }); else openRooms.delete(link.pair.id);
   if (currentScreen() === 'pick') renderRooms();
+  if (currentScreen() === 'home') renderHomeRoom();
 }
 
 function renderRooms() {

@@ -5,7 +5,7 @@
 
 /* DropNet service worker - offline app shell and notifications. */
 
-const VERSION = '4.9';
+const VERSION = '5.0';
 const CACHE_NAME = 'dropnet-shell-' + VERSION;
 const SHARE_CACHE = 'dropnet-share';
 const LAUNCH_CACHE = 'dropnet-menu'; // see ux/scripts/launch.js
@@ -95,6 +95,10 @@ const SHELL = [
   'ux/scripts/mylook.js?v=' + VERSION,
   'ux/scripts/bold.js?v=' + VERSION,
   'ux/scripts/about.js?v=' + VERSION,
+  'ux/scripts/people.js?v=' + VERSION,
+  'ux/scripts/heap.js?v=' + VERSION,
+  'ux/scripts/mini.js?v=' + VERSION,
+  'ux/scripts/try.js?v=' + VERSION,
   'ux/scripts/theme.js?v=' + VERSION,
   'ux/scripts/settings.js?v=' + VERSION,
   'ux/scripts/utils.js?v=' + VERSION,

@@ -352,11 +352,12 @@ function onlineTrusted() {
   return sortedPairs().filter((p) => p.admit && linksOf(p.id).length);
 }
 
-async function sendToTrusted(pairId, quiet) {
+async function sendToTrusted(pairId, quiet, flicked) {
   if (!state.files.length && !state.texts.length) { toast(t('Add some files first')); return; }
   if (!state.live) await Main.onClickGoLive();
   const link = bestLink(pairId);
   if (!state.live || !link) return;
+  if (!flicked && flickedTo.delete(pairId)) broadcastManifest(); // now they get everything
   const name = linkName(link);
   forgetInvite(pairId);
   // A sleeping phone looks connected for a few seconds, so say when nothing comes back.
@@ -377,6 +378,7 @@ function pairInRoom(pairId) {
 
 function renderNearby() {
   renderTrusted();
+  renderFlickHint();
   const box = $('nearby');
   box.hidden = !!state.share || !nearbyWanted() || !trustedPairs().some((p) => p.admit);
   if (box.hidden) return;

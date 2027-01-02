@@ -46,6 +46,7 @@ function refreshDock() {
   if (!any) return;
   if (was !== kind) $('dock').classList.remove('is-small');
   setWord('nav-home', t(sessionScreen() ? 'Room' : 'Home'));
+  $('nav-home').classList.toggle('is-live', !!sessionScreen());
   for (const [name, id] of Object.entries(NAV_TABS)) {
     if (name === screen) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   }

@@ -133,8 +133,8 @@ function manifestFor(conn) {
 
 function peopleFor(conn) {
   const id = idOf(conn);
-  const list = [{ id: HOST_ID, name: state.hostName }];
-  for (const member of state.members.values()) list.push({ id: member.id, name: member.name });
+  const list = [{ id: HOST_ID, name: state.hostName, look: myLook() }];
+  for (const member of state.members.values()) list.push({ id: member.id, name: member.name, ...(member.look ? { look: member.look } : {}) });
   return list.filter((p) => p.id !== id);
 }
 

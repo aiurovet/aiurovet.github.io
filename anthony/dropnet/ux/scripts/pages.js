@@ -92,6 +92,7 @@ function showSettingsPage(searching) {
   $('settings-search-wrap').hidden = !searching && !list && !wide;
   $('btn-settings-up').hidden = wide && !SETTINGS_UP[id];
   $('settings-page-head').hidden = searching || list;
+  dressPageHead(page);
   $('settings-page-title').textContent = t(id === 'shortcuts' ? 'Keyboard shortcuts' : page ? page.name : 'Settings');
   $('settings-back-text').textContent = t(SETTINGS_UP[id] ? settingsPage(SETTINGS_UP[id]).name : 'Settings');
   for (const group of SETTINGS_PAGES.flat()) if (group.card) $(group.card).classList.toggle('is-page', !searching && group.id === id);

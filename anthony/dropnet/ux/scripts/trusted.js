@@ -34,10 +34,10 @@ function changePair(id, change) {
 }
 
 // What a trusted device says about itself now.
-function rememberProfile(pair, { name, device, plat }) {
+function rememberProfile(pair, { name, device, plat, look }) {
   const known = trustedPairs().find((p) => p.id === pair.id);
-  if (!known || (known.name === name && known.device === device && (known.plat || '') === plat)) return;
-  changePair(pair.id, { name, device, plat });
+  if (!known || (known.name === name && known.device === device && (known.plat || '') === plat && (!look || JSON.stringify(known.look) === JSON.stringify(look)))) return;
+  changePair(pair.id, { name, device, plat, ...(look ? { look } : {}) });
 }
 
 // 0.2.81 to 0.2.90 had people with devices, chats and invitations. Their trusted devices stay, and
@@ -89,6 +89,7 @@ function pairPicture(pair) {
 }
 
 function renderTrusted() {
+  if (currentScreen() === 'home') renderHomePeople();
   if (currentScreen() === 'settings') {
     const list = $('trusted-list');
     const at = list.contains(document.activeElement) ? document.activeElement.dataset.key : '';
@@ -220,13 +221,14 @@ async function deliverShare() {
 
 function endShare() {
   state.share = null;
+  flickedTo.clear();
   state.codeShown = false;
   showShareBar();
 }
 
 // Files for one of them are shown to nobody else, also when others are in the room.
 function meantFor(item, id) {
-  if (!item.toPairs) return true;
+  if (!item.toPairs) return !!item.to || !onlyFlicked(id);
   const member = [...state.members.values()].find((x) => x.id === id);
   return !!member && item.toPairs.includes(member.pairId);
 }

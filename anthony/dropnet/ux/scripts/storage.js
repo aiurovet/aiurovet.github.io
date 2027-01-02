@@ -255,6 +255,7 @@ async function finishRxFile(act) {
   notifyHidden('transfers', 'DropNet', t('{name} has arrived', { name: act.name }), 'file-' + act.uid, 'browse');
   if (source.once && rx.conn && rx.conn.open) rx.conn.send({ t: 'got', uid: act.uid });
   if (source.uid) thumbAfterPickup(source, blob);
+  noteLanded(source);
   if (settleZip(act.uid)) {
     // goes into the ZIP instead
   } else if (state.settings.autoDownload || act.manual) {

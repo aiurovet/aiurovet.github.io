@@ -286,6 +286,7 @@ function paintThumb(uid) {
     const f = list.find((x) => x.uid === id);
     if (f && (f.uid === uid || (f.own && f.ref === uid))) fillIcon(row, f);
   }
+  if (isPiled()) renderPile();
   refreshAlbum();
 }
 

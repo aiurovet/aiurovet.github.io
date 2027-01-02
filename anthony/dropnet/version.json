@@ -1,6 +1,19 @@
 {
- "version": "4.9",
+ "version": "5.0",
  "news": [
+  [
+   "5.0",
+   [
+    "Hold a file and flick it to someone. Only that person gets it",
+    "Your shape and color go with you. Others see them on your device, in the chat and when you join",
+    "Try it alone: a pretend phone shows how DropNet works. It is in the settings, under About",
+    "A better preview in Appearance: four small pages of DropNet. Tap one to make it big",
+    "Big colored headers in the settings and in rooms, thicker sliders, and a new look for Learn",
+    "Your trusted devices are on the first page, and a card shows when one of them has a room open",
+    "Many files sit in a pile. Tap it to spread them out",
+    "Rings around devices fill while your files arrive, and each file joins a row as it lands"
+   ]
+  ],
   [
    "4.9",
    [
@@ -36,16 +49,6 @@
     "Choose how loud the sounds are and how strong the vibration is",
     "Choose how small photos become before you send them",
     "Add the date or the sender to the names of files you save"
-   ]
-  ],
-  [
-   "4.5",
-   [
-    "Save up to six looks with their colors, wallpaper, glass and letters, and switch with one tap",
-    "Surprise me mixes a new look. Your old one comes back with one tap",
-    "Dark at night, at the times you choose, and a true black theme",
-    "Easy to read: stronger colors, clear borders and nothing see-through",
-    "Blur or darken your wallpaper, and choose how fast things move"
    ]
   ]
  ]

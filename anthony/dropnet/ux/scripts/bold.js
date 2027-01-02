@@ -77,6 +77,7 @@ function applyBold(bold) {
   dataset.photoShapes = s.photoShapes ? 'on' : 'off';
   style.setProperty('--my-shape', `var(--round-${s.shape}, circle(48%))`);
   followTitle();
+  lookChanged();
 }
 
 function renderBold() {
@@ -97,6 +98,8 @@ function renderBold() {
     btn.setAttribute('aria-label', t(MY_SHAPES[btn.dataset.shape]));
   }
   $('style-seg').children[0].textContent = I18N.current === 'en' ? 'Bold' : t('Bold style'); // in Word "Bold" is another word
+  renderMe();
+  requestAnimationFrame(fillRanges);
   $('bold-more').hidden = s.style === 'glass';
   $('bold-easy').hidden = !(s.easyRead && s.style !== 'glass');
   $('set-photoshapes').checked = s.photoShapes;

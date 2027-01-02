@@ -72,7 +72,7 @@ def main():
         box = h.locator('#tiny-screens').bounding_box()
         h.mouse.move(box['x'] + 40, box['y'] + 60)
         h.mouse.down()
-        h.wait_for_timeout(200)
+        h.wait_for_timeout(450) # a tap turns the page
         ok('held: as it was', h.evaluate("[state.settings.shape, state.settings.wallpaper, JSON.parse(localStorage.getItem(SETTINGS_KEY)).wallpaper]") == ['cookie', 'none', 'ocean'])
         h.mouse.up()
         h.wait_for_timeout(100)

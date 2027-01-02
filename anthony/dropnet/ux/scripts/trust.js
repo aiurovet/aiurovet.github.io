@@ -88,7 +88,7 @@ function challengeDevice(conn, otherwise) {
     if (pair && pair.admit) {
       admit(conn, joinInfoFromConn(conn).name);
       highlightPairedDevice(conn.peer);
-      greetDevice(pairName(pair), state.devices.size === 1);
+      greetDevice(pairName(pair), state.devices.size === 1, lookOf(conn._memberId, pairName(pair)));
       const text = t('{name} joined', { name: pairName(pair) });
       toast(text);
       notifyHidden('transfers', text, t('Trusted device'), 'device-' + conn._token.slice(0, 12), 'drop');

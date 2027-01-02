@@ -108,12 +108,14 @@ let arriveTimer = 0;
 
 const firstLetter = (name) => ([...String(name || '').trim()][0] || '?').toUpperCase();
 
-function showArrival(name, text) {
+function showArrival(name, text, look, mine) {
   const box = $('arrive');
   const [me, them] = [box.querySelector('.ar-me'), box.querySelector('.ar-them')];
   clearTimeout(arriveTimer);
   for (const x of box.getAnimations({ subtree: true })) x.cancel();
   them.textContent = firstLetter(name);
+  dressWho(them, look || guessWho(name));
+  if (mine) { me.textContent = mine.letter; dressWho(me, mine.look); } else { me.innerHTML = icon('upload'); dressWho(me, myLook()); }
   $('arrive-title').textContent = text || t('{name} joined', { name });
   box.hidden = false;
   arriveTimer = setTimeout(endArrival, 2700);
@@ -163,9 +165,9 @@ function endArrival() {
 }
 
 // The first one gets the big show, the others a small one: by then there is work to do.
-function greetDevice(name, first) {
+function greetDevice(name, first, look) {
   const big = first && isBold() && motionOn() && !document.hidden;
-  if (big) showArrival(name); else spawnRipple('bottom');
+  if (big) showArrival(name, '', look); else spawnRipple('bottom');
   const { soundJoin } = state.settings;
   if (big && SOUND_SETS[soundJoin]) playSet(soundJoin, 'soundJoin', ARRIVE_MS * ARRIVE_HIT / 1000); else playEvent('soundJoin');
   if (big) setTimeout(() => haptic([18, 40, 26]), ARRIVE_MS * ARRIVE_HIT); else haptic([18, 40, 26]);
@@ -175,7 +177,8 @@ function greetDevice(name, first) {
 function greetRoom() {
   const big = isBold() && motionOn() && !document.hidden;
   if (!big) { spawnRipple('top'); playEvent('soundFiles'); haptic([14, 35, 22]); return; }
-  showArrival(shownName(HOST_ID, (state.rx.people.find((x) => x.id === HOST_ID) || {}).name || state.code), t('You are in the room'));
+  const { name = state.code } = state.rx.people.find((x) => x.id === HOST_ID) || {};
+  showArrival(shownName(HOST_ID, name), t('You are in the room'), lookOf(HOST_ID, name));
   const { soundJoin } = state.settings;
   if (SOUND_SETS[soundJoin]) playSet(soundJoin, 'soundJoin', ARRIVE_MS * ARRIVE_HIT / 1000); else playEvent('soundJoin');
   setTimeout(() => haptic([18, 40, 26]), ARRIVE_MS * ARRIVE_HIT);
@@ -183,7 +186,7 @@ function greetRoom() {
 
 /* SOMEONE LEAVES: the shape lets go and floats away like a balloon */
 
-function showLeaving(name, from, always) {
+function showLeaving(name, from, always, look) {
   playEvent('soundLeave');
   if (!(always || isBold()) || !motionOn() || document.hidden) return;
   const box = document.createElement('div');
@@ -192,6 +195,7 @@ function showLeaving(name, from, always) {
   box.innerHTML = '<b></b>';
   const el = box.firstChild;
   el.textContent = firstLetter(name);
+  dressWho(el, look || guessWho(name));
   document.body.append(box);
   const r = from && from.width && from.bottom > 0 && from.top < innerHeight ? { x: from.left + Math.min(60, from.width / 2), y: from.top + from.height / 2 } : { x: innerWidth / 2, y: innerHeight * 0.6 };
   const [x, y] = [r.x - 50, r.y - 50];

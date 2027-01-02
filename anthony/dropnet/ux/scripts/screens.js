@@ -256,14 +256,14 @@ function showScreen(name) {
   }
   if (prev && prev !== name) focusTitle();
   state.firstShow = false;
-  if (name === 'home') { refreshLastRoom(); renderPiece(); }
+  if (name === 'home') { refreshLastRoom(); renderPiece(); renderHomePeople(); }
   refreshDock();
   window.scrollTo(0, 0);
   followTitle();
   followAbout();
   followTiny();
   if (name === 'chat') sizeChat();
-  if (name === 'pick') askRooms();
+  if (name === 'pick' || name === 'home') askRooms();
 }
 
 /* INTRO & MORPH */

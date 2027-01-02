@@ -201,6 +201,7 @@ function renderChat() {
       <div class="chat-quoted"></div><div class="chat-text"></div>
       <div class="chat-tools"></div>`;
     el.dataset.id = x.id;
+    dressMessage(el, x);
     const tools = el.querySelector('.chat-tools');
     const end = () => {
       const reacts = reactRow(x);

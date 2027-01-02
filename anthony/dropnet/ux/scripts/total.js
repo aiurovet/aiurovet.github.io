@@ -99,6 +99,7 @@ function noteTotal(conn, msg) {
   conn._total = ok ? { done: msg.done, all: msg.all, got: msg.got, size: msg.size, eta: msg.eta } : null;
   const card = [...document.querySelectorAll('.live-device-card')].find((c) => c.dataset.peer === conn.peer);
   const el = card && card.querySelector('.total');
+  paintRing(card, conn);
   if (ok && el) paintTotal(el, conn._total);
   else if (ok || had) renderDevices();
 }
