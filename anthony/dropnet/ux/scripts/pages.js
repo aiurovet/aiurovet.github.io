@@ -10,7 +10,7 @@
 // `card`: a part of the General section that has a page of its own.
 const SETTINGS_PAGES = [
   [{ id: 'general', name: 'General', icon: 'sliders' }, { id: 'trusted', name: 'Trusted devices', icon: 'lock' }],
-  [{ id: 'sharing', name: 'Sharing', icon: 'upload', card: 'sharing-card' }, { id: 'notify', name: 'Notifications', icon: 'bell', card: 'notify-card' }, { id: 'sounds', name: 'Sounds', icon: 'audio', card: 'sounds-card' }],
+  [{ id: 'sharing', name: 'Sharing', icon: 'upload', card: 'sharing-card' }, { id: 'buttons', name: 'Buttons and taps', icon: 'finger', card: 'buttons-card' }, { id: 'notify', name: 'Notifications', icon: 'bell', card: 'notify-card' }, { id: 'sounds', name: 'Sounds', icon: 'audio', card: 'sounds-card' }],
   [{ id: 'look', name: 'Appearance', icon: 'palette' }, { id: 'player', name: 'Player', icon: 'video', card: 'player-card' }],
   [{ id: 'history', name: 'History', icon: 'speed' }, { id: 'backup', name: 'Backup and help', icon: 'archive', card: 'backup-card' }, { id: 'about', name: 'About', icon: 'spark' }],
 ];
@@ -30,7 +30,7 @@ function pageSummary(page) {
   const box = page.card ? $(page.card) : $('settings-' + page.id);
   const names = [...box.querySelectorAll('.settings-title')]
     .filter((x) => (page.id === 'general' ? !x.closest('.settings-group') : true))
-    .map((x) => x.textContent.trim()).filter((x) => x && x !== t(page.name));
+    .map((x) => (x.querySelector('label') || x).textContent.trim()).filter((x) => x && x !== t(page.name));
   const about = box.querySelector('.settings-desc');
   return [...new Set(names)].slice(0, 4).join(', ') || (about ? about.textContent.trim() : '');
 }
@@ -38,7 +38,7 @@ function pageSummary(page) {
 function renderSettingsMenu() {
   const menu = $('settings-menu');
   const at = menu.contains(document.activeElement) ? document.activeElement.dataset.page : '';
-  menu.replaceChildren(...SETTINGS_PAGES.map((group) => {
+  menu.replaceChildren(favouriteCard(), ...SETTINGS_PAGES.map((group) => {
     const card = document.createElement('div');
     card.className = 'card menu-card';
     for (const page of group) {
@@ -92,6 +92,7 @@ function showSettingsPage(searching) {
   $('settings-page-title').textContent = t(id === 'shortcuts' ? 'Keyboard shortcuts' : page ? page.name : 'Settings');
   $('settings-back-text').textContent = t(SETTINGS_UP[id] ? settingsPage(SETTINGS_UP[id]).name : 'Settings');
   for (const group of SETTINGS_PAGES.flat()) if (group.card) $(group.card).classList.toggle('is-page', !searching && group.id === id);
+  renderPageReset(!searching && page ? page.id : '');
   if (list || wide) renderSettingsMenu();
   if (searching || list) { if (list) for (const x of document.querySelectorAll('#settings-pages > div')) x.hidden = true; return; }
   for (const card of $('settings-general').querySelectorAll('.settings-card')) card.hidden = page && page.card ? card.id !== page.card : card.classList.contains('settings-group');

@@ -183,4 +183,5 @@ function applySettings(onlyLook) {
   rootStyle.setProperty('--flow-dur2', Math.round((FLOW_SPEEDS[sset.flowSpeed] || FLOW_SPEEDS.normal) * 1.25) + 's');
   rootStyle.setProperty('--font-body', FONT_FAMILIES[sset.font] || FONT_FAMILIES.system);
   applyCodeStyle(dark);
+  applyButtons();
 }

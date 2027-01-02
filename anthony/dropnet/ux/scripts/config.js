@@ -9,7 +9,7 @@
 
 /* CONSTANTS */
 
-const VERSION = '4.6';
+const VERSION = '4.7';
 const LIB_VERSIONS = { peerjs: '1.5.4', qrcode: '1.5.0' };
 
 const CHUNK_SIZE = 256 * 1024;         // big chunks, but within common WebRTC limits
@@ -163,6 +163,7 @@ const ICON_PATHS = {
   glass: '<path d="M6 4h12l-1 16H7z"/><path d="M7 9c2-1.6 3.5 1.6 5 0s3-1.6 5 0"/><path d="M7.5 4.5c1-1 2-1 3 0"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.3H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/><circle cx="8.5" cy="14.5" r="1"/>',
   wallpaper: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 5.5-5.5L13 16l3-3 4 4"/>',
+  finger: '<path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11l5 1.1a2 2 0 0 1 1.5 2.3l-.7 3.9a3 3 0 0 1-3 2.5h-3a3 3 0 0 1-2.4-1.2L6.1 15.2a1.5 1.5 0 0 1 2.2-2z"/><path d="M6.5 7.5a4 4 0 1 1 8 0"/>',
   sliders: '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   flow: '<path d="M3 8c3-3 6-3 9 0s6 3 9 0"/><path d="M3 16c3-3 6-3 9 0s6 3 9 0"/>',
@@ -255,6 +256,12 @@ const DEFAULT_SETTINGS = {
   volume: 50, // 50 is as loud as the sounds were made
   vibration: 'light',
   photoSize: 'medium',
+  tiles: ['camera', 'paste', 'folder', 'text'], // the buttons under Add files, in their order
+  tilesOff: [],
+  tapOwn: 'preview',
+  tapGot: 'preview',
+  leftHand: false,
+  pins: [], // settings at the top of the list
   nameAdd: 'none', // what is added to the names of saved files
   font: 'system',
   textSize: 'medium',

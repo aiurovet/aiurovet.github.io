@@ -4500,3 +4500,29 @@ html[data-easy="on"] :is(.action-card-desc, .version-tag, .settings-desc, .file-
 .volume-part input { accent-color: var(--primary); box-sizing: border-box; display: block; margin: 0.8em 0 0.6em; width: 100%; }
 #nameadd-seg button { min-width: 0; padding-inline: 0.3em; }
 #name-sample { margin-top: 0.7em; overflow-wrap: anywhere; }
+
+/* YOUR BUTTONS, FAVOURITES AND LEFT-HANDED (see buttons.js) */
+.tile-off { display: none !important; }
+.tile-row { align-items: center; display: flex; gap: 0.5em; min-height: 3.4em; }
+.tile-row b { flex: 1; font-weight: 600; margin-inline-start: 0.5em; min-width: 0; }
+.tile-row button { background: var(--secondary-container); border: none; border-radius: 1em; color: var(--on-secondary-container); cursor: pointer; flex: none; font: inherit; font-weight: 700; height: 2.5em; width: 2.5em; }
+.tile-row button:disabled { cursor: default; opacity: 0.35; }
+#tapgot-seg + .settings-desc { margin-top: 0.7em; }
+#btn-page-reset { margin: 0.4em auto 1.2em; }
+#btn-page-reset:not([hidden]) { display: block; }
+#btn-pin { margin-top: 1em; max-width: 100%; white-space: normal; }
+.pin-tip { margin: 0 0 1em; text-align: center; }
+.fav-head { align-items: center; display: flex; justify-content: space-between; padding: 0.5em 0.9em 0.2em; }
+.fav-row { align-items: center; display: flex; gap: 0.7em; padding-inline-end: 0.7em; }
+.fav-go { background: none; border: none; border-radius: 1.5em; color: inherit; cursor: pointer; flex: 1; font: inherit; min-width: 0; padding: 0.6em 0.9em; text-align: start; }
+.fav-go:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.fav-go b { display: block; }
+.fav-go small { color: var(--on-surface-variant); display: block; font-size: 0.84em; }
+.is-found { animation: found 0.6s ease 3; border-radius: 1em; }
+@keyframes found { 50% { background: color-mix(in srgb, var(--primary) 24%, transparent); } }
+html[data-hand="left"]:not([dir="rtl"]) .file-row > :is(.file-btn, .file-check) { order: -1; }
+html[data-hand="left"]:not([dir="rtl"]) .file-row > .file-x { order: -2; }
+html[data-hand="left"]:not([dir="rtl"]) .app-bar-action { order: -1; }
+html[data-hand="left"]:not([dir="rtl"]) #btn-close { order: -2; }
+#setting-info-body .segmented { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; border: none; box-shadow: none; padding: 0; }
+#setting-info-body .segmented:is(::before, ::after) { content: none; }

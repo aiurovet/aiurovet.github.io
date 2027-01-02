@@ -66,6 +66,7 @@ function init() {
   loadSettings();
   applySettings();
   installMyLook();
+  installButtons();
   installGlassSheen();
   installSettingsInfoHandlers();
   document.addEventListener('keydown', onGlobalKeydown);
@@ -116,6 +117,7 @@ function init() {
   $('btn-add-folder').hidden = !('webkitdirectory' in folderInput);
   $('btn-camera').hidden = !canUseCamera();
   $('btn-paste').hidden = !canPasteButton();
+  applyButtons();
   showShrinkSwitches();
   installPhotoSwipe();
   installPlayer();

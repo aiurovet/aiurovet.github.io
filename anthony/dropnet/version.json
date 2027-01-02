@@ -1,6 +1,16 @@
 {
- "version": "4.6",
+ "version": "4.7",
  "news": [
+  [
+   "4.7",
+   [
+    "Choose the buttons under Add files and put them in your order",
+    "Choose what a tap on a file does: the preview, the editor or its options",
+    "Pin the settings you use most to the top. Hold a setting, or right-click it",
+    "Reset only one page of the settings",
+    "Left-handed: the buttons at the side move to the left"
+   ]
+  ],
   [
    "4.6",
    [
@@ -32,13 +42,6 @@
    [
     "Open a font file (TTF, OTF, WOFF, WOFF2 or TTC) and try your own words in it. See all its letters, copy one, and turn a web font into a plain one",
     "Photoshop files keep their shadows, glows, outlines, gradients and color changes when you turn layers on or off"
-   ]
-  ],
-  [
-   "4.2",
-   [
-    "Open Photoshop files (PSD and PSB): turn layers on and off, make them see-through and save the picture or a single layer",
-    "See camera photos (RAW) from nearly every camera, and the DNG photos of phones and drones. You can edit them or turn them into JPG"
    ]
   ]
  ]

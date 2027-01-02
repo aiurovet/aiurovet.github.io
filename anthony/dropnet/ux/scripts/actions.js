@@ -654,7 +654,7 @@ const Main = {
       renderSettings();
     };
     if (prop === 'theme') spreadColors(show); else show();
-    if (prop === 'sort') {
+    if (prop === 'sort' || prop.startsWith('tap')) {
       const screen = currentScreen();
       if (screen === 'drop') renderDropList();
       else if (screen === 'browse') renderRxList();

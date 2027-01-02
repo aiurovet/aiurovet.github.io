@@ -264,18 +264,18 @@ function fillIcon(row, f) {
     box.classList.add('has-thumb');
   }
   box.classList.toggle('is-film', f.category === 'videos' && !!thumb);
-  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name))) && !couldStreamFile(f) && !toolFor(f)) return;
+  if (!thumb && !(full && PLAYABLE.test(typeOf(full, f.name))) && !couldStreamFile(f) && !toolFor(f) && !(tapOf(f, row) === 'options' && isOwnRow(f, row))) return;
   const main = row.querySelector('.file-main');
   main.classList.add('can-preview');
   main.onclick = (e) => {
     if (e.target.closest('select, button') || (state.rx.selecting && row.dataset.share !== '1')) return;
-    openPreview(f, row);
+    tapFile(f, row);
   };
   box.setAttribute('role', 'button');
   box.tabIndex = 0;
   box.setAttribute('aria-label', t(toolFor(f) ? 'Open' : 'Preview') + ': ' + f.name);
-  box.onclick = (e) => { if (state.rx.selecting && row.dataset.share !== '1') return; e.stopPropagation(); openPreview(f, row); };
-  box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(f, row); } };
+  box.onclick = (e) => { if (state.rx.selecting && row.dataset.share !== '1') return; e.stopPropagation(); tapFile(f, row); };
+  box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapFile(f, row); } };
 }
 
 // A preview arrived later: update the row without rebuilding the list.

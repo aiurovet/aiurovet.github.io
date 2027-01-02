@@ -67,7 +67,8 @@ function ensureSettingsMeta() {
     const t = card.querySelector('.settings-title');
     const d = card.querySelector('.settings-desc');
     if (t && !card.dataset.settingTitle) card.dataset.settingTitle = t.textContent.trim();
-    if (d && !card.dataset.settingDesc) card.dataset.settingDesc = d.textContent.trim();
+    // What belongs to one of several rows says nothing about the whole card
+    if (d && !card.dataset.settingDesc && !(d.closest('.settings-row') && card.querySelector('.segmented'))) card.dataset.settingDesc = d.textContent.trim();
   });
 }
 
@@ -128,6 +129,7 @@ function openSettingInfo(card, opts = {}) {
     if (!opts.refresh) card.classList.add('setting-info-enter');
     body.appendChild(card);
   }
+  renderPin();
   ov.hidden = false;
   const token = (ov._infoToken || 0) + 1;
   ov._infoToken = token;
@@ -271,10 +273,11 @@ function renderSettings() {
     else if (sset.accentSource === 'wallpaper') note.textContent = t('Accent is matched to the selected site wallpaper.');
     else note.textContent = t(sset.accentSource === 'own' ? 'Using your own color.' : 'Using a manual accent color.');
   }
-  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow', 'codefont-seg': 'codeFont', 'codecolor-seg': 'codeColor', 'speed-seg': 'speed', 'vibration-seg': 'vibration', 'photosize-seg': 'photoSize', 'nameadd-seg': 'nameAdd' };
+  const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow', 'codefont-seg': 'codeFont', 'codecolor-seg': 'codeColor', 'speed-seg': 'speed', 'vibration-seg': 'vibration', 'photosize-seg': 'photoSize', 'nameadd-seg': 'nameAdd', 'tapown-seg': 'tapOwn', 'tapgot-seg': 'tapGot' };
   renderOwnColor();
   renderMyLook();
   renderChoices();
+  renderTiles();
   renderCodeStyle();
   renderSounds();
   renderPlayerLooks();
@@ -426,6 +429,7 @@ function loadSettings() {
   cleanYours(state.settings);
   cleanMyLook(state.settings);
   cleanChoices(state.settings);
+  cleanButtons(state.settings);
   if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;
   state.settings.customAccentHue = ((Number(state.settings.customAccentHue) % 360) + 360) % 360;
   if (!Number.isFinite(Number(state.settings.customAccentHue))) state.settings.customAccentHue = 120;
