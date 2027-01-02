@@ -484,7 +484,7 @@ function onToolClick(e) {
 
 // True: the key was for the tool.
 function onToolKey(e) {
-  if (!toolOpen() || !$('ask-overlay').hidden) return false;
+  if (!toolOpen() || !$('ask-overlay').hidden || !$('join-overlay').hidden) return false;
   const typing = editableTarget(e.target) && e.target.type !== 'range';
   if (e.key === 'Escape' && ($('tl-guide') || $('tl-panel'))) { endGuide(); closePanel(true); e.preventDefault(); } else if (e.key === 'Escape' && tool.on && tool.on.escape && tool.on.escape()) { syncTool(); e.preventDefault(); } else if (e.key === 'Escape') { closeTool(); e.preventDefault(); } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
     const key = e.key.toLowerCase();

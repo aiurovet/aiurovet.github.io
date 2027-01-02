@@ -830,5 +830,5 @@ const psdFile = (() => {
 
   const webColors = (doc) => (MODES[doc.mode] === 'RGB' && doc.profile ? toWeb(doc.profile) : null);
 
-  return { open, lacks, merged, smaller, pixels, together, empty, canWrite, write, webColors, kinds: MODES };
+  return { fromInk, fromLab, open, lacks, merged, smaller, pixels, together, empty, canWrite, write, webColors, kinds: MODES };
 })();

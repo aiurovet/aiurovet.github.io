@@ -3,11 +3,11 @@
   All rights reserved under MIT license (see LICENSE file)
 */
 
-/* Opens camera photos (RAW) and Photoshop files next to the page, so that the page stays quick. Started by develop.js. */
+/* Opens camera photos (RAW), TIFF pictures and Photoshop files next to the page, so that the page stays quick. Started by develop.js. */
 
 'use strict';
 
-importScripts('photo-tags.js' + self.location.search, 'raw-read.js' + self.location.search, 'psd-effects.js' + self.location.search, 'psd-read.js' + self.location.search);
+importScripts('photo-tags.js' + self.location.search, 'raw-read.js' + self.location.search, 'psd-effects.js' + self.location.search, 'psd-read.js' + self.location.search, 'tiff-read.js' + self.location.search);
 
 const bytesOf = async (file) => new Uint8Array(await file.arrayBuffer());
 const bitmapOf = (one) => createImageBitmap(new ImageData(one.data, one.w, one.h));
@@ -29,8 +29,13 @@ async function wholePsd(doc, step) {
 
 const jobs = {
   // A whole photo: { jpg } with its details, { bitmap, way, exif } that still has to become one, or only { bitmap }
-  async photo({ file, side }) {
+  async photo({ file, side, tiff, page = 0 }) {
     const b = await bytesOf(file);
+    if (tiff) {
+      let pages = null;
+      try { pages = tiffFile.open(b); } catch (err) { /* perhaps another kind with this name */ }
+      if (pages) { const one = await tiffFile.read(pages[page]); return { bitmap: await bitmapOf(side ? psdFile.smaller({ x: 0, y: 0, ...one }, stepFor(one, side * 2)) : one), many: pages.length }; }
+    }
     if (b[0] === 0x38 && b[1] === 0x42) {
       const doc = psdFile.open(b);
       const one = await wholePsd(doc, stepFor(doc, side && side * 2));
@@ -42,6 +47,8 @@ const jobs = {
     if (made) return { bitmap: await bitmapOf(made), way, exif };
     return { jpg: new Blob(whole ? [jpeg] : rawFile.withList(jpeg, exif), { type: 'image/jpeg' }) };
   },
+
+  async pages({ file }) { return { many: tiffFile.open(await bytesOf(file)).length }; },
 
   async details({ file }) { return { exif: rawFile.open(await bytesOf(file), 1).exif }; },
 

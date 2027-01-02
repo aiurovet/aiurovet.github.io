@@ -126,6 +126,7 @@ const jpgDetails = (b, [mark, at]) => mark === 0xe1 && startsWith(b, 'Exif', at 
 async function exifOf(file, name) {
   const type = typeOf(file, name);
   if (/hei[cf]|avif/.test(type)) return (await askHeic('details', file)).exif;
+  if (type === TIFF_TYPE) return new Uint8Array(await file.arrayBuffer());
   if (type === RAW_TYPE) return (await developer.ask('details', { file })).exif;
   // In a JPEG they are near the start, in the others they can be at the end.
   const b = new Uint8Array(await (type === 'image/jpeg' ? file.slice(0, 256 * 1024) : file).arrayBuffer());

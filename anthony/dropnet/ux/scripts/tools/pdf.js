@@ -3,13 +3,13 @@
   All rights reserved under MIT license (see LICENSE file)
 */
 
-// Reading and changing a PDF: sign, highlight, turn, move and delete pages. See ux/scripts/tools.js
+// Reading and changing a PDF: sign, highlight, turn, move, add and delete pages. See ux/scripts/tools.js
 // PDF.js shows the pages and pdf-lib writes the file (both in ux/scripts/vendor/pdf).
 
 'use strict';
 
 fileTools.pdf = (() => {
-  const LIBS = new URL('ux/scripts/vendor/pdf/', document.baseURI).href;
+  const LIBS = PDF_LIBS;
   const ZOOMS = [1, 1.7, 2.8];
   const INKS = [['#14213d', 'Dark blue'], ['#111111', 'Black'], ['#1d4fd8', 'Blue']];
   const MARKS = ['#ffd000', '#5fd35f', '#ff7ab8', '#4db8ff'];
@@ -18,9 +18,8 @@ fileTools.pdf = (() => {
   const PAD = [340, 200];                   // what a signature is drawn on
 
   let show = null;                          // PDF.js
-  let bytes = null;
-  let doc = null;
-  let pages = [];                           // { n, turn, art: [{ kind, width, lines }] } with lines in points of the page
+  let files = [];                           // { bytes, doc }: the file itself, then the ones whose pages were added
+  let pages = [];                           // { s, n, turn, art: [{ kind, width, lines }] } with lines in points of the page. `s` is its place in `files`.
   let at = 0;
   let mode = '';                            // '' | 'sign' | 'mark' | 'pages'
   let marker = MARKS[0];
@@ -49,11 +48,12 @@ fileTools.pdf = (() => {
     } catch (err) { throw Object.assign(err, { say: TOOL_OFFLINE }); }
   }
 
-  const writer = () => import(LIBS + 'pdf-lib.esm.min.js').catch((err) => { throw Object.assign(err, { say: TOOL_OFFLINE }); });
+  const reader = (bytes) => show.getDocument({ data: bytes.slice(), cMapUrl: LIBS + 'cmaps/', cMapPacked: true, isEvalSupported: false, verbosity: 0 }).promise;
+  const shut = () => { for (const x of files) x.doc.destroy(); files = []; };
 
   // The page and its size when it fits into w x h
   async function fitted(p, w, h, k = 1) {
-    const one = await doc.getPage(p.n + 1);
+    const one = await files[p.s].doc.getPage(p.n + 1);
     const rotation = (one.rotate + p.turn) % 360;
     const { width, height } = one.getViewport({ scale: 1, rotation });
     return [one, one.getViewport({ scale: Math.min(w / width, h / height) * k, rotation })];
@@ -61,8 +61,15 @@ fileTools.pdf = (() => {
 
   /* SHOWING */
 
-  async function paint() {
+  // The file can be closed while a page is still being drawn. Then nobody waits for it.
+  const unless = (gone, work) => work.catch((err) => { if (!gone()) throw err; });
+
+  function paint() {
     const me = ++run;
+    return unless(() => me !== run, paintPage(me));
+  }
+
+  async function paintPage(me) {
     const room = $('tl-pdf');
     if (!room || !page()) return;
     const [one, port] = await fitted(page(), room.clientWidth - 8, room.clientHeight - 8, ZOOMS[zoom]);
@@ -119,11 +126,11 @@ fileTools.pdf = (() => {
     box.innerHTML = pages.map((p, i) => `<button type="button" data-page="${i}" aria-label="${escapeHtml(t('Page'))} ${i + 1}" aria-pressed="${i === at}"><canvas width="50" height="70"></canvas><span>${i + 1}</span></button>`).join('');
     showPicked();
     const seen = new IntersectionObserver((list) => {
-      for (const x of list) if (x.isIntersecting) { seen.unobserve(x.target); fill(x.target, Number(x.target.dataset.page)); }
+      for (const x of list) if (x.isIntersecting) { seen.unobserve(x.target); unless(() => me !== strip, fill(x.target, Number(x.target.dataset.page))); }
     }, { root: box, rootMargin: '300px' });
     const fill = async (btn, i) => {
       const p = pages[i];
-      const key = `${p.n}/${p.turn}`;
+      const key = `${p.s}/${p.n}/${p.turn}`;
       if (!small.has(key)) {
         const [one, port] = await fitted(p, 130, 130);
         const c = document.createElement('canvas');
@@ -292,19 +299,49 @@ fileTools.pdf = (() => {
     toast(t('Drag it where you want it'));
   }
 
+  // More pages, after the one that is shown
+  async function add(list) {
+    const more = [];
+    try {
+      for (const { file, name } of list) {
+        const bytes = await pdfOf(file, name);
+        const doc = await reader(bytes).catch((err) => { throw Object.assign(err, { say: t('{file} cannot be opened here', { file: name }) }); });
+        more.push({ bytes, doc });
+      }
+    } catch (err) { for (const x of more) x.doc.destroy(); throw err; }
+    if (!files.length) { for (const x of more) x.doc.destroy(); return; } // closed meanwhile
+    history.push();
+    const fresh = more.flatMap(({ doc }, i) => Array.from({ length: doc.numPages }, (_, n) => ({ s: files.length + i, n, turn: 0, art: [] })));
+    files.push(...more);
+    pages.splice(at + 1, 0, ...fresh);
+    at++;
+    picked = -1;
+    paintAll();
+    syncTool();
+    toast(t(fresh.length === 1 ? 'Added 1 page' : 'Added {n} pages', { n: fresh.length }));
+  }
+
   /* SAVING */
 
   async function save() {
     const color = (hex) => rgb(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
-    const { PDFDocument, degrees, rgb, LineCapStyle } = await writer();
-    let from;
-    try { from = await PDFDocument.load(bytes); } catch (err) { throw Object.assign(err, { say: 'This PDF is protected and cannot be changed' }); }
-    // Pages in their old order stay where they are, so forms, links and bookmarks go on working.
-    const same = pages.length === from.getPageCount() && pages.every((p, i) => p.n === i);
-    const to = same ? from : await PDFDocument.create();
-    const copies = same ? from.getPages() : await to.copyPages(from, pages.map((p) => p.n));
+    const { PDFDocument, degrees, rgb, LineCapStyle } = await pdfWriter();
+    let to;
+    try { to = await PDFDocument.load(files[0].bytes); } catch (err) { throw Object.assign(err, { say: 'This PDF is protected and cannot be changed' }); }
+    // Pages in their old order stay where they are, so forms, links and bookmarks go on working. New ones go in between.
+    const old = pages.filter((p) => !p.s);
+    const same = old.length === to.getPageCount() && old.every((p, i) => p.n === i);
+    const own = same ? to.getPages() : [];
+    if (!same) to = await PDFDocument.create();
+    const copies = new Map();
+    for (let s = same ? 1 : 0; s < files.length; s++) {
+      const mine = pages.filter((p) => p.s === s);
+      if (!mine.length) continue;
+      const made = s ? await pagesFor(to, files[s].bytes, mine.map((p) => p.n)) : await to.copyPages(await PDFDocument.load(files[0].bytes), mine.map((p) => p.n));
+      mine.forEach((p, i) => copies.set(p, made[i]));
+    }
     pages.forEach((p, i) => {
-      const one = same ? copies[i] : to.addPage(copies[i]);
+      const one = copies.has(p) ? to.insertPage(i, copies.get(p)) : own[p.n];
       if (p.turn) one.setRotation(degrees((one.getRotation().angle + p.turn) % 360));
       for (const a of p.art) {
         for (const line of a.lines) {
@@ -328,7 +365,7 @@ fileTools.pdf = (() => {
     tour: [
       ['[data-act="sign"]', 'Draw your name here, then drag it to the right place.', () => { mode = ''; }],
       ['[data-act="mark"]', 'Mark words with your finger, in four colors.'],
-      ['[data-act="pages"]', 'Turn, move or delete pages in here.'],
+      ['[data-act="pages"]', 'Turn, move, add or delete pages in here.'],
       ['.tl-pager', 'Go to another page, or zoom in to read.'],
     ],
     changed(key) { if (key === 'keep') keepSignature(); paintPad(); },
@@ -336,19 +373,18 @@ fileTools.pdf = (() => {
 
     async open(blob) {
       await libs();
-      bytes = new Uint8Array(await blob.arrayBuffer());
-      if (doc) doc.destroy();
-      doc = null;
-      try {
-        doc = await show.getDocument({ data: bytes.slice(), cMapUrl: LIBS + 'cmaps/', cMapPacked: true, isEvalSupported: false, verbosity: 0 }).promise;
-      } catch (err) { throw Object.assign(err, { say: err.name === 'PasswordException' ? 'This PDF has a password' : 'This file cannot be opened here' }); }
-      pages = Array.from({ length: doc.numPages }, (_, n) => ({ n, turn: 0, art: [] }));
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      shut();
+      let doc;
+      try { doc = await reader(bytes); } catch (err) { throw Object.assign(err, { say: err.name === 'PasswordException' ? 'This PDF has a password' : 'This file cannot be opened here' }); }
+      files = [{ bytes, doc }];
+      pages = Array.from({ length: doc.numPages }, (_, n) => ({ s: 0, n, turn: 0, art: [] }));
       at = 0;
       pad = [];
       view = null;
       small.clear();
       history.clear();
-      writer().catch(() => {}); // so that saving works later without internet too
+      pdfWriter().catch(() => {}); // so that saving works later without internet too
     },
 
     html: () => `<div class="tl-view is-pdf" id="tl-pdf"><div id="tl-page" class="tl-page"><canvas width="1" height="1"></canvas><svg id="tl-over" aria-hidden="true"></svg></div><div id="tl-words" class="sr-only"></div></div>
@@ -356,7 +392,7 @@ fileTools.pdf = (() => {
       <div id="tl-strip" class="tl-strip"></div>
       <div id="tl-sign" class="tl-sign"><b>${escapeHtml(t('Sign here'))}</b><button type="button" data-act="clear">${escapeHtml(t('Clear'))}</button><i></i><svg id="tl-pad" viewBox="0 0 ${PAD.join(' ')}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(t('Draw your signature here'))}"></svg></div>
       <div class="tl-marks"><span>${escapeHtml(t('Slide over the words'))}</span><div class="tl-pens">${MARKS.map((c, i) => `<button type="button" data-mark="${c}" aria-label="${escapeHtml(t('Color'))} ${i + 1}" style="background: ${c}"></button>`).join('')}</div></div>
-      <div class="tl-page-tools">${tlWords([['turn', 'Turn'], ['left', 'Earlier'], ['right', 'Later'], ['del', 'Delete']])}</div>
+      <div class="tl-page-tools">${tlWords([['turn', 'Turn'], ['left', 'Earlier'], ['right', 'Later'], ['add', 'Add'], ['del', 'Delete']])}</div>
       <div class="tl-start">${tlWords([['sign', 'Sign'], ['mark', 'Highlight'], ['pages', 'Pages']])}</div>
       ${tlFoot('Save', tlBtn('back', 'Back', 'close'))}</div>`,
     mount,
@@ -403,6 +439,7 @@ fileTools.pdf = (() => {
         at = to;
         paintStrip();
       }
+      if (act === 'add') openJoin({ title: 'Add pages', name: 'Add {n}', go: add });
       if (act === 'del' && pages.length > 1) { history.push(); pages.splice(at, 1); at = Math.min(at, pages.length - 1); picked = -1; paintAll(); }
     },
     key(e) {
@@ -415,7 +452,7 @@ fileTools.pdf = (() => {
     canUndo: () => (mode === 'sign' ? pad.length > 0 : history.list.length > 0),
     undo() { if (mode === 'sign') pad.pop(); else history.undo(); },
     save,
-    leave() { run++; strip++; if (doc) doc.destroy(); doc = bytes = view = null; pages = []; small.clear(); history.clear(); },
+    leave() { run++; strip++; shut(); view = null; pages = []; small.clear(); history.clear(); },
     state: () => ({ pages, at, mode, picked, view }),
   };
 })();

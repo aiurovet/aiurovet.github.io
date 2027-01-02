@@ -278,6 +278,8 @@ function openFileMenu(e) {
   const add = (name, pic, act, danger) => items.push([name, pic, act, danger]);
   if (all.length > 1) {
     if (all.some(canPick)) add('Pick up selected', 'download', pickMarked);
+    const own = all.filter((x) => x.own).map((x) => shareByUid(x.uid)).filter((x) => x && canJoin(x.file, x.name));
+    if (own.length > 1 && own.length === all.length) add('Join into one PDF', 'all', () => joinShares(own));
     if (all.some((x) => x.own)) add('Remove selected', 'close', removeMarked, true);
   } else {
     const open = row.querySelector('.file-icon[role="button"]');

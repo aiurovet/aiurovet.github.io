@@ -28,6 +28,7 @@ function typeOf(file, name) {
   const called = String(name || file.name || '');
   if (RAW_ENDS.test(called)) return RAW_TYPE;
   if (PSD_ENDS.test(called)) return PSD_TYPE;
+  if (TIFF_ENDS.test(called) || file.type === 'image/x-tiff') return TIFF_TYPE;
   const type = file.type || '';
   if (type && type !== 'application/octet-stream') return type;
   const ending = called.toLowerCase().split('.').pop();
@@ -105,7 +106,7 @@ async function thumbData(file, name) {
 }
 
 async function drawThumb(file, type) {
-  if (type === RAW_TYPE || type === PSD_TYPE) return file.size <= ODD_MAX ? oddThumb(file) : null;
+  if (ODD_TYPES.includes(type)) return file.size <= ODD_MAX ? oddThumb(file, type === TIFF_TYPE) : null;
   if (/^image\/(?!svg)/.test(type) && file.size <= THUMB_SOURCE_MAX) {
     const other = /hei[cf]/.test(type);
     if (other && heic.needed) return heicThumb(file);
@@ -120,8 +121,8 @@ async function drawThumb(file, type) {
   return null;
 }
 
-async function oddThumb(file) {
-  const photo = await oddPhoto(file, THUMB_SIDE);
+async function oddThumb(file, tiff) {
+  const photo = await oddPhoto(file, THUMB_SIDE, tiff);
   try { return shrink(photo, photo.width, photo.height); } finally { if (photo.close) photo.close(); }
 }
 
@@ -397,17 +398,18 @@ function openPreview(f, row = null) {
       const full = new Image();
       const shown = el;
       full.onload = () => { if (shown.isConnected) { shown.src = src; if (streaming) say('Shown from the other device. Pick up the file to keep it.'); } };
-      // Most browsers cannot show an iPhone photo, and none a camera photo or a Photoshop file, so they get it as a JPG.
-      const odd = type === RAW_TYPE || type === PSD_TYPE;
+      // Most browsers cannot show an iPhone photo, and none a camera photo, a TIFF or a Photoshop file, so they get it as a JPG.
+      const odd = ODD_TYPES.includes(type);
       const other = async () => {
         if (!streaming) say('Opening the photo…');
         const whole = blob || await (await fetch(src)).blob();
-        const jpg = await (odd ? oddJpg(whole, true) : heicJpg(whole));
+        const jpg = await (odd ? oddJpg(whole, true, type === TIFF_TYPE) : heicJpg(whole));
         if (!shown.isConnected) return;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = URL.createObjectURL(jpg);
         shown.src = previewUrl;
-        say(streaming ? 'Shown from the other device. Pick up the file to keep it.' : '');
+        const many = odd ? developer.last.many : 1;
+        say(streaming ? 'Shown from the other device. Pick up the file to keep it.' : many > 1 ? t('Page 1 of {n}. Join it into a PDF to see all pages.', { n: many }) : '');
       };
       const broken = () => { if (shown.isConnected) failed(); };
       const heicHere = odd || /hei[cf]/.test(type);

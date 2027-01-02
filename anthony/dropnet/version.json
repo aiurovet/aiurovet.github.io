@@ -1,6 +1,14 @@
 {
- "version": "4.3",
+ "version": "4.4",
  "news": [
+  [
+   "4.4",
+   [
+    "Join several PDFs and photos into one PDF, or add pages to a PDF that you have open",
+    "Open TIFF photos and scans, also with many pages",
+    "The list of layers of a Photoshop file uses the whole window on a computer"
+   ]
+  ],
   [
    "4.3",
    [
@@ -27,12 +35,6 @@
    [
     "Open and change PowerPoint files: words, pictures, colors and the order of the slides. Play shows them on the whole screen",
     "Write a note: tap Text or link, then Write a note. It can have headings, lists with numbers and boxes to tick off"
-   ]
-  ],
-  [
-   "3.9",
-   [
-    "Photo info says the name of the nearest city, like Near Melbourne, Australia. The place of your photo is not sent to anyone for this"
    ]
   ]
  ]
