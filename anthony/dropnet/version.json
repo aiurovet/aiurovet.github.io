@@ -1,6 +1,14 @@
 {
- "version": "5.0",
+ "version": "5.1",
  "news": [
+  [
+   "5.1",
+   [
+    "Round corners in the settings again: there is no square behind the rows anymore",
+    "The preview in Appearance goes away when you scroll down",
+    "Flicking a file also works while the phone is busy"
+   ]
+  ],
   [
    "5.0",
    [
@@ -41,14 +49,6 @@
     "Pin the settings you use most to the top. Hold a setting, or right-click it",
     "Reset only one page of the settings",
     "Left-handed: the buttons at the side move to the left"
-   ]
-  ],
-  [
-   "4.6",
-   [
-    "Choose how loud the sounds are and how strong the vibration is",
-    "Choose how small photos become before you send them",
-    "Add the date or the sender to the names of files you save"
    ]
   ]
  ]

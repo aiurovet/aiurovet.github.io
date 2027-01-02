@@ -69,6 +69,8 @@ def main():
         ok('the tiny DropNet has nothing to compare yet', h.is_disabled('#btn-tiny'))
         h.click('#shape-row button >> nth=1')
         h.evaluate("Main.onClickWallpaper('ocean')")
+        h.evaluate('scrollTo(0, 0)') # it went away with the page
+        h.wait_for_timeout(200)
         box = h.locator('#tiny-screens').bounding_box()
         h.mouse.move(box['x'] + 40, box['y'] + 60)
         h.mouse.down()

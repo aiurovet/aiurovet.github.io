@@ -23,7 +23,7 @@ def flick(h, cdp, row, who):
     at = h.evaluate("(w) => { const e = [...document.querySelectorAll('.flick-to > div')].find((x) => x.textContent.includes(w)); if (!e) return null; const r = e.firstChild.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2 + 54]; }", who) if who else None
     if at:
         for i in range(1, 5):
-            touch(cdp, 'touchMove', x + (at[0] - x) * i * .09, y + (at[1] - y) * i * .09)
+            touch(cdp, 'touchMove', x + (at[0] - x) * i * .17, y + (at[1] - y) * i * .17)
             h.wait_for_timeout(12)
     touch(cdp, 'touchEnd')
     h.wait_for_timeout(1400)
@@ -126,6 +126,8 @@ def main():
         ok('the first page is the big one', b.evaluate(wide).index(max(b.evaluate(wide))) == 0 and len(b.evaluate(wide)) == 4)
         b.tap('.mi-item >> nth=2')
         b.wait_for_timeout(900)
+        ok('it goes away with the page', b.evaluate("(() => { scrollTo(0, 900); const r = $('tiny').getBoundingClientRect(); scrollTo(0, 0); return r.bottom < 0; })()"))
+        ok('no square behind the round rows', b.evaluate("[...document.querySelectorAll('.menu-card:not(.fav-card)')].every((x) => { const s = getComputedStyle(x); return s.backdropFilter === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.boxShadow === 'none'; })"))
         ok('a tapped page gets big', b.evaluate(wide).index(max(b.evaluate(wide))) == 2)
         cut = {}
         for lang in ('en', 'de', 'ru', 'ar', 'ja'):

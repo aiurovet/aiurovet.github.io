@@ -184,10 +184,11 @@ function moveFile(x, y) { // a bit above the finger, so that it can be seen
 }
 
 // Pixels in a millisecond, over the last moments
-function flickSpeed({ track }) {
+function flickSpeed({ track }, now) {
   const end = track[track.length - 1];
-  if (performance.now() - end[0] > 90) return [0, 0];
-  const from = track.find((p) => end[0] - p[0] < 90);
+  if (now - end[0] > 140) return [0, 0]; // the finger had stopped
+  const at = track.findIndex((p) => end[0] - p[0] < 90);
+  const from = track[at === track.length - 1 ? Math.max(0, at - 1) : at]; // a busy phone tells about few touches
   const ms = Math.max(8, end[0] - from[0]);
   return from === end ? [0, 0] : [(end[1] - from[1]) / ms, (end[2] - from[2]) / ms];
 }
@@ -207,19 +208,20 @@ function flickAim(up, [vx, vy]) {
   return best;
 }
 
-function carryFile(x, y) {
+// The times are those of the touches: a busy phone may tell about them later
+function carryFile(x, y, now) {
   const { up } = flick;
   moveFile(x, y);
-  up.track.push([performance.now(), x, y]);
+  up.track.push([now, x, y]);
   if (up.track.length > 30) up.track.shift();
-  const near = flickAim(up, flickSpeed(up));
+  const near = flickAim(up, flickSpeed(up, now));
   up.els.forEach((el, i) => el.classList.toggle('is-near', i === near));
 }
 
-function dropFile(cancel) {
+function dropFile(cancel, now) {
   const { up } = flick;
   if (!up) return;
-  const speed = flickSpeed(up);
+  const speed = flickSpeed(up, now);
   const n = cancel ? -1 : flickAim(up, speed);
   flick.up = null;
   const box = $('flick');
@@ -268,7 +270,7 @@ function installPeople() {
   addEventListener('pointermove', (e) => {
     const { press, up } = flick;
     if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 9) stop();
-    if (up && e.pointerId === up.id) carryFile(e.clientX, e.clientY);
+    if (up && e.pointerId === up.id) carryFile(e.clientX, e.clientY, e.timeStamp);
   });
   addEventListener('pointerup', (e) => {
     stop();
@@ -276,7 +278,7 @@ function installPeople() {
     const quiet = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; // the end of it is no tap
     addEventListener('click', quiet, { capture: true, once: true });
     setTimeout(() => removeEventListener('click', quiet, { capture: true }), 400);
-    dropFile();
+    dropFile(false, e.timeStamp);
   });
   addEventListener('pointercancel', (e) => { stop(); if (flick.up && e.isTrusted && e.pointerId === flick.up.id) dropFile(true); });
   list.addEventListener('touchmove', (e) => { if (flick.up) e.preventDefault(); }, { passive: false }); // or the page would scroll along

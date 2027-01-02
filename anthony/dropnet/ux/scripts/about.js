@@ -260,7 +260,6 @@ function installAbout() {
   for (const what of ['pointerup', 'pointercancel']) btn.addEventListener(what, () => holdTiny(false));
   for (const what of ['blur', 'keyup']) btn.addEventListener(what, () => holdTiny(false));
   btn.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); holdTiny(true); } });
-  window.addEventListener('scroll', () => { $('tiny').classList.toggle('is-small', window.scrollY > 150); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) holdTiny(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && closeTypeCard()) { e.preventDefault(); e.stopPropagation(); } }, true);
 }
