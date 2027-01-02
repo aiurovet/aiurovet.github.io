@@ -1494,5 +1494,7 @@ I18N_DICT["tr"] = {
  "Cabin photo": "Kulübe fotoğrafı",
  "Trip plan": "Gezi planı",
  "Campfire song": "Kamp ateşi şarkısı",
- "Thanks": "Teşekkürler"
+ "Thanks": "Teşekkürler",
+ "This picture has no color to match": "Bu resimde eşleştirilecek renk yok",
+ "This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.": "Bu tarayıcı cihazının rengini gizli tutuyor. Android’de Chrome bunu hep yapar. Bilgisayarda yüklü uygulamada çalışabilir."
 };

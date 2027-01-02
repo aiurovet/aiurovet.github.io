@@ -1494,5 +1494,7 @@ I18N_DICT["ko"] = {
  "Cabin photo": "오두막 사진",
  "Trip plan": "여행 계획",
  "Campfire song": "캠프파이어 노래",
- "Thanks": "고마워요"
+ "Thanks": "고마워요",
+ "This picture has no color to match": "이 사진에는 맞출 색이 없어요",
+ "This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.": "이 브라우저는 기기 색상을 알려 주지 않아요. Android의 Chrome은 항상 그래요. 컴퓨터에 설치한 앱에서는 될 수 있어요."
 };

@@ -1494,5 +1494,7 @@ I18N_DICT["es"] = {
  "Cabin photo": "Foto de la cabaña",
  "Trip plan": "Plan de viaje",
  "Campfire song": "Canción de fogata",
- "Thanks": "Gracias"
+ "Thanks": "Gracias",
+ "This picture has no color to match": "Esta imagen no tiene ningún color que usar",
+ "This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.": "Este navegador no revela el color de tu dispositivo. Chrome en Android nunca lo hace. Puede funcionar en la app instalada en un ordenador."
 };

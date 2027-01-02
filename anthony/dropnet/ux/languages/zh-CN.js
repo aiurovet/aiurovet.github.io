@@ -1494,5 +1494,7 @@ I18N_DICT["zh-CN"] = {
  "Cabin photo": "小屋照片",
  "Trip plan": "旅行计划",
  "Campfire song": "篝火歌曲",
- "Thanks": "谢谢"
+ "Thanks": "谢谢",
+ "This picture has no color to match": "这张图片没有可匹配的颜色",
+ "This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.": "此浏览器不会透露你设备的颜色。Android 上的 Chrome 始终如此。在电脑上安装的应用中可能可以使用。"
 };

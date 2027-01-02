@@ -1494,5 +1494,7 @@ I18N_DICT["nl"] = {
  "Cabin photo": "Foto van de hut",
  "Trip plan": "Reisplan",
  "Campfire song": "Kampvuurlied",
- "Thanks": "Bedankt"
+ "Thanks": "Bedankt",
+ "This picture has no color to match": "Deze afbeelding heeft geen kleur om over te nemen",
+ "This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.": "Deze browser houdt de kleur van je apparaat geheim. Chrome op Android doet dat altijd. In de geïnstalleerde app op een computer kan het werken."
 };

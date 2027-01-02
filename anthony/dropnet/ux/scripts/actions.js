@@ -692,39 +692,42 @@ const Main = {
     saveSettings();
     applySettings();
     renderSettings();
+    followWallpaper();
     if (id !== 'none') toast(t('Wallpaper on - ambient flow is off'));
   },
 
-  async onClickMatchDeviceColor() {
-    const hue = await getDeviceAccentHue();
+  onClickMatchDeviceColor() {
+    const hue = getDeviceAccentHue();
+    state.noDeviceColor = hue == null;
     if (hue == null) {
-      toast(t('Device color match is not available on this browser/OS'));
+      renderSettings();
+      toast(t('Device color match is not available on this browser/OS'), true);
       return;
     }
-    state.settings.accentSource = 'device';
-    state.settings.customAccentHue = hue;
-    saveSettings();
-    applySettings();
-    renderSettings();
-    toast(t('Matched device colors'));
+    Main.matchAccent('device', hue, 'Matched device colors');
   },
 
   async onClickMatchWallpaper() {
-    let hue = getWallpaperAccentHue();
-    if (hue == null && state.settings.wallpaper === 'custom' && state.wallpaperData) {
-      hue = await computeCustomWallpaperHue(state.wallpaperData);
-      if (hue != null) state.customWallpaperHue = hue;
-    }
-    if (hue == null) {
-      toast(t('Pick a wallpaper first'));
+    state.noDeviceColor = false;
+    if (!wallpaperEnabled()) {
+      toast(t('Pick a wallpaper first'), true);
+      $('wallpaper-row').closest('.card').scrollIntoView({ block: 'center', behavior: motionOn() ? 'smooth' : 'auto' });
       return;
     }
-    state.settings.accentSource = 'wallpaper';
+    const hue = await getWallpaperHue();
+    if (hue == null) toast(t('This picture has no color to match'), true);
+    else Main.matchAccent('wallpaper', hue, 'Matched wallpaper colors');
+  },
+
+  matchAccent(source, hue, text) {
+    state.settings.accentSource = source;
     state.settings.customAccentHue = hue;
     saveSettings();
-    applySettings();
-    renderSettings();
-    toast(t('Matched wallpaper colors'));
+    spreadColors(() => {
+      applySettings(true);
+      renderSettings();
+    });
+    toast(t(text));
   },
 
   onClickChooseWallpaper() {
@@ -752,6 +755,7 @@ const Main = {
       saveSettings();
       applySettings();
       renderSettings();
+      followWallpaper();
       toast(t('Wallpaper applied'));
     } catch (err) {
       toast(t('Could not load that image'));

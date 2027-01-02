@@ -269,9 +269,16 @@ function renderSettings() {
 
   const note = $('accent-source-note');
   if (note) {
-    if (sset.accentSource === 'device') note.textContent = t('Using your device colors (when the browser exposes them).');
+    if (state.noDeviceColor) note.textContent = t('This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.');
+    else if (sset.accentSource === 'device') note.textContent = t('Using your device colors (when the browser exposes them).');
     else if (sset.accentSource === 'wallpaper') note.textContent = t('Accent is matched to the selected site wallpaper.');
     else note.textContent = t(sset.accentSource === 'own' ? 'Using your own color.' : 'Using a manual accent color.');
+  }
+  for (const x of ['device', 'wallpaper']) {
+    const btn = $('btn-match-' + x);
+    btn.classList.toggle('filled', sset.accentSource === x);
+    btn.classList.toggle('tonal', sset.accentSource !== x);
+    btn.setAttribute('aria-pressed', String(sset.accentSource === x));
   }
   const segKeys = { 'theme-seg': 'theme', 'size-seg': 'textSize', 'corners-seg': 'corners', 'font-seg': 'font', 'sort-seg': 'sort', 'glass-seg': 'glass', 'start-seg': 'startScreen', 'flow-seg': 'flowSpeed', 'glow-seg': 'glow', 'codefont-seg': 'codeFont', 'codecolor-seg': 'codeColor', 'speed-seg': 'speed', 'style-seg': 'style', 'power-seg': 'power', 'vibration-seg': 'vibration', 'photosize-seg': 'photoSize', 'nameadd-seg': 'nameAdd', 'tapown-seg': 'tapOwn', 'tapgot-seg': 'tapGot' };
   renderOwnColor();

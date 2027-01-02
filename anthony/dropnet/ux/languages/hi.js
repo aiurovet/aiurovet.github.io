@@ -1494,5 +1494,7 @@ I18N_DICT["hi"] = {
  "Cabin photo": "केबिन की फ़ोटो",
  "Trip plan": "यात्रा की योजना",
  "Campfire song": "कैंपफ़ायर गीत",
- "Thanks": "धन्यवाद"
+ "Thanks": "धन्यवाद",
+ "This picture has no color to match": "इस तस्वीर में मिलाने लायक कोई रंग नहीं है",
+ "This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.": "यह ब्राउज़र आपके डिवाइस का रंग नहीं बताता। Android पर Chrome कभी नहीं बताता। कंप्यूटर पर इंस्टॉल किए गए ऐप में यह काम कर सकता है।"
 };

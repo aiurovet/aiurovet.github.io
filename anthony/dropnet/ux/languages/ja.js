@@ -1494,5 +1494,7 @@ I18N_DICT["ja"] = {
  "Cabin photo": "山小屋の写真",
  "Trip plan": "旅行プラン",
  "Campfire song": "キャンプの歌",
- "Thanks": "ありがとう"
+ "Thanks": "ありがとう",
+ "This picture has no color to match": "この画像には合わせる色がありません",
+ "This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.": "このブラウザはデバイスの色を教えてくれません。Android の Chrome では常にそうです。パソコンにインストールしたアプリなら使える場合があります。"
 };

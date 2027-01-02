@@ -68,6 +68,8 @@ function init() {
   installBold();
   installAbout();
   installPeople();
+  followDevice();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) followDevice(); });
   installLooks();
   installTry();
   installMyLook();

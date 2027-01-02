@@ -264,62 +264,78 @@ function rgbToHue(r, g, b) {
   return h < 0 ? h + 360 : h;
 }
 
-async function getDeviceAccentHue() {
-  // Best-effort across OSes/browsers. Plain web pages cannot reliably read
-  // Android 12+ Material You wallpaper colors; we use supported system accent colors when exposed.
-  const candidates = ['AccentColor', 'Highlight', '-webkit-link', 'LinkText', 'ButtonText', 'SelectedItem'];
-  for (const c of candidates) {
-    const probe = document.createElement('div');
-    probe.style.display = 'none';
-    probe.style.color = c;
-    document.body.appendChild(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    const m = color && color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-    if (!m) continue;
-    const r = +m[1], g = +m[2], b = +m[3];
-    const aMatch = color.match(/rgba?\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)/i);
-    const a = aMatch ? +aMatch[1] : 1;
-    if (a === 0) continue;
-    // skip near-black/near-white defaults that are unlikely to be an accent
-    if ((r < 30 && g < 30 && b < 30) || (r > 245 && g > 245 && b > 245)) continue;
-    const hue = rgbToHue(r, g, b);
-    if (hue != null) return hue;
-  }
-  return null;
+// The color of the device. Only installed apps on a computer and a few browsers are told about it; others get null.
+function getDeviceAccentHue() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'display: none; accent-color: auto; color: rgb(1 2 3)'; // not the accent color of this page, which it would be otherwise
+  probe.style.color = 'AccentColor';
+  document.body.appendChild(probe);
+  const [r, g, b] = (getComputedStyle(probe).color.match(/\d+/g) || [1, 2, 3]).map(Number);
+  probe.remove();
+  if ([[1, 2, 3], [0, 117, 255]].some((x) => x.join() === [r, g, b].join())) return null; // unknown, or the blue that every device gets
+  return rgbToHue(r, g, b);
 }
 
-function getWallpaperAccentHue() {
-  const w = state.settings.wallpaper;
-  if (!w || w === 'none') return null;
-  if (WALLPAPERS[w]) return WALLPAPERS[w].hue;
-  if (w === 'custom' && state.wallpaperData) {
-    // derive average hue from custom image (async caller not needed; do quick best-effort sync via cached sample)
-    // fall back to current accent hue if sampling not ready
-    return state.customWallpaperHue || getActiveAccent().hue;
-  }
-  return null;
+// It may have changed since the last visit
+function followDevice() {
+  if (state.settings.accentSource !== 'device') return;
+  const hue = getDeviceAccentHue();
+  if (hue == null || hue === state.settings.customAccentHue) return;
+  state.settings.customAccentHue = hue;
+  saveSettings();
+  applySettings(true);
 }
 
-async function computeCustomWallpaperHue(dataUrl) {
+async function getWallpaperHue() {
+  const { wallpaper } = state.settings;
+  if (WALLPAPERS[wallpaper]) return WALLPAPERS[wallpaper].hue;
+  if (wallpaper !== 'custom' || !state.wallpaperData) return null;
+  if (!Number.isFinite(state.customWallpaperHue)) state.customWallpaperHue = await computeCustomWallpaperHue(state.wallpaperData);
+  return state.customWallpaperHue;
+}
+
+// Once the color was matched, it goes along with every new wallpaper
+async function followWallpaper() {
+  if (state.settings.accentSource !== 'wallpaper') return;
+  const hue = await getWallpaperHue();
+  if (hue == null || hue === state.settings.customAccentHue || state.settings.accentSource !== 'wallpaper') return;
+  state.settings.customAccentHue = hue;
+  saveSettings();
+  applySettings(true);
+  renderSettings();
+}
+
+// The color there is most of in a picture. Gray, black and white do not count, and a picture with nothing else has none.
+function mainHue(data) {
+  const parts = new Array(36).fill(0);
+  let n = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 20) continue;
+    n++;
+    const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+    const strong = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+    if (strong > 0.06) parts[Math.floor(rgbToHue(r, g, b) / 10) % 36] += strong;
+  }
+  const near = (i) => [-1, 0, 1].map((x) => parts[(i + x + 36) % 36]);
+  const sums = parts.map((_, i) => near(i).reduce((a, x) => a + x, 0));
+  const best = sums.indexOf(Math.max(...sums));
+  if (!n || sums[best] / n < 0.012) return null;
+  const [left, , right] = near(best);
+  return Math.round(best * 10 + 5 + 10 * (right - left) / sums[best] + 360) % 360;
+}
+
+function computeCustomWallpaperHue(dataUrl) {
   return new Promise((resolve) => {
     const img = new Image();
     img.onerror = () => resolve(null);
     img.onload = () => {
       try {
         const canvas = document.createElement('canvas');
-        canvas.width = 24; canvas.height = 24;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, 24, 24);
-        const data = ctx.getImageData(0, 0, 24, 24).data;
-        let r = 0, g = 0, b = 0, n = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const a = data[i + 3];
-          if (a < 20) continue;
-          r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
-        }
-        if (!n) return resolve(null);
-        resolve(rgbToHue(Math.round(r / n), Math.round(g / n), Math.round(b / n)));
+        canvas.width = 48;
+        canvas.height = 48;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, 48, 48);
+        resolve(mainHue(ctx.getImageData(0, 0, 48, 48).data));
       } catch (err) { resolve(null); }
     };
     img.src = dataUrl;

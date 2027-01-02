@@ -1,6 +1,13 @@
 {
- "version": "5.1",
+ "version": "5.2",
  "news": [
+  [
+   "5.2",
+   [
+    "Match site's wallpaper always works, also with your own picture, and the color follows when you change the wallpaper",
+    "Match device color takes the real color of your device. If the browser keeps it secret, DropNet says so"
+   ]
+  ],
   [
    "5.1",
    [
@@ -39,16 +46,6 @@
     "Text size in the settings works again",
     "Scrolling over a slider in the settings no longer moves it, so the wallpaper does not get darker by accident",
     "Bounce effects turn on and off right away"
-   ]
-  ],
-  [
-   "4.7",
-   [
-    "Choose the buttons under Add files and put them in your order",
-    "Choose what a tap on a file does: the preview, the editor or its options",
-    "Pin the settings you use most to the top. Hold a setting, or right-click it",
-    "Reset only one page of the settings",
-    "Left-handed: the buttons at the side move to the left"
    ]
   ]
  ]

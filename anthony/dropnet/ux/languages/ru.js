@@ -1494,5 +1494,7 @@ I18N_DICT["ru"] = {
  "Cabin photo": "Фото домика",
  "Trip plan": "План поездки",
  "Campfire song": "Песня у костра",
- "Thanks": "Спасибо"
+ "Thanks": "Спасибо",
+ "This picture has no color to match": "В этой картинке нет подходящего цвета",
+ "This browser keeps the color of your device secret. Chrome on Android always does. It can work in the installed app on a computer.": "Этот браузер не сообщает цвет вашего устройства. Chrome на Android никогда этого не делает. Может сработать в установленном приложении на компьютере."
 };
